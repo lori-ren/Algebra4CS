@@ -127,7 +127,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "域扩张、分裂域、有限域与分圆扩张",
     short: "域扩张与有限域",
     part: "Part IV · 域论与伽罗瓦理论",
-    status: "planned",
+    status: "ready",
     summary:
       "域扩张次数与塔定理、代数元与极小多项式、尺规作图不可能性、分裂域、有限域 GF(p^n) 存在唯一性、Frobenius 自同构与分圆扩张。",
     tags: ["塔定理", "有限域 GF(p^n)", "分圆扩张"],
