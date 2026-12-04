@@ -123,6 +123,178 @@ import { CosetExplorerLab } from "./CosetExplorerLab";
   *补充对比*：对无限循环群 $(\mathbb{Z}, +)$，由定理 3.2(2) 的证明立知其全部子群为 $m\mathbb{Z}$（$m \ge 0$），且每个非零子群都同构于 $\mathbb{Z}$ 自身；而在非循环有限群中“每个因数对应唯一子群”会失效（例如 4 阶克莱因四元群 $V_4$ 就有 3 个不同的 2 阶子群）。
 </Callout>
 
+在密码学协议（如 Diffie-Hellman 密钥交换与椭圆曲线循环子群验证）和数论算法里，一个极高频的工程问题是：**给定循环群（例如模素数乘法群 $\mathbb{Z}_p^\times$，其阶 $n = p - 1$，详见第 8 章有限域乘法群循环性），如何高效判定某个元素 $g$ 是否为整个群的生成元（原根），并精确计算任意元素的阶 $|g|$？** 与加法循环群 $\mathbb{Z}_n$（元素本身就是生成元 $1$ 的倍数 $k$，直接用 $n / \gcd(n, k)$ 求阶）不同，在乘法群 $\mathbb{Z}_p^\times$ 中面对陌生元素 $g = \gamma^k$ 时离散对数 $k$ 未知，因此无法直接求 $\gcd$，必须借助群幂测试素因子逐个逼近 $|g|$。
+
+在**已知** $n = p - 1 = p_1^{e_1} \cdots p_k^{e_k}$ 素因数分解的前提下（工程上 DH 参数常选用安全素数 $p = 2q + 1$ 以便已知分解），算法背后的**循环不变量**直接来自定理 3.2(3) 与第 2 章命题 2.2(1)：
+- 先设候选阶 `ord = n = p - 1`，此时必有 $|g| \mid \mathrm{ord}$（因 $\langle g \rangle$ 是 $n$ 阶循环群的子群，其阶必整除 $n$）；
+- 对 $n$ 的每个互异素因子 $q$，由命题 2.2(1) 知 $g^{\mathrm{ord}/q} \equiv 1 \pmod p \iff |g| \mid (\mathrm{ord}/q)$——只要检测通过就把 `ord` 除以 $q$ 并维持不变量 $|g| \mid \mathrm{ord}$；循环结束时 `ord` 中 $q$ 的幂次恰好降到与 $|g|$ 中 $q$ 的幂次相等（后续剥除其他素因子 $q' \neq q$ 不会影响 $q$ 的指数）；
+- 类似地，任意真因数 $d \mid n$ 必整除某个极大真因数 $n/q$，故 $g$ 是原根当且仅当对所有素因子 $q \mid n$ 皆满足 $g^{n/q} \not\equiv 1 \pmod p$。
+
+例如取 $p = 13$（$n = 12 = 2^2 \cdot 3$）、$g = 3$：先对 $q = 2$ 测试 $3^{12/2} = 3^6 \equiv 1$ 降为 $6$，再测 $3^{6/2} = 3^3 = 27 \equiv 1$ 降为 $3$；再对 $q = 3$ 测 $3^{3/3} = 3 \not\equiv 1$ 停止，在 $O\!\left((\sum e_i)\log n\right)$ 次群乘法内精确锁定 $|3| = 3$！
+
+<CodeTabs title="算法落点：利用素因数分解求循环群元素阶与原根判定（模素数 ℤₚ×）">
+  <CodeTab label="TypeScript" note="使用任意精度 BigInt 支持大素数场景；elementOrderModPrime 通过对 n = p - 1 的互异素因子逐一试除精确收束到最小阶。">
+
+```typescript
+function modPow(base: bigint, exp: bigint, mod: bigint): bigint {
+  if (mod <= 0n || exp < 0n) {
+    throw new RangeError("Require mod > 0n and exp >= 0n.");
+  }
+  let res = 1n % mod;
+  let cur = ((base % mod) + mod) % mod;
+  let e = exp;
+  while (e > 0n) {
+    if (e % 2n === 1n) res = (res * cur) % mod;
+    e /= 2n;
+    if (e > 0n) cur = (cur * cur) % mod;
+  }
+  return res;
+}
+
+// Given a prime p >= 2 and the distinct prime factors of p - 1 (empty for p = 2),
+// returns the exact order of g in (Z_p)^x
+function elementOrderModPrime(g: bigint, p: bigint, primeFactorsOfOrder: readonly bigint[]): bigint {
+  if (p < 2n) throw new RangeError("Modulus p must be a prime >= 2.");
+  const norm = ((g % p) + p) % p;
+  if (norm === 0n) throw new RangeError("0 is not in the multiplicative group (Z_p)^x.");
+
+  let ord = p - 1n;
+  for (const q of primeFactorsOfOrder) {
+    if (q < 2n || (p - 1n) % q !== 0n) {
+      throw new RangeError("Each factor q must be a prime >= 2 dividing p - 1.");
+    }
+    // Invariant: |g| divides ord; strip q whenever g^(ord / q) === 1 (mod p)
+    while (ord % q === 0n && modPow(norm, ord / q, p) === 1n) {
+      ord /= q;
+    }
+  }
+  return ord;
+}
+
+// g generates (Z_p)^x iff g^((p - 1) / q) != 1 (mod p) for every prime factor q | (p - 1)
+function isPrimitiveRoot(g: bigint, p: bigint, primeFactorsOfOrder: readonly bigint[]): boolean {
+  if (p < 2n) throw new RangeError("Modulus p must be a prime >= 2.");
+  const norm = ((g % p) + p) % p;
+  if (norm === 0n) return false;
+  return primeFactorsOfOrder.every((q) => {
+    if (q < 2n || (p - 1n) % q !== 0n) {
+      throw new RangeError("Each factor q must be a prime >= 2 dividing p - 1.");
+    }
+    return modPow(norm, (p - 1n) / q, p) !== 1n;
+  });
+}
+
+// Example (p = 13, p - 1 = 12 = 2^2 * 3):
+// elementOrderModPrime(3n, 13n, [2n, 3n]) === 3n; isPrimitiveRoot(2n, 13n, [2n, 3n]) === true
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="采用 C++20 std::span 零拷贝视图，并借助 unsigned __int128（GCC/Clang 64 位扩展，MSVC 可换 _umul128）避免 64 位模乘溢出。">
+
+```cpp
+#include <cstdint>
+#include <span>
+#include <stdexcept>
+
+std::uint64_t mod_mul(std::uint64_t a, std::uint64_t b, std::uint64_t mod) {
+  if (mod == 0) throw std::invalid_argument("Modulus must be > 0");
+  return static_cast<std::uint64_t>((static_cast<unsigned __int128>(a) * b) % mod);
+}
+
+std::uint64_t mod_pow(std::uint64_t base, std::uint64_t exp, std::uint64_t mod) {
+  if (mod == 0) throw std::invalid_argument("Modulus must be > 0");
+  std::uint64_t res = 1 % mod;
+  std::uint64_t cur = base % mod;
+  while (exp > 0) {
+    if (exp & 1ULL) res = mod_mul(res, cur, mod);
+    exp >>= 1;
+    if (exp > 0) cur = mod_mul(cur, cur, mod);
+  }
+  return res;
+}
+
+// Computes exact order of g in (Z_p)^x given prime p >= 2 and distinct prime factors of p - 1
+std::uint64_t element_order_mod_prime(
+    std::uint64_t g, std::uint64_t p, std::span<const std::uint64_t> prime_factors) {
+  if (p < 2) throw std::invalid_argument("Modulus p must be a prime >= 2");
+  g %= p;
+  if (g == 0) throw std::invalid_argument("0 is not in (Z_p)^x");
+  std::uint64_t ord = p - 1;
+  for (std::uint64_t q : prime_factors) {
+    if (q < 2 || (p - 1) % q != 0) {
+      throw std::invalid_argument("Each factor q must be >= 2 and divide p - 1");
+    }
+    while (ord % q == 0 && mod_pow(g, ord / q, p) == 1) {
+      ord /= q;
+    }
+  }
+  return ord;
+}
+
+bool is_primitive_root(
+    std::uint64_t g, std::uint64_t p, std::span<const std::uint64_t> prime_factors) {
+  if (p < 2) throw std::invalid_argument("Modulus p must be a prime >= 2");
+  g %= p;
+  if (g == 0) return false;
+  for (std::uint64_t q : prime_factors) {
+    if (q < 2 || (p - 1) % q != 0) {
+      throw std::invalid_argument("Each factor q must be >= 2 and divide p - 1");
+    }
+    if (mod_pow(g, (p - 1) / q, p) == 1) return false;
+  }
+  return true;
+}
+// Example: const std::uint64_t pf[] = {2, 3};
+// element_order_mod_prime(3, 13, pf) == 3; is_primitive_root(2, 13, pf) == true
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="纯函数式表达：Maybe Integer 统一表达偏函数，严格左折叠 foldl' 与 stripFactor 直译定理 3.2 的整除约束（一般有限群见第 3 节拉格朗日定理）。">
+
+```haskell
+import Data.List (foldl')
+
+modPow :: Integer -> Integer -> Integer -> Integer
+modPow base exp0 m
+  | m <= 0 || exp0 < 0 = error "Require m > 0 and exp0 >= 0"
+  | otherwise          = go (1 `mod` m) (base `mod` m) exp0
+  where
+    go acc _   0 = acc
+    go acc cur e =
+      let acc' = if odd e then (acc * cur) `mod` m else acc
+          e'   = e `div` 2
+      in if e' == 0 then acc' else go acc' ((cur * cur) `mod` m) e'
+
+-- Given prime p >= 2 and distinct prime factors of (p - 1) (empty for p = 2),
+-- returns Just ord(g) in (Z_p)^x, or Nothing on invalid inputs
+elementOrderModPrime :: Integer -> Integer -> [Integer] -> Maybe Integer
+elementOrderModPrime g p primeFactors
+  | p < 2 || g' == 0 || not validFactors = Nothing
+  | otherwise = Just (foldl' stripFactor (p - 1) primeFactors)
+  where
+    g'           = g `mod` p
+    validFactors = all (\q -> q >= 2 && (p - 1) `mod` q == 0) primeFactors
+    stripFactor ord q =
+      let (nextOrd, remQ) = quotRem ord q
+      in if remQ == 0 && modPow g' nextOrd p == 1
+           then stripFactor nextOrd q
+           else ord
+
+isPrimitiveRoot :: Integer -> Integer -> [Integer] -> Maybe Bool
+isPrimitiveRoot g p primeFactors
+  | p < 2 || not validFactors = Nothing
+  | g' == 0                   = Just False
+  | otherwise = Just (all (\q -> modPow g' ((p - 1) `div` q) p /= 1) primeFactors)
+  where
+    g'           = g `mod` p
+    validFactors = all (\q -> q >= 2 && (p - 1) `mod` q == 0) primeFactors
+
+-- Example: elementOrderModPrime 3 13 [2, 3] == Just 3; isPrimitiveRoot 2 13 [2, 3] == Just True
+```
+
+  </CodeTab>
+</CodeTabs>
+
 在下面的交互实验室中切换模数 $n$ 与步长 $g$，直观观察轨道如何闭合、为什么 $\gcd(n, g) = 1$ 时走遍全盘，以及点击子群格的各个节点检验唯一性：
 
 <CyclicLatticeLab />
@@ -214,13 +386,17 @@ import { CosetExplorerLab } from "./CosetExplorerLab";
   两边同时计算元素个数，并代入每个陪集的基数 $|a_i H| = |H|$：
 
   $$
-  |G| = \sum_{i=1}^{k} |a_i H| = \sum_{i=1}^{k} |H| = k \cdot |H| = [G : H] \cdot |H|
+  \begin{aligned}
+  |G| &= \sum_{i=1}^{k} |a_i H| && \text{（不交并计数）} \\
+      &= \sum_{i=1}^{k} |H| && \text{（等势性：}|a_i H| = |H|\text{）} \\
+      &= k \cdot |H| = [G : H] \cdot |H| && \text{（指数定义 } k = [G : H]\text{）}
+  \end{aligned}
   $$
 
   因此 $|H| \mid |G|$。
 </Proof>
 
-（注：引理 3.1 的陪集等分对**无限群**同样成立——例如 $[\mathbb{Z} : n\mathbb{Z}] = n$ 仍是有限指数，见习题 3.6；只是无限群的基数不能直接写成有限整数乘积。）
+（注：引理 3.1 的陪集等分对**无限群**同样成立——例如对任意正整数 $n \ge 1$，$n\mathbb{Z}$ 在 $\mathbb{Z}$ 中的左陪集恰以 $0, 1, \dots, n - 1$ 为代表元，故 $[\mathbb{Z} : n\mathbb{Z}] = n$ 仍是有限指数；无限群中有限指数的塔公式与交集界见习题 3.6，只是无限群的基数不能直接写成有限整数乘积。）
 
 在下面的交互浏览器中，可以在 $\mathbb{Z}_{12}$、$D_3$、$D_4$ 中切换不同子群 $H$，亲眼确认所有陪集块严格等大小，并重点观察在非交换群里**左陪集与右陪集何时重合、何时错位**——只有当左、右陪集划分完全重合时，才能把“块与块相乘”无歧义地定义成新群（这正是第 4 章“正规子群与商群”的直接伏笔）。不妨特别留意指数为 2 的子群：总共只切出两块（$H$ 与补集 $G \setminus H$），想想为什么左、右陪集此时必然重合！
 
@@ -248,9 +424,158 @@ import { CosetExplorerLab } from "./CosetExplorerLab";
 
 <Callout type="code-map" title="💻 工程落点：为什么 RSA 加密解密与模素数求逆直接依赖推论 3.1？">
   1. **RSA 加解密闭环**：取大素数 $p \neq q$、$N = pq$，公钥指数 $e$ 与私钥指数 $d$ 满足 $ed \equiv 1 \pmod{\varphi(N)}$（即 $ed = 1 + k\varphi(N)$）。对与 $N$ 互素的明文 $m$，解密计算 $m^{ed} = m \cdot (m^{\varphi(N)})^k \equiv m \cdot 1^k = m \pmod N$，核心步骤正是欧拉定理！（即便 $\gcd(m, N) > 1$，分别对素数 $p, q$ 应用费马小定理亦可证 $p, q$ 均整除 $m^{ed} - m$，从而 $m^{ed} \equiv m \pmod N$；第 6 章中国剩余定理将给出统一视角。）
-  2. **无需扩展欧几里得的模素数求逆**：在竞赛与密码工程中，若模数 $p$ 为素数且 $p \nmid a$，由费马小定理 $a \cdot a^{p-2} \equiv 1 \pmod p$，直接用第 0 章的 `fastPower(a, p - 2, p)` 即可在 $O(\log p)$ 次乘法内算出 $a^{-1} \bmod p$！
+  2. **无需扩展欧几里得的模素数求逆**：在竞赛与密码工程中，若模数 $p$ 为素数且 $p \nmid a$，由费马小定理 $a \cdot a^{p-2} \equiv 1 \pmod p$，直接用第 0 章的快速幂思路（下文 `modPow(a, p - 2, p)`）即可在 $O(\log p)$ 次乘法内算出 $a^{-1} \bmod p$！
   3. **提前补完第 2 章遗留问题（为什么 $D_3$ 是最小非交换群）**：由推论 3.1(2)，阶为 $1, 2, 3, 5$ 的群全为阿贝尔群（$2, 3, 5$ 是素数）；由第 2 章习题 2.7，所有 $4$ 阶群也全为阿贝尔群。因此 6 阶的 $D_3 \cong S_3$ 确实是阶数最小的非交换群。
 </Callout>
+
+把推论 3.1(3)(4) 落成可运行代码：下面展示基于费马小定理的素数模逆与极简教学版 RSA 加解密闭环。**特别提醒**：`modInversePrime` 仅适用于**素数**模数 $p$；计算 RSA 私钥 $d \equiv e^{-1} \pmod{(p-1)(q-1)}$ 时模数 $(p-1)(q-1)$ 为合数，必须调用第 0 章的扩展欧几里得 `modInverse`！（且生产环境 RSA 必须配合大素数生成、OAEP 填充与抗侧信道实现，切勿直接使用无填充的教科书 RSA。）
+
+<CodeTabs title="密码学落点：费马小定理求模素数逆元与教科书 RSA 闭环">
+  <CodeTab label="TypeScript" note="BigInt 原生任意精度；对素数 p 直接用 a^(p-2) mod p 求逆，并在 rsaRoundTrip 中显式校验正指数与 ed ≡ 1 (mod φ(N)) 契约。">
+
+```typescript
+function modPow(base: bigint, exp: bigint, mod: bigint): bigint {
+  if (mod <= 0n || exp < 0n) {
+    throw new RangeError("Require mod > 0n and exp >= 0n.");
+  }
+  let res = 1n % mod;
+  let cur = ((base % mod) + mod) % mod;
+  let e = exp;
+  while (e > 0n) {
+    if (e % 2n === 1n) res = (res * cur) % mod;
+    e /= 2n;
+    if (e > 0n) cur = (cur * cur) % mod;
+  }
+  return res;
+}
+
+// Fermat's Little Theorem: for prime p >= 2 and p ∤ a, a^(p - 2) === a^(-1) (mod p)
+// Note: composite moduli such as phi(p*q) = (p-1)*(q-1) require Ch. 0 extGcd modInverse instead!
+function modInversePrime(a: bigint, p: bigint): bigint {
+  if (p < 2n) throw new RangeError("Modulus p must be a prime >= 2.");
+  const norm = ((a % p) + p) % p;
+  if (norm === 0n) throw new RangeError("0 has no multiplicative inverse mod p.");
+  return modPow(norm, p - 2n, p);
+}
+
+// Textbook RSA round-trip: given distinct primes p, q and positive e, d with e*d === 1 (mod (p-1)*(q-1))
+function rsaRoundTrip(
+  msg: bigint,
+  p: bigint,
+  q: bigint,
+  e: bigint,
+  d: bigint
+): { cipher: bigint; plain: bigint } {
+  if (p < 2n || q < 2n || p === q) {
+    throw new RangeError("p and q must be distinct primes >= 2.");
+  }
+  const phi = (p - 1n) * (q - 1n);
+  if (e <= 0n || d <= 0n || (e * d) % phi !== 1n) {
+    throw new RangeError("Require positive e, d with e*d === 1 (mod (p-1)*(q-1)).");
+  }
+  const n = p * q;
+  if (msg < 0n || msg >= n) throw new RangeError("Message must lie in [0, p*q - 1].");
+  const cipher = modPow(msg, e, n);
+  const plain = modPow(cipher, d, n);
+  return { cipher, plain }; // By Euler/Fermat (see Sec. 4 & Ch. 6 CRT): plain === msg
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="用 64 位无符号整数 + unsigned __int128 中间积演示素数模逆与教学版 RSA 闭环（生产 RSA 需大整数库如 GMP / OpenSSL BN）。">
+
+```cpp
+#include <cstdint>
+#include <limits>
+#include <stdexcept>
+#include <utility>
+
+std::uint64_t mod_mul(std::uint64_t a, std::uint64_t b, std::uint64_t mod) {
+  if (mod == 0) throw std::invalid_argument("Modulus must be > 0");
+  return static_cast<std::uint64_t>((static_cast<unsigned __int128>(a) * b) % mod);
+}
+
+std::uint64_t mod_pow(std::uint64_t base, std::uint64_t exp, std::uint64_t mod) {
+  if (mod == 0) throw std::invalid_argument("Modulus must be > 0");
+  std::uint64_t res = 1 % mod;
+  std::uint64_t cur = base % mod;
+  while (exp > 0) {
+    if (exp & 1ULL) res = mod_mul(res, cur, mod);
+    exp >>= 1;
+    if (exp > 0) cur = mod_mul(cur, cur, mod);
+  }
+  return res;
+}
+
+// Fermat's Little Theorem inverse for prime modulus p >= 2 (composite phi(N) needs Ch. 0 ext_gcd)
+std::uint64_t mod_inv_prime(std::uint64_t a, std::uint64_t p) {
+  if (p < 2) throw std::invalid_argument("Modulus p must be a prime >= 2");
+  a %= p;
+  if (a == 0) throw std::invalid_argument("0 has no inverse mod p");
+  return mod_pow(a, p - 2, p);
+}
+
+// 64-bit educational RSA round-trip: requires distinct primes p, q with p*q <= UINT64_MAX
+std::pair<std::uint64_t, std::uint64_t> rsa_round_trip(
+    std::uint64_t msg, std::uint64_t p, std::uint64_t q, std::uint64_t e, std::uint64_t d) {
+  if (p < 2 || q < 2 || p == q) {
+    throw std::invalid_argument("p and q must be distinct primes >= 2");
+  }
+  if (p > std::numeric_limits<std::uint64_t>::max() / q) {
+    throw std::overflow_error("Modulus p * q exceeds uint64_t");
+  }
+  const std::uint64_t n = p * q;
+  const std::uint64_t phi = (p - 1) * (q - 1);
+  if (e == 0 || d == 0 || mod_mul(e % phi, d % phi, phi) != 1) {
+    throw std::invalid_argument("Require positive e, d with e*d === 1 (mod (p-1)*(q-1))");
+  }
+  if (msg >= n) throw std::invalid_argument("Message must lie in [0, p*q - 1]");
+  const std::uint64_t cipher = mod_pow(msg, e, n);
+  const std::uint64_t plain = mod_pow(cipher, d, n);
+  return {cipher, plain};
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="用 Maybe 类型显式刻画可逆域与 RSA 合法参数边界，镜像欧拉定理的加解密互逆过程。">
+
+```haskell
+modPow :: Integer -> Integer -> Integer -> Integer
+modPow base exp0 m
+  | m <= 0 || exp0 < 0 = error "Require m > 0 and exp0 >= 0"
+  | otherwise          = go (1 `mod` m) (base `mod` m) exp0
+  where
+    go acc _   0 = acc
+    go acc cur e =
+      let acc' = if odd e then (acc * cur) `mod` m else acc
+          e'   = e `div` 2
+      in if e' == 0 then acc' else go acc' ((cur * cur) `mod` m) e'
+
+-- Fermat's Little Theorem: returns Nothing when p < 2 or p divides a
+-- (For composite modulus phi(N) = (p-1)*(q-1), use Ch. 0 extGcd modInverse instead.)
+modInvPrime :: Integer -> Integer -> Maybe Integer
+modInvPrime a p
+  | p < 2 || a' == 0 = Nothing
+  | otherwise        = Just (modPow a' (p - 2) p)
+  where
+    a' = a `mod` p
+
+-- Textbook RSA round-trip: requires distinct primes p, q >= 2, positive e, d with e*d === 1 (mod phi)
+rsaRoundTrip :: Integer -> Integer -> Integer -> Integer -> Integer -> Maybe (Integer, Integer)
+rsaRoundTrip msg p q e d
+  | p < 2 || q < 2 || p == q             = Nothing
+  | e <= 0 || d <= 0 || (e * d) `mod` phi /= 1 = Nothing
+  | msg < 0 || msg >= n                  = Nothing
+  | otherwise                            = Just (cipher, plain)
+  where
+    n      = p * q
+    phi    = (p - 1) * (q - 1)
+    cipher = modPow msg e n
+    plain  = modPow cipher d n
+```
+
+  </CodeTab>
+</CodeTabs>
 
 ## 5. 拉格朗日定理的逆命题成立吗？经典反例 $A_4$
 
