@@ -51,4 +51,8 @@
   @include status-pill(var(--accent), var(--accent-soft));
   font-family: var(--font-mono);
   font-weight: 600;
+
+  .katex {
+    font-size: 1.02em;
+  }
 }

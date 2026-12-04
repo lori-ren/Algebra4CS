@@ -72,6 +72,12 @@
   padding: 10px 14px;
   border-radius: var(--radius-sm);
 
+  p:last-child,
+  ul:last-child,
+  ol:last-child {
+    margin-bottom: 0;
+  }
+
   &.ok {
     background: var(--green-soft);
     color: var(--text);

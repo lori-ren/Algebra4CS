@@ -73,6 +73,17 @@
   font-family: var(--font-sans);
   font-size: 12.5px;
   font-weight: 600;
+
+  code {
+    color: #e2e8f0;
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(148, 163, 184, 0.24);
+    padding: 1px 5px;
+  }
+
+  .katex {
+    font-size: 1.02em;
+  }
 }
 
 .code-tab-list {
@@ -115,4 +126,16 @@
   color: #94a3b8;
   background: rgba(255, 255, 255, 0.02);
   border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+
+  code {
+    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(148, 163, 184, 0.2);
+    padding: 1px 5px;
+  }
+
+  .katex {
+    color: #cbd5e1;
+    font-size: 1.02em;
+  }
 }

@@ -2,7 +2,7 @@ import { Aside } from "./Aside";
 import { Callout } from "./Callout";
 import { Proof } from "./Proof";
 import { LabBox } from "./LabBox";
-import { Quiz } from "./Quiz";
+import { Quiz, QuizOption } from "./Quiz";
 import { CodeBlock } from "./CodeBlock";
 import { CodeTab, CodeTabs } from "./CodeTabs";
 import { MathTex } from "./MathTex";
@@ -25,6 +25,7 @@ export const mdxComponents = {
   Proof,
   LabBox,
   Quiz,
+  QuizOption,
   CodeBlock,
   CodeTab,
   CodeTabs,

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useLazyDetails } from "@/hooks/useDisclosure";
+import { InlineMarkdown } from "./InlineMarkdown";
 import "./Callout.scss";
 
 export type CalloutType = "intuition" | "code-map" | "warning" | "theorem" | "pitfall";
@@ -7,8 +8,8 @@ export type CalloutType = "intuition" | "code-map" | "warning" | "theorem" | "pi
 interface CalloutProps {
   id?: string;
   type?: CalloutType;
-  tag?: ReactNode;
-  title?: ReactNode;
+  tag?: string;
+  title?: string;
   collapsible?: boolean;
   compact?: boolean;
   defaultOpen?: boolean;
@@ -47,7 +48,7 @@ export function Callout({
       <details id={id} className={classNames} open={defaultOpen} onToggle={onToggle}>
         <summary className="callout-summary">
           {tag && <span className="callout-tag">{tag}</span>}
-          {title && <span className="callout-title-text">{title}</span>}
+          {title && <InlineMarkdown className="callout-title-text" text={title} />}
         </summary>
         {hasOpened && <div className="callout-body">{children}</div>}
       </details>
@@ -59,7 +60,7 @@ export function Callout({
       {(tag || title) && (
         <div className="callout-header">
           {tag && <span className="callout-tag">{tag}</span>}
-          {title && <span className="callout-title-text">{title}</span>}
+          {title && <InlineMarkdown className="callout-title-text" text={title} />}
         </div>
       )}
       {children}

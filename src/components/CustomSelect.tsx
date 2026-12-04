@@ -1,18 +1,11 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { InlineMarkdown } from "./InlineMarkdown";
 import "./CustomSelect.scss";
 
 export interface SelectOption<T extends string | number = string> {
   value: T;
-  label: ReactNode;
+  label: string;
 }
 
 interface CustomSelectProps<T extends string | number> {
@@ -215,7 +208,7 @@ export function CustomSelect<T extends string | number>({
         onClick={() => (isOpen ? closeMenu() : openMenu())}
         onKeyDown={handleKeyDown}
       >
-        <span className="cselect-value">{selectedOption?.label ?? ""}</span>
+        <InlineMarkdown className="cselect-value" text={selectedOption?.label ?? ""} />
         <ChevronIcon open={isOpen} />
       </button>
 
@@ -244,7 +237,7 @@ export function CustomSelect<T extends string | number>({
                     commitSelection(idx);
                   }}
                 >
-                  <span className="cselect-option-label">{opt.label}</span>
+                  <InlineMarkdown className="cselect-option-label" text={opt.label} />
                   {isSelected && <CheckIcon />}
                 </button>
               );

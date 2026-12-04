@@ -12,6 +12,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { REF_ROUTES } from "virtual:algebra-ref-routes";
 import { renderKatexCached } from "@/utils/katexRender";
 import { scrollToRefAnchor } from "@/hooks/useRefAnchorScroll";
+import { InlineMarkdown } from "./InlineMarkdown";
 import "./Ref.scss";
 
 interface RefProps {
@@ -241,7 +242,7 @@ export function Ref({ id, sub, children }: RefProps) {
           >
             <div className="ref-popover-head">
               <span className="ref-popover-chapter">第 {entry.chapterNum} 章</span>
-              <span className="ref-popover-title">{entry.title}</span>
+              <InlineMarkdown className="ref-popover-title" text={entry.title} />
             </div>
             <div
               className="ref-popover-body"

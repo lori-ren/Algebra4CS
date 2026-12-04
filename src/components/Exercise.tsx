@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Callout } from "./Callout";
+import { InlineMarkdown } from "./InlineMarkdown";
 import "./Exercise.scss";
 
 type Difficulty = "基础" | "进阶" | "挑战";
@@ -24,7 +25,7 @@ export function Exercise({ id, num, difficulty = "基础", title, children }: Ex
       <div className="exercise-header">
         <div className="exercise-title">
           <span className="exercise-num">{num ? `习题 ${num}` : "习题"}</span>
-          {title && <span>{title}</span>}
+          {title && <InlineMarkdown className="exercise-title-text" text={title} />}
         </div>
         <span className={`exercise-diff ${DIFF_MODIFIER[difficulty]}`}>{difficulty}</span>
       </div>
@@ -56,7 +57,7 @@ export function ExercisePart({ label, title, children }: ExercisePartProps) {
         >
           {label}
         </span>
-        {title && <span className="exercise-part-title">{title}</span>}
+        {title && <InlineMarkdown className="exercise-part-title" text={title} />}
       </div>
       <div className="exercise-part-body">{children}</div>
     </section>

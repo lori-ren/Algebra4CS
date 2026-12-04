@@ -1,6 +1,8 @@
 import { Children, isValidElement, useState, type ReactNode } from "react";
 import { Highlight, themes } from "prism-react-renderer";
 import { useClipboard } from "@/hooks/useClipboard";
+import { stripInlineMarkdown } from "@/utils/inlineMarkdown";
+import { InlineMarkdown } from "./InlineMarkdown";
 import { ensureExtraPrismLanguages } from "./prismLanguages";
 import "./CodeBlock.scss";
 
@@ -78,8 +80,12 @@ export function CodeTabs({ title, children }: CodeTabsProps) {
     <div className="code-wrap code-tabs">
       <div className="code-header code-tabs-header">
         <div className="code-tabs-left">
-          {title && <span className="code-tabs-title">{title}</span>}
-          <div className="code-tab-list" role="tablist" aria-label={title || "代码语言切换"}>
+          {title && <InlineMarkdown className="code-tabs-title" text={title} />}
+          <div
+            className="code-tab-list"
+            role="tablist"
+            aria-label={title ? stripInlineMarkdown(title) : "代码语言切换"}
+          >
             {resolvedTabs.map((tab, idx) => (
               <button
                 key={`${tab.label}-${idx}`}
@@ -99,7 +105,11 @@ export function CodeTabs({ title, children }: CodeTabsProps) {
         </button>
       </div>
 
-      {current.note && <div className="code-tab-note">{current.note}</div>}
+      {current.note && (
+        <div className="code-tab-note">
+          <InlineMarkdown text={current.note} />
+        </div>
+      )}
 
       <Highlight theme={themes.nightOwl} code={trimmed} language={current.language}>
         {({ className, tokens, getLineProps, getTokenProps }) => (

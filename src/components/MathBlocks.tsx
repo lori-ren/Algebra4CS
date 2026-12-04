@@ -4,7 +4,7 @@ import { Callout, type CalloutType } from "./Callout";
 export interface MathBlockProps {
   id?: string;
   num?: string;
-  title?: ReactNode;
+  title?: string;
   children: ReactNode;
 }
 
