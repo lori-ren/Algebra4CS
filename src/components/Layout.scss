@@ -4,6 +4,31 @@
 .layout {
   display: flex;
   min-height: 100vh;
+
+  &--sidebar-collapsed {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+
+    .main {
+      margin-left: 0;
+    }
+
+    // Reserve gentle top clearance on mid-width desktop screens so the floating
+    // expand dock never overlaps the article kicker when the sidebar is collapsed.
+    @media (min-width: #{$bp-mobile + 1px}) and (max-width: 1160px) {
+      .article {
+        padding-top: 68px;
+      }
+    }
+
+    // Preserve mobile drawer behavior regardless of desktop collapsed preference
+    @include respond-max($bp-mobile) {
+      .sidebar.open {
+        transform: translateX(0);
+      }
+    }
+  }
 }
 
 .sidebar {
@@ -29,12 +54,51 @@
 }
 
 .sidebar-header {
-  padding: 18px 18px 14px;
+  padding: 18px 14px 14px 18px;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+}
+
+.sidebar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sidebar-collapse-btn {
+  padding: 6px 9px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+
+  @include respond-max($bp-mobile) {
+    display: none;
+  }
+}
+
+.sidebar-expand-dock {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 35;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+
+  @include respond-max($bp-mobile) {
+    display: none;
+  }
+}
+
+.sidebar-expand-btn {
+  font-weight: 600;
 }
 
 .brand {
@@ -167,6 +231,7 @@
   flex: 1;
   margin-left: var(--sidebar-width);
   min-width: 0;
+  transition: margin-left 0.25s ease;
 
   @include respond-max($bp-mobile) {
     margin-left: 0;

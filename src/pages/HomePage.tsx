@@ -178,11 +178,9 @@ export function HomePage() {
                     <span className="chapter-card-num">CHAPTER {ch.num}</span>
                     {isDone ? (
                       <span className="nav-status done">✓ 已完成</span>
-                    ) : ch.status === "ready" ? (
-                      <span className="nav-status ready">已上线 · 可交互</span>
-                    ) : (
-                      <span className="nav-status planned">框架就绪 · 待扩充</span>
-                    )}
+                    ) : ch.status === "planned" ? (
+                      <span className="nav-status planned">规划中</span>
+                    ) : null}
                   </div>
                   <h3>{ch.title}</h3>
                   <p>{ch.summary}</p>

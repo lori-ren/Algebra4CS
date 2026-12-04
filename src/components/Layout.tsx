@@ -13,7 +13,8 @@ interface LayoutProps {
 }
 
 export function Layout({ chapterId, children }: LayoutProps) {
-  const { theme, toggleTheme, completed, toggleComplete } = useAppState();
+  const { theme, toggleTheme, completed, toggleComplete, sidebarCollapsed, toggleSidebar } =
+    useAppState();
   const mobileMenu = useDisclosure(false);
   const articleRef = useRef<HTMLElement>(null);
   const location = useLocation();
@@ -35,16 +36,39 @@ export function Layout({ chapterId, children }: LayoutProps) {
         className={`sidebar-backdrop ${mobileMenu.isOpen ? "open" : ""}`}
         onClick={mobileMenu.close}
       />
-      <div className="layout">
-        <aside className={`sidebar ${mobileMenu.isOpen ? "open" : ""}`}>
+      <div className={`layout ${sidebarCollapsed ? "layout--sidebar-collapsed" : ""}`}>
+        <aside
+          id="course-sidebar"
+          className={`sidebar ${mobileMenu.isOpen ? "open" : ""}`}
+          aria-label="侧边导航栏"
+        >
           <div className="sidebar-header">
             <Link className="brand" to="/" onClick={mobileMenu.close}>
               <span className="brand-badge">G*</span>
               <span>Algebra4CS</span>
             </Link>
-            <button className="icon-btn" type="button" onClick={toggleTheme} title="切换深浅色主题">
-              {theme === "dark" ? "☀️ 浅色" : "🌙 深色"}
-            </button>
+            <div className="sidebar-actions">
+              <button
+                className="icon-btn"
+                type="button"
+                onClick={toggleTheme}
+                title="切换深浅色主题"
+                aria-label="切换深浅色主题"
+              >
+                {theme === "dark" ? "☀️" : "🌙"}
+              </button>
+              <button
+                className="icon-btn sidebar-collapse-btn"
+                type="button"
+                onClick={toggleSidebar}
+                title="收起左侧导航栏"
+                aria-label="收起左侧导航栏"
+                aria-controls="course-sidebar"
+                aria-expanded={!sidebarCollapsed}
+              >
+                «
+              </button>
+            </div>
           </div>
 
           <nav className="sidebar-nav" aria-label="课程章节导航">
@@ -74,11 +98,9 @@ export function Layout({ chapterId, children }: LayoutProps) {
                       <span>{ch.short}</span>
                       {chDone ? (
                         <span className="nav-status done">✓ 已读</span>
-                      ) : ch.status === "ready" ? (
-                        <span className="nav-status ready">已上线</span>
-                      ) : (
+                      ) : ch.status === "planned" ? (
                         <span className="nav-status planned">规划中</span>
-                      )}
+                      ) : null}
                     </Link>
                   );
                 })}
@@ -93,6 +115,31 @@ export function Layout({ chapterId, children }: LayoutProps) {
             </Link>
           </div>
         </aside>
+
+        {sidebarCollapsed && (
+          <div className="sidebar-expand-dock">
+            <button
+              className="icon-btn sidebar-expand-btn"
+              type="button"
+              onClick={toggleSidebar}
+              title="展开左侧导航栏"
+              aria-label="展开左侧导航栏"
+              aria-controls="course-sidebar"
+              aria-expanded={false}
+            >
+              ☰ 目录
+            </button>
+            <button
+              className="icon-btn"
+              type="button"
+              onClick={toggleTheme}
+              title="切换深浅色主题"
+              aria-label="切换深浅色主题"
+            >
+              {theme === "dark" ? "☀️" : "🌙"}
+            </button>
+          </div>
+        )}
 
         <div className="main">
           <header className="mobile-bar">

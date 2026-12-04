@@ -227,10 +227,6 @@ input[type="number"] {
   border-radius: $radius-pill;
   white-space: nowrap;
 
-  &.ready {
-    background: var(--green-soft);
-    color: var(--green);
-  }
   &.planned {
     background: var(--bg-subtle);
     color: var(--text-faint);
