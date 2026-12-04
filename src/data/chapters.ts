@@ -175,7 +175,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "函数式编程中的代数抽象：Haskell、C++ 与 TypeScript 实战",
     short: "函数式编程与代数抽象",
     part: "Part V · 范畴论与现代函数式编程",
-    status: "planned",
+    status: "ready",
     summary:
       "面向工程背景的极简 Haskell 语法速览，串起 Typeclass 代数层级、F-Algebra 与泛化折叠、Maybe/Either/Reader/State 单子工程落点及 C++/TypeScript 跨语言对照。",
     tags: ["Haskell", "Typeclass 层级", "F-Algebra / Monad"],

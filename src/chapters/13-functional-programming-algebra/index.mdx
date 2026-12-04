@@ -1,17 +1,796 @@
-# 函数式编程中的代数抽象：以 Haskell 为主的实战视角
+import { TypeclassDesugarLab } from "./TypeclassDesugarLab";
+
+# 函数式编程中的代数抽象：Haskell、C++ 与 TypeScript 实战
 
 <p className="lead">
-  本章处于大纲就绪状态，作为 <strong>Part V · 范畴论与现代函数式编程</strong> 的收官实践章。我们把第 1 章的幺半群与第 11–12 章的 ADT、函子、伴随与单子真正写进可运行的现代函数式代码里：以 <strong>Haskell</strong> 为主力表达媒介（因其语法与类型系统几乎直接誊写代数公式），辅以 <strong>TypeScript</strong> 与 <strong>C++20/23</strong> 对照解释，展示同一套代数接口如何在不同类型系统下落地与取舍。
+  作为 <strong>Part V · 范畴论与现代函数式编程</strong> 的收官实践章，我们把第 1 章的幺半群与第 11–12 章的代数数据类型（ADT）、函子、伴随与单子真正落进可运行的现代代码里。本章先给出面向 TypeScript / C++ 工程师的<strong>极简 Haskell 语法速览</strong>，再分别梳理值层面的 <code>Semigroup</code> → <code>Monoid</code> 与类型构造子层面的 <code>Functor</code> → <code>Applicative</code> → <code>Monad</code>（连同 <code>Foldable</code> / <code>Traversable</code>），用 <strong>F-Algebra 与泛化折叠（Catamorphism）</strong>统一有限良基递归数据结构的遍历，最后通过四大工程单子（<code>Maybe</code>/<code>Either</code>、<code>Reader</code>、<code>State</code>、<code>List</code>）的三语言对照与 JavaScript <code>Promise</code> 破律剖析，打通代数定律与日常系统设计的衔接。
 </p>
 
-<Callout type="intuition" tag="大纲" title="本章核心内容大纲">
-  - **克制的 Haskell 速览导引（面向 TS / C++ 工程师）**：只聚焦读懂代数抽象所需的极简语法子集——函数类型与默认柯里化（`a -> b -> c`）、代数数据类型（`data` / `newtype` 对照 TS 联合类型与 `std::variant`）、模式匹配、`typeclass` 约束（对照 C++20 `concept` 与 TS 显式字典接口）以及 `do` 记号（仅作 `>>=` 脱糖规则讲解，绝不展开为冗长语言教程）。
-  - **Typeclass 代数层级全景**：按公理强弱梳理 `Semigroup` $\to$ `Monoid` $\to$ `Functor` $\to$ `Applicative` $\to$ `Monad`（及 `Foldable` / `Traversable`），逐条对照前文证明过的数学定律，并剖析为何 TypeScript 缺少原生高阶类型（HKT）时常需具体化或技巧编码、C++ 模板如何在编译期零开销单态化这一抽象。
-  - **不可变表达式树、F-Algebra 与泛化折叠（`fold` / Catamorphism）**：用算术/布尔表达式求值器与符号化简器演示如何把递归数据结构写成函子不动点，把 `fold` 还原为始代数上的唯一态射。
-  - **单子工程模式与三语言对照**：通过四个高频工程场景落地单子抽象——可空与错误处理（Haskell `Maybe` / `Either` $\leftrightarrow$ TS 判别联合 `Result<T, E>` $\leftrightarrow$ C++23 `std::expected`）、只读配置透传（`Reader`）、纯状态演进（`State`）与非确定性搜索（`List`）；演示如何以属性测试检验代数定律，并剖析 JavaScript `Promise` 自动展平嵌套违反单子左单位律的经典工程陷阱。
-  - **课后习题与解答**：涵盖为自定义树结构手写 `Functor`/`Foldable` 实例并验证定律、用 `Either` 与 `State` 重构带错误恢复的解析器、在 TypeScript/C++ 中模拟 `Applicative` 校验器与排查破律实现等分级题。
-</Callout>
+## 1. 面向 TypeScript / C++ 工程师的极简 Haskell 语法速览
 
-<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
-  - **Typeclass 定律与 `do` 脱糖实验台**：交互把 Haskell `do` 代码块逐步脱糖为显式 `>>=` 链，并对照运行 TypeScript / C++ 等价管道；内置合法单子与破律容器（如展平嵌套的伪 `Promise`），自动运行属性检验并高亮违背结合律或单位律的反例输入。
-</LabBox>
+Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直接对应数学记号，且原生支持高阶类型构造子（可直接对 `Functor f`、`Monad m` 抽象）。读者只需熟悉下方 **五条核心语法对照** 即可顺畅阅读本章所有代码：
+
+| 语法概念 | Haskell 写法 | TypeScript / C++20 等价直觉 |
+| :--- | :--- | :--- |
+| **函数类型与默认柯里化** | `add :: Int -> Int -> Int`（右结合，即 `Int -> (Int -> Int)`） | TS: `(x: number) => (y: number) => number`；函数调用无需括号：`add 3 4` |
+| **代数数据类型（ADT）** | `data Either e a = Left e \| Right a`（和类型）<br/>`newtype Sum a = Sum { getSum :: a }`（零开销单构造子包装） | TS: 判别联合 `{ tag: "Left"; val: E } \| { tag: "Right"; val: A }`；C++: `std::variant<E, A>`（`newtype` 类似零运行时开销的强类型封装结构体） |
+| **模式匹配（穷尽解构）** | `safeHead [] = Nothing`<br/>`safeHead (x:_) = Just x` | TS: `switch (x.tag)` / 数组解构；C++: `std::visit` / 下标派发 |
+| **Typeclass（代数接口）** | `class Semigroup a where (<>) :: a -> a -> a`<br/>`combineAll :: Monoid a => [a] -> a` | 类似 C++20 `concept` 编译期约束或 TS 显式传入字典对象 `Monoid<A>`，Haskell 由编译器按类型自动解析唯一实例 |
+| **`do` 记号（纯语法糖）** | `do { a <- m; b <- f a; pure (a + b) }` | **逐字脱糖**为 `m >>= (\a -> f a >>= (\b -> pure (a + b)))`（详见下方交互实验台） |
+
+> **Kind（类型的类型）一句话速记**：在 Haskell 中，具体类型（如 `Int`、`String`）的 Kind 是 `*`（或 `Type`）；接受一个类型参数的容器构造子（如 `Maybe`、`[]`、`Either String`）的 Kind 是 `* -> *`（即**高阶类型构造子 / Higher-Kinded Type, HKT**）。`Semigroup` / `Monoid` 约束具体类型 `*`，而 `Functor` / `Applicative` / `Monad` / `Foldable` / `Traversable` 约束类型构造子 `* -> *`。
+
+---
+
+## 2. Typeclass 代数层级全景
+
+从第 1 章到第 12 章建立的代数结构，在 Haskell `base` 标准库中按 Kind 与超类继承关系组织为如下清晰层级（注意 `Foldable` 并不以 `Functor` 为超类，而 `Traversable` 同时继承自 `Functor` 与 `Foldable`，其 `traverse` 方法对**效应参数 `f`** 施加 `Applicative f` 约束，并非 `Applicative` 的子类）：
+
+```text
+  值层面（Kind: *）:       Semigroup ──▶ Monoid
+
+  容器层面（Kind: * -> *）:
+    Functor ──▶ Applicative ──▶ Monad
+       │
+       └──▶ Traversable   (方法 traverse 使用 Applicative 效应 f)
+                ▲
+    Foldable ───┘
+```
+
+<Definition id="typeclass-hierarchy" title="函数式核心 Typeclass 接口及其必须遵守的代数定律">
+  以下定律均在纯、总函数及外延相等的理想化语义下陈述：
+  1. **`Semigroup`（半群）与 `Monoid`（幺半群）**（对应第 1 章 <Ref id="monoid" />）：
+     - `(<>) :: a -> a -> a` 满足结合律 `(x <> y) <> z = x <> (y <> z)`；
+     - `mempty :: a` 满足单位律 `mempty <> x = x = x <> mempty`。
+  2. **`Functor`（自函子）**（对应第 12 章 <Ref id="functor-def" />）：
+     - `fmap :: (a -> b) -> f a -> f b`（中缀别名 `<$>`），满足 `fmap id = id` 与 `fmap (g . f) = fmap g . fmap f`。
+  3. **`Applicative`（应用函子 / 松散幺半函子）**：继承自 `Functor`，提供：
+     - `pure :: a -> f a`（将纯值装入容器）；
+     - `(<*>) :: f (a -> b) -> f a -> f b`（等价于双参数提升 `liftA2 :: (a -> b -> c) -> f a -> f b -> f c`）；
+     必须满足四条 **Applicative 律** 及 **与 `Functor` 的兼容律**：
+     - **恒等律**：`pure id <*> v = v`；
+     - **复合律**：`pure (.) <*> u <*> v <*> w = u <*> (v <*> w)`；
+     - **同态律**：`pure f <*> pure x = pure (f x)`；
+     - **交换求值律**：`u <*> pure y = pure ($ y) <*> u`；
+     - **与 `Functor` 兼容**：`fmap f x = pure f <*> x`。
+  4. **`Monad`（单子）**（对应第 12 章 <Ref id="monad-kleisli-equiv" />）：
+     - 继承自 `Applicative`，增加 `(>>=) :: m a -> (a -> m b) -> m b`，满足左单位律、右单位律与结合律，且须满足与 `Applicative` 的兼容性：`mf <*> mx = mf >>= (\f -> fmap f mx)`（且 `return = pure`）。
+  5. **`Foldable`（可折叠容器）与 `Traversable`（可遍历容器）**：
+     - `Foldable t` 提供 `foldMap :: Monoid m => (a -> m) -> t a -> m`（将容器内元素映入任意幺半群 $m$ 再按顺序归约）；
+     - `Traversable t`（同时继承 `Functor t` 与 `Foldable t`）提供 `traverse :: Applicative f => (a -> f b) -> t a -> f (t b)`（等价于 `sequenceA :: Applicative f => t (f a) -> f (t a)`），满足三条核心定律与两条一致性要求：
+       - **自然性**：对任意 Applicative 同态 $t : f \Rightarrow g$（即保 `pure` 与 `<*>` 的自然变换），有 `t . traverse f = traverse (t . f)`；
+       - **恒等律**：`traverse Identity = Identity`（其中 `Identity a` 为平凡恒等容器）；
+       - **复合律**：`traverse (Compose . fmap g . f) = Compose . fmap (traverse g) . traverse f`（其中 `Compose f g a = f (g a)` 为两层 Applicative 的复合）；
+       - **与 `Functor` / `Foldable` 一致**：`fmap f = runIdentity . traverse (Identity . f)`，`foldMap f = getConst . traverse (Const . f)`（借助第 3 题的 `Const m`）。
+</Definition>
+
+> **有限列表 `traverse` 具体演算**：取列表 `[2, 4]` 与偶半函数 `half x = if even x then Just (div x 2) else Nothing`：
+> - `traverse half [2, 4] = liftA2 (:) (half 2) (liftA2 (:) (half 4) (pure [])) = liftA2 (:) (Just 1) (Just [2]) = Just [1, 2]`；
+> - 若换作 `[2, 3]`，则 `half 3 = Nothing`，立即短路得出 `traverse half [2, 3] = Nothing`；
+> - 若换作 `Const (Sum Int)` 与 `f x = Const (Sum x)`，`getConst (traverse (Const . Sum) [2, 4])` 按幺半群加法归约为 `Sum 6`，恰好恢复 `foldMap Sum [2, 4]`。
+
+### 2.1 接口依赖边界：`Applicative` 与 `Monad` 的工程取舍
+
+`Applicative` 与 `Monad` 的核心区别在于**接口本身暴露的数据依赖结构**（注意这与具体实例采取何种运行时调度策略有关，接口并不自动保证并发执行）：
+- **在 `Applicative` 组合中**：表达式 `liftA2 combine comp1 comp2` 在类型层面上明确声明 `comp2` **不依赖** `comp1` 的运行结果。独立分支结构使库作者既可以在执行前/执行时识别出可批处理的独立查询（例如 Meta 的 Haxl 框架正是在执行时收集同一 `Applicative` 阶段内的独立数据请求并合并批处理，同时 Haxl 也支持 `Monad` 顺序依赖），也可以在需要收集多个独立错误时编写聚合型 `Applicative`（如后文案例中的 `Validation`）。
+- **在 `Monad` 的 `(>>=) :: m a -> (a -> m b) -> m b` 中**：后续计算 `a -> m b` 原则上可以动态依赖前一步的值 `a`（例如先查用户 ID，再根据该 ID 决定查询哪张表），因此无法对一般 `>>=` 链统一提前静态展开后续所有请求；但任何 `Monad` 同时拥有 `Applicative` 实例，只要某段代码只使用独立分支（如 Haskell 的 `ApplicativeDo` 扩展自动识别出的无依赖子块），仍可按独立请求处理。
+
+### 2.2 跨语言类型系统的表达力对照：Haskell vs. TypeScript vs. C++20/23
+
+同样是表达 `Functor` / `Monad`，三种静态类型语言各有工程权衡：
+- **Haskell（原生 HKT + 类型类字典传递）**：可直接编写 `sequenceA :: (Traversable t, Applicative f) => t (f a) -> f (t a)`，一次实现同时适用于 `Maybe`、`Either`、`List`、`State` 等任意组合。
+- **C++20/23（模板模板参数 + `concept` + 编译期单态化）**：C++ 可用模板模板参数 `template<template<class> class F>` 与 C++20 `concept` 表达高阶容器抽象，且在编译期零开销单态化；C++23 标准库已为 `std::optional` 和 `std::expected` 内建单子操作 `.transform`（`fmap`）与 `.and_then`（`bind`）。
+- **TypeScript（结构化类型，缺少原生 HKT）**：TypeScript 不能直接写 `interface Functor<F<_>>`，在日常业务代码中通常对具体容器（`Option<A>`、`Result<T, E>`、`readonly A[]`）直接提供组合函数；库级抽象（如 `fp-ts`）则可通过轻量级“URI-to-Kind 查表（Defunctionalized HKT）”编码模拟高阶类型。
+
+---
+
+## 3. F-Algebra 与泛化折叠（Catamorphism）：有限递归结构的范畴骨架
+
+抽象语法树（AST）求值、符号化简、格式化打印、节点计数等递归遍历，在范畴论中对应同一个泛性质——**初始 $F$-代数（Initial $F$-Algebra）上的唯一同态（Catamorphism / 泛化折叠）**。
+
+<Definition id="f-algebra-initial" title="$F$-代数、$F$-代数同态与 Catamorphism（泛化折叠）">
+  设 $F : \mathcal{C} \to \mathcal{C}$ 为一个自函子（刻画递归数据结构的“**单层形状模板**”）：
+  1. 一个 **$F$-代数（$F$-Algebra）** 是一个二元组 $(A, \alpha)$，其中对象 $A \in \operatorname{Ob}(\mathcal{C})$ 称为**载体（Carrier）**，态射 $\alpha : F(A) \to A$ 称为**结构映射（求值器 / Evaluator）**——它规定“假设子树已经算成类型 $A$ 的结果，如何把当前这一层节点合并为一个 $A$”。
+  2. 两个 $F$-代数 $(A, \alpha)$ 与 $(B, \beta)$ 之间的 **$F$-代数同态** 是一条态射 $h : A \to B$，使得下方方块交换（即 $h \circ \alpha = \beta \circ F(h)$）：
+
+     ```text
+                F(h)
+        F(A) ---------> F(B)
+         |               |
+       α |               | β
+         v               v
+         A ------------> B
+                 h
+     ```
+
+     全体 $F$-代数与 $F$-代数同态构成范畴 $\mathbf{Alg}(F)$。
+  3. **初始 $F$-代数（Initial $F$-Algebra）**：若范畴 $\mathbf{Alg}(F)$ 存在**始对象** $(\mu F, \operatorname{in})$（其中 $\operatorname{in} : F(\mu F) \to \mu F$），则对任意 $F$-代数 $(A, \alpha)$，存在**唯一**一条 $F$-代数同态（称为 **Catamorphism / 泛化折叠**），记作 $\operatorname{cata}(\alpha) = (\!|\alpha|\!) : \mu F \to A$，满足递归方程：
+
+     $$
+     \operatorname{cata}(\alpha) \circ \operatorname{in} \;=\; \alpha \circ F\bigl(\operatorname{cata}(\alpha)\bigr)
+     $$
+</Definition>
+
+下面这条由 Joachim Lambek 在 1968 年证明的定理说明：**一旦初始 $F$-代数存在**，其结构映射 $\operatorname{in}$ 必为同构，从而载体满足类型不动点方程 $\mu F \cong F(\mu F)$：
+
+<Theorem id="lambek-lemma" title="Lambek 引理：初始 $F$-代数的结构映射必为同构">
+  若 $(\mu F, \operatorname{in})$ 是自函子 $F : \mathcal{C} \to \mathcal{C}$ 的初始 $F$-代数，则其结构映射 $\operatorname{in} : F(\mu F) \to \mu F$ 必然是**同构**（即 $F(\mu F) \cong \mu F$）。
+</Theorem>
+
+<Proof title="把 $F(\mu F)$ 自身升格为 $F$-代数，套用始对象唯一性">
+  **思路导航**：我们想给 $\operatorname{in} : F(\mu F) \to \mu F$ 找一条逆态射 $\operatorname{out} : \mu F \to F(\mu F)$。把 $F(\mu F)$ 装上结构映射 $F(\operatorname{in}) : F(F(\mu F)) \to F(\mu F)$ 构成一个新的 $F$-代数，由始对象的存在性立刻得到唯一的 $\operatorname{out}$，再用始对象自态射唯一性两行证完双边互逆。
+
+  1. 考虑 $F$-代数 $\bigl(F(\mu F),\; F(\operatorname{in})\bigr)$（其中 $F(\operatorname{in}) : F(F(\mu F)) \to F(\mu F)$）。因为 $(\mu F, \operatorname{in})$ 是 $\mathbf{Alg}(F)$ 中的始对象，存在唯一的 $F$-代数同态 $\operatorname{out} : \mu F \to F(\mu F)$，满足同态方块：
+
+     $$
+     \operatorname{out} \circ \operatorname{in} \;=\; F(\operatorname{in}) \circ F(\operatorname{out}) \;=\; F(\operatorname{in} \circ \operatorname{out})
+     $$
+
+  2. 先证 $\operatorname{in} \circ \operatorname{out} = \operatorname{id}_{\mu F}$：检验态射 $\operatorname{in} \circ \operatorname{out} : \mu F \to \mu F$ 也是从 $(\mu F, \operatorname{in})$ 到自身的 $F$-代数同态：
+
+     $$
+     \begin{aligned}
+     (\operatorname{in} \circ \operatorname{out}) \circ \operatorname{in}
+     &= \operatorname{in} \circ (\operatorname{out} \circ \operatorname{in}) \\
+     &= \operatorname{in} \circ F(\operatorname{in} \circ \operatorname{out}) && \text{（由第 1 步同态等式）}
+     \end{aligned}
+     $$
+
+     而 $\operatorname{id}_{\mu F}$ 显然也是 $(\mu F, \operatorname{in})$ 到自身的 $F$-代数同态；由始对象态射的**唯一性**，迫使 $\operatorname{in} \circ \operatorname{out} = \operatorname{id}_{\mu F}$。
+  3. 再证 $\operatorname{out} \circ \operatorname{in} = \operatorname{id}_{F(\mu F)}$：将刚证得的 $\operatorname{in} \circ \operatorname{out} = \operatorname{id}_{\mu F}$ 直接代回第 1 步等式，并用 $F$ 保恒等态射：
+
+     $$
+     \operatorname{out} \circ \operatorname{in} = F(\operatorname{in} \circ \operatorname{out}) = F(\operatorname{id}_{\mu F}) = \operatorname{id}_{F(\mu F)}
+     $$
+
+  4. 因此 $\operatorname{in} : F(\mu F) \xrightarrow{\sim} \mu F$ 是同构（逆态射为 $\operatorname{out}$），即 $\mu F \cong F(\mu F)$。
+</Proof>
+
+> **从数学初始代数到程序递归类型（注意逻辑方向与良基边界）**：
+> 在集合与全函数范畴 $\mathbf{Set}$ 中，对算术表达式形状多项式函子 $F(R) = \mathbb{Z} + (R \times R) + (R \times R)$，其**初始 $F$-代数**由归纳定义的**有限良基表达式树**集合 $\mu F$ 与构造器 $\operatorname{in} : F(\mu F) \to \mu F$ 构成：对任意 $F$-代数 $(A, \alpha)$，按树高度施结构递归即唯一确定同态 $\operatorname{cata}(\alpha) : \mu F \to A$（唯一性由结构归纳给出）；随后**再应用 Lambek 引理**（<Ref id="lambek-lemma" />），便可推出 $\operatorname{in}$ 有逆映射 $\operatorname{out} : \mu F \to F(\mu F)$（即模式匹配拆层），从而写成无显式递归逻辑的统一公式：
+>
+> $$
+> \operatorname{cata}(\alpha) \;=\; \alpha \circ F\bigl(\operatorname{cata}(\alpha)\bigr) \circ \operatorname{out}
+> $$
+>
+> **工程边界提醒**：在真实编程语言中，递归类型 `newtype Fix f = Fix (f (Fix f))` 并非自动等同于严格初始代数——Haskell 的惰性求值允许构造无限深度的树或底值 $\bot$，TypeScript / C++ 在运行期也能构造含环引用（非良基）或空指针对象；只有**限制在有限、无环（良基）且无底值的数据实例**上，下方的 `cata` 实现才严格对应 $\mathbf{Set}$ 中的初始 $F$-代数折叠。
+
+<CodeTabs title="算法落点：有限良基算术表达式树的 F-Algebra 与泛化折叠（Catamorphism）">
+  <CodeTab label="Haskell" note="用形状函子 `ExprF` 与递归不动点包装 `Fix`（限定于有限良基树）封装泛化折叠 `cata`，演示求值 `evalAlg`、格式化 `prettyAlg` 与符号化简 `simplifyAlg` 三套非递归局部代数。">
+
+```haskell
+{-# LANGUAGE DeriveFunctor #-}
+module ExprFAlgebra where
+
+-- Single-layer shape functor (recursion points replaced by type parameter r)
+data ExprF r
+  = Lit Int
+  | Add r r
+  | Mul r r
+  deriving (Show, Eq, Functor)
+
+-- Recursive fixed-point type; restricted to finite well-founded trees it models the initial F-algebra
+newtype Fix f = Fix { unFix :: f (Fix f) }
+
+-- Catamorphism on finite trees: cata alg = alg . fmap (cata alg) . unFix
+cata :: Functor f => (f a -> a) -> Fix f -> a
+cata alg = alg . fmap (cata alg) . unFix
+
+-- Three non-recursive local algebras sharing the exact same traversal skeleton:
+evalAlg :: ExprF Int -> Int
+evalAlg (Lit n)   = n
+evalAlg (Add x y) = x + y
+evalAlg (Mul x y) = x * y
+
+prettyAlg :: ExprF String -> String
+prettyAlg (Lit n)   = show n
+prettyAlg (Add x y) = "(" ++ x ++ " + " ++ y ++ ")"
+prettyAlg (Mul x y) = "(" ++ x ++ " * " ++ y ++ ")"
+
+-- Algebraic simplification algebra (0 + x = x, 1 * x = x, 0 * x = 0)
+simplifyAlg :: ExprF (Fix ExprF) -> Fix ExprF
+simplifyAlg (Add (Fix (Lit 0)) y) = y
+simplifyAlg (Add x (Fix (Lit 0))) = x
+simplifyAlg (Mul (Fix (Lit 0)) _) = Fix (Lit 0)
+simplifyAlg (Mul _ (Fix (Lit 0))) = Fix (Lit 0)
+simplifyAlg (Mul (Fix (Lit 1)) y) = y
+simplifyAlg (Mul x (Fix (Lit 1))) = x
+simplifyAlg other                 = Fix other
+```
+
+  </CodeTab>
+  <CodeTab label="TypeScript" note="在缺少原生 HKT 的 TypeScript 中，直接对具体形状函子 `ExprF<R>` 实现 `mapExprF` 与 `cataExpr`（限定于无环有限树），并配以求值 `evalAlg` 与格式化 `prettyAlg` 两套局部代数。">
+
+```typescript
+// Shape functor ExprF<R>
+type ExprF<R> =
+  | { readonly tag: "Lit"; readonly value: number }
+  | { readonly tag: "Add"; readonly left: R; readonly right: R }
+  | { readonly tag: "Mul"; readonly left: R; readonly right: R };
+
+// Recursive tree carrier (acyclic finite values constructed via lit/add/mul model the initial algebra)
+interface Expr {
+  readonly layer: ExprF<Expr>;
+}
+
+const lit = (value: number): Expr => ({ layer: { tag: "Lit", value } });
+const add = (left: Expr, right: Expr): Expr => ({ layer: { tag: "Add", left, right } });
+const mul = (left: Expr, right: Expr): Expr => ({ layer: { tag: "Mul", left, right } });
+
+function mapExprF<A, B>(f: (a: A) => B, node: ExprF<A>): ExprF<B> {
+  switch (node.tag) {
+    case "Lit":
+      return node;
+    case "Add":
+      return { tag: "Add", left: f(node.left), right: f(node.right) };
+    case "Mul":
+      return { tag: "Mul", left: f(node.left), right: f(node.right) };
+  }
+}
+
+// Catamorphism: cata(alg)(e) = alg(fmap(cata(alg))(unFix(e)))
+function cataExpr<A>(alg: (layer: ExprF<A>) => A, expr: Expr): A {
+  return alg(mapExprF((child) => cataExpr(alg, child), expr.layer));
+}
+
+// Two non-recursive local algebras: evaluator & formatter
+const evalAlg = (n: ExprF<number>): number =>
+  n.tag === "Lit" ? n.value : n.tag === "Add" ? n.left + n.right : n.left * n.right;
+
+const prettyAlg = (n: ExprF<string>): string =>
+  n.tag === "Lit" ? String(n.value) : n.tag === "Add" ? `(${n.left} + ${n.right})` : `(${n.left} * ${n.right})`;
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="使用 `std::variant` + `std::unique_ptr` 构造独占所有权的有限递归表达式树，为 `cata_expr<Result>` 显式参数化返回类型，将各分支统一装入 `ExprF<Result>` 传给局部代数，并附上整数求值与字符串打印的完整调用示例。">
+
+```cpp
+#include <memory>
+#include <string>
+#include <type_traits>
+#include <utility>
+#include <variant>
+
+template <class R>
+struct Lit { int value; };
+
+template <class R>
+struct Add { R left; R right; };
+
+template <class R>
+struct Mul { R left; R right; };
+
+template <class R>
+using ExprF = std::variant<Lit<R>, Add<R>, Mul<R>>;
+
+struct Expr {
+  ExprF<std::unique_ptr<Expr>> layer;
+};
+
+using ExprPtr = std::unique_ptr<Expr>;
+
+inline ExprPtr make_lit(int v) { return std::make_unique<Expr>(Expr{Lit<ExprPtr>{v}}); }
+inline ExprPtr make_add(ExprPtr l, ExprPtr r) {
+  return std::make_unique<Expr>(Expr{Add<ExprPtr>{std::move(l), std::move(r)}});
+}
+inline ExprPtr make_mul(ExprPtr l, ExprPtr r) {
+  return std::make_unique<Expr>(Expr{Mul<ExprPtr>{std::move(l), std::move(r)}});
+}
+
+// Explicit Result template parameter ensures recursive calls have a known return type
+template <class Result, class Alg>
+Result cata_expr(const Alg& alg, const Expr& expr) {
+  ExprF<Result> mapped = std::visit(
+      [&alg](const auto& node) -> ExprF<Result> {
+        using NodeT = std::decay_t<decltype(node)>;
+        if constexpr (std::is_same_v<NodeT, Lit<ExprPtr>>) {
+          return Lit<Result>{node.value};
+        } else if constexpr (std::is_same_v<NodeT, Add<ExprPtr>>) {
+          return Add<Result>{cata_expr<Result>(alg, *node.left), cata_expr<Result>(alg, *node.right)};
+        } else {
+          return Mul<Result>{cata_expr<Result>(alg, *node.left), cata_expr<Result>(alg, *node.right)};
+        }
+      },
+      expr.layer);
+  return alg(mapped);
+}
+
+// Example algebras: integer evaluator and string pretty-printer
+inline int eval_alg(const ExprF<int>& layer) {
+  return std::visit(
+      [](const auto& n) -> int {
+        using T = std::decay_t<decltype(n)>;
+        if constexpr (std::is_same_v<T, Lit<int>>) return n.value;
+        else if constexpr (std::is_same_v<T, Add<int>>) return n.left + n.right;
+        else return n.left * n.right;
+      },
+      layer);
+}
+
+inline std::string pretty_alg(const ExprF<std::string>& layer) {
+  return std::visit(
+      [](const auto& n) -> std::string {
+        using T = std::decay_t<decltype(n)>;
+        if constexpr (std::is_same_v<T, Lit<std::string>>) return std::to_string(n.value);
+        else if constexpr (std::is_same_v<T, Add<std::string>>) return "(" + n.left + " + " + n.right + ")";
+        else return "(" + n.left + " * " + n.right + ")";
+      },
+      layer);
+}
+
+// Usage: auto e = make_mul(make_add(make_lit(2), make_lit(3)), make_lit(4));
+//        int val = cata_expr<int>(eval_alg, *e);                 // 20
+//        std::string txt = cata_expr<std::string>(pretty_alg, *e); // "((2 + 3) * 4)"
+```
+
+  </CodeTab>
+</CodeTabs>
+
+---
+
+## 4. 四大单子工程模式、`do` 脱糖与 `Promise` 破律陷阱
+
+把第 12 章的 Kleisli 等价性落入日常软件工程，最常见的**四大工程单子**将四类隐式上下文显式收入纯类型系统：
+
+| 单子 | 核心类型模型 | 解决的工程问题 | 三语言对应 |
+| :--- | :--- | :--- | :--- |
+| **`Maybe` / `Either e`** | $1 + A$ / $E + A$ | 空值短路与显式 typed 错误传播（替代隐式 `null` 与非受检异常） | Haskell `Maybe` / `Either`；TS `Option<A>` / `Result<A, E>`；C++23 `std::optional` / `std::expected` |
+| **`Reader r`** | $A^R$（即 `r -> a`） | 只读环境/依赖注入（配置、数据库连接池、Logger）沿调用链显式透传 | Haskell `Reader r a`；TS `(env: R) => A`；C++ 闭包 / 显式上下文组合子 |
+| **`State s`** | $(A \times S)^S$（即 `s -> (a, s)`） | 纯函数式状态机演进（伪随机数生成、解析器游标、编译器符号表） | Haskell `State s a`；TS `(s: S) => readonly [A, S]`；C++ 状态转移函数对象 |
+| **`List []`** | $A^*$（自由幺半群） | 非确定性分支搜索、回溯枚举与扁平化组合 | Haskell `[a]`；TS `Array.prototype.flatMap`；C++23 `views::transform \| views::join` |
+
+### 4.1 为什么 JavaScript `Promise` 不是任意类型上的严格单子？
+
+工程师常把 JavaScript 的 `Promise` 类比为异步单子（用 `Promise.resolve` 充当 `pure`，用 `.then` 充当 `flatMap`）。在仅处理普通非 Thenable 数据时这一类比颇为顺手，**但在全类型域上，`Promise` 违反单子左单位律**。
+
+症结在于 **ECMAScript 规范**要求 `Promise.resolve(x)`（连同 `.then` 回调的解析流程）对任何带 `.then` 方法的 Thenable 对象自动执行**同化拆包（Assimilation）**——因此嵌套结构 `Promise<Promise<T>>` 在运行时会被强制塌缩为 `Promise<T>`，`Promise.resolve` 对任意类型 $A$ 并非保持载荷原样包装的单位映射 $\eta_A$。
+
+<Example id="promise-left-identity-counterexample" title="JavaScript `Promise` 打破单子左单位律的最小可运行反例">
+  构造一个带 `.then` 方法的 Thenable 对象 `x` 以及一个判断参数是否带有 `.then` 属性的函数 $f$，比较两侧所得 Promise 的**最终兑现值**（注意在 JS 中单子律的语义等价应比较可观察的兑现结果，而非 Promise 对象引用身份 `!==`）：
+
+  ```typescript
+  const x = { then: (resolve: (v: number) => void) => resolve(42) };
+  const f = (v: unknown) => Promise.resolve(typeof v === "object" && v !== null && "then" in v);
+
+  // Left-hand side: pure(x) >>= f   -->  Promise.resolve(x) assimilates x to 42 BEFORE calling f!
+  const lhs = await Promise.resolve(x).then(f); // false
+
+  // Right-hand side: f(x)           -->  f receives x directly!
+  const rhs = await f(x);                       // true
+  ```
+
+  左右两侧的可观察兑现结果分别为 `false` 与 `true`——单子左单位律直接破裂。同样地，把 `Promise.prototype.then` 当作 `Functor` 的 `map` 也会在映射函数返回 Thenable 时发生意外展平。
+
+  **如何从根源规避这一限制？** 单纯给 `Promise` 外套一层惰性 thunk `() => Promise<A>`（例如 `fp-ts` 的 `Task<A>`）**并不能**消除当 `A` 本身是 Thenable 时的自动同化（因为底层仍由 JS `Promise` 承载 `A`）；若要获得跨任意类型的严格单子，必须**限制承载类型不得为裸 Thenable**，或者在内部用 **不暴露 `.then` 属性的盒子对象（如 `{ value: A }`）** 保护载荷、甚至用不经由 JS `Promise` 同化协议的自研异步调度运行时来承载值。
+</Example>
+
+在下面的交互实验台中，先在第一个标签页逐步把 Haskell `do` 代码块脱糖为 `>>=` 链、并与 TypeScript / C++23 等价管道对照运行；再切换到第二个标签页，在具体有限样例上运行单子律检验，对比合法单子（`Maybe`、`List`）与破律容器（JavaScript `Promise` 模型、计步伪 `Writer`）：
+
+<TypeclassDesugarLab />
+
+下面以三语言并行实现 `Reader`（只读配置透传）与 `State`（纯状态游标演进）两个高频工程单子，展示同一套 Kleisli 结构如何在 Haskell、TypeScript 与 C++20 中落地：
+
+<CodeTabs title="算法落点：Reader（依赖透传）与 State（纯状态演进）单子的三语言实战">
+  <CodeTab label="Haskell" note="用 `newtype` 零开销封装 `Reader r a` 与 `State s a`，实现 `Functor`/`Applicative`/`Monad` 并以 `do` 记号组合配置读取与自增标签分配。">
+
+```haskell
+module ReaderStateDemo where
+
+-- 1. Reader Monad: read-only environment propagation
+newtype Reader r a = Reader { runReader :: r -> a }
+
+instance Functor (Reader r) where
+  fmap f (Reader g) = Reader (f . g)
+
+instance Applicative (Reader r) where
+  pure x = Reader (\_ -> x)
+  Reader rf <*> Reader rx = Reader (\r -> rf r (rx r))
+
+instance Monad (Reader r) where
+  Reader rx >>= f = Reader (\r -> runReader (f (rx r)) r)
+
+ask :: Reader r r
+ask = Reader id
+
+-- 2. State Monad: pure stateful transition s -> (a, s)
+newtype State s a = State { runState :: s -> (a, s) }
+
+instance Functor (State s) where
+  fmap f (State sa) = State (\s -> let (a, s') = sa s in (f a, s'))
+
+instance Applicative (State s) where
+  pure a = State (\s -> (a, s))
+  State sf <*> State sa = State (\s -> let (f, s1) = sf s; (a, s2) = sa s1 in (f a, s2))
+
+instance Monad (State s) where
+  State sa >>= f = State (\s -> let (a, s') = sa s in runState (f a) s')
+
+freshId :: State Int String
+freshId = State (\n -> ("node_" ++ show n, n + 1))
+
+twoFreshIds :: State Int (String, String)
+twoFreshIds = do
+  id1 <- freshId
+  id2 <- freshId
+  pure (id1, id2)
+```
+
+  </CodeTab>
+  <CodeTab label="TypeScript" note="将 `Reader<R, A>` 与 `State<S, A>` 直接建模为纯函数类型并写出 `pure`/`flatMap`，无任何共享可变全局变量，天然可测试、可组合。">
+
+```typescript
+// 1. Reader<R, A> = (env: R) => A
+type Reader<R, A> = (env: R) => A;
+
+const pureReader = <R, A>(a: A): Reader<R, A> => () => a;
+const ask = <R>(): Reader<R, R> => (env) => env;
+const flatMapReader =
+  <R, A, B>(ra: Reader<R, A>, f: (a: A) => Reader<R, B>): Reader<R, B> =>
+  (env) =>
+    f(ra(env))(env);
+
+interface AppConfig {
+  readonly baseUrl: string;
+  readonly timeoutMs: number;
+}
+
+const buildEndpoint = (path: string): Reader<AppConfig, string> =>
+  flatMapReader(ask<AppConfig>(), (cfg) => pureReader(`${cfg.baseUrl}${path}?t=${cfg.timeoutMs}`));
+
+// 2. State<S, A> = (s: S) => readonly [A, S]
+type State<S, A> = (s: S) => readonly [A, S];
+
+const pureState = <S, A>(a: A): State<S, A> => (s) => [a, s];
+const flatMapState =
+  <S, A, B>(sa: State<S, A>, f: (a: A) => State<S, B>): State<S, B> =>
+  (s) => {
+    const [a, next] = sa(s);
+    return f(a)(next);
+  };
+
+const freshId: State<number, string> = (n) => [`node_${n}`, n + 1];
+
+const twoFreshIds: State<number, readonly [string, string]> = flatMapState(freshId, (id1) =>
+  flatMapState(freshId, (id2) => pureState([id1, id2] as const))
+);
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="利用泛型 lambda 与编译期单态化零开销组合 `Reader` 环境读取函数与 `State` 纯状态转移函数，避免 `std::function` 堆分配开销。">
+
+```cpp
+#include <functional>
+#include <string>
+#include <utility>
+
+// 1. Zero-overhead Reader<R, A> represented as callable: const R& -> A
+template <class A>
+auto pure_reader(A a) {
+  return [a = std::move(a)](const auto&) { return a; };
+}
+
+template <class RA, class F>
+auto bind_reader(RA ra, F f) {
+  return [ra = std::move(ra), f = std::move(f)](const auto& env) {
+    return std::invoke(std::invoke(f, std::invoke(ra, env)), env);
+  };
+}
+
+struct AppConfig {
+  std::string base_url;
+  int timeout_ms;
+};
+
+inline auto build_endpoint(std::string path) {
+  auto ask = [](const AppConfig& cfg) { return cfg; };
+  return bind_reader(ask, [path = std::move(path)](const AppConfig& cfg) {
+    return pure_reader(cfg.base_url + path + "?t=" + std::to_string(cfg.timeout_ms));
+  });
+}
+
+// 2. Zero-overhead State<S, A> represented as callable: S -> std::pair<A, S>
+template <class A>
+auto pure_state(A a) {
+  return [a = std::move(a)](auto s) { return std::pair{a, std::move(s)}; };
+}
+
+template <class SA, class F>
+auto bind_state(SA sa, F f) {
+  return [sa = std::move(sa), f = std::move(f)](auto s) {
+    auto [a, s1] = std::invoke(sa, std::move(s));
+    return std::invoke(std::invoke(f, std::move(a)), std::move(s1));
+  };
+}
+
+inline auto fresh_id() {
+  return [](int n) { return std::pair{std::string("node_") + std::to_string(n), n + 1}; };
+}
+
+inline auto two_fresh_ids() {
+  return bind_state(fresh_id(), [](std::string id1) {
+    return bind_state(fresh_id(), [id1 = std::move(id1)](std::string id2) {
+      return pure_state(std::pair{id1, std::move(id2)});
+    });
+  });
+}
+```
+
+  </CodeTab>
+</CodeTabs>
+
+<Aside kind="case" title="工程案例：为什么错误累积型 `Validation` 与短路 `Monad` 不相容？">
+  考虑表单校验类型 `data Validation e a = Failure e | Success a`，其中错误累积器 $e$ 配备了**非平凡合并半群** `Semigroup e`（例如非空错误列表拼接 `(++)`，满足存在 $e_1, e_2$ 使 $e_1 \diamond e_2 \neq e_1$）。其 `Applicative` 实例把两个独立分支的失败合并在一起：
+
+  ```haskell
+  Failure e1 <*> Failure e2 = Failure (e1 <> e2)
+  Failure e1 <*> Success _  = Failure e1
+  Success _  <*> Failure e2 = Failure e2
+  Success f  <*> Success x  = Success (f x)
+  ```
+
+  现在假设要为同一个 `Validation e` 定义一个**满足兼容性 `mf <*> mx = mf >>= (\f -> fmap f mx)` 的参数多态 `Monad` 实例**：
+  - 在纯、总的参数多态模型下，对任意函数 `k :: a -> Validation e b`，`Failure e1 >>= k` 手里没有任何类型为 `a` 的值可以喂给 `k`，并且由右单位律 `Failure e1 >>= pure = Failure e1` 可知，`Failure e1 >>= k` 只能直接返回 `Failure e1`（即短路，无法触及右侧 `mx` 中的 `e2`）；
+  - 于是右侧 `(Failure e1) >>= (\f -> fmap f (Failure e2))` 恒等于 `Failure e1`，与左侧 `Failure e1 <*> Failure e2 = Failure (e1 <> e2)` 在满足 $e_1 \diamond e_2 \neq e_1$ 的错误对上直接冲突！
+  （注：如果错误半群退化为左零运算 $e_1 \diamond e_2 := e_1$，则该 `Applicative` 退化为短路行为，自然与 `Either` 单子兼容。）
+
+  因此，在工程架构里必须明确区分**短路单子实例**与**错误聚合应用函子实例**：在 Haskell 这类要求每个类型至多一个全局 Typeclass 实例的语言中，标准做法是将 `Validation e a` 定义为与 `Either e a` 独立的包装类型；而在显式传递字典对象的 TypeScript 库（如 `fp-ts`）中，则可以对同一个 `Either<E, A>` 类型分别提供短路 `Monad` 字典与错误累积 `Applicative` 字典。
+</Aside>
+
+<Quiz question="关于 Typeclass 代数层级、F-Algebra 与工程单子，下列哪项陈述**完全正确**？">
+  <QuizOption label="A. 任何 `Applicative` 实例都一定可以升级为与其 `<*>` 行为完全兼容的 `Monad` 实例">
+    错误：反例包括以非空错误列表拼接为半群的错误累积 `Validation [Err] a`，以及 $|m| \ge 2$ 时的常量函子 `Const m a`。前者把 `Failure e1 <*> Failure e2` 合并为 `Failure (e1 ++ e2)`，而任何兼容参数多态单子的 `Failure e1 >>= k` 必短路返回 `Failure e1`。
+  </QuizOption>
+  <QuizOption label="B. 在 F-Algebra 中，若初始 $F$-代数 $(\mu F, \operatorname{in})$ 存在，Lambek 引理保证 $\operatorname{in} : F(\mu F) \xrightarrow{\sim} \mu F$ 是同构，而泛化折叠 `cata` 是从初始 $F$-代数到目标代数 $(A, \alpha)$ 的唯一同态" correct>
+    正确：由定理 <Ref id="lambek-lemma" /> 与定义 <Ref id="f-algebra-initial" />，`cata` 将有限良基结构的递归遍历骨架与单层局部计算规则 $\alpha : F(A) \to A$ 彻底解耦。
+  </QuizOption>
+  <QuizOption label="C. JavaScript 的 `Promise` 配上 `Promise.resolve` 与 `.then` 对任意 JavaScript 值都严格满足单子的全部三条公理">
+    错误：ECMAScript 规范要求 `Promise.resolve(x)` 自动同化拆包任何 Thenable 对象，对 Thenable 值 `x` 会出现 `await Promise.resolve(x).then(f)` 与 `await f(x)` 兑现结果不同，直接违反单子左单位律。
+  </QuizOption>
+</Quiz>
+
+---
+
+## 本章习题
+
+<Exercise id="ex-13-1" difficulty="基础" title="为二叉树编写 `Functor` 与 `Foldable` 实例并验证定律">
+  <ExercisePrompt>
+    考察二叉树代数数据类型 `data Tree a = Leaf | Node (Tree a) a (Tree a)`：
+    1. 写出 `Tree` 的 `Functor` 实例（`fmap`）与 `Foldable` 实例（按中序遍历定义 `foldMap`）；
+    2. 对有限二叉树施结构归纳，严格证明你写出的 `fmap` 满足两条函子律（保恒等与保复合）。
+  </ExercisePrompt>
+  <ExerciseHint>
+    结构归纳只需验证基础情形 `Leaf` 和归纳步 `Node l x r`（利用归纳假设在左右子树 `l, r` 上成立）。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **实例定义**：
+
+       ```haskell
+       instance Functor Tree where
+         fmap _ Leaf         = Leaf
+         fmap f (Node l x r) = Node (fmap f l) (f x) (fmap f r)
+
+       instance Foldable Tree where
+         foldMap _ Leaf         = mempty
+         foldMap f (Node l x r) = foldMap f l <> f x <> foldMap f r
+       ```
+
+    2. **结构归纳证明函子律**（对有限二叉树）：
+       - **保恒等** `fmap id t = t`：
+         - 基础步：`fmap id Leaf = Leaf`；
+         - 归纳步：设 `fmap id l = l` 且 `fmap id r = r`，则 `fmap id (Node l x r) = Node (fmap id l) (id x) (fmap id r) = Node l x r`。
+       - **保复合** `fmap (g . f) t = (fmap g . fmap f) t`：
+         - 基础步：`fmap (g . f) Leaf = Leaf = fmap g Leaf = fmap g (fmap f Leaf)`；
+         - 归纳步：设结论对 `l, r` 成立，则：
+           - 左端 `= Node (fmap (g . f) l) (g (f x)) (fmap (g . f) r)`；
+           - 右端 `= fmap g (Node (fmap f l) (f x) (fmap f r)) = Node (fmap g (fmap f l)) (g (f x)) (fmap g (fmap f r))`。
+           由归纳假设左右子树分别相等，故两端相等。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-13-2" difficulty="基础" title="`do` 记号手动脱糖与单子律化简">
+  <ExercisePrompt>
+    将下方 Haskell `do` 代码块手工脱糖为不含 `do` 的显式 `>>=` 表达式，再仅使用三条单子律（左单位律、右单位律、结合律）把结果化简为最简等价形式：
+
+    ```haskell
+    mystery :: Monad m => m a -> (a -> m b) -> m b
+    mystery ma f = do
+      x <- ma
+      y <- do
+        z <- pure x
+        f z
+      pure y
+    ```
+  </ExercisePrompt>
+  <ExerciseHint>
+    先由内向外把两层 `do` 全部展开为 `>>=`，然后从最内层依次套用左单位律 `pure x >>= f = f x` 与右单位律 `m >>= pure = m`。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **逐步脱糖**：
+       - 内层 `do { z <- pure x; f z }` 脱糖为 `pure x >>= (\z -> f z)`，即 `pure x >>= f`；
+       - 外层整体脱糖为：
+
+         ```haskell
+         ma >>= (\x -> (pure x >>= f) >>= (\y -> pure y))
+         ```
+
+    2. **用三条单子律逐步化简**：
+       - 对内层 `pure x >>= f` 施**左单位律**：`pure x >>= f  ===  f x`；
+       - 表达式变为 `ma >>= (\x -> f x >>= pure)`；
+       - 对 `f x >>= pure` 施**右单位律**：`f x >>= pure  ===  f x`；
+       - 最终变为 `ma >>= (\x -> f x)`，由 $\eta$-归约即 **`ma >>= f`**。
+       （这直观说明了为什么单子律对 `do` 代码块的自由重构至关重要：左/右单位律与结合律确保可以安全抽提或内联嵌套 `do` 块而不改变语义。）
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-13-3" difficulty="进阶" title="证明 `Const m` 是 `Applicative` 当且仅当 `m` 是 `Monoid`，并判定何时构成 `Monad`">
+  <ExercisePrompt>
+    在纯、总且满足参数多态的模型中，定义常值容器 `newtype Const m a = Const { getConst :: m }`（内部只存一个类型 `m` 的值，忽略幻影类型参数 `a`，其 `fmap _ (Const x) = Const x`）。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      证明：**`Const m` 具有合法的 `Applicative` 实例，当且仅当 `m` 上可以赋予合法的 `Monoid` 结构**（双向证明：正向由幺半群构造 `pure` 与 `<*>` 并验证四条 Applicative 律；反向从任意合法 `Applicative (Const m)` 实例提取单位元 `mempty` 与二元运算 `<>` 并验证幺半群公理）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      反向时取 `mempty := getConst (pure ())` 与 `x <> y := getConst (Const x <*> Const y)`（注意由参数多态 `pure` 无法依赖其参数，`<*>` 仅依赖两个 `m` 值），再直接套用四条 Applicative 律！
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **正向（`Monoid m` $\implies$ `Applicative (Const m)`）**：定义 `pure _ = Const mempty` 与 `Const x <*> Const y = Const (x <> y)`。对任意 `Const a, Const b, Const c`：
+         - **恒等律**：`pure id <*> Const b = Const (mempty <> b) = Const b`（左单位律）；
+         - **复合律**：左端 `= Const (((mempty <> a) <> b) <> c) = Const ((a <> b) <> c)`，右端 `= Const (a <> (b <> c))`（结合律）；
+         - **同态律**：`pure f <*> pure x = Const (mempty <> mempty) = Const mempty = pure (f x)`；
+         - **交换求值律**：`Const a <*> pure y = Const (a <> mempty) = Const a = Const (mempty <> a) = pure ($ y) <*> Const a`；
+         - **与 `Functor` 兼容**：`pure f <*> Const x = Const (mempty <> x) = Const x = fmap f (Const x)`。
+      2. **反向（`Applicative (Const m)` $\implies$ `Monoid m`）**：
+         给定合法 `Applicative (Const m)`，由于 `pure :: a -> Const m a` 与 `(<*>) :: Const m (a -> b) -> Const m a -> Const m b` 是对类型变量 `a, b` 参数多态的全函数：
+         - `pure x` 无法检查 `x` 的值，故对任意类型和任意值 `x`，`getConst (pure x)` 都是同一个常元素，记作 $e := \mathrm{getConst}(\mathrm{pure}\; ()) \in m$；
+         - `Const x <*> Const y` 的两个参数内部均仅含 `m` 值，故诱导唯一二元运算 $x \diamond y := \mathrm{getConst}(\mathrm{Const}\; x \mathbin{\langle*\rangle} \mathrm{Const}\; y) \in m$。
+         检验幺半群公理：
+         - **左单位律**：由 Applicative 恒等律 `pure id <*> Const x = Const x`，取 `getConst` 立得 $e \diamond x = x$；
+         - **右单位律**：由交换求值律 `Const x <*> pure () = pure ($ ()) <*> Const x`，取 `getConst` 得 $x \diamond e = e \diamond x = x$；
+         - **结合律**：由 Applicative 复合律 `pure (.) <*> Const a <*> Const b <*> Const c = Const a <*> (Const b <*> Const c)`，取 `getConst` 并消去左单位元 $e$ 得 $(a \diamond b) \diamond c = a \diamond (b \diamond c)$。
+         因此 $(m, \diamond, e)$ 是合法的幺半群。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      证明：当且仅当 $|m| = 1$（即 `m` 为单元素平凡幺半群）时，`Const m` 可以构成合法的 `Monad`；只要 $|m| \ge 2$，便不存在任何满足左单位律的 `(>>=)`！
+    </ExercisePrompt>
+    <ExerciseHint>
+      当 $|m| \ge 2$ 时，选两个不同元素 $m_1 \neq m_2$ 构造 $f : \mathrm{Bool} \to \mathrm{Const}\; m\; \mathrm{Bool}$，检查 `pure False >>= f` 与 `pure True >>= f`！
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **$|m| = 1$ 时**：设 $m = \{e\}$，则 `Const m a` 永远只含唯一值 `Const e`。令 `pure _ = Const e`、`Const e >>= _ = Const e`，三条单子律因两侧值域仅有一个元素而自动成立。
+      2. **$|m| \ge 2$ 时不存在合法 `Monad`**：反设存在满足左单位律的 `(>>=)`。因 `pure` 对 `a` 参数多态且只能产出固定常量 $e \in m$，有 `pure False = Const e = pure True`。取 $m_1 \neq m_2 \in m$，定义 $f(\mathrm{False}) := \mathrm{Const}\; m_1$、$f(\mathrm{True}) := \mathrm{Const}\; m_2$，应用左单位律：
+
+         $$
+         \begin{aligned}
+         \mathrm{Const}\; m_1
+         &= f(\mathrm{False}) \\
+         &= \mathrm{pure}(\mathrm{False}) \mathbin{>\!\!>\!\!=} f && \text{（左单位律）} \\
+         &= \mathrm{Const}\; e \mathbin{>\!\!>\!\!=} f && \text{（}\mathrm{pure}\text{ 丢弃输入）} \\
+         &= \mathrm{pure}(\mathrm{True}) \mathbin{>\!\!>\!\!=} f && \text{（}\mathrm{pure}\text{ 丢弃输入）} \\
+         &= f(\mathrm{True}) = \mathrm{Const}\; m_2 && \text{（左单位律）}
+         \end{aligned}
+         $$
+
+         推出 $m_1 = m_2$，矛盾。故当 $|m| \ge 2$ 时，`Const m` 无法构成 `Monad`。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-13-4" difficulty="进阶" title="为有限列表写出 F-Algebra 并把经典 `foldr` 还原为 Catamorphism">
+  <ExercisePrompt>
+    对于标准有限列表 `List a`，其形状自函子为 `data ListF a r = NilF | ConsF a r`（映射为 `fmap f NilF = NilF`、`fmap f (ConsF x r) = ConsF x (f r)`）。
+    1. 写出任意 `ListF a`-代数 `(b, alg)` 与经典右折叠参数 `(z :: b, step :: a -> b -> b)` 之间的一一对应；
+    2. 证明在该对应下，初始代数上的泛化折叠 `cata alg` 逐点等于经典右折叠 `foldr step z`。
+  </ExercisePrompt>
+  <ExerciseHint>
+    把和类型函数 `ListF a b -> b` 按第 11 章余积泛性质拆成一对函数 `() -> b`（即 `z`）与 `(a, b) -> b`（即 `step`），再对有限列表施结构归纳。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **一一对应**：由于 `ListF a b ≅ 1 + a × b`，由第 11 章余积与指数律（<Ref id="ccc-adt-arithmetic" />）得双射：
+
+       $$
+       \operatorname{Hom}(\mathbf{1} + a \times b,\; b) \;\cong\; \operatorname{Hom}(\mathbf{1}, b) \times \operatorname{Hom}(a \times b, b) \;\cong\; b \times (a \to b \to b)
+       $$
+
+       显式对应为：给定 `(z, step)`，定义 `alg NilF = z` 与 `alg (ConsF x acc) = step x acc`；反之给定 `alg`，取 `z = alg NilF` 与 `step x acc = alg (ConsF x acc)`。
+    2. **结构归纳证明 `cata alg xs = foldr step z xs`**（其中 `[]` 对应 `Fix NilF`，`x : xs` 对应 `Fix (ConsF x xs)`）：
+       - **空表**：`cata alg (Fix NilF) = alg (fmap (cata alg) NilF) = alg NilF = z = foldr step z []`；
+       - **非空表**：假设对 `xs` 成立，则：
+
+         $$
+         \begin{aligned}
+         \operatorname{cata}\; \mathrm{alg}\; (\mathrm{Fix}(\mathrm{ConsF}\; x\; xs))
+         &= \mathrm{alg}\bigl(\mathrm{ConsF}\; x\; (\operatorname{cata}\; \mathrm{alg}\; xs)\bigr) \\
+         &= \mathrm{step}\; x\; (\operatorname{foldr}\; \mathrm{step}\; z\; xs) \\
+         &= \operatorname{foldr}\; \mathrm{step}\; z\; (x : xs)
+         \end{aligned}
+         $$
+
+       因此 `foldr` 正是有限列表作为初始 `ListF`-代数的唯一 Catamorphism。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-13-5" difficulty="进阶" title="组合 `State` 与 `Either`：手写带状态游标与错误传播的微型词法解析器单子">
+  <ExercisePrompt>
+    在解析器组合子（Parser Combinator）中，一个微型解析器既要**消费输入字符串游标**（`State String`），又可能**解析失败并短路传播错误信息**（`Either String`），因此直接定义：
+
+    $$
+    \operatorname{Parser}\; a \;:=\; \mathrm{String} \longrightarrow \mathrm{Either}\; \mathrm{String}\; (a,\; \mathrm{String})
+    $$
+
+    1. 写出 `Parser` 的 `pure` 与 `(>>=)` 定义（用 Haskell 或 TypeScript 均可）；
+    2. 写出基本解析器 `satisfy :: (Char -> Bool) -> Parser Char`（消费满足谓词的首字符，否则返回 `Left` 错误）；
+    3. 验证你的 `Parser` 定义满足左单位律与右单位律。
+  </ExercisePrompt>
+  <ExerciseHint>
+    先执行外层解析器得到 `Either String (a, String)`：若为 `Left err` 直接短路返回 `Left err`；若为 `Right (a, rest)` 则把剩余字符串 `rest` 交给 `runParser (f a)`。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **`pure` 与 `(>>=)` 实现**（Haskell）：
+
+       ```haskell
+       newtype Parser a = Parser { runParser :: String -> Either String (a, String) }
+
+       pureP :: a -> Parser a
+       pureP a = Parser (\s -> Right (a, s))
+
+       bindP :: Parser a -> (a -> Parser b) -> Parser b
+       bindP (Parser pa) f = Parser (\s ->
+         case pa s of
+           Left err        -> Left err
+           Right (a, rest) -> runParser (f a) rest)
+       ```
+
+    2. **基本字符解析器 `satisfy`**：
+
+       ```haskell
+       satisfy :: (Char -> Bool) -> Parser Char
+       satisfy p = Parser (\s ->
+         case s of
+           []     -> Left "unexpected EOF"
+           (c:cs) -> if p c then Right (c, cs) else Left ("unexpected char: " ++ [c]))
+       ```
+
+    3. **验证左右单位律**（对任意输入串 `s`）：
+       - **左单位律**：`runParser (bindP (pureP a) f) s` 先得 `Right (a, s)`，分支进入 `runParser (f a) s`，故 `bindP (pureP a) f = f a`；
+       - **右单位律**：`runParser (bindP p pureP) s` 对 `runParser p s` 做分支——若为 `Left err` 返回 `Left err`，若为 `Right (a, rest)` 返回 `runParser (pureP a) rest = Right (a, rest)`，两种情形均等于 `runParser p s`，故 `bindP p pureP = p`。（这正是单子变换器 `StateT String (Either String)` 的手工展开。）
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-13-6" difficulty="挑战" title="工程集合的类型约束与去重映射的良定义性">
+  <ExercisePrompt>
+    在数学集合范畴 $\mathbf{Set}$ 中，有限幂集 $\mathcal{P}_{\mathrm{fin}}(A)$ 通过直接像映射 $S \mapsto \{f(a) \mid a \in S\}$、单元素集 $a \mapsto \{a\}$ 与并集 $\mathcal{S} \mapsto \bigcup \mathcal{S}$ 构成完全合法的自函子与单子（可对照第 12 章 <Ref id="ex-12-6" />）。然而，在 Haskell 标准库与许多工程语言里，有序集合 `Data.Set.Set a` 与带自定义等价关系的去重集合却常无法直接成为标准 `Functor` / `Monad` 实例。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      从 Haskell 类型签名的角度说明为什么无法写出标准无约束的 `instance Functor Set`（`fmap :: (a -> b) -> Set a -> Set b`）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      查看 `Data.Set.map` 的真实类型签名：`Ord b => (a -> b) -> Set a -> Set b`——靶类型 `b` 多了一条什么约束？
+    </ExerciseHint>
+    <ExerciseSolution>
+      数学上的有限幂集单子不依赖集合元素之间的全序；但 Haskell 的 `Data.Set` 底层用平衡二叉搜索树表示集合，插入或重组元素必须比较大小，因此其映射函数只能有带约束的签名 `Data.Set.map :: Ord b => (a -> b) -> Set a -> Set b`。而标准 `Functor` 要求 `fmap :: (a -> b) -> f a -> f b` 对**任意**靶类型 `b`（例如无 `Ord` 实例的函数类型 `Int -> Int`）无条件成立，因此 `Data.Set.Set` 无法实现标准无约束 `Functor` / `Monad`（这类需对对象加约束的函子在范畴论中对应限定在全序类型子范畴上的受限函子）。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      再看一个隐蔽的工程陷阱：假设在 TypeScript / Python 中允许对带自定义等价关系 `Eq` 的对象构造去重集合，其中类型 `User = { id: number; name: string }` 的等价比较**仅比较 `id` 而忽略 `name`**（保留先插入的代表元）。举例说明：当后续函数 `g` 读取被等价关系忽略的字段 `name`（即 `g` **不尊重**该等价关系）时，连函子复合律 `s.map(g . f) = s.map(f).map(g)` 都会被破坏！
+    </ExercisePrompt>
+    <ExerciseHint>
+      让 `f` 把两个不同整数映到两个 `id` 相同但 `name` 不同的 `User` 对象，再让 `g` 读取 `name` 字段！
+    </ExerciseHint>
+    <ExerciseSolution>
+      取集合 $s = \{1, 2\}$，定义：
+      - $f(1) = \{\text{id}: 10,\; \text{name}: \text{"Alice"}\}$，$f(2) = \{\text{id}: 10,\; \text{name}: \text{"Bob"}\}$；
+      - $g(u) = u.\text{name}$。
+
+      分别计算函子复合律的两侧：
+      - **左侧 `s.map(x => g(f(x)))`**：先复合得到 `1 -> "Alice"`、`2 -> "Bob"`，装入字符串去重集合得 **`{"Alice", "Bob"}`**（2 个元素）；
+      - **右侧 `s.map(f).map(g)`**：先 `s.map(f)` 因两个对象 `id` 均为 `10`，去重后只保留先插入的 `Alice`，得单元素集 `{{id: 10, name: "Alice"}}`；再 `.map(g)` 得 **`{"Alice"}`**（仅 1 个元素）。
+
+      两侧结果不相等，函子复合律破裂。代数根源在于：把“带等价关系的类”视作商集时（回扣序章商集良定义性 <Ref id="equivalence-relation" />），只有**尊重等价关系的映射**（$u \sim v \implies g(u) = g(v)$）才是商集上的良定义函数；一旦函数 `g` 窥探了代表元内部被等价关系忽略的差异，去重顺序就会泄露进计算结果，导致代数定律失效。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>

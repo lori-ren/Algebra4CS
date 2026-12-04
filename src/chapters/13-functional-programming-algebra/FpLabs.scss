@@ -1,0 +1,84 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.fp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.fp-card {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.fp-card-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.fp-code {
+  margin: 6px 0 0;
+  padding: 9px 11px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.fp-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.fp-step {
+  padding: 8px 11px;
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.fp-table {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 6px 9px;
+    vertical-align: middle;
+  }
+}
+
+.fp-mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.fp-pill {
+  @include status-pill(var(--accent), var(--accent-soft));
+  font-weight: 600;
+
+  &--ok {
+    color: var(--green);
+    background: var(--green-soft);
+  }
+
+  &--bad {
+    color: var(--red);
+    background: var(--red-soft);
+  }
+}
