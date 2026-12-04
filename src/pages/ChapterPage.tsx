@@ -8,7 +8,7 @@ export function ChapterPage() {
   const { id } = useParams<{ id: string }>();
   const { current: chapter } = useChapterNavigation(id);
 
-  useDocumentTitle(chapter ? `${chapter.num}. ${chapter.short} · Algebra4CS` : "Algebra4CS");
+  useDocumentTitle(chapter ? `${chapter.num}. ${chapter.title} · Algebra4CS` : "Algebra4CS");
 
   if (!chapter) {
     return <Navigate to="/" replace />;

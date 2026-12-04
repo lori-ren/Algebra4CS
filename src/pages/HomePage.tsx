@@ -103,7 +103,7 @@ export function HomePage() {
             从第 00 章（预备知识）开始 →
           </Link>
           <Link className="btn" to="/chapter/02-groups-and-symmetry">
-            前往第 02 章：群、对称群与 D₃ 沙盒
+            前往第 02 章：群公理、经典群族与对称群
           </Link>
         </div>
       </section>

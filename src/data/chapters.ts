@@ -39,7 +39,7 @@ export const CHAPTERS: ChapterMeta[] = [
   {
     id: "02-groups-and-symmetry",
     num: "02",
-    title: "群公理、置换群与二面体群",
+    title: "群公理、经典群族与对称群",
     short: "群公理与对称群",
     part: "Part II · 群论",
     status: "ready",

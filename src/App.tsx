@@ -8,7 +8,7 @@ import { ChapterPage } from "@/pages/ChapterPage";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 
 function HomeRoute() {
-  useDocumentTitle("Algebra4CS · 写给程序员的抽象代数交互式教程");
+  useDocumentTitle("Algebra4CS · 面向程序员的抽象代数");
   return (
     <Layout>
       <HomePage />
