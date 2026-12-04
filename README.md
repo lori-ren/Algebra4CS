@@ -4,7 +4,7 @@ An interactive undergraduate-level abstract algebra course designed for programm
 
 ## Highlights
 
-- **Full Undergraduate Scope:** 11 chapters spanning foundational set theory, monoids, groups, subgroups and Lagrange's theorem, homomorphisms and isomorphism theorems, group actions and Sylow theory, rings and ideals, unique factorization (ED/PID/UFD), field extensions, finite fields $GF(p^n)$, Galois theory, and CS applications.
+- **Full Undergraduate Scope:** 12 chapters spanning foundational set theory, monoids, groups, subgroups and Lagrange's theorem, homomorphisms and isomorphism theorems, group actions and Sylow theory, finite group structure (finite abelian groups, semidirect products, solvable groups), rings and ideals, unique factorization (ED/PID/UFD & Gröbner bases), field extensions, finite fields $GF(p^n)$ and cyclotomic extensions, Galois theory, and CS applications.
 - **Rigorous & Interactive:** Formal definitions, collapsible proofs, graded chapter exercises with hidden hints and full solutions, paired with interactive React sandboxes and programming analogies.
 - **Offline Ready:** KaTeX fonts and styles are bundled directly into the static build.
 

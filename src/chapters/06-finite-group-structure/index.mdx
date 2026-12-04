@@ -1,0 +1,24 @@
+# 有限群结构：有限阿贝尔群基本定理、半直积与可解群
+
+<p className="lead">
+  本章处于大纲就绪状态，作为 <strong>Part II · 群论</strong> 的收官章。在前五章建立起子群、陪集、同态商群与西罗定理之后，我们将把视角从“局部工具”抬升到“全局结构”：彻底分类一切有限阿贝尔群，构造非交换群的核心拼装方式——<strong>半直积</strong>，并建立通往伽罗瓦理论的最后一块群论基石——<strong>合成列、Jordan–Hölder 定理与可解群</strong>。
+</p>
+
+<Callout type="intuition" title="📋 本章核心数学大纲">
+  - **有限阿贝尔群基本定理（Fundamental Theorem of Finite Abelian Groups）**：
+    - **初等因子分解**：任意有限阿贝尔群同构于素数幂阶循环群的直积 $\mathbb{Z}_{p_1^{e_1}} \times \dots \times \mathbb{Z}_{p_r^{e_r}}$，且在不计顺序时唯一（结合西罗定理先拆为 $p$-主分量，再对有限阿贝尔 $p$-群作初等归纳证明）。
+    - **不变因子分解**：等价地唯一表为 $\mathbb{Z}_{d_1} \times \mathbb{Z}_{d_2} \times \dots \times \mathbb{Z}_{d_k}$（满足整除链 $1 < d_1 \mid d_2 \mid \dots \mid d_k$），并给出两套分解之间的双向换算算法；顺带应用到模乘法群 $\mathbb{Z}_n^\times$ 的结构分析与同构群计数。
+  - **半直积（Semidirect Product $N \rtimes_\varphi H$）**：
+    - 当群无法拆成内直积（只有一个因子正规）时，利用同态 $\varphi : H \to \operatorname{Aut}(N)$ 定义乘法 $(n_1, h_1)(n_2, h_2) = (n_1 \varphi(h_1)(n_2), h_1 h_2)$，同时给出外半直积构造与内半直积识别定理。
+    - 经典拼装与小阶群分类：$D_n \cong \mathbb{Z}_n \rtimes \mathbb{Z}_2$、完整分类 $pq$ 阶群（$p < q$ 素数：当 $p \nmid q - 1$ 唯一循环，当 $p \mid q - 1$ 恰有 $\mathbb{Z}_{pq}$ 与唯一非交换半直积），以及 $12$ 阶群的结构全景。
+  - **次正规列、合成列与 Jordan–Hölder 定理**：
+    - 将有限群拆解为“基本粒子”——单群因子（Composition Factors）；说明 Jordan–Hölder 定理保证任意两条合成列的单群因子在同构与重排意义下唯一（整数唯一素因数分解在非交换群中的真正对应）。
+  - **换位子群、导出列与可解群（Solvable Groups）**：
+    - 导出列 $G^{(0)} = G,\; G^{(i+1)} = [G^{(i)}, G^{(i)}]$ 与“存在阿贝尔因子次正规列”的等价性；证明可解群对子群、商群与群扩张封闭，一切 $p$-群皆可解，而含非交换单群 $A_5$ 的 $S_n$（$n \ge 5$）不可解——直接为第 10 章伽罗瓦理论铺平道路。
+  - **课后习题与解答**：涵盖给定阶数（如 $72, 100, 360$）的全部有限阿贝尔群分类与计数、构造 $21$ 阶非交换群、验证 $D_4$ 与 $S_4$ 的可解性等经典题。
+</Callout>
+
+<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
+  - **有限阿贝尔群分类器与双分解对照台**：输入任意正整数 $n$，自动列出全部互不同构的 $n$ 阶阿贝尔群，并同步对照其**初等因子形式**、**不变因子整除链**以及**元素最高阶（指数）**与 $\mathbb{Z}_n^\times$ 同构型。
+  - **半直积 $N \rtimes_\varphi H$ 乘表构造器**：选定 $N, H$ 与自同构作用 $\varphi : H \to \operatorname{Aut}(N)$，实时生成非交换拼装群的乘法表并检验同构类（直观对比直积与非平凡半直积）。
+</LabBox>

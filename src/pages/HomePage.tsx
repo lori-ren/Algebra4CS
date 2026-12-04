@@ -93,7 +93,7 @@ export function HomePage() {
           这是一份以完整本科抽象代数知识体系为目标的交互式教程。泛型接口、不可变数据结构与交互实验充当直觉脚手架，核心内容忠实覆盖群论、群作用与西罗定理、环论与唯一分解、域扩张、有限域直至伽罗瓦理论，每章配备严格证明与课后习题。
         </p>
         <div className="hero-meta">
-          <span className="pill">📚 11 章完整本科抽象代数容量</span>
+          <span className="pill">📚 {CHAPTERS.length} 章完整本科抽象代数容量</span>
           <span className="pill">📐 严谨公理推导 · 课后习题与隐藏解答</span>
           <span className="pill">🧪 React 交互实验 · 辅助建立直觉</span>
           <span className="pill">⚡ Vite + React + MDX · 离线 KaTeX</span>
