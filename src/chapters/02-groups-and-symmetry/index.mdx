@@ -30,9 +30,19 @@ interface Group<T> {
   inverse(a: T): T; // Law: op(a, inverse(a)) === op(inverse(a), a) === empty
 }
 
-const XorGroup: Group<number> = {
-  empty: 0,
-  op: (a, b) => (a ^ b) >>> 0,
+// Branded carrier type restricting inputs to exact unsigned 32-bit integers [0, 2^32 - 1]
+type Uint32 = number & { readonly __brand: "Uint32" };
+
+function toUint32(n: number): Uint32 {
+  if (!Number.isInteger(n) || n < 0 || n > 0xffffffff) {
+    throw new RangeError("Expected an integer in [0, 2^32 - 1].");
+  }
+  return n as Uint32;
+}
+
+const XorGroup: Group<Uint32> = {
+  empty: toUint32(0),
+  op: (a, b) => ((a ^ b) >>> 0) as Uint32,
   inverse: (a) => a, // Every element is self-inverse under XOR
 };
 ```
@@ -48,18 +58,39 @@ const XorGroup: Group<number> = {
 </Callout>
 
 <Proof title="展开证明（注意为什么先证右逆元，再证右单位元）">
-  直接试图计算 $ae$ 时，手头只有 $ea = a$ 和 $a'a = e$，无法消去右侧的 $e$；因此必须先利用结合律攻克 $aa' = e$：
+  **思路导航**：可先证 $aa' = e$，再推出右单位元性质。令 $x = aa'$，结合律与左侧公理给出幂等式 $x^2 = x$；接着在两侧左乘 $x$ 的左逆元 $x'$，便直接化出 $x = e$。
 
   1. **证明 $a'a = e \implies aa' = e$**：
-     对任意 $a \in G$，记 $x = aa'$。先计算 $x^2$：
-     $$x^2 = (aa')(aa') = a(a'a)a' = a(ea') = aa' = x$$
+     对任意 $a \in G$，记 $x = aa'$。先计算 $x^2$，让中间出现可消去的 $a'a$：
+
+     $$
+     \begin{aligned}
+     x^2 &= (aa')(aa') \\
+         &= a(a'a)a' && \text{（结合律）} \\
+         &= a(ea') && \text{（代入左逆元 } a'a = e \text{）} \\
+         &= aa' = x && \text{（代入左单位元 } ea' = a' \text{）}
+     \end{aligned}
+     $$
+
      由假设，$x$ 自身也存在左逆元 $x'$ 满足 $x'x = e$。将等式 $x^2 = x$ 两边同时**左乘** $x'$：
-     $$x'(xx) = x'x \implies (x'x)x = e \implies ex = e \implies x = e$$
+
+     $$
+     \begin{aligned}
+     x'(xx) &= x'x \\
+     (x'x)x &= e && \text{（结合律 + 左逆元）} \\
+     ex &= e \implies x = e && \text{（左单位元）}
+     \end{aligned}
+     $$
+
      即 $aa' = e$。这说明每个元素的左逆元同时是它的右逆元。
 
   2. **证明 $ea = a \implies ae = a$**：
-     把刚才得到的 $aa' = e$ 代入：
-     $$ae = a(a'a) = (aa')a = ea = a$$
+     把刚才得到的 $aa' = e$ 与已知的 $a'a = e$ 接力代入：
+
+     $$
+     ae = a(a'a) = (aa')a = ea = a
+     $$
+
      因此 $e$ 也是右单位元，群的全部公理获证。
 </Proof>
 
@@ -78,38 +109,82 @@ const XorGroup: Group<number> = {
 </Callout>
 
 <Proof title="展开证明">
-  - **左消去律**：$ab = ac \implies a^{-1}(ab) = a^{-1}(ac) \implies (a^{-1}a)b = (a^{-1}a)c \implies b = c$。右消去律同理在右侧乘 $a^{-1}$。
-  - **反序逆元律**：验证 $(ab)(b^{-1}a^{-1}) = a(bb^{-1})a^{-1} = aea^{-1} = aa^{-1} = e$，结合逆元唯一性即得 $(ab)^{-1} = b^{-1}a^{-1}$。（在工程上，事务 WAL 日志逆序回滚、复合矩阵求逆 $(AB)^{-1} = B^{-1}A^{-1}$ 皆服从此法则。）
+  - **左消去律**：设 $ab = ac$，两边同时左乘 $a^{-1}$：
+
+    $$
+    \begin{aligned}
+    a^{-1}(ab) &= a^{-1}(ac) \\
+    (a^{-1}a)b &= (a^{-1}a)c && \text{（结合律）} \\
+    eb &= ec \implies b = c && \text{（逆元与单位元）}
+    \end{aligned}
+    $$
+
+    右消去律同理在右侧乘 $a^{-1}$。
+  - **反序逆元律**：验证 $b^{-1}a^{-1}$ 是 $ab$ 的右逆元：
+
+    $$
+    \begin{aligned}
+    (ab)(b^{-1}a^{-1}) &= a(bb^{-1})a^{-1} && \text{（结合律）} \\
+                       &= aea^{-1} && \text{（} bb^{-1} = e \text{）} \\
+                       &= aa^{-1} = e && \text{（单位元与逆元）}
+    \end{aligned}
+    $$
+
+    同理可验 $(b^{-1}a^{-1})(ab) = e$，由逆元唯一性即得 $(ab)^{-1} = b^{-1}a^{-1}$。（在工程上，事务 WAL 日志逆序回滚、复合矩阵求逆 $(AB)^{-1} = B^{-1}A^{-1}$ 皆服从此法则。）
   - **方程解**：$a(a^{-1}b) = (aa^{-1})b = b$ 给出解的存在性；若 $ax_1 = ax_2 = b$，左消去律直接导出 $x_1 = x_2$。
 </Proof>
 
 对 $a \in G$ 与整数 $n \in \mathbb{Z}$，统一定义整数幂：$a^0 = e$，$a^n = \underbrace{a \cdots a}_{n}$（$n > 0$），$a^{-n} = (a^{-1})^n = (a^n)^{-1}$。容易验证对所有 $m, n \in \mathbb{Z}$ 成立指数律：
-$$a^m a^n = a^{m+n}, \qquad (a^m)^n = a^{mn}$$
+
+$$
+a^m a^n = a^{m+n}, \qquad (a^m)^n = a^{mn}
+$$
+
 （注：若 $ab = ba$，则对一切整数 $n \in \mathbb{Z}$ 均成立 $(ab)^n = a^n b^n$；反之若该等式对所有整数 $n$ 成立，取 $n = 2$ 即有 $abab = a^2 b^2$，两边消去得 $ba = ab$。在非交换群中不可随意展开 $(ab)^n$。）
 
 <Callout type="theorem" title="📐 定义 2.2（元素的阶 / Order of an Element）">
   设 $g \in G$。若存在正整数 $n$ 使 $g^n = e$，称满足此式的**最小正整数 $n$** 为元素 $g$ 的**阶**，记作 $|g| = n$（或 $\operatorname{ord}(g) = n$）；若对一切正整数 $n$ 均有 $g^n \neq e$，称 $g$ 为**无限阶元素**，记作 $|g| = \infty$。
 </Callout>
 
+把元素 $g$ 想象成在容量为 $n$ 的**环形缓冲区（Ring Buffer）** 或 **$n$ 小时时钟表盘**上每次往前走 $1$ 格：走满整圈 $n$ 步回到起点 $0$。那么每次改走 $d$ 格（对应元素 $g^d$），需要走多少步 $m$ 才能首次回到起点？等价于走过的总格数 $dm$ 恰好是整圈 $n$ 的倍数，首次重合位置是 $\operatorname{lcm}(n, d)$，因此步数为 $\frac{\operatorname{lcm}(n, d)}{d} = \frac{n}{\gcd(n, d)}$。下面的命题严格确立了这一时钟规律：
+
 <Callout type="theorem" title="📜 命题 2.2（元素阶的整除性质与幂的阶公式）">
   设 $g \in G$ 且 $|g| = n < \infty$，则：
   1. 对任意整数 $k \in \mathbb{Z}$，$g^k = e \iff n \mid k$；
   2. 对任意整数 $i, j \in \mathbb{Z}$，$g^i = g^j \iff i \equiv j \pmod n$；特别地，$e, g, g^2, \dots, g^{n-1}$ 两两互异；
   3. 对任意正整数 $d$，元素 $g^d$ 的阶为
-     $$|g^d| = \frac{n}{\gcd(n, d)}$$
+
+     $$
+     |g^d| = \frac{n}{\gcd(n, d)}
+     $$
 </Callout>
 
 <Proof title="展开证明（带余除法与欧几里得引理的标准应用）">
+  **思路导航**：第 1 条的本质是把指数 $k$ 按“完整绕了几圈 $q$ + 剩余零头 $r$”做带余除法——绕整圈的部分 $g^{nq}$ 自动归零成 $e$，如果零头 $r$ 非零，就会造出一个比阶 $n$ 更小的正幂次回到 $e$，矛盾。第 3 条则把“$(g^d)^m = e$”转译成整除条件 $n \mid dm$，再把公因数 $g_0 = \gcd(n, d)$ 两边约掉。
+
   **1.** $(\Leftarrow)$ 设 $k = nq$，则 $g^k = (g^n)^q = e^q = e$。
   $(\Rightarrow)$ 设 $g^k = e$。由带余除法写 $k = nq + r$（$0 \le r < n$），则
-  $$e = g^k = g^{nq + r} = (g^n)^q g^r = g^r$$
+
+  $$
+  e = g^k = g^{nq + r} = (g^n)^q g^r = g^r
+  $$
+
   因 $n$ 是使 $g^m = e$ 的**最小正整数**而 $0 \le r < n$，故必有 $r = 0$，即 $n \mid k$。
 
   **2.** 两边同乘 $g^{-j}$ 即得 $g^i = g^j \iff g^{i-j} = e \iff n \mid (i - j) \iff i \equiv j \pmod n$。
 
-  **3.** 记 $g_0 = \gcd(n, d)$，令 $n = n' g_0$、$d = d' g_0$，则 $\gcd(n', d') = 1$。对任意正整数 $m$，利用第 1 条：
-  $$(g^d)^m = e \iff g^{dm} = e \iff n \mid dm \iff n' g_0 \mid d' g_0 m \iff n' \mid d'm$$
-  由欧几里得引理（习题 0.3），因 $\gcd(n', d') = 1$，有 $n' \mid d'm \iff n' \mid m$。满足条件的最小正整数 $m$ 即为 $n' = \frac{n}{\gcd(n, d)}$。
+  **3.** 记 $g_0 = \gcd(n, d)$，令 $n = n' g_0$、$d = d' g_0$，则 $\gcd(n', d') = 1$。对任意正整数 $m$，逐步改写条件 $(g^d)^m = e$：
+
+  $$
+  \begin{aligned}
+  (g^d)^m = e &\iff g^{dm} = e && \text{（指数律）} \\
+              &\iff n \mid dm && \text{（应用第 1 条）} \\
+              &\iff n' g_0 \mid d' g_0 m \iff n' \mid d'm && \text{（两边约去公因数 } g_0 \text{）} \\
+              &\iff n' \mid m && \text{（欧几里得引理，因 } \gcd(n', d') = 1 \text{）}
+  \end{aligned}
+  $$
+
+  满足 $n' \mid m$ 的最小正整数 $m$ 即为 $n' = \frac{n}{\gcd(n, d)}$。
 </Proof>
 
 <Callout type="intuition" title="🔎 例 2.1：用命题 2.2 速算元素幂的阶">
@@ -206,8 +281,27 @@ $$
 
 ## 4. 二面体群 $D_n$ 与凯莱表的拉丁方性质
 
-正 $n$ 边形（$n \ge 3$）保持轮廓重合的全部刚体对称变换构成**二面体群（Dihedral Group）$D_n$**，阶数 $|D_n| = 2n$：由 $n$ 个旋转 $\{e, r, r^2, \dots, r^{n-1}\}$ 与 $n$ 个反射 $\{s, sr, sr^2, \dots, sr^{n-1}\}$ 组成。其生成元与关系表示为：
-$$D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle$$
+正 $n$ 边形（$n \ge 3$）保持轮廓重合的全部刚体对称变换在变换复合下构成**二面体群（Dihedral Group）$D_n$**。按顺时针（或逆时针）顺序将正 $n$ 边形的顶点依次编号为 $0, 1, \dots, n - 1$（模 $n$ 计算），指定两个基本对称变换：
+- **$r$**：绕多边形中心旋转 $\frac{2\pi}{n}$，将每个顶点 $k$ 映到 $k + 1 \pmod n$；
+- **$s$**：沿经过顶点 $0$ 与中心的对称轴翻转，将每个顶点 $k$ 映到 $-k \pmod n$。
+
+下面确认为什么 $D_n$ 恰好有 $2n$ 个元素以及它们满足的关系：
+1. **上界 $|D_n| \le 2n$**：任意刚体对称变换把顶点 $0$ 映到 $n$ 个顶点之一；由于保持相邻关系，顶点 $1$ 只能映到顶点 $0$ 像点的两个相邻顶点之一（$2$ 种选择）。一旦相邻两顶点 $0, 1$ 的像确定，其余全部顶点的位置均随之唯一确定，因此至多只有 $2n$ 个刚体对称变换。
+2. **恰好 $2n$ 个互异变换**：$n$ 个旋转 $\{e, r, r^2, \dots, r^{n-1}\}$ 均保持顶点编号绕行方向不变且将顶点 $0$ 映到 $n$ 个不同位置；$n$ 个反射 $\{s, sr, sr^2, \dots, sr^{n-1}\}$ 均反转绕行方向且彼此互异（因为 $sr^i = sr^j \implies r^i = r^j$），且反射与旋转朝向相反，故这 $2n$ 个元素两两不同，穷尽整个 $D_n$。
+3. **验证生成关系**：直接追踪任意顶点 $k$ 模 $n$ 的像即可验证 $r^n = e$、$s^2 = e$，以及：
+
+   $$
+   \begin{aligned}
+   (rs)(k) &= r(s(k)) = r(-k) = -k + 1 \pmod n, \\
+   (sr^{-1})(k) &= s(k - 1) = -(k - 1) = -k + 1 \pmod n
+   \end{aligned}
+   $$
+
+   因此 $rs = sr^{-1}$。群论中把“全部元素皆可由 $r, s$ 经有限次乘法表出，且一切乘积均可按以下三条等式化简为 $s^i r^j$ 标准型”简记为**生成元与关系表示**：
+
+$$
+D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle
+$$
 
 ### 推导示例：利用重写规则化简 $D_n$ 中的任意乘积
 
@@ -219,7 +313,7 @@ $$D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle$$
 3. 将中间的 $r$ 跨过右边的 $s$：$r s = s r^{-1}$，于是 $w = s (s r^{-1}) r^2 = s^2 r = e \cdot r = r$；
 4. 立刻读出 $w = r$，故 $w^{-1} = r^{-1} = r^4$，$|w| = |r| = 5$。
 
-取 $n = 3$ 得阶数最小的非交换群 $D_3$（$|D_3| = 6$）。在下方几何沙盒与凯莱表中动手验证非交换关系 $rs = sr^2 \neq sr$：
+取 $n = 3$ 得到 6 阶非交换群 $D_3$（到第 3 章学完拉格朗日定理后，我们还能严格证明阶数小于 $6$ 的群皆为阿贝尔群，因此 $D_3$ 也是阶数最小的非交换群）。在下方几何沙盒与凯莱表中动手验证非交换关系 $rs = sr^2 \neq sr$：
 
 <D3Sandbox />
 
@@ -261,16 +355,23 @@ $$D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle$$
 </Callout>
 
 <Proof title="展开证明（轨道划分法）">
+  **思路导航**：把置换 $\sigma$ 看作有向图：每个数字 $i$ 恰好连出一条有向边 $i \to \sigma(i)$，又因为 $\sigma$ 是双射，每个节点的入度也恰好为 $1$。在有限图里，每个点入度与出度全等于 $1$，整张图必然分解成若干**互不相交的有向环**！这正是下面“轨道等价类”证明的几何图像。
+
   在集合 $X = \{1, \dots, n\}$ 上定义关系：$i \sim j \iff \exists k \in \mathbb{Z},\; \sigma^k(i) = j$。容易验证 $\sim$ 满足自反（$k=0$）、对称（$-k$）与传递（$k_1+k_2$），故为等价关系。
 
-  由第 0 章定理 0.2，$X$ 被划分为若干互不相交的等价类（称为 $\sigma$ 的**轨道**）。对任一元素 $x \in X$，因 $X$ 有限，序列 $x, \sigma(x), \sigma^2(x), \dots$ 必出现首次重复。因 $\sigma$ 是双射，首次重复必落回起点 $x$，即存在最小正整数 $m \ge 1$ 使 $\sigma^m(x) = x$。于是 $x$ 所在轨道恰好对应一个 $m$-轮换 $(x\; \sigma(x)\; \dots\; \sigma^{m-1}(x))$。把所有长度 $\ge 2$ 的轨道轮换相乘即得 $\sigma$，且轨道划分的唯一性决定了分解唯一。
+  由第 0 章定理 0.2，$X$ 被划分为若干互不相交的等价类（称为 $\sigma$ 的**轨道**）。对任一元素 $x \in X$，因 $X$ 有限，序列 $x, \sigma(x), \sigma^2(x), \dots$ 必出现首次重复。因 $\sigma$ 是双射，首次重复必落回起点 $x$（若 $\sigma^a(x) = \sigma^b(x)$ 且 $0 < a < b$，两边同时施加 $\sigma^{-a}$ 会得到 $\sigma^{b-a}(x) = x$，出现更早的重复），即存在最小正整数 $m \ge 1$ 使 $\sigma^m(x) = x$。于是 $x$ 所在轨道恰好对应一个 $m$-轮换 $(x\; \sigma(x)\; \dots\; \sigma^{m-1}(x))$。把所有长度 $\ge 2$ 的轨道轮换相乘即得 $\sigma$，且轨道划分的唯一性决定了分解唯一。
 
-  **阶的公式**：设 $\sigma = \tau_1 \cdots \tau_r$ 为不相交轮换分解。因不相交轮换两两交换，有 $\sigma^k = \tau_1^k \cdots \tau_r^k$。由于各 $\tau_i$ 作用在互不相交的子集上，$\sigma^k = e$ 当且仅当每个分量同时为恒等置换 $\tau_i^k = e$，由命题 2.2(1) 等价于对所有 $i$ 满足 $l_i \mid k$，即 $\operatorname{lcm}(l_1, \dots, l_r) \mid k$。故 $|\sigma| = \operatorname{lcm}(l_1, \dots, l_r)$。
+  **阶的公式**：设 $\sigma = \tau_1 \cdots \tau_r$ 为不相交轮换分解。因不相交轮换两两交换，有 $\sigma^k = \tau_1^k \cdots \tau_r^k$。由于各 $\tau_i$ 作用在互不相交的子集上，$\sigma^k = e$ 当且仅当每个分量同时为恒等置换 $\tau_i^k = e$（好比多个不同齿数的独立齿轮同步转回初始刻度），由命题 2.2(1) 等价于对所有 $i$ 满足 $l_i \mid k$，即 $\operatorname{lcm}(l_1, \dots, l_r) \mid k$。故 $|\sigma| = \operatorname{lcm}(l_1, \dots, l_r)$。
 </Proof>
 
 ### 5.2 轮换的共轭公式（群论中最优美的“改名公式”）
 
-在 $S_n$ 中计算形如 $\tau \sigma \tau^{-1}$ 的**共轭（Conjugate）** 时，有一个极其省力且意义深远的法则——**共轭仅仅是对轮换里的数字按 $\tau$ 批量重命名**！
+在群论与线性代数中，形如 $\tau \sigma \tau^{-1}$（或相似矩阵 $P A P^{-1}$）的**共轭（Conjugate）** 运算无处不在。程序员可以用一条极熟悉的流水线来理解它：**`decode -> run -> encode`**——把 $\tau$ 看成“给所有数字换一套新编号”的编码表，从右向左执行 $\tau \sigma \tau^{-1}$ 的三步动作分别是：
+1. 先用 $\tau^{-1}$ 把新编号**还原**成旧编号；
+2. 用旧规则 $\sigma$ 做一次映射；
+3. 再用 $\tau$ 把结果**重新编码**回新编号。
+
+整套操作下来，本质上不过是在新编号体系下照搬旧规则——**共轭仅仅是对轮换里的数字按 $\tau$ 批量重命名**！
 
 <Callout type="theorem" title="📜 命题 2.4（轮换共轭公式与共轭判别）">
   对任意 $\tau \in S_n$ 以及任意 $k$-轮换 $(a_1\; a_2\; \dots\; a_k) \in S_n$，恒有：
@@ -281,17 +382,19 @@ $$D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle$$
 </Callout>
 
 <Proof title="展开证明（共轭公式 + 轮换型充要条件）">
+  **思路导航**：第 1 部分直接沿着 `decode (τ⁻¹) -> run (α) -> encode (τ)` 追踪任意新编号 $y$ 的落点；第 2 部分的反向证明（同轮换型必共轭）更直观——只要把 $\sigma$ 和 $\rho$ 的轮换按长度对齐上下排好，直接按列建立“旧编号 $\mapsto$ 新编号”的对照字典 $\tau$ 即可。
+
   **1. 单轮换共轭公式**：记 $\alpha = (a_1\; a_2\; \dots\; a_k)$，验证等式左右两边对任意 $y \in \{1, \dots, n\}$ 的取值一致：
-  - 若 $y = \tau(a_i)$（$1 \le i \le k$，下标模 $k$），则
-    $$(\tau \alpha \tau^{-1})(y) = \tau(\alpha(\tau^{-1}(\tau(a_i)))) = \tau(\alpha(a_i)) = \tau(a_{i+1})$$
-    这正好把 $\tau(a_i)$ 映到 $\tau(a_{i+1})$；
+  - 若 $y = \tau(a_i)$（$1 \le i \le k$，下标模 $k$），按从右向左三步追踪：
+    $$y = \tau(a_i) \xrightarrow{\tau^{-1}} a_i \xrightarrow{\alpha} a_{i+1} \xrightarrow{\tau} \tau(a_{i+1})$$
+    即 $(\tau \alpha \tau^{-1})(y) = \tau(\alpha(\tau^{-1}(\tau(a_i)))) = \tau(a_{i+1})$，正好把 $\tau(a_i)$ 映到 $\tau(a_{i+1})$；
   - 若 $y \notin \{\tau(a_1), \dots, \tau(a_k)\}$，令 $x = \tau^{-1}(y) \notin \{a_1, \dots, a_k\}$，则 $\alpha(x) = x$，从而 $(\tau \alpha \tau^{-1})(y) = \tau(\alpha(x)) = \tau(x) = y$，保持不动。
 
   因此 $\tau \alpha \tau^{-1} = (\tau(a_1)\; \dots\; \tau(a_k))$。对一般乘积 $\sigma = \alpha_1 \cdots \alpha_r$，插入 $\tau^{-1}\tau = e$ 即得 $\tau \sigma \tau^{-1} = (\tau \alpha_1 \tau^{-1}) \cdots (\tau \alpha_r \tau^{-1})$。
 
   **2. 轮换型相同的充要性**：
   - **$ (\Rightarrow) $ 共轭必保轮换型**：因 $\tau$ 为双射，把 $\sigma$ 的每个不相交轮换和每个不动点经 $\tau$ 重命名后，所得轮换仍两两不相交且各轨道长度完全不变。
-  - **$ (\Leftarrow) $ 同轮换型必共轭**：设 $\sigma$ 与 $\rho$ 具有相同的轮换型，将它们的所有轨道（含 1-轮换不动点）按长度一一配对并排成两行：
+  - **$ (\Leftarrow) $ 同轮换型必共轭**：设 $\sigma$ 与 $\rho$ 具有相同的轮换型，将它们的所有轨道（含 1-轮换不动点）按长度一一配对并排成两行（例如在 $S_5$ 中，$\sigma = (1\;3\;5)(2\;4)$ 与 $\rho = (2\;1\;4)(5\;3)$ 排成两行后立得字典 $\tau : 1\mapsto 2,\; 3\mapsto 1,\; 5\mapsto 4,\; 2\mapsto 5,\; 4\mapsto 3$）：
     $$\sigma = (a_{1,1}\;\dots\;a_{1,l_1})(a_{2,1}\;\dots\;a_{2,l_2})\cdots(a_{m,1}\;\dots\;a_{m,l_m})$$
     $$\rho = (b_{1,1}\;\dots\;b_{1,l_1})(b_{2,1}\;\dots\;b_{2,l_2})\cdots(b_{m,1}\;\dots\;b_{m,l_m})$$
     因为两行各自恰好不重不漏覆盖 $\{1, \dots, n\}$，定义映射 $\tau(a_{i,j}) = b_{i,j}$ 即得一个良定义的双射 $\tau \in S_n$。套用第 1 部分的共轭公式立刻有 $\tau \sigma \tau^{-1} = \rho$。
@@ -303,7 +406,15 @@ $$D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle$$
 
 任意 $k$-轮换均可写成 $k - 1$ 个对换之积（从右向左复合校验）：
 $$(a_1\; a_2\; \dots\; a_k) = (a_1\; a_k)(a_1\; a_{k-1})\cdots(a_1\; a_3)(a_1\; a_2)$$
-由此推得 $S_n$ 中每个置换都能分解为有限个对换之积。尽管对换写法不唯一，所用对换个数的奇偶性却绝对不变：
+由此推得 $S_n$ 中每个置换都能分解为有限个对换之积（好比用反复 `swap(arr[i], arr[j])` 就能把数组排成任何排列）。尽管 `swap` 序列不唯一（例如 $(1\;2) = (1\;2)(2\;3)(2\;3)$），但所用 `swap` 次数的**奇偶性**却是不变量——在算法课上，它正好对应排列中**逆序对个数的奇偶性**（每做一次任意两元素交换，逆序对总数必然变化奇数个；这也是经典的“15 拼图”有一半局面永远无解的根本原因）。
+
+为了把“任意对换必翻转一次符号”严密地写进纯代数证明，数学家构造了一根极其巧妙的“符号探针”——**范德蒙德多项式**。先拿 $n = 3$ 试水：
+$$\Delta(x_1, x_2, x_3) = (x_1 - x_2)(x_1 - x_3)(x_2 - x_3)$$
+如果用对换 $\tau = (1\; 3)$ 交换下标 $1$ 和 $3$：
+- 因子 $(x_1 - x_3)$ 变成 $(x_3 - x_1) = -(x_1 - x_3)$，翻出 **1 个负号**；
+- 夹在中间的两个因子 $(x_1 - x_2)(x_2 - x_3)$ 变成 $(x_3 - x_2)(x_2 - x_1) = \bigl(-(x_2 - x_3)\bigr)\bigl(-(x_1 - x_2)\bigr)$，翻出 **2 个负号**正好抵消！
+
+所以整体精准变成 $-\Delta$。下面的定理与证明把这一现象推广到任意 $n$：
 
 <Callout type="theorem" title="📜 定理 2.4（置换奇偶性的良定义性与交错群 $A_n$）">
   若置换 $\sigma \in S_n$ 可以分别写成 $r$ 个对换之积与 $s$ 个对换之积，则 $r \equiv s \pmod 2$。
@@ -313,18 +424,29 @@ $$(a_1\; a_2\; \dots\; a_k) = (a_1\; a_k)(a_1\; a_{k-1})\cdots(a_1\; a_3)(a_1\; 
   符号映射满足乘法保结构关系 $\operatorname{sgn}(\sigma\tau) = \operatorname{sgn}(\sigma)\operatorname{sgn}(\tau)$。全体偶置换构成 $S_n$ 的一个核心子群，称为**交错群（Alternating Group）$A_n$**，当 $n \ge 2$ 时 $|A_n| = \frac{n!}{2}$。
 </Callout>
 
-<Proof title="展开证明（范德蒙德多项式法 + |A_n| = n!/2 计数）">
+<Proof title="展开证明（范德蒙德多项式法 + 符号乘法性与 A_n 群结构）">
+  **思路导航**：如果直接按组合定义去数“交换任意两个元素后逆序对数量改变多少”，需要繁琐的区间分类讨论；改用 $\Delta = \prod_{i < j} (x_i - x_j)$ 这根“探针”，每个序对 $(i, j)$ 的正序/逆序自动编码成了因子 $(x_i - x_j)$ 的正负号——只要证明任意单次对换都让 $\Delta$ 乘以 $-1$，那么不管 $\sigma$ 写成哪串对换，最终结果 $\sigma \cdot \Delta$ 必须唯一，从而 $(-1)^r = (-1)^s$ 立得。
+
   **1. 奇偶性良定义**：引入 $n$ 元范德蒙德多项式
-  $$\Delta(x_1, \dots, x_n) = \prod_{1 \le i < j \le n} (x_i - x_j)$$
-  定义置换作用 $(\sigma \cdot \Delta)(x_1, \dots, x_n) = \prod_{1 \le i < j \le n} (x_{\sigma(i)} - x_{\sigma(j)})$。考察任意单个对换 $\tau = (p\; q)$（设 $p < q$）：
-  - 不含 $p, q$ 的因子 $(x_i - x_j)$ 不变；
-  - 因子 $(x_p - x_q)$ 变为 $(x_q - x_p) = -(x_p - x_q)$，产生一个负号；
-  - 对每个 $p < k < q$，成对因子 $(x_p - x_k)(x_k - x_q)$ 变为 $(x_q - x_k)(x_k - x_p) = (-1)^2(x_p - x_k)(x_k - x_q)$，符号不变；
-  - 对 $k < p$ 或 $k > q$ 的成对因子仅互换位置，符号不变。
 
-  故任意对换满足 $\tau \cdot \Delta = -\Delta$。若 $\sigma = \tau_1 \cdots \tau_r = \tau'_1 \cdots \tau'_s$，则 $(-1)^r \Delta = \sigma \cdot \Delta = (-1)^s \Delta$。因 $\Delta \neq 0$，必有 $(-1)^r = (-1)^s$，即 $r \equiv s \pmod 2$。
+  $$
+  \Delta(x_1, \dots, x_n) = \prod_{1 \le i < j \le n} (x_i - x_j)
+  $$
 
-  **2. 偶置换与奇置换数量相等（$|A_n| = n!/2$）**：当 $n \ge 2$ 时，固定对换 $\tau_0 = (1\; 2)$。令 $O_n = S_n \setminus A_n$ 为全体奇置换集合，定义映射 $f : A_n \to O_n,\; \sigma \mapsto \tau_0 \sigma$。偶置换左乘一个对换必变为奇置换，故值域落在 $O_n$ 中；又因 $\tau_0^2 = e$，逆映射同样是左乘 $\tau_0$，故 $f$ 是 $A_n$ 与 $O_n$ 之间的双射，立得 $|A_n| = |O_n| = \frac{|S_n|}{2} = \frac{n!}{2}$。
+  定义置换作用 $(\sigma \cdot \Delta)(x_1, \dots, x_n) = \prod_{1 \le i < j \le n} (x_{\sigma(i)} - x_{\sigma(j)})$。考察任意单个对换 $\tau = (p\; q)$（设 $p < q$），把 $\Delta$ 中全部因子按与 $p, q$ 的位置关系分成四类：
+  - 不含 $p, q$ 的因子 $(x_i - x_j)$ 完全不变；
+  - 因子 $(x_p - x_q)$ 变为 $(x_q - x_p) = -(x_p - x_q)$，贡献 **1 个负号**；
+  - 对每个夹在中间的 $k$（$p < k < q$），成对因子 $(x_p - x_k)(x_k - x_q)$ 变为 $(x_q - x_k)(x_k - x_p) = (-1)^2(x_p - x_k)(x_k - x_q)$，两负抵消，符号不变；
+  - 对外侧的 $k < p$（或 $k > q$），成对因子 $(x_k - x_p)(x_k - x_q)$（或 $(x_p - x_k)(x_q - x_k)$）仅互换两因子位置，符号不变。
+
+  故任意对换满足 $\tau \cdot \Delta = -\Delta$。若 $\sigma = \tau_1 \cdots \tau_r = \tau'_1 \cdots \tau'_s$，由于对换复合满足 $(\alpha\beta) \cdot \Delta = \alpha \cdot (\beta \cdot \Delta)$，两侧逐个作用得 $(-1)^r \Delta = \sigma \cdot \Delta = (-1)^s \Delta$。因 $\Delta$ 是非零多项式，必有 $(-1)^r = (-1)^s$，即 $r \equiv s \pmod 2$。
+
+  **2. 符号乘法性与 $A_n$ 构成子群**：
+  - **乘法保结构**：设 $\sigma$ 可写成 $r$ 个对换之积、$\tau$ 可写成 $s$ 个对换之积，直接连接两串对换得 $\sigma\tau$ 可写成 $r + s$ 个对换之积，故
+    $$\operatorname{sgn}(\sigma\tau) = (-1)^{r+s} = (-1)^r (-1)^s = \operatorname{sgn}(\sigma)\operatorname{sgn}(\tau)$$
+  - **$A_n$ 的群公理**：恒等置换 $e$ 为 $0$ 个对换之积（偶数），故 $e \in A_n$；若 $\sigma, \tau \in A_n$，则 $\operatorname{sgn}(\sigma\tau) = (+1)(+1) = +1$，故 $A_n$ 对乘法封闭；若 $\sigma = \tau_1 \cdots \tau_{2m} \in A_n$，由反序逆元律与对换自逆性得 $\sigma^{-1} = \tau_{2m} \cdots \tau_1$（仍含 $2m$ 个对换），故 $\sigma^{-1} \in A_n$。结合律继承自 $S_n$，因此 $A_n$ 构成 $S_n$ 的子群。
+
+  **3. 偶置换与奇置换数量相等（$|A_n| = n!/2$）**：当 $n \ge 2$ 时，固定对换 $\tau_0 = (1\; 2)$。令 $O_n = S_n \setminus A_n$ 为全体奇置换集合，定义映射 $f : A_n \to O_n,\; \sigma \mapsto \tau_0 \sigma$（相当于给每个置换翻转一次奇偶校验位）。偶置换左乘一个对换必变为奇置换，故值域落在 $O_n$ 中；又因 $\tau_0^2 = e$，逆映射同样是左乘 $\tau_0$，故 $f$ 是 $A_n$ 与 $O_n$ 之间的双射，立得 $|A_n| = |O_n| = \frac{|S_n|}{2} = \frac{n!}{2}$。
 </Proof>
 
 使用下方的交互式 **$S_n$ 轮换复合与分解计算器**，亲手验证例 2.5、轮换共轭公式与奇偶性：
@@ -422,7 +544,17 @@ $$(a_1\; a_2\; \dots\; a_k) = (a_1\; a_k)(a_1\; a_{k-1})\cdots(a_1\; a_3)(a_1\; 
 
   **(3)** 在实数轴双射群 $S_{\mathbb{R}}$（或矩阵群 $GL_2(\mathbb{R})$）中，取两个反射函数：$f(x) = -x$ 与 $g(x) = 1 - x$。显然 $f(f(x)) = x$ 且 $g(g(x)) = 1 - (1 - x) = x$，故 $|f| = |g| = 2$。但它们的复合为平移：
   $$(g \circ f)(x) = 1 - (-x) = x + 1 \implies (g \circ f)^n(x) = x + n$$
-  对任意正整数 $n$ 均有 $(g \circ f)^n \neq \mathrm{id}$，故 $|g \circ f| = \infty$！（若写成 $GL_2(\mathbb{R})$ 矩阵则是 $A = \begin{pmatrix}-1 & 0 \\ 0 & 1\end{pmatrix}$ 与 $B = \begin{pmatrix}-1 & 1 \\ 0 & 1\end{pmatrix}$，满足 $A^2 = B^2 = I$ 而 $(BA)^n = \begin{pmatrix}1 & n \\ 0 & 1\end{pmatrix}$。）
+  对任意正整数 $n$ 均有 $(g \circ f)^n \neq \mathrm{id}$，故 $|g \circ f| = \infty$！若写成 $GL_2(\mathbb{R})$ 矩阵反例，可取：
+
+  $$
+  A = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad B = \begin{pmatrix} -1 & 1 \\ 0 & 1 \end{pmatrix}
+  $$
+
+  它们满足 $A^2 = B^2 = I$，但乘积的 $n$ 次幂为：
+
+  $$
+  (BA)^n = \begin{pmatrix} 1 & n \\ 0 & 1 \end{pmatrix} \neq I \quad (\forall n \ge 1)
+  $$
 </Exercise>
 
 <Exercise
@@ -467,7 +599,8 @@ $$(a_1\; a_2\; \dots\; a_k) = (a_1\; a_k)(a_1\; a_{k-1})\cdots(a_1\; a_3)(a_1\; 
   hint="设 G = {e, a, b, c}。利用命题 2.3（拉丁方性质）排除 3 阶元的存在，再按是否存在 4 阶元分两种情况唯一填满凯莱表。"
 >
   设 $G = \{e, a, b, c\}$。
+  - **确认元素阶的可能取值**：对任意 $g \in G$，五个幂 $e, g, g^2, g^3, g^4$ 全部落在 4 元集合 $G$ 中，由鸽巢原理必存在 $0 \le i < j \le 4$ 使 $g^i = g^j$，两边消去 $g^i$ 得 $g^{j-i} = e$（$1 \le j - i \le 4$）。因此每个元素的阶有限且属于 $\{1, 2, 3, 4\}$；其中非单位元阶不为 $1$，只能取 $2, 3$ 或 $4$。
   - **排除 3 阶元**：假设 $|a| = 3$，则 $e, a, a^2$ 互异，不妨令 $b = a^2$，剩余元素为 $c$。考察乘积 $ac$：由拉丁方性质，$ac \neq c$（否则 $a = e$），且第 $a$ 行中 $ae = a,\; aa = b,\; ab = a^3 = e$ 已占满 $\{a, b, e\}$，导致 $ac$ 无处可放（只能等于 $c$），矛盾！故 $G$ 中不可能有 3 阶元。
   - **情形 1：存在 4 阶元（记作 $a$）**。此时 $G = \{e, a, a^2, a^3\}$，乘法规则由 $a^i a^j = a^{(i+j) \bmod 4}$ 完全锁定，与 $(\mathbb{Z}_4, +)$ 同构。
-  - **情形 2：不存在 4 阶元**。此时全部非单位元的阶只能为 $2$，即 $a^2 = b^2 = c^2 = e$。由拉丁方性质，第 $a$ 行已有 $ae = a$ 与 $aa = e$，且 $ab \neq b$（否则 $a=e$），故必有 $ab = c$、$ac = b$；同理 $ba = c$、$bc = a$、$ca = b$、$cb = a$。整张凯莱表唯一确定，即克莱因四元群 $V_4$，且由习题 2.3 自动为阿贝尔群。
+  - **情形 2：不存在 4 阶元**。结合上述范围，全部非单位元的阶只能为 $2$，即 $a^2 = b^2 = c^2 = e$。由拉丁方性质，第 $a$ 行已有 $ae = a$ 与 $aa = e$，且 $ab \neq b$（否则 $a=e$），故必有 $ab = c$、$ac = b$；同理 $ba = c$、$bc = a$、$ca = b$、$cb = a$。整张凯莱表唯一确定，即克莱因四元群 $V_4$，且由习题 2.3 自动为阿贝尔群。
 </Exercise>
