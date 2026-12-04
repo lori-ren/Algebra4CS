@@ -151,7 +151,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "范畴、泛性质与代数数据类型",
     short: "范畴与泛性质",
     part: "Part V · 范畴论与现代函数式编程",
-    status: "planned",
+    status: "ready",
     summary:
       "范畴与态射、同构与单/满态射、始/终对象、积与余积（代数数据类型 ADT）、指数对象与柯里化（CCC），并用泛性质统一回望全书构造。",
     tags: ["Category", "泛性质", "ADT / CCC"],

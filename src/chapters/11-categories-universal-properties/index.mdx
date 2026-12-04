@@ -1,19 +1,824 @@
+import { UniversalPropertyLab } from "./UniversalPropertyLab";
+
 # 范畴、泛性质与代数数据类型
 
 <p className="lead">
-  本章处于大纲就绪状态，正式开启 <strong>Part V · 范畴论与现代函数式编程</strong>。在前十章系统学习了集合、幺半群、群、环、域与伽罗瓦理论之后，我们不再盯着具体集合内部的元素，而是把视线抬高一层：只通过对象之间的<strong>态射（Morphism）与复合</strong>来刻画结构，用<strong>泛性质（Universal Property）</strong>统一全书所有核心构造，并揭示现代类型系统中<strong>代数数据类型（ADT）与高阶函数柯里化</strong>的严格范畴本质。
+  从本章起，我们迈入 <strong>Part V · 范畴论与现代函数式编程</strong>。在前十章里，我们先后研究了集合与映射、幺半群与幺半群同态、群与群同态、环与环同态、域与域嵌入——每换一种代数结构，就仿佛重复上演同一套剧本：“构造积、构造商、构造自由对象、证明唯一性”。范畴论将视角抬升一层，<strong>直接通过对象之间的箭头（态射）及其复合关系来刻画结构</strong>。本章系统建立范畴、同构与单/满态射、对偶原理与始/终对象、积/余积与<strong>代数数据类型（ADT）</strong>、指数对象与<strong>笛卡尔闭范畴（CCC）</strong>，并用<strong>泛性质</strong>统一回望前十章的核心构造。
 </p>
 
-<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
-  - **范畴（Category）与态射**：对象、态射、复合结合律与恒等态射公理；核心实例库直接对接前十章——$\mathbf{Set}$、$\mathbf{Mon}$、$\mathbf{Grp}$、$\mathbf{Ab}$、$\mathbf{Ring}$、$\mathbf{Field}$、单对象范畴（幺半群）、单对象群胚（群）与偏序范畴（Poset）；辨析编程语言理想化类型范畴（如 $\mathbf{Hask}$）与停机性/`⊥` 的边界差异。
-  - **同构、单态射与满态射**：用纯箭头取消律重新定义同构、单态射（Monomorphism）与满态射（Epimorphism），并给出“既是单态射又是满态射却非同构”的经典反例（如 $\mathbf{Mon}$ 中的包含映射 $(\mathbb{N}, +) \hookrightarrow (\mathbb{Z}, +)$ 或 $\mathbf{Ring}$ 中的 $\mathbb{Z} \hookrightarrow \mathbb{Q}$）。
-  - **对偶原理与始对象 / 终对象**：反范畴 $\mathcal{C}^{\mathrm{op}}$；始对象（Initial Object，对应空类型 `never` / `Void`）与终对象（Terminal Object，对应单元类型 `void` / `()`）在同构意义下的唯一性证明。
-  - **积（Product）、余积（Coproduct）与代数数据类型（ADT）**：通过交换图严格定义 $A \times B$ 与 $A + B$，在 $\mathbf{Set}$、$\mathbf{Grp}$、$\mathbf{Ab}$（双积）与类型系统中对照：结构体/元组是积类型，带标签联合（TypeScript Discriminated Union / Rust `enum` / Haskell `Either`）是和类型；严格讨论类型同构算术（如 $A \times (B + C) \cong A \times B + A \times C$ 与零、一吸收律）。
-  - **指数对象与笛卡尔闭范畴（CCC）**：用赋值态射 $\operatorname{eval} : B^A \times A \to B$ 的泛性质定义函数空间 $B^A$，从交换图唯一性严格导出**柯里化同构** $\operatorname{Hom}(C \times A, B) \cong \operatorname{Hom}(C, B^A)$。
-  - **全书泛性质大统一**：用同一套“唯一因子分解”交换图回望前十章的构造——第 1 章自由幺半群、第 4 章商群与第一同构定理、第 7 章商环、第 8 章分式域 $D \hookrightarrow \operatorname{Frac}(D)$ 与多项式环 $R[x]$。
-  - **课后习题与解答**：涵盖证明积/余积的唯一性（同构意义下）、$\mathbf{Grp}$ 中直积与自由积的差异、验证类型同构 $(C^B)^A \cong C^{A \times B}$ 与 `Either` 消除规则等分级题。
-</Callout>
+## 1. 范畴与态射：面向“箭头与复合”的抽象
 
-<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
-  - **泛性质交换图与 ADT 算术推演台**：在积（`Tuple`）、余积（`Either`）、指数（函数箭头）间切换，交互验证任意给定态射对 $(f, g)$ 如何唯一诱导中介态射，并可视化有限类型基数算术 $|A + B| = |A| + |B|$、$|A \times B| = |A| \cdot |B|$、$|B^A| = |B|^{|A|}$。
-</LabBox>
+回顾前十章出现过的结构家族，会发现一个共同骨架：每个世界里都有一批**对象**（集合、幺半群、群、环、向量空间、程序类型）以及对象之间保结构的**映射**（函数、同态、线性变换），并且映射可以按顺序**复合**（满足结合律），每个对象上都有一个“什么都不做”的**恒等映射**。把这套最小公共结构抽离出来，就是**范畴（Category）**。
+
+<Definition id="category-axioms" title="范畴（Category）与态射">
+  一个**范畴（Category）** $\mathcal{C}$ 由以下四部分数据组成：
+  1. 一类**对象（Objects）**，记作 $\operatorname{Ob}(\mathcal{C})$（注意：未必是小集合，例如全体集合构成真类）；
+  2. 对每一对对象 $A, B \in \operatorname{Ob}(\mathcal{C})$，一类从 $A$ 到 $B$ 的**态射（Morphisms / Arrows）**，记作 $\operatorname{Hom}_{\mathcal{C}}(A, B)$（简称 $\mathcal{C}(A, B)$；若对每对对象它都是集合，称 $\mathcal{C}$ 为**局部小范畴 / Locally Small Category**，本章所有常见例子皆满足）；若 $f \in \operatorname{Hom}_{\mathcal{C}}(A, B)$，写作 $f : A \to B$，并称 $A = \operatorname{dom}(f)$ 为源（定义域）、$B = \operatorname{cod}(f)$ 为靶（余域）；
+  3. **复合运算（Composition）**：对任意三个对象 $A, B, C$，给定映射 $\circ : \operatorname{Hom}(B, C) \times \operatorname{Hom}(A, B) \to \operatorname{Hom}(A, C)$，将 $(g, f)$ 映为 $g \circ f : A \to C$；
+  4. **恒等态射（Identity Morphism）**：对每个对象 $A \in \operatorname{Ob}(\mathcal{C})$，指定一个态射 $\operatorname{id}_A \in \operatorname{Hom}_{\mathcal{C}}(A, A)$。
+
+  上述数据必须满足两条公理：
+  - **结合律**：对任意 $f : A \to B,\; g : B \to C,\; h : C \to D$，有 $(h \circ g) \circ f = h \circ (g \circ f)$；
+  - **单位律**：对任意 $f : A \to B$，有 $\operatorname{id}_B \circ f = f = f \circ \operatorname{id}_A$。
+</Definition>
+
+> **公理小检验**：如同第 1 章 <Ref id="identity-inverse-unique" />，每个对象 $A$ 上的恒等态射 $\operatorname{id}_A$ 必然**唯一**（若 $\operatorname{id}'_A$ 也满足单位律，则 $\operatorname{id}_A = \operatorname{id}_A \circ \operatorname{id}'_A = \operatorname{id}'_A$）。此外，一般要求不同源/靶对之间的 $\operatorname{Hom}(A, B)$ 互不相交，使每个态射唯一确定自己的源与靶。
+
+范畴框架涵盖的范围十分宽广：前面十章的代数家族各自构成一个范畴，而**单个幺半群、单个群、单个偏序集**本身也各自是一个微型范畴。
+
+<Example id="classic-categories" title="贯穿全书的九大范畴实例与编程语言类型范畴边界">
+  1. **具体代数与集合范畴**（对象是带结构的集合，态射是保结构映射，复合为普通函数复合）：
+     - **$\mathbf{Set}$**：对象为集合，态射为全部函数（子范畴 $\mathbf{FinSet}$ 仅取有限集合）；
+     - **$\mathbf{Mon}$**：对象为幺半群，态射为幺半群同态（第 1 章）；
+     - **$\mathbf{Grp}$** 与 **$\mathbf{Ab}$**：对象为群（或阿贝尔群），态射为群同态（第 2–6 章）；
+     - **$\mathbf{Ring}$**（含幺环与保 $1$ 环同态，第 7 章）、**$\mathbf{Field}$**（域与域同态，第 9 章）与 **$\mathbf{Vect}_F$**（域 $F$ 上向量空间与线性变换）。
+  2. **微型内部范畴（态射未必是集合间的函数）**：
+     - **单个幺半群 $(M, \cdot, e)$ 即“单对象范畴”**：仅放一个占位对象 $\bullet$，令 $\operatorname{Hom}(\bullet, \bullet) := M$，态射复合定义为幺半群乘法 $g \circ f := g \cdot f$，恒等态射为 $e$；范畴公理恰好退化为幺半群公理；
+     - **单个群 $G$ 即“单对象群胚（Groupoid）”**：同理仅一个对象 $\bullet$，且每个态射都可逆；
+     - **偏序集 $(P, \le)$ 即“薄范畴（Thin Category）”**：对象为 $P$ 的元素；对任意 $x, y \in P$，若 $x \le y$ 则 $\operatorname{Hom}(x, y)$ 恰含唯一一条箭头 $x \to y$，否则为空集。自反性对应恒等态射 $x \to x$，传递性对应箭头复合 $(y \to z) \circ (x \to y) = (x \to z)$，结合律与单位律因任意两点间至多一条箭头而自动成立。
+  3. **编程语言类型范畴的理想化与现实边界（如 $\mathbf{Hask}$）**：
+     程序员常把“对象 = 程序类型、态射 = 纯函数 `A -> B`”理解为范畴（Haskell 社区常称作理想化范畴 $\mathbf{Hask}$）。这一模型在设计 API 与代数数据类型时非常有效，但严谨而言需明确两点现实边界：
+     - **停机性与底值 $\bot$**：在具备一般递归与惰性求值的语言（如 Haskell）中，每个类型都隐含非终止/异常底值 $\bot$，严格来说函数 `seq` 可以区分 `undefined` 与 `\x -> undefined`，导致严格的范畴公理（如 `id . f = f` 或积的唯一性）仅在 **总函数子语言（Total Functional Programming，如 Agda / Idris / Coq）** 或“忽略 $\bot$ 的理想化推理（Fast and Loose Reasoning）”下精确成立；
+     - **副作用**：在 TypeScript / C++ 中，含可变状态、IO 或异常的函数不构成纯数学映射，需限定在**无副作用、总终止且按外延相等的纯函数子集**上讨论范畴性质。
+</Example>
+
+---
+
+## 2. 同构、单态射与满态射：用纯箭头重写集合直觉
+
+在一般范畴里，对象未必是集合（例如偏序集元素或单对象幺半群里的占位符 $\bullet$），因此抽象定义无需依赖对象的内部元素。相应地，我们完全通过 **箭头在复合时的行为（可逆律与消去律）** 来重新刻画双射、单射与满射。
+
+<Definition id="iso-mono-epi" title="同构、单态射与满态射">
+  设 $\mathcal{C}$ 为范畴，$f : A \to B$ 为态射：
+  1. **同构（Isomorphism）**：若存在态射 $g : B \to A$ 满足 $g \circ f = \operatorname{id}_A$ 且 $f \circ g = \operatorname{id}_B$，称 $f$ 为**同构**（记作 $f : A \xrightarrow{\sim} B$），并称对象 $A$ 与 $B$ 同构（$A \cong B$）。若逆态射 $g$ 存在，则必唯一（$g = g \circ \operatorname{id}_B = g \circ (f \circ g') = (g \circ f) \circ g' = g'$），记作 $f^{-1}$。
+  2. **单态射（Monomorphism，简称 mono）**：称 $f : A \to B$ 为单态射（常记作 $f : A \hookrightarrow B$），若它满足**左消去律**：对任意对象 $X$ 与任意两条平行态射 $g_1, g_2 : X \to A$，
+
+     $$
+     f \circ g_1 = f \circ g_2 \;\Longrightarrow\; g_1 = g_2
+     $$
+
+  3. **满态射（Epimorphism，简称 epi）**：称 $f : A \to B$ 为满态射（常记作 $f : A \twoheadrightarrow B$），若它满足**右消去律**：对任意对象 $Y$ 与任意两条平行态射 $h_1, h_2 : B \to Y$，
+
+     $$
+     h_1 \circ f = h_2 \circ f \;\Longrightarrow\; h_1 = h_2
+     $$
+</Definition>
+
+在集合范畴 $\mathbf{Set}$ 中，单态射恰好是单射、满态射恰好是满射、同构恰好是双射（见下方命题），因此“既是单态射又是满态射 $\iff$ 同构”。**但在一般代数范畴里，这一等价关系并不成立。**
+
+<Proposition id="mono-epi-set-and-counterexample" title="$\mathbf{Set}$ 中的单/满态射刻画，以及“单 + 满 $\not\Rightarrow$ 同构”的反例">
+  1. 在 **$\mathbf{Set}$** 中：态射 $f : A \to B$ 是单态射 $\iff f$ 为单射；$f$ 是满态射 $\iff f$ 为满射。
+  2. 在任意范畴中，同构必然既是单态射又是满态射；但**逆命题在一般范畴中不成立**：
+     - 在 **$\mathbf{Mon}$** 中，自然包含态射 $\iota : (\mathbb{N}, +, 0) \hookrightarrow (\mathbb{Z}, +, 0)$ 既是单态射又是满态射，但**不是同构**；
+     - 在 **$\mathbf{Ring}$** 中，自然包含态射 $\iota : \mathbb{Z} \hookrightarrow \mathbb{Q}$ 既是单态射又是满态射，但**不是同构**。
+</Proposition>
+
+<Proof title="单元素探针与指示函数 + 逆元唯一性锁定右消去">
+  **思路导航**：在 $\mathbf{Set}$ 里用单元素集 $\mathbf{1} = \{*\}$ 当“探针”可以把元素从对象里提取出来（映射 $\mathbf{1} \to A$ 与 $A$ 的元素一一对应），用二元集 $\mathbf{2} = \{0, 1\}$ 当“指示函数”可以检测满射；而在 $\mathbf{Ring}$ 里，$\iota : \mathbb{Z} \hookrightarrow \mathbb{Q}$ 虽不是集合满射，却是满态射——因为含幺环同态一旦在全部整数上相等，分母在目标环（哪怕非交换）中的**双边乘法逆元唯一性**（<Ref id="identity-inverse-unique" />）会自动迫使两个同态在全部有理数 $a/b$ 上一致。
+
+  1. **$\mathbf{Set}$ 中的单态射与满态射**：
+     - **单态射 $\iff$ 单射**：若 $f$ 单射且 $f \circ g_1 = f \circ g_2$，对任意 $x \in X$ 有 $f(g_1(x)) = f(g_2(x)) \implies g_1(x) = g_2(x)$，故 $g_1 = g_2$。反之若 $f$ 为单态射，设 $f(a_1) = f(a_2)$，取单元素集 $X = \{*\}$ 并定义常值函数 $g_1(*) = a_1,\; g_2(*) = a_2$，则 $f \circ g_1 = f \circ g_2$，由左消去律得 $g_1 = g_2$，即 $a_1 = a_2$。
+     - **满态射 $\iff$ 满射**：若 $f$ 满射且 $h_1 \circ f = h_2 \circ f$，对任意 $b \in B$ 取 $a \in A$ 使 $f(a) = b$，得 $h_1(b) = h_1(f(a)) = h_2(f(a)) = h_2(b)$，故 $h_1 = h_2$。反之若 $f$ 为满态射，取 $Y = \{0, 1\}$，令 $h_1 : B \to Y$ 为像集 $\operatorname{im}(f)$ 的指示函数（落在 $\operatorname{im}(f)$ 取 $1$，否则取 $0$），令 $h_2 : B \to Y$ 恒取 $1$。显然对一切 $a \in A$ 有 $h_1(f(a)) = 1 = h_2(f(a))$，即 $h_1 \circ f = h_2 \circ f$；由右消去律得 $h_1 = h_2$，故对一切 $b \in B$ 有 $h_1(b) = 1$，即 $\operatorname{im}(f) = B$，$f$ 满射。
+  2. **$\mathbf{Ring}$ 中 $\iota : \mathbb{Z} \hookrightarrow \mathbb{Q}$ 既单又满却非同构**：
+     - **单态射**：因 $\iota$ 是集合单射，自动满足左消去律。
+     - **满态射**：设 $R$ 为任意含幺环（未必交换），$h_1, h_2 : \mathbb{Q} \to R$ 为两个含幺环同态满足 $h_1 \circ \iota = h_2 \circ \iota$（即对一切整数 $n \in \mathbb{Z}$ 有 $h_1(n) = h_2(n)$）。任取有理数 $a / b \in \mathbb{Q}$（$a, b \in \mathbb{Z},\; b \neq 0$），记 $r := h_1(b) = h_2(b) \in R$。
+       由于 $h_1, h_2$ 均为含幺环同态，对 $i \in \{1, 2\}$ 同时有左、右逆等式：
+
+       $$
+       \begin{aligned}
+       r \cdot h_i(b^{-1}) &= h_i(b \cdot b^{-1}) = h_i(1) = 1_R \\
+       h_i(b^{-1}) \cdot r &= h_i(b^{-1} \cdot b) = h_i(1) = 1_R
+       \end{aligned}
+       $$
+
+       即 $h_1(b^{-1})$ 与 $h_2(b^{-1})$ 都是 $r$ 在乘法幺半群 $(R, \cdot, 1_R)$ 中的**双边逆元**。由双边逆元唯一性（<Ref id="identity-inverse-unique" />）得 $h_1(b^{-1}) = h_2(b^{-1})$。于是：
+
+       $$
+       h_1\!\left(\frac{a}{b}\right) = h_1(a)\,h_1(b^{-1}) = h_2(a)\,h_2(b^{-1}) = h_2\!\left(\frac{a}{b}\right)
+       $$
+
+       故 $h_1 = h_2$，证明 $\iota$ 是**满态射**（但 $\iota$ 显然不是满射，也不可能是环同构，因为 $2$ 在 $\mathbb{Q}$ 中可逆而在 $\mathbb{Z}$ 中不可逆）。
+     - **$\mathbf{Mon}$ 中 $\iota : (\mathbb{N}, +, 0) \hookrightarrow (\mathbb{Z}, +, 0)$ 同理**：设两个幺半群同态 $h_1, h_2 : \mathbb{Z} \to (M, +, 0_M)$ 在全部 $n \ge 0$ 上相等，记 $m := h_1(n) = h_2(n)$。对 $i \in \{1, 2\}$，由 $n + (-n) = (-n) + n = 0$ 得双边逆等式：
+
+       $$
+       m + h_i(-n) = 0_M = h_i(-n) + m
+       $$
+
+       再由幺半群双边逆元唯一性（<Ref id="identity-inverse-unique" />）得 $h_1(-n) = h_2(-n)$，故 $h_1 = h_2$。
+</Proof>
+
+> **范畴视角提醒**：在一般范畴中，“单态射”与“子集包含”、“满态射”与“满射”并不必然等价；真正能从范畴公理推出“必为同构”的是存在**双边逆**（或者如习题 <Ref id="ex-11-1" /> 所示，左可逆截面 + 满态射）。顺带一提，在薄范畴（偏序集 $(P, \le)$）中，**每一条箭头** $x \le y$ 都同时是单态射和满态射，却只有 $x = y$ 才是同构。
+
+---
+
+## 3. 对偶原理、始对象与终对象
+
+范畴论提供了一条直接把证明工作量减半的结构对称性：**对偶原理（Duality Principle）**。
+
+<Definition id="opposite-initial-terminal" title="反范畴、对偶原理、始对象与终对象">
+  1. **反范畴（Opposite Category $\mathcal{C}^{\mathrm{op}}$）**：给定范畴 $\mathcal{C}$，保持对象不变，把所有态射的**箭头方向全部反转**，即令 $\operatorname{Hom}_{\mathcal{C}^{\mathrm{op}}}(A, B) := \operatorname{Hom}_{\mathcal{C}}(B, A)$，新复合定义为 $f \circ_{\mathrm{op}} g := g \circ_{\mathcal{C}} f$。直接验证可知 $\mathcal{C}^{\mathrm{op}}$ 仍是一个范畴，且 $(\mathcal{C}^{\mathrm{op}})^{\mathrm{op}} = \mathcal{C}$。
+     - **对偶原理**：任何仅用范畴语言表述、对所有范畴成立的定理，将其中所有箭头反转（单态射 $\leftrightarrow$ 满态射、源 $\leftrightarrow$ 靶、复合顺序反转）后得到的**对偶命题**也自动成立（只需把原定理施于反范畴 $\mathcal{C}^{\mathrm{op}}$ 即可）。
+  2. **始对象（Initial Object）**：对象 $I \in \operatorname{Ob}(\mathcal{C})$ 称为始对象（常记作 $\mathbf{0}$），若对范畴中**每个**对象 $X$，都存在**唯一**一条态射 $!_X : I \to X$。
+  3. **终对象（Terminal Object）**：对象 $T \in \operatorname{Ob}(\mathcal{C})$ 称为终对象（常记作 $\mathbf{1}$），若对范畴中**每个**对象 $X$，都存在**唯一**一条态射 $!^X : X \to T$。（显然：$T$ 是 $\mathcal{C}$ 的终对象 $\iff T$ 是 $\mathcal{C}^{\mathrm{op}}$ 的始对象。）
+  4. **零对象（Zero Object）**：若某个对象同时是始对象又是终对象，称为**零对象**。
+</Definition>
+
+下面这条短证明是整个范畴论“泛性质唯一性”的母版——往后所有构造（积、余积、指数对象、商群、分式域、自由幺半群）的唯一性证明都是它的直接推广。
+
+<Proposition id="initial-terminal-unique" title="始对象与终对象在唯一同构意义下唯一">
+  若 $I_1, I_2$ 都是范畴 $\mathcal{C}$ 中的始对象，则存在**唯一**的同构 $I_1 \xrightarrow{\sim} I_2$。由对偶原理，若 $T_1, T_2$ 都是终对象，亦存在唯一的同构 $T_1 \xrightarrow{\sim} T_2$。
+</Proposition>
+
+<Proof title="泛性质唯一性四行母版">
+  **思路导航**：仅用“对每个对象存在唯一出射箭头”这一条性质：在 $I_1$ 与 $I_2$ 之间各引出唯一箭头，把它们来回复合后回到起点，再用“对象到自身的唯一箭头必是恒等态射”完成收口。
+
+  - 因为 $I_1$ 是始对象，存在唯一态射 $f : I_1 \to I_2$；因为 $I_2$ 是始对象，存在唯一态射 $g : I_2 \to I_1$。
+  - 复合态射 $g \circ f : I_1 \to I_1$ 与恒等态射 $\operatorname{id}_{I_1} : I_1 \to I_1$ 都是从始对象 $I_1$ 到 $I_1$ 的态射；由始对象的**唯一性**，必有 $g \circ f = \operatorname{id}_{I_1}$。
+  - 完全对称地，$f \circ g : I_2 \to I_2$ 与 $\operatorname{id}_{I_2}$ 都是从始对象 $I_2$ 到 $I_2$ 的态射，必有 $f \circ g = \operatorname{id}_{I_2}$。
+  - 因此 $f : I_1 \xrightarrow{\sim} I_2$ 是同构，且 $f$ 本身是 $I_1 \to I_2$ 的唯一态射（故为唯一同构）。终对象结论直接由对偶原理（将上述证明应用于 $\mathcal{C}^{\mathrm{op}}$）立得。
+</Proof>
+
+下表盘点了不同范畴中的始对象与终对象，便于将代数结构与类型系统放在同一张坐标纸上对照：
+
+| 范畴 | 始对象 $\mathbf{0}$ | 终对象 $\mathbf{1}$ | 说明 |
+| :--- | :--- | :--- | :--- |
+| **$\mathbf{Set}$** | 空集 $\emptyset$ | 任意单元素集 $\{*\}$ | 空函数 $\emptyset \to X$ 唯一；常值函数 $X \to \{*\}$ 唯一 |
+| **理想纯函数类型系统**（TS / Haskell / Rust） | `never` / `Void` / `!` | `undefined`（或显式 `type Unit = readonly []`） / `()` / `()` | 爆炸原理 `absurd :: Void -> a` 唯一；丢弃值 `unit :: a -> ()` 唯一（注：TS 的 `void` 是“忽略返回值”的赋值兼容约定，如 `() => number` 可赋给 `() => void`，因此应使用单值类型 `undefined` 或显式 `Unit` 对应终对象） |
+| **$\mathbf{Grp}$ / $\mathbf{Ab}$ / $\mathbf{Mon}$** | 平凡群 $\{e\}$ | 平凡群 $\{e\}$ | $\{e\}$ 是**零对象**（同时为始对象与终对象） |
+| **$\mathbf{Ring}$（含幺）** | 整数环 $\mathbb{Z}$ | 零环 $\{0\}$ | 对任意含幺环 $R$，唯一保 $1$ 同态 $n \mapsto n \cdot 1_R$；唯一映至 $\{0\}$ 的零同态 |
+| **$\mathbf{Field}$** | **不存在** | **不存在** | 域同态要求同特征（不同特征域之间无同态，故无全局始/终对象） |
+| **偏序集 $(P, \le)$** | 最小元 $\bot$（若存在） | 最大元 $\top$（若存在） | $\forall x,\; \bot \le x$ 且 $x \le \top$ |
+
+---
+
+## 4. 积、余积与代数数据类型（ADT）
+
+在集合论里，我们通过“有序对 $(a, b)$”构造笛卡尔积 $A \times B$，通过“带标签元素 $(0, a), (1, b)$”构造不交并 $A \sqcup B$（<Ref id="cartesian-disjoint" />）。在抽象范畴中，我们希望用纯**箭头与交换图**定义“积”与“余积”，使其在 $\mathbf{Set}$ 中自动对应笛卡尔积与不交并、在 $\mathbf{Grp}$ 中对应直积与自由积、在偏序集中对应交 $\wedge$ 与并 $\vee$、在编程语言中对应**结构体/元组**与**标签联合（Sum Type）**。
+
+<Definition id="product-coproduct" title="范畴积（Product）与余积（Coproduct）的泛性质定义">
+  设 $\mathcal{C}$ 为范畴，$A, B \in \operatorname{Ob}(\mathcal{C})$：
+  1. **积（Product）**：$A$ 与 $B$ 的一个**积**是一个三元组 $(P, \pi_1, \pi_2)$，其中 $P \in \operatorname{Ob}(\mathcal{C})$，两条**投射态射**为 $\pi_1 : P \to A$ 与 $\pi_2 : P \to B$，满足如下**泛性质**：
+     对任意测试对象 $C \in \operatorname{Ob}(\mathcal{C})$ 以及任意一对态射 $f : C \to A,\; g : C \to B$，都存在**唯一**一条中介态射 $\langle f, g \rangle : C \to P$，使得下图交换（即同时满足 $\pi_1 \circ \langle f, g \rangle = f$ 且 $\pi_2 \circ \langle f, g \rangle = g$）：
+
+     ```text
+                C
+             /  |  \
+          f /   |   \ g
+           /  ∃!<f,g>\
+          v     v     v
+          A <-- P --> B
+            π₁     π₂
+     ```
+
+     若存在，记该积对象为 $A \times B$。
+  2. **余积（Coproduct / Sum）**：完全对偶地（反转全部箭头），$A$ 与 $B$ 的一个**余积**是三元组 $(S, \iota_1, \iota_2)$，其中两条**注入态射**为 $\iota_1 : A \to S$ 与 $\iota_2 : B \to S$，满足：
+     对任意测试对象 $C$ 以及任意一对态射 $f : A \to C,\; g : B \to C$，都存在**唯一**一条中介态射 $[f, g] : S \to C$，使得下图交换（即 $[f, g] \circ \iota_1 = f$ 且 $[f, g] \circ \iota_2 = g$）：
+
+     ```text
+          A --> S <-- B
+          \  ι₁ | ι₂  /
+          f\  ∃![f,g]/g
+            \   |   /
+             v  v  v
+                C
+     ```
+
+     若存在，记该余积对象为 $A + B$（或 $A \sqcup B$）。
+</Definition>
+
+<Proposition id="product-coproduct-unique" title="积与余积在唯一同构意义下唯一">
+  若 $(P, \pi_1, \pi_2)$ 与 $(P', \pi'_1, \pi'_2)$ 都是 $A, B$ 的积，则存在唯一同构 $u : P' \xrightarrow{\sim} P$ 满足 $\pi_1 \circ u = \pi'_1$ 与 $\pi_2 \circ u = \pi'_2$。对偶地，余积亦在唯一保注入同构意义下唯一。
+</Proposition>
+
+<Proof title="将彼此互为测试对象套用泛性质">
+  **思路导航**：复刻始对象唯一性母版（<Ref id="initial-terminal-unique" />）——把 $P'$ 当测试对象送进 $P$ 的泛性质得唯一箭头 $u : P' \to P$，反过来得 $v : P \to P'$，再检验 $v \circ u$ 与 $\operatorname{id}_{P'}$ 满足相同的投射条件，由唯一性即可断定相等。
+
+  - 将 $(P', \pi'_1, \pi'_2)$ 代入 $P$ 的泛性质，得唯一态射 $u : P' \to P$ 使 $\pi_1 \circ u = \pi'_1$ 且 $\pi_2 \circ u = \pi'_2$。
+  - 对称地，将 $(P, \pi_1, \pi_2)$ 代入 $P'$ 的泛性质，得唯一态射 $v : P \to P'$ 使 $\pi'_1 \circ v = \pi_1$ 且 $\pi'_2 \circ v = \pi_2$。
+  - 计算投射复合：$\pi'_1 \circ (v \circ u) = (\pi'_1 \circ v) \circ u = \pi_1 \circ u = \pi'_1$，同理 $\pi'_2 \circ (v \circ u) = \pi'_2$。而 $\operatorname{id}_{P'} : P' \to P'$ 也满足 $\pi'_1 \circ \operatorname{id}_{P'} = \pi'_1$ 与 $\pi'_2 \circ \operatorname{id}_{P'} = \pi'_2$。由 $(P', \pi'_1, \pi'_2)$ 泛性质中中介态射的**唯一性**，迫使 $v \circ u = \operatorname{id}_{P'}$。
+  - 完全对称地，$u \circ v = \operatorname{id}_P$。故 $u : P' \xrightarrow{\sim} P$ 是唯一保持投射的同构。余积情形直接由对偶原理立得。
+</Proof>
+
+> **同一套泛性质在四个不同领域中的具体实例**：
+> 1. **$\mathbf{Set}$**：积是笛卡尔积 $A \times B$（$\langle f, g \rangle(c) = (f(c), g(c))$）；余积是不交并 $A \sqcup B$（$[f, g](\operatorname{Left}(a)) = f(a),\; [f, g](\operatorname{Right}(b)) = g(b)$）。
+> 2. **$\mathbf{Ab}$ vs. $\mathbf{Grp}$**：
+>    - 在阿贝尔群范畴 $\mathbf{Ab}$ 中，有限直积 $A \times B$ **同时既是积又是余积**（称为**双积 / Biproduct $A \oplus B$**）：给定任意两个同态 $f : A \to C,\; g : B \to C$ 映入阿贝尔群 $C$，定义 $[f, g](a, b) := f(a) + g(b)$ 恰好是唯一群同态（依赖 $C$ 交换）。
+>    - 在一般群范畴 $\mathbf{Grp}$ 中，积仍是外直积 $A \times B$，而余积是由 $A, B$ 字符交替拼接而成的**自由积（Free Product）$A * B$**（例如 $\mathbb{Z} * \mathbb{Z}$ 是两生成元自由群 $F_2$，远大于 $\mathbb{Z} \times \mathbb{Z}$；在非交换群 $C$ 中 $f(a)g(b)$ 未必构成同态，见 <Ref id="ex-11-2" />）。
+> 3. **偏序集 $(P, \le)$**：积 $a \times b$ 要求 $p \le a,\; p \le b$ 且对一切 $c \le a,\; c \le b$ 均有 $c \le p$——这恰好是**最大下界（下确界 / 交 $a \wedge b$）**；对偶地，余积 $a + b$ 恰好是**最小上界（上确界 / 并 $a \vee b$）**。
+> 4. **现代类型系统（ADT：代数数据类型）**：
+>    - **积类型（Product Type）**：元组 `(A, B)`、结构体 `struct { a: A; b: B }`，投射即取字段 `.first / .second`，中介态射 `<f, g>` 即并行配对 `c => [f(c), g(c)]`；
+>    - **和类型（Sum Type / Coproduct）**：Haskell `Either a b`、Rust `enum { Left(A), Right(B) }`、TypeScript 判别联合 `{ tag: "left"; value: A } | { tag: "right"; value: B }`、C++ `std::variant<A, B>`，注入即构造器 `Left / Right`，**唯一中介态射 `[f, g]` 恰好就是穷尽模式匹配（Exhaustive Pattern Matching）**。
+
+---
+
+## 5. 指数对象、笛卡尔闭范畴（CCC）与类型算术
+
+在函数式编程中，函数是一等公民：函数既可作为参数传入，也可作为返回值传出。如何用纯范畴语言描述“从 $A$ 到 $B$ 的全体函数本身构成范畴里的一个对象 $B^A$”？
+
+回顾我们与函数对象交互的最基本动作：拿着一个函数 $f \in B^A$ 和一个参数 $a \in A$，执行**求值（Apply / Eval）**得到 $\operatorname{eval}(f, a) = f(a) \in B$。用 $\operatorname{eval}$ 的泛性质，就能精确刻画**指数对象**以及高阶编程中的核心同构——**柯里化（Currying）**。
+
+<Definition id="exponential-ccc" title="指数对象（Exponential Object）与笛卡尔闭范畴（CCC）">
+  1. **指数对象**：设范畴 $\mathcal{C}$ 存在二元积。对对象 $A, B \in \operatorname{Ob}(\mathcal{C})$，$B$ 以 $A$ 为底的**指数对象**（若存在）是一个二元组 $(B^A, \operatorname{eval})$，其中对象记作 $B^A$（亦记作 $A \Rightarrow B$），**赋值态射（Evaluation）**为 $\operatorname{eval} : B^A \times A \to B$，满足如下**泛性质**：
+     对任意对象 $C$ 与任意态射 $f : C \times A \to B$，存在**唯一**一条态射 $\tilde{f} = \operatorname{curry}(f) : C \to B^A$，使得下图交换（即 $\operatorname{eval} \circ (\operatorname{curry}(f) \times \operatorname{id}_A) = f$）：
+
+     ```text
+             curry(f) × id_A
+        C × A --------------> B^A × A
+          \                     |
+         f \                    | eval
+            \                   v
+             -----------------> B
+     ```
+
+     （此处对态射 $u : C \to D$ 与 $v : A \to A'$，记 $u \times v := \langle u \circ \pi_1,\; v \circ \pi_2 \rangle : C \times A \to D \times A'$。）
+  2. **笛卡尔闭范畴（Cartesian Closed Category, CCC）**：称范畴 $\mathcal{C}$ 为**笛卡尔闭范畴**，若 $\mathcal{C}$ 同时具备：
+     - 终对象 $\mathbf{1}$；
+     - 任意两对象的积 $A \times B$（连同 $\mathbf{1}$ 保证任意有限积存在）；
+     - 任意两对象的指数对象 $B^A$。
+</Definition>
+
+> **CCC 与编程语言理论的对应**：
+> - **$\mathbf{Set}$ 与 $\mathbf{FinSet}$** 是 CCC：取 $B^A = \operatorname{Hom}_{\mathbf{Set}}(A, B)$（全部函数集合），$\operatorname{eval}(h, a) = h(a)$，$\operatorname{curry}(f)(c) = (a \mapsto f(c, a))$。
+> - **简单类型 $\lambda$-演算（Simply Typed Lambda Calculus）** 与 **笛卡尔闭范畴（CCC）** 之间存在精确的 **Curry–Howard–Lambek 对应**：类型即对象、程序即态射、函数类型 `A -> B` 即指数对象 $B^A$、函数应用即 $\operatorname{eval}$、$\lambda$-抽象即 $\operatorname{curry}$。
+
+从有限积、余积、始/终对象与指数对象的泛性质出发，仅靠纯箭头推演就能证明一套与自然数算术法则平行的**代数数据类型（ADT）典范同构律**（当限定在有限集合范畴 $\mathbf{FinSet}$ 时，同构类在基数映射下恰好对应自然数半环 $\mathbb{N}$ 的加法、乘法与乘方；而在无限集合中例如 $\mathbb{N} + \mathbf{1} \cong \mathbb{N}$，算术律仍以对象同构形式成立，但不代表同构类全体与 $\mathbb{N}$ 同构）。
+
+<Theorem id="ccc-adt-arithmetic" title="柯里化双射与代数数据类型（ADT）基本算术律">
+  设 $\mathcal{C}$ 为同时拥有始对象 $\mathbf{0}$ 与二元余积 $+$ 的笛卡尔闭范畴（即**双笛卡尔闭范畴 / Bicartesian Closed Category**，例如 $\mathbf{Set}$、$\mathbf{FinSet}$ 及理想化总函数类型范畴）。则对任意对象 $A, B, C$，均有如下典范同构：
+  1. **柯里化同构**：$\operatorname{Hom}_{\mathcal{C}}(C \times A, B) \;\cong\; \operatorname{Hom}_{\mathcal{C}}(C, B^A)$（由 $f \mapsto \operatorname{curry}(f)$ 与 $g \mapsto \operatorname{eval} \circ (g \times \operatorname{id}_A)$ 互逆给出）；
+  2. **加法与乘法交换半环律（含单位元、结合律、交换律与分配律）**：
+
+     $$
+     \begin{aligned}
+     A + \mathbf{0} &\cong A, & A \times \mathbf{1} &\cong A, & A \times \mathbf{0} &\cong \mathbf{0} \\
+     (A + B) + C &\cong A + (B + C), & (A \times B) \times C &\cong A \times (B \times C) \\
+     A + B &\cong B + A, & A \times B &\cong B \times A \\
+     A \times (B + C) &\cong (A \times B) + (A \times C)
+     \end{aligned}
+     $$
+
+  3. **指数算术律**：
+
+     $$
+     \begin{aligned}
+     B^{\mathbf{0}} &\cong \mathbf{1} \\
+     B^{\mathbf{1}} &\cong B \\
+     \mathbf{1}^A &\cong \mathbf{1} \\
+     B^{A + C} &\cong B^A \times B^C \\
+     (B^A)^C &\cong B^{C \times A}
+     \end{aligned}
+     $$
+</Theorem>
+
+<Proof title="柯里化互逆性、基本半环律与纯箭头推导分配律和指数律">
+  **思路导航**：在初等代数中，分配律与指数律往往直接作为公理或计数公式使用；而在双笛卡尔闭范畴里，**分配律与指数律都可由积、余积与指数对象的泛性质严格推出**。证明的关键在于：凡要构造从“含积对象 $A \times (B + C)$”出发的向右态射，只需先通过柯里化把 $A$ 移到靶端的指数位置，即可直接使用余积的泛性质。
+
+  1. **柯里化双射**：定义 $\Phi : \operatorname{Hom}(C \times A, B) \to \operatorname{Hom}(C, B^A),\; f \mapsto \operatorname{curry}(f)$，以及反向映射 $\Psi : \operatorname{Hom}(C, B^A) \to \operatorname{Hom}(C \times A, B),\; g \mapsto \operatorname{eval} \circ (g \times \operatorname{id}_A)$。
+     - $\Psi(\Phi(f)) = \operatorname{eval} \circ (\operatorname{curry}(f) \times \operatorname{id}_A) = f$（直接由指数泛性质交换图成立）；
+     - 对任意 $g : C \to B^A$，$\Phi(\Psi(g)) = \operatorname{curry}(\Psi(g))$ 是满足 $\operatorname{eval} \circ (h \times \operatorname{id}_A) = \Psi(g)$ 的**唯一**态射；而 $h = g$ 显然满足此等式，由唯一性立得 $\Phi(\Psi(g)) = g$。故 $\Phi, \Psi$ 互为双射。
+  2. **交换律、结合律与单位元律（由积/余积泛性质直接构造显式互逆态射）**：
+     - **$A \times B \cong B \times A$**：取 $\sigma = \langle \pi_2, \pi_1 \rangle : A \times B \to B \times A$ 与反向 $\sigma' = \langle \pi'_2, \pi'_1 \rangle : B \times A \to A \times B$，检验 $\pi_1 \circ (\sigma' \circ \sigma) = \pi'_2 \circ \sigma = \pi_1$、$\pi_2 \circ (\sigma' \circ \sigma) = \pi_2$，由积泛性质唯一性得 $\sigma' \circ \sigma = \operatorname{id}_{A \times B}$，对称得 $\sigma \circ \sigma' = \operatorname{id}_{B \times A}$。由对偶原理立得 **$A + B \cong B + A$**（显式由 $[\iota_2, \iota_1]$ 与 $[\iota'_2, \iota'_1]$ 互逆）。
+     - **$(A \times B) \times C \cong A \times (B \times C)$**：显式构造 $\alpha = \langle \pi_1 \circ \pi_L,\; \langle \pi_2 \circ \pi_L,\; \pi_R \rangle \rangle$ 与 $\alpha^{-1} = \langle \langle \pi_L,\; \pi_1 \circ \pi_R \rangle,\; \pi_2 \circ \pi_R \rangle$，逐分量核对投射即得互逆；由对偶原理立得 **$(A + B) + C \cong A + (B + C)$**。
+     - **$A \times \mathbf{1} \cong A$ 与 $A + \mathbf{0} \cong A$**：对积取 $\pi_1 : A \times \mathbf{1} \to A$ 与 $\langle \operatorname{id}_A, !^A \rangle : A \to A \times \mathbf{1}$；复合得 $\pi_1 \circ \langle \operatorname{id}_A, !^A \rangle = \operatorname{id}_A$，而另一方向由 $\pi_1 \circ (\langle \operatorname{id}_A, !^A \rangle \circ \pi_1) = \pi_1$ 且 $\pi_2 \circ (\dots) = !^{A \times \mathbf{1}} = \pi_2$（终对象唯一性）得等于 $\operatorname{id}_{A \times \mathbf{1}}$。由对偶原理立得 $A + \mathbf{0} \cong A$（由 $[\operatorname{id}_A, !_A]$ 与 $\iota_1$ 互逆）。
+     - **$\mathbf{1}^A \cong \mathbf{1}$**：对任意对象 $X$，由柯里化双射 $\operatorname{Hom}(X, \mathbf{1}^A) \cong \operatorname{Hom}(X \times A, \mathbf{1})$，而后者因 $\mathbf{1}$ 为终对象恰含唯一元素，故 $\mathbf{1}^A$ 本身满足终对象泛性质，由 <Ref id="initial-terminal-unique" /> 得 $\mathbf{1}^A \cong \mathbf{1}$。
+  3. **吸收律 $A \times \mathbf{0} \cong \mathbf{0}$ 与分配律 $A \times (B + C) \cong (A \times B) + (A \times C)$**：
+     - **$A \times \mathbf{0} \cong \mathbf{0}$**：显然有唯一态射 $!_{A \times \mathbf{0}} : \mathbf{0} \to A \times \mathbf{0}$。反向态射取投射 $\pi_2 : A \times \mathbf{0} \to \mathbf{0}$。
+       - $\pi_2 \circ !_{A \times \mathbf{0}} : \mathbf{0} \to \mathbf{0}$ 由始对象唯一性必等于 $\operatorname{id}_{\mathbf{0}}$；
+       - 另一方向借助柯里化双射（连同对称同构 $A \times \mathbf{0} \cong \mathbf{0} \times A$）：$\operatorname{Hom}(A \times \mathbf{0}, A \times \mathbf{0}) \cong \operatorname{Hom}(\mathbf{0} \times A, A \times \mathbf{0}) \cong \operatorname{Hom}(\mathbf{0}, (A \times \mathbf{0})^A)$，而后者从始对象 $\mathbf{0}$ 出发**仅含唯一一个元素**。故 $\operatorname{Hom}(A \times \mathbf{0}, A \times \mathbf{0})$ 仅有一条态射，迫使 $!_{A \times \mathbf{0}} \circ \pi_2 = \operatorname{id}_{A \times \mathbf{0}}$。（注意：这一步本质上依赖指数对象的存在。）
+     - **分配律 $A \times (B + C) \cong (A \times B) + (A \times C)$**：记 $S := (A \times B) + (A \times C)$，两注入为 $j_1 : A \times B \to S,\; j_2 : A \times C \to S$，原余积 $B + C$ 的两注入为 $\iota_1 : B \to B + C,\; \iota_2 : C \to B + C$。
+       - **向左态射 $d^{-1} : (A \times B) + (A \times C) \to A \times (B + C)$**：直接由余积泛性质合并两条态射 $\operatorname{id}_A \times \iota_1 : A \times B \to A \times (B + C)$ 与 $\operatorname{id}_A \times \iota_2 : A \times C \to A \times (B + C)$，得 $d^{-1} := [\operatorname{id}_A \times \iota_1,\; \operatorname{id}_A \times \iota_2]$。
+       - **向右态射 $d : A \times (B + C) \to S$**：先将 $j_1 \circ \sigma_{B, A} : B \times A \to S$ 与 $j_2 \circ \sigma_{C, A} : C \times A \to S$（其中 $\sigma_{X, Y} : X \times Y \xrightarrow{\sim} Y \times X$ 为换序同构）柯里化为 $\tilde{j}_1 : B \to S^A$ 与 $\tilde{j}_2 : C \to S^A$；由余积 $B + C$ 的泛性质合并得 $[\tilde{j}_1, \tilde{j}_2] : B + C \to S^A$；再反柯里化得到 $\Psi([\tilde{j}_1, \tilde{j}_2]) : (B + C) \times A \to S$，最后**右复合**换序同构 $\sigma_{A, B+C} : A \times (B + C) \xrightarrow{\sim} (B + C) \times A$，即令 $d := \Psi([\tilde{j}_1, \tilde{j}_2]) \circ \sigma_{A, B+C} : A \times (B + C) \to S$（在 $\mathbf{Set}$ 中即 $(a, \operatorname{Left}(b)) \mapsto \operatorname{Left}(a, b),\; (a, \operatorname{Right}(c)) \mapsto \operatorname{Right}(a, c)$）。
+       - **核对互逆**：利用余积与柯里化的唯一性，只需在两个分支上检验复合：在 $A \times B$ 上，$d \circ d^{-1} \circ j_1 = d \circ (\operatorname{id}_A \times \iota_1) = j_1$，在 $A \times C$ 上同理等于 $j_2$，由余积唯一性得 $d \circ d^{-1} = \operatorname{id}_S$；另一方向 $d^{-1} \circ d$ 换序柯里化后在 $B$ 上等于 $\widetilde{(\operatorname{id}_A \times \iota_1) \circ \sigma}$、在 $C$ 上等于 $\widetilde{(\operatorname{id}_A \times \iota_2) \circ \sigma}$，与 $\widetilde{\sigma_{B+C, A}}$ 吻合，由唯一性得 $d^{-1} \circ d = \operatorname{id}_{A \times (B + C)}$。
+  4. **纯箭头证明指数律 $B^{A + C} \cong B^A \times B^C$**（剩余 $B^{\mathbf{0}} \cong \mathbf{1},\; B^{\mathbf{1}} \cong B,\; (B^A)^C \cong B^{C \times A}$ 留作 <Ref id="ex-11-3" />）：
+     记 $\operatorname{eval}_{A+C} : B^{A+C} \times (A+C) \to B$、$\operatorname{eval}_A : B^A \times A \to B$、$\operatorname{eval}_C : B^C \times C \to B$，并设已证分配同构为 $d_X : X \times (A + C) \xrightarrow{\sim} (X \times A) + (X \times C)$（特别记 $X = B^A \times B^C$ 时的分配同构为 $d$）。直接显式构造双边互逆态射：
+     - **向右态射 $u : B^{A+C} \to B^A \times B^C$**：令
+
+       $$
+       \begin{aligned}
+       u_1 &:= \operatorname{curry}\!\bigl(\operatorname{eval}_{A+C} \circ (\operatorname{id}_{B^{A+C}} \times \iota_1)\bigr) : B^{A+C} \longrightarrow B^A \\
+       u_2 &:= \operatorname{curry}\!\bigl(\operatorname{eval}_{A+C} \circ (\operatorname{id}_{B^{A+C}} \times \iota_2)\bigr) : B^{A+C} \longrightarrow B^C \\
+       u &:= \langle u_1, u_2 \rangle : B^{A+C} \longrightarrow B^A \times B^C
+       \end{aligned}
+       $$
+
+     - **向左态射 $v : B^A \times B^C \to B^{A+C}$**：先构造复合态射
+
+       $$
+       w := \bigl[\,\operatorname{eval}_A \circ (\pi_1 \times \operatorname{id}_A),\;\; \operatorname{eval}_C \circ (\pi_2 \times \operatorname{id}_C)\,\bigr] \circ d : (B^A \times B^C) \times (A + C) \longrightarrow B
+       $$
+
+       再令 $v := \operatorname{curry}(w) : B^A \times B^C \to B^{A+C}$。（在 $\mathbf{Set}$ 中，$u$ 即 $f \mapsto (f \circ \iota_1,\; f \circ \iota_2)$，$v$ 即 $(g_1, g_2) \mapsto [g_1, g_2]$。）
+     - **检验互逆**：
+       - 为证 $u \circ v = \operatorname{id}_{B^A \times B^C}$，只需证 $\pi_1 \circ u \circ v = u_1 \circ v = \pi_1$ 与 $u_2 \circ v = \pi_2$。由柯里化唯一性，只需检验求值：
+
+         $$
+         \begin{aligned}
+         \operatorname{eval}_A \circ ((u_1 \circ v) \times \operatorname{id}_A)
+         &= \operatorname{eval}_{A+C} \circ (\operatorname{id}_{B^{A+C}} \times \iota_1) \circ (v \times \operatorname{id}_A) \\
+         &= \operatorname{eval}_{A+C} \circ (v \times \operatorname{id}_{A+C}) \circ (\operatorname{id}_{B^A \times B^C} \times \iota_1) \\
+         &= w \circ (\operatorname{id}_{B^A \times B^C} \times \iota_1)
+         = \operatorname{eval}_A \circ (\pi_1 \times \operatorname{id}_A)
+         \end{aligned}
+         $$
+
+         故 $u_1 \circ v = \pi_1$；对称地 $u_2 \circ v = \pi_2$，因此 $u \circ v = \langle \pi_1, \pi_2 \rangle = \operatorname{id}_{B^A \times B^C}$。
+       - 为证 $v \circ u = \operatorname{id}_{B^{A+C}}$，由柯里化唯一性与分配同构 $d_{B^{A+C}}$，只需在 $B^{A+C} \times A$ 与 $B^{A+C} \times C$ 两分支上检验 $\operatorname{eval}_{A+C} \circ ((v \circ u) \times \operatorname{id}_{A+C}) = \operatorname{eval}_{A+C}$：
+
+         $$
+         \begin{aligned}
+         \operatorname{eval}_{A+C} \circ ((v \circ u) \times \operatorname{id}_{A+C}) \circ (\operatorname{id}_{B^{A+C}} \times \iota_1)
+         &= w \circ (u \times \operatorname{id}_{A+C}) \circ (\operatorname{id}_{B^{A+C}} \times \iota_1) \\
+         &= \operatorname{eval}_A \circ ((\pi_1 \circ u) \times \operatorname{id}_A) \\
+         &= \operatorname{eval}_A \circ (u_1 \times \operatorname{id}_A)
+         = \operatorname{eval}_{A+C} \circ (\operatorname{id}_{B^{A+C}} \times \iota_1)
+         \end{aligned}
+         $$
+
+         在 $\iota_2$ 分支上完全对称，由余积唯一性即得 $\operatorname{eval}_{A+C} \circ ((v \circ u) \times \operatorname{id}_{A+C}) = \operatorname{eval}_{A+C}$，从而 $v \circ u = \operatorname{id}_{B^{A+C}}$。
+</Proof>
+
+> **日常开发中的类型算术实例**：
+> - **`Option<A>` / `Maybe a` = $1 + A$**：要么是空构造 `None`（1 种值），要么包裹一个 `Some(a)`（$|A|$ 种值），总值个数为 $1 + |A|$；
+> - **`Bool` = $1 + 1 = 2$**：于是 `Bool -> A` 的类型记作 $A^{\mathbf{2}} = A^{\mathbf{1} + \mathbf{1}} \cong A^{\mathbf{1}} \times A^{\mathbf{1}} \cong A \times A$——一个以布尔值为输入的函数，在类型同构意义下**完全等价于一个二元组 `(A, A)`**；
+> - **列表 `List<A>` 满足递归同构 $L \cong \mathbf{1} + A \times L$**：形式上像幂级数一样展开：
+>
+>   $$
+>   L = \frac{1}{1 - A} = 1 + A + A^2 + A^3 + \dots
+>   $$
+>
+>   直观对应“空列表（$1$）、长度为 $1$ 的元组（$A$）、长度为 $2$ 的元组（$A^2$）、长度为 $3$ 的元组（$A^3$）……”的不交并（其严格范畴语义即第 13 章的初始 $F$-代数）。
+
+在下面的交互推演台中切换**积、余积、指数对象（柯里化）**，任选有限类型 $A, B, C$ 并点击修改输入态射，实时观察唯一中介态射与交换图等式的逐点校验，同时对照下方的基数算术公式：
+
+<UniversalPropertyLab />
+
+下面以三语言教学代码呈现上述**积、余积（和类型）与柯里化泛性质同构**在 TypeScript、C++20 与 Haskell 中的精确对应——注意观察三种语言如何表达同一条唯一中介态射 `<f, g>`、`[f, g]` 与 `curry` / `uncurry`：
+
+<CodeTabs title="算法落点：积、余积与柯里化泛性质的三语言同构实现">
+  <CodeTab label="TypeScript" note="用元组 `[A, B]` 实现积、判别联合 `Either<A, B>` 实现余积、高阶箭头函数实现指数对象；显式写出唯一中介态射 `pair`（$\langle f, g \rangle$）、`either`（$[f, g]$）与 `curry` / `uncurry`。">
+
+```typescript
+// Coproduct (Sum Type): A + B
+type Either<A, B> = { readonly tag: "left"; readonly value: A } | { readonly tag: "right"; readonly value: B };
+
+const inl = <A, B>(value: A): Either<A, B> => ({ tag: "left", value });
+const inr = <A, B>(value: B): Either<A, B> => ({ tag: "right", value });
+
+// Product universal mediator <f, g> : C -> (A x B)
+const pair =
+  <C, A, B>(f: (c: C) => A, g: (c: C) => B) =>
+  (c: C): readonly [A, B] => [f(c), g(c)];
+
+const fst = <A, B>([a]: readonly [A, B]): A => a;
+const snd = <A, B>([, b]: readonly [A, B]): B => b;
+
+// Coproduct universal mediator [f, g] : (A + B) -> C (exhaustive pattern matching)
+const either =
+  <A, B, C>(f: (a: A) => C, g: (b: B) => C) =>
+  (x: Either<A, B>): C =>
+    x.tag === "left" ? f(x.value) : g(x.value);
+
+// Exponential universal bijection: Hom(C x A, B) <-> Hom(C, B^A)
+const curry =
+  <C, A, B>(f: (pair: readonly [C, A]) => B) =>
+  (c: C) =>
+  (a: A): B =>
+    f([c, a]);
+
+const uncurry =
+  <C, A, B>(g: (c: C) => (a: A) => B) =>
+  ([c, a]: readonly [C, A]): B =>
+    g(c)(a);
+
+// Distributivity isomorphism witness: A x (B + C) <-> (A x B) + (A x C)
+const distribute = <A, B, C>([a, bc]: readonly [A, Either<B, C>]): Either<readonly [A, B], readonly [A, C]> =>
+  bc.tag === "left" ? inl([a, bc.value]) : inr([a, bc.value]);
+
+const factor = <A, B, C>(x: Either<readonly [A, B], readonly [A, C]>): readonly [A, Either<B, C>] =>
+  x.tag === "left" ? [x.value[0], inl(x.value[1])] : [x.value[0], inr(x.value[1])];
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="使用 `std::pair` 表示积、`std::variant` + 按下标派发表示余积（当 $A = B$ 同类型时使用 `std::in_place_index<0/1>` 区分左右注入），用泛型 lambda 表达唯一中介态射。">
+
+```cpp
+#include <functional>
+#include <type_traits>
+#include <utility>
+#include <variant>
+
+template <class A, class B>
+using Coproduct = std::variant<A, B>; // Distinct tags via index 0 (Left) and 1 (Right)
+
+template <class A, class B>
+constexpr Coproduct<A, B> inl(A a) {
+  return Coproduct<A, B>(std::in_place_index<0>, std::move(a));
+}
+
+template <class A, class B>
+constexpr Coproduct<A, B> inr(B b) {
+  return Coproduct<A, B>(std::in_place_index<1>, std::move(b));
+}
+
+// Product mediator <f, g> : C -> pair<A, B>
+template <class F, class G>
+auto product_mediate(F f, G g) {
+  return [f = std::move(f), g = std::move(g)](const auto& c) {
+    return std::pair{std::invoke(f, c), std::invoke(g, c)};
+  };
+}
+
+// Coproduct mediator [f, g] : variant<A, B> -> C (index-based so A == B also works)
+template <class A, class B, class F, class G>
+auto coproduct_mediate(F f, G g) {
+  return [f = std::move(f), g = std::move(g)](const Coproduct<A, B>& v) {
+    if (v.index() == 0) return std::invoke(f, std::get<0>(v));
+    return std::invoke(g, std::get<1>(v));
+  };
+}
+
+// Exponential currying bijection: (pair<C, A> -> B) <-> (C -> (A -> B))
+template <class F>
+auto curry(F f) {
+  return [f = std::move(f)](auto c) {
+    return [f, c = std::move(c)](auto a) { return std::invoke(f, std::pair{c, std::move(a)}); };
+  };
+}
+
+template <class G>
+auto uncurry(G g) {
+  return [g = std::move(g)](const auto& p) { return std::invoke(std::invoke(g, p.first), p.second); };
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="Haskell 标准库直接内建了这三套泛性质同构：`(,)` 为积、`Either` 为余积、`->` 为指数对象，类型签名本身就是范畴论交换图。">
+
+```haskell
+module UniversalADT where
+
+-- Product universal mediator <f, g> : c -> (a, b)
+pair :: (c -> a) -> (c -> b) -> c -> (a, b)
+pair f g c = (f c, g c)
+
+-- Coproduct universal mediator [f, g] : Either a b -> c (matches Prelude.either)
+coprod :: (a -> c) -> (b -> c) -> Either a b -> c
+coprod f _ (Left a)  = f a
+coprod _ g (Right b) = g b
+
+-- Exponential bijection: ((c, a) -> b) <-> (c -> a -> b) (matches Prelude.curry / uncurry)
+curry' :: ((c, a) -> b) -> c -> a -> b
+curry' f c a = f (c, a)
+
+uncurry' :: (c -> a -> b) -> (c, a) -> b
+uncurry' g (c, a) = g c a
+
+-- Distributivity isomorphism: (a, Either b c) <-> Either (a, b) (a, c)
+distribute :: (a, Either b c) -> Either (a, b) (a, c)
+distribute (a, Left b)  = Left (a, b)
+distribute (a, Right c) = Right (a, c)
+
+factor :: Either (a, b) (a, c) -> (a, Either b c)
+factor (Left (a, b))  = (a, Left b)
+factor (Right (a, c)) = (a, Right c)
+```
+
+  </CodeTab>
+</CodeTabs>
+
+---
+
+## 6. 用泛性质统一回望全书核心构造
+
+学完“始/终对象 + 唯一因子分解”的范式，回头看前十章里构造过的各种代数对象，会发现它们都在遵循**同一套设计模式**——**泛性质（Universal Property）**：给出一个典范构造对象与典范态射，使任意满足同一约束的其他态射都**唯一地穿过它进行因子分解**（本质上就是某个构造辅助范畴中的**始对象**或**终对象**，因此自动在唯一同构意义下唯一）。
+
+| 全书构造（章节） | 典范对象与典范态射 | 泛性质（唯一因子分解承诺） |
+| :--- | :--- | :--- |
+| **自由幺半群**（第 1 章 <Ref id="free-monoid-universal" />） | 列表/字符串幺半群 $\Sigma^*$ 与单字符嵌入 $\iota : \Sigma \to \Sigma^*$ | 任意集合映射 $f : \Sigma \to M$（$M$ 为幺半群）唯一延拓为幺半群同态 $\tilde{f} : \Sigma^* \to M$ 使 $\tilde{f} \circ \iota = f$ |
+| **商群**（第 4 章 <Ref id="quotient-group" /> & <Ref id="first-isomorphism" />） | 商群 $G / N$ 与自然投射 $\pi : G \twoheadrightarrow G / N$（$N \trianglelefteq G$） | 任意满足 $N \subseteq \ker(\varphi)$ 的群同态 $\varphi : G \to H$ 唯一分解为 $\varphi = \bar{\varphi} \circ \pi$（$\bar{\varphi} : G/N \to H$） |
+| **阿贝尔化**（第 4 章 <Ref id="ex-4-6" />） | 商群 $G^{\mathrm{ab}} = G / [G, G]$ 与投射 $\pi : G \twoheadrightarrow G^{\mathrm{ab}}$ | 任意射向**阿贝尔群** $A$ 的群同态 $\varphi : G \to A$ 唯一穿过 $G^{\mathrm{ab}}$ 分解为 $\varphi = \bar{\varphi} \circ \pi$ |
+| **商环**（第 7 章 <Ref id="quotient-ring-and-iso" />） | 商环 $R / I$ 与自然投射 $\pi : R \twoheadrightarrow R / I$（$I \trianglelefteq R$） | 任意满足 $I \subseteq \ker(\varphi)$ 的环同态 $\varphi : R \to S$ 唯一分解为 $\varphi = \bar{\varphi} \circ \pi$ |
+| **整环的分式域**（第 8 章 <Ref id="field-of-fractions" />） | 分式域 $\operatorname{Frac}(D)$ 与嵌入 $\iota : D \hookrightarrow \operatorname{Frac}(D)$ | 任意从整环 $D$ 到域 $K$ 的**单**环同态 $\varphi : D \hookrightarrow K$ 唯一延拓为域嵌入 $\tilde{\varphi} : \operatorname{Frac}(D) \hookrightarrow K$ 使 $\tilde{\varphi} \circ \iota = \varphi$ |
+| **多项式环**（第 7–8 章） | $R[x]$ 与包含 $\iota : R \hookrightarrow R[x]$ 及未定元 $x$ | 对任意交换含幺环同态 $\varphi : R \to S$ 与任意选定元素 $s \in S$，存在唯一环同态 $\operatorname{ev}_s : R[x] \to S$ 满足 $\operatorname{ev}_s \circ \iota = \varphi$ 且 $\operatorname{ev}_s(x) = s$ |
+
+<Aside kind="history" title="从“抽象胡话”到计算机科学基石：Eilenberg、Mac Lane 与 Lambek">
+  1945 年，**Samuel Eilenberg** 与 **Saunders Mac Lane** 在研究代数拓扑中同调群之间的“自然同构”时创立了范畴论——他们引入“范畴”的初衷是为了精确定义“函子”，而引入“函子”又是为了精确定义“自然变换”（这正是下一章的主题）。由于抽象层级极高，范畴论早年曾被同行戏称为“一般抽象胡话（General Abstract Nonsense）”。
+
+  到了 1960–1980 年代，**Joachim Lambek** 揭示了笛卡尔闭范畴与简单类型 $\lambda$-演算的严格等价，**Eugenio Moggi**（1989）与 **Philip Wadler**（1990）进一步将范畴论中的**单子（Monad）**引入函数式编程语言（直接催生了 Haskell 的纯函数 IO 与效应系统）。如今，无论是 Rust/TypeScript/Swift 的代数数据类型设计、编译器中间表示优化，还是数据库查询与分布式数据流，都能看到泛性质与范畴思维的清晰印记。
+</Aside>
+
+<Quiz question="关于范畴、单/满态射与代数数据类型（ADT），下列哪项陈述**完全正确**？">
+  <QuizOption label="A. 在任意范畴中，只要态射 $f : A \to B$ 既是单态射又是满态射，就必然是同构">
+    错误：这一等价在 $\mathbf{Set}$ 中成立，但在一般范畴中不成立。典型反例是 $\mathbf{Ring}$ 中的自然包含 $\iota : \mathbb{Z} \hookrightarrow \mathbb{Q}$ 以及 $\mathbf{Mon}$ 中的 $(\mathbb{N}, +) \hookrightarrow (\mathbb{Z}, +)$：它们同时满足左消去律与右消去律，但均不存在逆态射。
+  </QuizOption>
+  <QuizOption label="B. 在群范畴 $\mathbf{Grp}$ 中，两个群 $A, B$ 的积是直积 $A \times B$，余积是自由积 $A * B$；而在阿贝尔群范畴 $\mathbf{Ab}$ 中，直积 $A \oplus B$ 同时充当积与余积" correct>
+    正确：在 $\mathbf{Ab}$ 中给定同态 $f : A \to C,\; g : B \to C$，因为目标群 $C$ 交换，映射 $(a, b) \mapsto f(a) + g(b)$ 是良定义的唯一群同态，故 $A \oplus B$ 为双积；而在一般非交换群 $C$ 中 $f(a)g(b)$ 未必保乘法（$(f(a_1)g(b_1))(f(a_2)g(b_2)) \neq f(a_1 a_2)g(b_1 b_2)$），所以 $\mathbf{Grp}$ 的余积是不强加交换关系的自由积 $A * B$。
+  </QuizOption>
+  <QuizOption label="C. 在有限类型算术中，`Either<A, B>` 对应乘积 $|A| \times |B|$，元组 `[A, B]` 对应和 $|A| + |B|$">
+    错误：恰好写反了。带标签联合 `Either<A, B>` 是余积（和类型），元素个数为 $|A| + |B|$；元组 `[A, B]` 是积类型，元素个数为 $|A| \times |B|$；函数类型 `(a: A) => B` 是指数对象 $B^A$，在 $\mathbf{FinSet}$ 中元素个数为 $|B|^{|A|}$。
+  </QuizOption>
+</Quiz>
+
+---
+
+## 本章习题
+
+<Exercise id="ex-11-1" difficulty="基础" title="单态射、满态射与同构的纯箭头性质">
+  <ExercisePrompt>
+    设 $\mathcal{C}$ 为任意范畴，$f : A \to B$ 与 $g : B \to C$ 为态射。仅用范畴公理与 <Ref id="iso-mono-epi" /> 的定义证明：
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      若 $f$ 与 $g$ 都是单态射，则复合态射 $g \circ f : A \to C$ 也是单态射；反之，若 $g \circ f$ 是单态射，则 **$f$ 必为单态射**（而 $g$ 未必是单态射，请给出 $\mathbf{Set}$ 中的反例）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      直接按左消去律检验 $(g \circ f) \circ h_1 = (g \circ f) \circ h_2$，用结合律重新加括号即可；反例只需让 $g$ 在 $\operatorname{im}(f)$ 之外发生碰撞。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **单态射对复合封闭**：设 $h_1, h_2 : X \to A$ 满足 $(g \circ f) \circ h_1 = (g \circ f) \circ h_2$。由结合律得 $g \circ (f \circ h_1) = g \circ (f \circ h_2)$。因 $g$ 为单态射，左消去 $g$ 得 $f \circ h_1 = f \circ h_2$；再因 $f$ 为单态射，左消去 $f$ 得 $h_1 = h_2$。故 $g \circ f$ 为单态射。
+      2. **由 $g \circ f$ 单推 $f$ 单**：设 $h_1, h_2 : X \to A$ 满足 $f \circ h_1 = f \circ h_2$。两边左复合 $g$ 并用结合律得 $(g \circ f) \circ h_1 = (g \circ f) \circ h_2$。因 $g \circ f$ 为单态射，立得 $h_1 = h_2$。故 $f$ 为单态射。
+      3. **$g$ 未必单的反例**：在 $\mathbf{Set}$ 中取 $A = \{0\},\; B = \{0, 1\},\; C = \{0\}$，令 $f(0) = 0$，$g(0) = g(1) = 0$。则 $g \circ f = \operatorname{id}_A$ 是单态射，但 $g$ 不是单射（从而不是单态射）。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      证明：**截面（Section / Split Monomorphism）+ 满态射 $\implies$ 同构**。具体地，若 $f : A \to B$ 存在左逆 $r : B \to A$（即 $r \circ f = \operatorname{id}_A$），且 $f$ 又是满态射，则 $f$ 必为同构。
+    </ExercisePrompt>
+    <ExerciseHint>
+      验证 $(f \circ r) \circ f = \operatorname{id}_B \circ f$，再直接用 $f$ 的右消去律。
+    </ExerciseHint>
+    <ExerciseSolution>
+      计算 $(f \circ r) \circ f$：
+
+      $$
+      \begin{aligned}
+      (f \circ r) \circ f
+      &= f \circ (r \circ f) && \text{（结合律）} \\
+      &= f \circ \operatorname{id}_A && \text{（已知 } r \circ f = \operatorname{id}_A \text{）} \\
+      &= f = \operatorname{id}_B \circ f && \text{（单位律）}
+      \end{aligned}
+      $$
+
+      因为 $f$ 是满态射，由右消去律立得 $f \circ r = \operatorname{id}_B$。结合已知的 $r \circ f = \operatorname{id}_A$，故 $f$ 是同构（逆态射为 $r$）。（这也说明在 $\mathbf{Ring}$ 中 $\iota : \mathbb{Z} \hookrightarrow \mathbb{Q}$ 虽是满态射，却不存在左逆环同态 $r : \mathbb{Q} \to \mathbb{Z}$。）
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-11-2" difficulty="基础" title="在偏序范畴、整除范畴与 $\mathbf{Grp}$ 中识别积与余积">
+  <ExercisePart>
+    <ExercisePrompt>
+      考察正整数整除偏序集 $(\mathbb{Z}_{>0}, \mid)$ 作为薄范畴（当且仅当 $a \mid b$ 时存在唯一箭头 $a \to b$）。写出该范畴中的**始对象、终对象（若存在）、二元积 $a \times b$ 与二元余积 $a + b$**。
+    </ExercisePrompt>
+    <ExerciseHint>
+      把“$c \to a$ 且 $c \to b$ 唯一穿过 $p$”逐字翻译成“若 $c \mid a$ 且 $c \mid b$，则 $c \mid p$”。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **始对象**：$1$（对任意 $n \in \mathbb{Z}_{>0}$，有唯一箭头 $1 \mid n$）。
+      2. **终对象**：**不存在**（若考虑非负整数 $(\mathbb{Z}_{\ge 0}, \mid)$，则 $0$ 是终对象，因为任意 $n \mid 0$；在 $\mathbb{Z}_{>0}$ 中无最大整除元）。
+      3. **二元积 $a \times b$**：恰好是**最大公因数 $\gcd(a, b)$**。检验：$\gcd(a, b) \mid a$ 且 $\gcd(a, b) \mid b$；对任意正整数 $c$ 满足 $c \mid a$ 且 $c \mid b$，必有 $c \mid \gcd(a, b)$（唯一箭头）。
+      4. **二元余积 $a + b$**：恰好是**最小公倍数 $\operatorname{lcm}(a, b)$**。检验：$a \mid \operatorname{lcm}(a, b)$ 且 $b \mid \operatorname{lcm}(a, b)$；对任意 $c$ 满足 $a \mid c$ 且 $b \mid c$，必有 $\operatorname{lcm}(a, b) \mid c$。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      举例说明在一般群范畴 **$\mathbf{Grp}$** 中，外直积 $\mathbb{Z}_2 \times \mathbb{Z}_2$ **不是** $\mathbb{Z}_2$ 与 $\mathbb{Z}_2$ 的余积（提示：用对称群 $S_3$ 作为测试对象 $C$）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      选 $S_3$ 中的两个不交换的 2 阶元（例如 $(1\;2)$ 与 $(2\;3)$）定义同态 $f, g : \mathbb{Z}_2 \to S_3$，检查是否可能存在同态 $h : \mathbb{Z}_2 \times \mathbb{Z}_2 \to S_3$ 同时满足 $h(1, 0) = (1\;2)$ 且 $h(0, 1) = (2\;3)$。
+    </ExerciseHint>
+    <ExerciseSolution>
+      反设 $(\mathbb{Z}_2 \times \mathbb{Z}_2, \iota_1, \iota_2)$ 是 $\mathbb{Z}_2$ 与 $\mathbb{Z}_2$ 在 $\mathbf{Grp}$ 中的余积，其中 $\iota_1(x) = (x, 0)$、$\iota_2(y) = (0, y)$。
+      取测试对象 $C = S_3$，定义两个群同态 $f, g : \mathbb{Z}_2 \to S_3$：
+
+      $$
+      f([1]_2) = (1\;2), \qquad g([1]_2) = (2\;3)
+      $$
+
+      若存在群同态 $h : \mathbb{Z}_2 \times \mathbb{Z}_2 \to S_3$ 使 $h \circ \iota_1 = f$ 且 $h \circ \iota_2 = g$，则有 $h(1, 0) = (1\;2)$ 与 $h(0, 1) = (2\;3)$。然而在 $\mathbb{Z}_2 \times \mathbb{Z}_2$ 中 $(1, 0)$ 与 $(0, 1)$ **交换**，同态 $h$ 必须保持交换性：
+
+      $$
+      \begin{aligned}
+      (1\;2)(2\;3)
+      &= h(1, 0)\,h(0, 1) \\
+      &= h(1, 1) = h(0, 1)\,h(1, 0) \\
+      &= (2\;3)(1\;2)
+      \end{aligned}
+      $$
+
+      但计算知 $(1\;2)(2\;3) = (1\;2\;3) \neq (1\;3\;2) = (2\;3)(1\;2)$，矛盾。故不存在这样的中介群同态，$\mathbb{Z}_2 \times \mathbb{Z}_2$ 不是 $\mathbf{Grp}$ 中的余积（真正的余积是无限二面体群 $\mathbb{Z}_2 * \mathbb{Z}_2 \cong D_\infty$）。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-11-3" difficulty="进阶" title="纯范畴证明指数律 $(B^A)^C \cong B^{C \times A}$ 与 $B^{\mathbf{0}} \cong \mathbf{1}$">
+  <ExercisePrompt>
+    设 $\mathcal{C}$ 为双笛卡尔闭范畴（具有始对象 $\mathbf{0}$、终对象 $\mathbf{1}$、二元积与指数对象）。不引用集合元素，仅用泛性质严格证明：
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      $B^{\mathbf{0}} \cong \mathbf{1}$ 与 $B^{\mathbf{1}} \cong B$。
+    </ExercisePrompt>
+    <ExerciseHint>
+      证 $B^{\mathbf{0}} \cong \mathbf{1}$ 只需证明 $B^{\mathbf{0}}$ 满足终对象的泛性质（对任意 $X$，$\operatorname{Hom}(X, B^{\mathbf{0}})$ 恰含唯一态射），结合 $X \times \mathbf{0} \cong \mathbf{0}$；证 $B^{\mathbf{1}} \cong B$ 直接用 $\pi_1 : B \times \mathbf{1} \xrightarrow{\sim} B$ 与 $\operatorname{eval} : B^{\mathbf{1}} \times \mathbf{1} \to B$ 构造互逆箭头。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **$B^{\mathbf{0}} \cong \mathbf{1}$**：对任意对象 $X \in \operatorname{Ob}(\mathcal{C})$，结合柯里化双射（<Ref id="ccc-adt-arithmetic" sub="(1)" />）与已证同构 $X \times \mathbf{0} \cong \mathbf{0}$：
+
+         $$
+         \operatorname{Hom}(X, B^{\mathbf{0}}) \;\cong\; \operatorname{Hom}(X \times \mathbf{0}, B) \;\cong\; \operatorname{Hom}(\mathbf{0}, B)
+         $$
+
+         因 $\mathbf{0}$ 是始对象，$\operatorname{Hom}(\mathbf{0}, B)$ 恰含唯一元素，故 $\operatorname{Hom}(X, B^{\mathbf{0}})$ 对任意 $X$ 皆为单元素集——这说明 $B^{\mathbf{0}}$ 自身就是**终对象**。由终对象唯一性（<Ref id="initial-terminal-unique" />），立得 $B^{\mathbf{0}} \cong \mathbf{1}$。（在类型论中即 `Void -> B` 恰有唯一函数 `absurd`，等价于 `Unit`。）
+      2. **$B^{\mathbf{1}} \cong B$**：先注意对任意对象 $X$，投射 $\pi_1 : X \times \mathbf{1} \to X$ 是同构，逆态射为 $\langle \operatorname{id}_X, !^X \rangle : X \to X \times \mathbf{1}$。构造两条态射：
+         - $u := \operatorname{eval} \circ \langle \operatorname{id}_{B^{\mathbf{1}}}, !^{B^{\mathbf{1}}} \rangle : B^{\mathbf{1}} \to B$（在 $\mathbf{Set}$ 中即把 `f : () -> B` 映为 `f(())`）；
+         - $v := \operatorname{curry}(\pi_1 : B \times \mathbf{1} \to B) : B \to B^{\mathbf{1}}$（即把 `b` 映为常值函数 `() => b`）。
+         分步检验互逆：
+         - 先算 $u \circ v$：
+
+           $$
+           \begin{aligned}
+           u \circ v
+           &= \operatorname{eval} \circ \langle \operatorname{id}_{B^{\mathbf{1}}}, !^{B^{\mathbf{1}}} \rangle \circ v \\
+           &= \operatorname{eval} \circ \langle v, !^B \rangle && \text{（终对象唯一性：} !^{B^{\mathbf{1}}} \circ v = !^B \text{）} \\
+           &= \operatorname{eval} \circ (v \times \operatorname{id}_{\mathbf{1}}) \circ \langle \operatorname{id}_B, !^B \rangle \\
+           &= \pi_1 \circ \langle \operatorname{id}_B, !^B \rangle = \operatorname{id}_B && \text{（柯里化定义）}
+           \end{aligned}
+           $$
+
+         - 再证 $v \circ u = \operatorname{id}_{B^{\mathbf{1}}}$：由柯里化唯一性，只需证 $\operatorname{eval} \circ ((v \circ u) \times \operatorname{id}_{\mathbf{1}}) = \operatorname{eval}$：
+
+           $$
+           \begin{aligned}
+           \operatorname{eval} \circ ((v \circ u) \times \operatorname{id}_{\mathbf{1}})
+           &= \operatorname{eval} \circ (v \times \operatorname{id}_{\mathbf{1}}) \circ (u \times \operatorname{id}_{\mathbf{1}}) \\
+           &= \pi_1 \circ (u \times \operatorname{id}_{\mathbf{1}}) && \text{（} v = \operatorname{curry}(\pi_1) \text{）} \\
+           &= u \circ \pi_1 \\
+           &= \operatorname{eval} \circ \langle \operatorname{id}_{B^{\mathbf{1}}}, !^{B^{\mathbf{1}}} \rangle \circ \pi_1 \\
+           &= \operatorname{eval} \circ \operatorname{id}_{B^{\mathbf{1}} \times \mathbf{1}} = \operatorname{eval} && \text{（} \langle \operatorname{id}, ! \rangle = \pi_1^{-1} \text{）}
+           \end{aligned}
+           $$
+
+           故 $v \circ u = \operatorname{id}_{B^{\mathbf{1}}}$。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      证明指数结合律 **$(B^A)^C \cong B^{C \times A}$**（构造显式态射并检验互逆，或通过证明 $(B^A)^C$ 满足 $B^{C \times A}$ 的泛性质）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      利用“满足同一泛性质的对象必同构”：只需给 $(B^A)^C$ 配上一条赋值态射 $e : (B^A)^C \times (C \times A) \to B$，并验证它满足 $B^{C \times A}$ 的泛性质即可。
+    </ExerciseHint>
+    <ExerciseSolution>
+      我们直接验证 $(B^A)^C$ 满足指数对象 $B^{C \times A}$ 的泛性质（从而由泛性质唯一性立即与 $B^{C \times A}$ 同构）：
+      1. **构造赋值态射 $e : (B^A)^C \times (C \times A) \to B$**：设积结合律同构为 $\alpha : X \times (C \times A) \xrightarrow{\sim} (X \times C) \times A$，以及两次原始求值为 $\operatorname{eval}_1 : (B^A)^C \times C \to B^A$ 与 $\operatorname{eval}_2 : B^A \times A \to B$。定义复合：
+
+         $$
+         e := \operatorname{eval}_2 \circ (\operatorname{eval}_1 \times \operatorname{id}_A) \circ \alpha : (B^A)^C \times (C \times A) \longrightarrow B
+         $$
+
+      2. **验证泛性质**：任取对象 $X$ 与态射 $f : X \times (C \times A) \to B$：
+         - 先沿结合律同构拉回得 $f_1 := f \circ \alpha^{-1} : (X \times C) \times A \to B$；
+         - 对 $A$ 柯里化得唯一态射 $f_2 := \operatorname{curry}_A(f_1) : X \times C \to B^A$（满足 $\operatorname{eval}_2 \circ (f_2 \times \operatorname{id}_A) = f_1$）；
+         - 再对 $C$ 柯里化得唯一态射 $h := \operatorname{curry}_C(f_2) : X \to (B^A)^C$（满足 $\operatorname{eval}_1 \circ (h \times \operatorname{id}_C) = f_2$）。
+         检查 $e \circ (h \times \operatorname{id}_{C \times A})$（利用结合律同构自然性 $\alpha \circ (h \times \operatorname{id}_{C \times A}) = ((h \times \operatorname{id}_C) \times \operatorname{id}_A) \circ \alpha$）：
+
+         $$
+         \begin{aligned}
+         e \circ (h \times \operatorname{id}_{C \times A})
+         &= \operatorname{eval}_2 \circ (\operatorname{eval}_1 \times \operatorname{id}_A) \circ ((h \times \operatorname{id}_C) \times \operatorname{id}_A) \circ \alpha \\
+         &= \operatorname{eval}_2 \circ (f_2 \times \operatorname{id}_A) \circ \alpha \\
+         &= f_1 \circ \alpha = f
+         \end{aligned}
+         $$
+
+         反之，若任意 $h' : X \to (B^A)^C$ 满足 $e \circ (h' \times \operatorname{id}_{C \times A}) = f$，反过来依次由 $\operatorname{curry}_A$ 与 $\operatorname{curry}_C$ 的唯一性迫使 $\operatorname{eval}_1 \circ (h' \times \operatorname{id}_C) = f_2$，进而 $h' = h$。因此 $((B^A)^C, e)$ 满足 $B^{C \times A}$ 的泛性质，从而 $(B^A)^C \cong B^{C \times A}$。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-11-4" difficulty="进阶" title="用泛性质刻画商群唯一性与群论第一同构定理">
+  <ExercisePrompt>
+    设 $G$ 为群，$N \trianglelefteq G$ 为正规子群。定义**满足 $N$-消去条件的群对范畴 $\mathcal{Q}_{G, N}$**：
+    - **对象**：二元组 $(H, \varphi)$，其中 $H$ 是群，$\varphi : G \to H$ 是满足 $N \subseteq \ker(\varphi)$ 的群同态；
+    - **态射**：从 $(H_1, \varphi_1)$ 到 $(H_2, \varphi_2)$ 的态射定义为满足 $u \circ \varphi_1 = \varphi_2$ 的群同态 $u : H_1 \to H_2$。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      验证 $\mathcal{Q}_{G, N}$ 构成一个范畴，证明 $(G / N, \pi)$（其中 $\pi(g) = gN$）是 $\mathcal{Q}_{G, N}$ 中的**始对象**，并由此说明任何满足该泛性质的商群构造都与 $G / N$ 唯一同构。
+    </ExercisePrompt>
+    <ExerciseHint>
+      把“满足 $N \subseteq \ker(\varphi)$ 的同态唯一穿过 $G/N$ 分解”翻译成“从 $(G/N, \pi)$ 到任意对象 $(H, \varphi)$ 存在唯一态射 $u$”。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **范畴验证**：恒等态射取 $\operatorname{id}_H : (H, \varphi) \to (H, \varphi)$（满足 $\operatorname{id}_H \circ \varphi = \varphi$）；若 $u : (H_1, \varphi_1) \to (H_2, \varphi_2)$ 与 $v : (H_2, \varphi_2) \to (H_3, \varphi_3)$，则 $(v \circ u) \circ \varphi_1 = v \circ (u \circ \varphi_1) = v \circ \varphi_2 = \varphi_3$，故复合封闭，结合律与单位律继承自 $\mathbf{Grp}$。
+      2. **$(G / N, \pi)$ 是始对象**：显然 $N = \ker(\pi) \subseteq \ker(\pi)$，故 $(G/N, \pi) \in \operatorname{Ob}(\mathcal{Q}_{G, N})$。对任意对象 $(H, \varphi)$（即 $N \subseteq \ker(\varphi)$），定义 $u : G / N \to H,\; u(gN) := \varphi(g)$：
+         - **良定义**：若 $g_1 N = g_2 N$，则 $g_2^{-1} g_1 \in N \subseteq \ker(\varphi)$，故 $\varphi(g_1) = \varphi(g_2)$；
+         - **同态与交换性**：$u(g_1 N \cdot g_2 N) = \varphi(g_1 g_2) = \varphi(g_1)\varphi(g_2) = u(g_1 N)u(g_2 N)$，且 $u(\pi(g)) = u(gN) = \varphi(g)$；
+         - **唯一性**：任何满足 $u' \circ \pi = \varphi$ 的同态必有 $u'(gN) = u'(\pi(g)) = \varphi(g) = u(gN)$，故 $u' = u$。
+         因此从 $(G/N, \pi)$ 到 $(H, \varphi)$ 存在唯一态射，即 $(G/N, \pi)$ 是始对象。
+      3. **唯一性推论**：由 <Ref id="initial-terminal-unique" />，若另有群 $Q$ 与同态 $q : G \to Q$ 同样是 $\mathcal{Q}_{G, N}$ 的始对象，则存在唯一群同构 $u : G / N \xrightarrow{\sim} Q$ 满足 $u \circ \pi = q$——商群的本质完全由其泛性质锁定，与底层陪集编码无关。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      取群同态 $\varphi : G \to H$ 并令 $N = \ker(\varphi)$。利用第 (1) 问得到的唯一中介同态 $u : G / \ker(\varphi) \to \operatorname{im}(\varphi)$，证明 $u$ 是群同构（即重获第 4 章的**第一同构定理** $G / \ker(\varphi) \cong \operatorname{im}(\varphi)$，<Ref id="first-isomorphism" />）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      将靶群限制为 $\operatorname{im}(\varphi) \le H$，分别检查 $u$ 的单射性（$\ker(u)$）与满射性。
+    </ExerciseHint>
+    <ExerciseSolution>
+      将同态 $\varphi$ 的靶限制到其像群得到满同态 $\tilde{\varphi} : G \twoheadrightarrow \operatorname{im}(\varphi)$，满足 $\ker(\tilde{\varphi}) = \ker(\varphi) = N$。将对象 $(\operatorname{im}(\varphi), \tilde{\varphi})$ 代入 $(G/N, \pi)$ 的始对象泛性质，得到唯一群同态 $u : G / N \to \operatorname{im}(\varphi)$ 满足 $u(gN) = \varphi(g)$：
+      - **满射**：任取 $y \in \operatorname{im}(\varphi)$，存在 $g \in G$ 使 $\varphi(g) = y$，于是 $u(gN) = \varphi(g) = y$；
+      - **单射**：若 $u(gN) = e_H$，则 $\varphi(g) = e_H$，即 $g \in \ker(\varphi) = N$，从而 $gN = N$ 为 $G/N$ 的单位元。故 $\ker(u) = \{N\}$，$u$ 为单射。
+      因此 $u : G / \ker(\varphi) \xrightarrow{\sim} \operatorname{im}(\varphi)$ 是群同构。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-11-5" difficulty="进阶" title="等化子（Equalizer）与拉回（Pullback）：从积推导更多泛构造">
+  <ExercisePrompt>
+    给定范畴 $\mathcal{C}$ 中两条平行态射 $f, g : A \to B$，定义它们的**等化子（Equalizer）**为对象 $E$ 与态射 $e : E \to A$，满足 $f \circ e = g \circ e$，且对任意满足 $f \circ h = g \circ h$ 的态射 $h : X \to A$，存在**唯一**态射 $\bar{h} : X \to E$ 使 $e \circ \bar{h} = h$。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      证明：**任何等化子态射 $e : E \to A$ 必然是单态射**；并写出在 $\mathbf{Set}$ 与 $\mathbf{Grp}$ 中 $f, g : A \to B$ 的等化子分别是什么（特别地，在 $\mathbf{Grp}$ 中取 $g$ 为平凡零同态时，等化子是什么？）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      若 $e \circ u_1 = e \circ u_2$，令 $h = e \circ u_1$，验证 $f \circ h = g \circ h$，再用等化子泛性质的唯一性。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **等化子必为单态射**：设 $u_1, u_2 : X \to E$ 满足 $e \circ u_1 = e \circ u_2$，记该共同态射为 $h := e \circ u_1 : X \to A$。则：
+
+         $$
+         f \circ h = f \circ (e \circ u_1) = (f \circ e) \circ u_1 = (g \circ e) \circ u_1 = g \circ h
+         $$
+
+         由等化子泛性质，满足 $e \circ \bar{h} = h$ 的态射 $\bar{h} : X \to E$ 唯一；而 $u_1$ 与 $u_2$ 均满足此式，故 $u_1 = u_2$，证明 $e$ 是单态射。
+      2. **具体化身**：
+         - 在 $\mathbf{Set}$ 中：$E = \{ a \in A \mid f(a) = g(a) \}$，$e : E \hookrightarrow A$ 为子集包含（即“方程 $f(x) = g(x)$ 的解集”）；
+         - 在 $\mathbf{Grp}$ 中：$E = \{ a \in A \mid f(a) = g(a) \} \le A$（易验对乘法和逆元封闭，是子群）。特别地，当 $g$ 为平凡同态 $a \mapsto e_B$ 时，等化子恰好是**群同态的核 $\ker(f)$**。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      给定拥有共同目标的两条态射 $f : A \to C$ 与 $g : B \to C$，其**拉回（Pullback / Fiber Product）** $A \times_C B$ 定义为配对投射 $p_1 : P \to A,\; p_2 : P \to B$ 满足 $f \circ p_1 = g \circ p_2$ 且对任意满足 $f \circ q_1 = g \circ q_2$ 的 $(X, q_1, q_2)$ 存在唯一中介态射 $X \to P$。证明：若范畴存在二元积与等化子，则**拉回一定存在**（用积与等化子显式构造出来，并指出它在 $\mathbf{Set}$ 和关系代数 / SQL 里分别对应什么操作）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      先构造积 $A \times B$（投射 $\pi_1, \pi_2$），在 $A \times B \to C$ 上考虑两条平行态射 $f \circ \pi_1$ 与 $g \circ \pi_2$，再取它们的等化子。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **显式构造**：先取积 $(A \times B, \pi_1, \pi_2)$，再取平行态射 $f \circ \pi_1,\; g \circ \pi_2 : A \times B \to C$ 的等化子 $e : P \to A \times B$。令 $p_1 := \pi_1 \circ e : P \to A$ 与 $p_2 := \pi_2 \circ e : P \to B$。
+         - 交换性：$f \circ p_1 = (f \circ \pi_1) \circ e = (g \circ \pi_2) \circ e = g \circ p_2$。
+         - 泛性质：对任意满足 $f \circ q_1 = g \circ q_2$ 的 $q_1 : X \to A,\; q_2 : X \to B$，先由积的泛性质得唯一态射 $q = \langle q_1, q_2 \rangle : X \to A \times B$。检验 $(f \circ \pi_1) \circ q = f \circ q_1 = g \circ q_2 = (g \circ \pi_2) \circ q$，故由等化子泛性质存在唯一态射 $\bar{q} : X \to P$ 使 $e \circ \bar{q} = q$（等价于 $p_1 \circ \bar{q} = q_1$ 且 $p_2 \circ \bar{q} = q_2$）。唯一性由积与等化子两步唯一性共同锁定。
+      2. **具体含义**：在 $\mathbf{Set}$ 中，拉回是 $A \times_C B = \{ (a, b) \in A \times B \mid f(a) = g(b) \}$——在关系代数（以及非空连接键、集合语义下的 SQL 查询）中，这对应按连接键 `f(a) = g(b)` 执行的**等值内连接（INNER JOIN / Equi-Join）**（注：实际 SQL 存在 `NULL` 三值逻辑——`NULL = NULL` 为 `UNKNOWN`——以及默认多重集/袋语义，若要精确纳入该模型，需将表元素建模为带唯一行标识的行实例并排除 `NULL` 键）。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-11-6" difficulty="挑战" title="Lawvere 不动点定理与康托尔对角线论证">
+  <ExercisePrompt>
+    （Lawvere, 1969）在任意笛卡尔闭范畴 $\mathcal{C}$ 中（先在 $\mathbf{Set}$ 中也可完全直接理解），设存在对象 $A, Y$ 以及一条 **点满射（Point-Surjective）** 态射 $f : A \to Y^A$——即对任意态射 $g : A \to Y$，都存在一个“点” $a : \mathbf{1} \to A$（在 $\mathbf{Set}$ 中即元素 $a \in A$）使 $f \circ a$ 与 $g$ 对应同一切片，即令 $F := \operatorname{eval} \circ (f \times \operatorname{id}_A) : A \times A \to Y$，有 $g = F \circ \langle a \circ !^A,\; \operatorname{id}_A \rangle : A \to Y$（在 $\mathbf{Set}$ 中即 $\forall x \in A,\; g(x) = F(a, x)$）。
+    1. 证明：**$Y$ 具有不动点性质**——对任意自态射 $t : Y \to Y$，必然存在一个点 $y : \mathbf{1} \to Y$ 满足 $t \circ y = y$（即 $t(y) = y$）；
+    2. 推论：在 $\mathbf{Set}$ 中取 $Y = \mathbf{2} = \{0, 1\}$ 与否定函数 $t = \operatorname{not}$（无不动点），三行重新证出序章的**康托尔定理**（不存在满射 $A \twoheadrightarrow \mathbf{2}^A \cong \mathcal{P}(A)$，<Ref id="cantor-theorem" />）。
+  </ExercisePrompt>
+  <ExerciseHint>
+    模仿康托尔对角线构造（<Ref id="cantor-theorem" />）：定义对角态射 $\Delta = \langle \operatorname{id}_A, \operatorname{id}_A \rangle : A \to A \times A$，考察复合态射 $g := t \circ F \circ \Delta : A \to Y$，利用 $f$ 的点满射性找到点 $a : \mathbf{1} \to A$ 使 $g = F \circ \langle a \circ !^A, \operatorname{id}_A \rangle$，再在两侧右复合 $a$。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **Lawvere 不动点定理（纯箭头对角线论证）**：
+       记 $F := \operatorname{eval} \circ (f \times \operatorname{id}_A) : A \times A \to Y$（在 $\mathbf{Set}$ 中即 $F(a_1, a_2) = f(a_1)(a_2)$），记对角态射为 $\Delta := \langle \operatorname{id}_A, \operatorname{id}_A \rangle : A \to A \times A$。
+       任取自态射 $t : Y \to Y$，构造对角扭曲态射：
+
+       $$
+       g := t \circ F \circ \Delta : A \longrightarrow Y
+       $$
+
+       由 $f : A \to Y^A$ 的点满射性，存在点 $a : \mathbf{1} \to A$ 满足：
+
+       $$
+       g = F \circ \langle a \circ !^A,\; \operatorname{id}_A \rangle : A \longrightarrow Y
+       $$
+
+       现在令候选不动点为 $y := g \circ a : \mathbf{1} \to Y$。先观察在 $g = F \circ \langle a \circ !^A, \operatorname{id}_A \rangle$ 两侧右复合 $a : \mathbf{1} \to A$（利用终对象唯一性 $!^A \circ a = \operatorname{id}_{\mathbf{1}}$）：
+
+       $$
+       y = g \circ a = F \circ \langle a \circ !^A \circ a,\; \operatorname{id}_A \circ a \rangle = F \circ \langle a, a \rangle
+       $$
+
+       再将定义 $g = t \circ F \circ \Delta$ 右复合 $a$（利用 $\Delta \circ a = \langle a, a \rangle$）：
+
+       $$
+       \begin{aligned}
+       y = g \circ a
+       &= t \circ F \circ \Delta \circ a \\
+       &= t \circ (F \circ \langle a, a \rangle) \\
+       &= t \circ y
+       \end{aligned}
+       $$
+
+       因此 $t \circ y = y$，$y$ 是 $t$ 的不动点。
+    2. **推论（康托尔定理与对角化思想）**：
+       在 $\mathbf{Set}$ 中，布尔集合 $Y = \mathbf{2} = \{0, 1\}$ 上的取反函数 $t(0) = 1,\; t(1) = 0$ **没有不动点**。由第 (1) 问的逆否命题，对任何集合 $A$ 都**不存在满射** $f : A \twoheadrightarrow \mathbf{2}^A \cong \mathcal{P}(A)$，即 $|A| < |\mathcal{P}(A)|$（康托尔定理）。
+       这一对角线构造思想同样贯穿了罗素悖论、图灵停机问题不可判定性以及哥德尔不完备定理等经典结果；在配备合适逻辑或计算模型的笛卡尔闭范畴中，它们都可以写成与 Lawvere 定理平行的对角化论证。
+  </ExerciseSolution>
+</Exercise>
