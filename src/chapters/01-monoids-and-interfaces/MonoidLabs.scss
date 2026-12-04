@@ -70,3 +70,161 @@
     border-bottom: none;
   }
 }
+
+.catalan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+
+.catalan-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 10px 8px 6px;
+  text-align: center;
+
+  &--ok {
+    border-top-color: var(--green);
+  }
+
+  &--diff {
+    border-top-color: var(--rose);
+  }
+}
+
+.catalan-expr {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.catalan-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.catalan-edge {
+  stroke: var(--border-strong);
+  stroke-width: 1.8;
+}
+
+.catalan-node {
+  rect {
+    stroke-width: 1.5;
+  }
+
+  text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--text);
+  }
+
+  &--leaf rect {
+    fill: var(--bg-subtle);
+    stroke: var(--border-strong);
+  }
+
+  &--mid rect {
+    fill: var(--accent-soft);
+    stroke: var(--accent-border);
+  }
+
+  &--root-ok rect {
+    fill: var(--green-soft);
+    stroke: var(--green);
+    stroke-width: 2;
+  }
+
+  &--root-ok text {
+    fill: var(--green);
+    font-weight: 700;
+  }
+
+  &--root-diff rect {
+    fill: var(--rose-soft);
+    stroke: var(--rose);
+    stroke-width: 2;
+  }
+
+  &--root-diff text {
+    fill: var(--rose);
+    font-weight: 700;
+  }
+}
+
+.free-diagram-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.1fr) minmax(240px, 1fr);
+  gap: 16px;
+  align-items: center;
+
+  @include respond-max($bp-compact) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.free-diagram-svg-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+.free-diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.fm-obj {
+  rect {
+    fill: var(--bg-subtle);
+    stroke: var(--border-strong);
+    stroke-width: 1.8;
+  }
+
+  text {
+    fill: var(--text);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  &--free rect {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+
+  &--target rect {
+    fill: var(--green-soft);
+    stroke: var(--green);
+  }
+}
+
+.fm-edge {
+  stroke: var(--accent);
+  stroke-width: 2;
+
+  &--unique {
+    stroke: var(--green);
+    stroke-width: 2.3;
+    stroke-dasharray: 5 3;
+  }
+}
+
+.fm-edge-label {
+  fill: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+
+  &--unique {
+    fill: var(--green);
+  }
+}

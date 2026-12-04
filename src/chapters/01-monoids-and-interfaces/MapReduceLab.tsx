@@ -133,10 +133,13 @@ export function MapReduceLab() {
         return evaluate(
           bigNums.map((x) => ({ sum: x, count: 1n })),
           (a, b) => ({ sum: a.sum + b.sum, count: a.count + b.count }),
-          (x) => `(${x.sum}, n=${x.count}) ⇒ avg=${(Number(x.sum) / Number(x.count)).toFixed(2)}`,
+          (x) =>
+            x.count === 0n
+              ? "(0, n=0) ⇒ 空聚合，均值未定义"
+              : `(${x.sum}, n=${x.count}) ⇒ avg=${(Number(x.sum) / Number(x.count)).toFixed(2)}`,
           (a, b) => a.sum === b.sum && a.count === b.count,
           true,
-          "数学结论：精确整数直积状态 (sum, count)（此处以 BigInt 精确聚合，仅在展示均值时做除法）全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态（注：若底层求和改回浮点数，舍入破坏结合律的问题仍会保留）。"
+          "数学结论：载体为 ℤ × ℕ 的直积幺半群 (sum, count)（此处用 BigInt 精确聚合），单位元为空分片状态 e = (0, 0)（与任意分片 (s, n) 合并均满足 (0, 0) + (s, n) = (s, n) + (0, 0) = (s, n)，均值仅在最终 count > 0 时计算；若 count = 0 则均值未定义）。该直积运算全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态（注：若底层求和改回浮点数，舍入破坏结合律的问题仍会保留）。"
         );
       case "float": {
         // In IEEE-754 binary64, adding a small value to +/- 10^k (k >= 16) rounds away the low bits,
