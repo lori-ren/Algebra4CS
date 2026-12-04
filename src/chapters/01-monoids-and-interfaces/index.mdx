@@ -76,7 +76,7 @@ import { CatalanTreesLab, FreeMonoidDiagramLab } from "./MonoidVisualLabs";
 
 <CatalanTreesLab />
 
-<Proof title="对元素个数 n 作强数学归纳">
+<Proof title="对元素个数 $n$ 作强数学归纳">
   **思路导航**：利用强归纳法，对任意划分 $Q = Q_1 \bullet Q_2$：当右子树 $Q_2$ 含至少 2 个元素时，先把长度小于 $n$ 的右子树拉直为 $Y \bullet a_n$ 以剥离最右叶子 $a_n$，在根节点做一次 3 元结合律左旋得到 $(Q_1 \bullet Y) \bullet a_n$，最后把剩余长度为 $n - 1$ 的新左子树 $Q_1 \bullet Y$ 交回强归纳假设拉直。
 
   对序列长度 $n$ 施加强归纳法。
@@ -387,7 +387,7 @@ maxSubarraySum xs = segBest <$> foldMap (Just . singleSeg) xs
 
 回到代码视角，上述唯一诱导出的同态 $\tilde{f}$ 正是函数式编程里的 `foldMap(list, f, M)`——先把列表中的每个元素经 `f: A -> M` 映射进目标幺半群，再用 `M.op` 与 `M.empty` 归约。例如取 $M = (\mathbb{N}, +, 0)$ 且 $f(c) = 1$，唯一同态 $\tilde{f}$ 立即还原出 <Ref id="monoid-hom-examples" /> 的字符串长度函数 `len`；取 $f(\text{'a'}) = 1$、其余字符映到 $0$，就得到字符 `'a'` 的计数函数：
 
-<CodeTabs title="自由幺半群的泛性质实现：foldMap">
+<CodeTabs title="自由幺半群的泛性质实现：`foldMap`">
   <CodeTab label="TypeScript" note="将自由幺半群 readonly A[] 上的任意元素映射 f 唯一延拓为目标幺半群归约。">
 
 ```typescript

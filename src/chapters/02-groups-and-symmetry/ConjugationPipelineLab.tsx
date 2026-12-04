@@ -1,11 +1,12 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
 import "./D3Labs.scss";
 
 interface ConjPreset {
   id: string;
-  label: ReactNode;
+  label: string;
   n: number;
   sigma: number[][];
   tau: number[]; // 1-indexed image tau[i] = tau(i) for i = 1..n (stored 0-based: perm[i-1] = tau(i))
@@ -14,11 +15,7 @@ interface ConjPreset {
 const CONJ_PRESETS: ConjPreset[] = [
   {
     id: "s5",
-    label: (
-      <>
-        <MathTex tex="S_5" />：<MathTex tex="\tau = (1\;2\;5),\; \sigma = (1\;3\;4)(2\;5)" />
-      </>
-    ),
+    label: String.raw`$S_5$：$\tau = (1\;2\;5),\; \sigma = (1\;3\;4)(2\;5)$`,
     n: 5,
     sigma: [
       [1, 3, 4],
@@ -28,11 +25,7 @@ const CONJ_PRESETS: ConjPreset[] = [
   },
   {
     id: "s6",
-    label: (
-      <>
-        <MathTex tex="S_6" />：<MathTex tex="\tau = (1\;2\;3)(4\;6),\; \sigma = (1\;4\;5)(2\;6)" />
-      </>
-    ),
+    label: String.raw`$S_6$：$\tau = (1\;2\;3)(4\;6),\; \sigma = (1\;4\;5)(2\;6)$`,
     n: 6,
     sigma: [
       [1, 4, 5],
@@ -42,11 +35,7 @@ const CONJ_PRESETS: ConjPreset[] = [
   },
   {
     id: "s4",
-    label: (
-      <>
-        <MathTex tex="S_4" />：<MathTex tex="\tau = (1\;4)(2\;3),\; \sigma = (1\;2\;3)" />
-      </>
-    ),
+    label: String.raw`$S_4$：$\tau = (1\;4)(2\;3),\; \sigma = (1\;2\;3)$`,
     n: 4,
     sigma: [[1, 2, 3]],
     tau: [4, 3, 2, 1],
@@ -93,14 +82,7 @@ export function ConjugationPipelineLab() {
   const rowY = (k: number) => 42 + ((k - 1) * 150) / Math.max(1, preset.n - 1);
 
   return (
-    <LabBox
-      tag="证明图解"
-      title={
-        <>
-          轮换共轭 <MathTex tex="\tau\sigma\tau^{-1}" /> = 解码 → 执行 → 重编码流水线
-        </>
-      }
-    >
+    <LabBox tag="证明图解" title="轮换共轭 $\tau\sigma\tau^{-1}$ = 解码 → 执行 → 重编码流水线">
       <div className="lab-controls lab-controls--tight">
         {CONJ_PRESETS.map((p, idx) => (
           <button
@@ -112,7 +94,7 @@ export function ConjugationPipelineLab() {
               setInputY(1);
             }}
           >
-            {p.label}
+            <InlineMarkdown text={p.label} />
           </button>
         ))}
       </div>

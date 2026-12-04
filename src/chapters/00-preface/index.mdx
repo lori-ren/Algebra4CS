@@ -373,7 +373,7 @@ fastPower base n
 
 每当我们试图在商集 $S/{\sim}$ 上通过代表元定义运算或函数 $F([a]) = \dots$ 时，必须警惕“**同一等价类存在不同代表元**”。若 $a \sim a'$ 但公式对 $a$ 和 $a'$ 算出了不同结果，则这个“函数”在数学上是非法的（类比两个 `equals()` 相等的对象算出了不同的 `hashCode()`）。
 
-<Example id="mod-n-well-defined" title="手把手验证模 n 加法与乘法的良定义性">
+<Example id="mod-n-well-defined" title="手把手验证模 $n$ 加法与乘法的良定义性">
   先约定整除记号：对整数 $d, m$，写 **$d \mid m$** 表示“$d$ 整除 $m$”，即存在整数 $k \in \mathbb{Z}$ 使 $m = dk$（特别地，对任意整数 $d$ 均有 $d \mid 0$）。
 
   固定正整数 $n \ge 1$，在 $\mathbb{Z}$ 上定义模 $n$ 同余关系：$a \equiv b \pmod n \iff n \mid (a - b)$。先逐条确认它确为等价关系：
@@ -539,7 +539,7 @@ function modInverse(a: bigint, n: bigint): bigint | null {
 ```
 
   </CodeTab>
-  <CodeTab label="C++20" note="迭代版实现：O(1) 栈空间，避免递归深度限制；std::optional 明确表达逆元可能不存在。">
+  <CodeTab label="C++20" note="迭代版实现：$O(1)$ 栈空间，避免递归深度限制；`std::optional` 明确表达逆元可能不存在。">
 
 ```cpp
 #include <cstdint>

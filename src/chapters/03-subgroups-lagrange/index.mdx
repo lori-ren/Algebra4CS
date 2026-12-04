@@ -107,7 +107,7 @@ import { CosetExplorerLab } from "./CosetExplorerLab";
   **4. 生成元计数**：$g^k$ 生成 $G \iff |g^k| = n \iff \frac{n}{\gcd(n, k)} = n \iff \gcd(n, k) = 1$，在 $0 \le k < n$ 中恰有 $\varphi(n)$ 个。
 </Proof>
 
-<Example id="z12-lattice" title="列出 ℤ₁₂ 的全部子群与子群格">
+<Example id="z12-lattice" title="列出 $\mathbb{Z}_{12}$ 的全部子群与子群格">
   在加法群 $\mathbb{Z}_n$ 中，标准生成元是 $1$，乘法记号下的幂 $g^k$ 改写为倍数 $k \cdot 1 = k$，因此唯一的 $d$ 阶子群写成 $\langle n/d \rangle$。
 
   $12$ 的正因数共有 $6$ 个：$1, 2, 3, 4, 6, 12$。因此 $\mathbb{Z}_{12}$ 恰好有 $6$ 个子群，逐一对应为：
@@ -132,8 +132,8 @@ import { CosetExplorerLab } from "./CosetExplorerLab";
 
 例如取 $p = 13$（$n = 12 = 2^2 \cdot 3$）、$g = 3$：先对 $q = 2$ 测试 $3^{12/2} = 3^6 \equiv 1$ 降为 $6$，再测 $3^{6/2} = 3^3 = 27 \equiv 1$ 降为 $3$；再对 $q = 3$ 测 $3^{3/3} = 3 \not\equiv 1$ 停止，在 $O\!\left((\sum e_i)\log n\right)$ 次群乘法内精确锁定 $|3| = 3$！
 
-<CodeTabs title="算法落点：利用素因数分解求循环群元素阶与原根判定（模素数 ℤₚ×）">
-  <CodeTab label="TypeScript" note="使用任意精度 BigInt 支持大素数场景；elementOrderModPrime 通过对 n = p - 1 的互异素因子逐一试除精确收束到最小阶。">
+<CodeTabs title="算法落点：利用素因数分解求循环群元素阶与原根判定（模素数 $\mathbb{Z}_p^\times$）">
+  <CodeTab label="TypeScript" note="使用任意精度 `BigInt` 支持大素数场景；`elementOrderModPrime` 通过对 $n = p - 1$ 的互异素因子逐一试除精确收束到最小阶。">
 
 ```typescript
 function modPow(base: bigint, exp: bigint, mod: bigint): bigint {
@@ -437,7 +437,7 @@ isPrimitiveRoot g p primeFactors
 把 <Ref id="lagrange-corollaries" sub="(3)(4)" /> 落成可运行代码：下面展示基于费马小定理的素数模逆与极简教学版 RSA 加解密闭环。**特别提醒**：`modInversePrime` 仅适用于**素数**模数 $p$；计算 RSA 私钥 $d \equiv e^{-1} \pmod{(p-1)(q-1)}$ 时模数 $(p-1)(q-1)$ 为合数，必须调用第 0 章的扩展欧几里得 `modInverse`！（且生产环境 RSA 必须配合大素数生成、OAEP 填充与抗侧信道实现，切勿直接使用无填充的教科书 RSA。）
 
 <CodeTabs title="密码学落点：费马小定理求模素数逆元与教科书 RSA 闭环">
-  <CodeTab label="TypeScript" note="BigInt 原生任意精度；对素数 p 直接用 a^(p-2) mod p 求逆，并在 rsaRoundTrip 中显式校验正指数与 ed ≡ 1 (mod φ(N)) 契约。">
+  <CodeTab label="TypeScript" note="`BigInt` 原生任意精度；对素数 $p$ 直接用 $a^{p-2} \bmod p$ 求逆，并在 `rsaRoundTrip` 中显式校验正指数与 $ed \equiv 1 \pmod{\varphi(N)}$ 契约。">
 
 ```typescript
 function modPow(base: bigint, exp: bigint, mod: bigint): bigint {
@@ -601,7 +601,7 @@ rsaRoundTrip msg p q e d
 
 **答案是否定的。** 一个经典反例就来自第 2 章的 **12 阶交错群 $A_4$**：$6 \mid 12$，但 $A_4$ 不含任何 6 阶子群（结合第 5 章的小阶群结构理论还可以验证，12 阶也是拉格朗日逆命题失效的最小阶数）。
 
-<Proposition id="a4-no-order-6" title="拉格朗日定理逆命题的反例：A₄ 不含 6 阶子群">
+<Proposition id="a4-no-order-6" title="拉格朗日定理逆命题的反例：$A_4$ 不含 6 阶子群">
   交错群 $A_4$ 的阶为 $|A_4| = \frac{4!}{2} = 12$，但 $A_4$ 不存在任何 6 阶子群。
 </Proposition>
 
@@ -630,55 +630,17 @@ rsaRoundTrip msg p q e d
 
 *伏笔*：对于所有有限**阿贝尔群**，拉格朗日逆命题其实都成立（将在后续有限阿贝尔群结构理论中看到）；让逆命题失效的真正根源是非交换结构。但即便在非交换群中，当 $d = p^k$ 是**素数幂**时 $d$ 阶子群的存在性仍由第 5 章**西罗第一定理（Sylow's First Theorem）** 保底。
 
-<Quiz
-  question={<>设有限群 <MathTex tex="G" /> 的阶为 <MathTex tex="35" />，<strong>仅依据本章的拉格朗日定理及其推论</strong>，可以直接推出下列哪一项？</>}
-  options={[
-    {
-      label: (
-        <>
-          A. <MathTex tex="G" /> 中一定存在 5 阶子群和 7 阶子群
-        </>
-      ),
-      explain: (
-        <>
-          A 的结论成立，但不能直接把拉格朗日定理的整除结论倒用（例如 <MathTex tex="A_4" /> 不含 6
-          阶子群）；对本题的 35
-          阶群需额外补充循环子群计数论证（排除全为 7 阶元或全为 5
-          阶元的矛盾），而一般有限群的素数阶子群存在性将在第 5 章由柯西定理给出。
-        </>
-      ),
-    },
-    {
-      label: (
-        <>
-          B. <MathTex tex="G" /> 中任意非单位元的阶只能是 5、7 或 35
-        </>
-      ),
-      correct: true,
-      explain: (
-        <>
-          正确。由 <Ref id="lagrange-corollaries" sub="(1)" />，任意元素的阶必整除{" "}
-          <MathTex tex="|G| = 35" />。35 的正因数仅有 <MathTex tex="1, 5, 7, 35" />
-          ；排除唯一的 1 阶元 <MathTex tex="e" /> 后，所有非单位元的阶必然落在{" "}
-          <MathTex tex="\{5, 7, 35\}" /> 中。
-        </>
-      ),
-    },
-    {
-      label: (
-        <>
-          C. <MathTex tex="G" /> 一定是非交换群
-        </>
-      ),
-      explain: (
-        <>
-          错误。循环群 <MathTex tex="\mathbb{Z}_{35}" /> 就是 35 阶阿贝尔群（事实上第 5
-          章将进一步证明所有 35 阶群都同构于 <MathTex tex="\mathbb{Z}_{35}" />）。
-        </>
-      ),
-    },
-  ]}
-/>
+<Quiz question="设有限群 $G$ 的阶为 $35$，**仅依据本章的拉格朗日定理及其推论**，可以直接推出下列哪一项？">
+  <QuizOption label="A. $G$ 中一定存在 5 阶子群和 7 阶子群">
+    A 的结论成立，但不能直接把拉格朗日定理的整除结论倒用（例如 $A_4$ 不含 6 阶子群）；对本题的 35 阶群需额外补充循环子群计数论证（排除全为 7 阶元或全为 5 阶元的矛盾），而一般有限群的素数阶子群存在性将在第 5 章由柯西定理给出。
+  </QuizOption>
+  <QuizOption label="B. $G$ 中任意非单位元的阶只能是 5、7 或 35" correct>
+    正确。由 <Ref id="lagrange-corollaries" sub="(1)" />，任意元素的阶必整除 $|G| = 35$。35 的正因数仅有 $1, 5, 7, 35$；排除唯一的 1 阶元 $e$ 后，所有非单位元的阶必然落在 $\{5, 7, 35\}$ 中。
+  </QuizOption>
+  <QuizOption label="C. $G$ 一定是非交换群">
+    错误。循环群 $\mathbb{Z}_{35}$ 就是 35 阶阿贝尔群（事实上第 5 章将进一步证明所有 35 阶群都同构于 $\mathbb{Z}_{35}$）。
+  </QuizOption>
+</Quiz>
 
 ---
 
@@ -704,7 +666,7 @@ rsaRoundTrip msg p q e d
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-3-2" difficulty="基础" title="循环群的欧拉函数恒等式：∑_{d|n} φ(d) = n">
+<Exercise id="ex-3-2" difficulty="基础" title="循环群的欧拉函数恒等式：$\sum_{d \mid n} \varphi(d) = n$">
   <ExercisePrompt>
     利用 <Ref id="cyclic-classification" /> 对 $n$ 阶循环群 $C_n$ 的元素按“元素的阶”进行分类计数，严格证明高斯恒等式：
 
@@ -736,7 +698,7 @@ rsaRoundTrip msg p q e d
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-3-3" difficulty="基础" title="计算实战：D₄ 的中心、中心化子与 ℤ₂₄ 的子群格">
+<Exercise id="ex-3-3" difficulty="基础" title="计算实战：$D_4$ 的中心、中心化子与 $\mathbb{Z}_{24}$ 的子群格">
   <ExercisePrompt>
     完成以下两项计算：
   </ExercisePrompt>
@@ -804,7 +766,7 @@ rsaRoundTrip msg p q e d
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-3-5" difficulty="进阶" title="子群乘积集 HK 的计数公式与成群条件">
+<Exercise id="ex-3-5" difficulty="进阶" title="子群乘积集 $HK$ 的计数公式与成群条件">
   <ExercisePrompt>
     设 $H, K$ 为群 $G$ 的两个子群，定义乘积子集 $HK = \{ hk \mid h \in H,\; k \in K \}$。证明：
   </ExercisePrompt>

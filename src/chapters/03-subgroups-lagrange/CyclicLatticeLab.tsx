@@ -93,11 +93,7 @@ export function CyclicLatticeLab() {
   return (
     <LabBox
       tag="交互实验"
-      title={
-        <>
-          循环群 <MathTex tex="\mathbb{Z}_n" /> 生成轨道与子群格浏览器
-        </>
-      }
+      title="循环群 $\mathbb{Z}_n$ 生成轨道与子群格浏览器"
       note="子群 ↔ 正因数"
     >
       <div className="lab-controls">
@@ -111,11 +107,7 @@ export function CyclicLatticeLab() {
             value={n}
             options={MODULUS_OPTIONS.map((m) => ({
               value: m,
-              label: (
-                <>
-                  <MathTex tex={`\\mathbb{Z}_{${m}}`} />（{m} 阶）
-                </>
-              ),
+              label: `$\\mathbb{Z}_{${m}}$（${m} 阶）`,
             }))}
             onChange={handleModulusChange}
             ariaLabel="选择循环群模数 n"
@@ -129,12 +121,7 @@ export function CyclicLatticeLab() {
             value={safeStep}
             options={Array.from({ length: n }, (_, k) => ({
               value: k,
-              label: (
-                <>
-                  <MathTex tex={`g = ${k}`} />
-                  （阶 {n / gcd(n, k)}）
-                </>
-              ),
+              label: `$g = ${k}$（阶 ${n / gcd(n, k)}）`,
             }))}
             onChange={setStep}
             ariaLabel="选择循环群元素 g"

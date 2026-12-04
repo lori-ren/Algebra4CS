@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
 import "./SetTheoryLabs.scss";
@@ -7,7 +8,7 @@ type MapPresetKey = "bijection" | "inj-not-surj" | "surj-not-inj" | "neither";
 type LabMode = "properties" | "image-intersection";
 
 interface MapPreset {
-  label: ReactNode;
+  label: string;
   domain: string[];
   domainTex: string[];
   codomain: string[];
@@ -19,12 +20,7 @@ interface MapPreset {
 
 const PRESETS: Record<MapPresetKey, MapPreset> = {
   bijection: {
-    label: (
-      <>
-        双射（
-        <MathTex tex="|A| = |B| = 4" />）
-      </>
-    ),
+    label: "双射（$|A| = |B| = 4$）",
     domain: ["a₁", "a₂", "a₃", "a₄"],
     domainTex: ["a_1", "a_2", "a_3", "a_4"],
     codomain: ["b₁", "b₂", "b₃", "b₄"],
@@ -195,7 +191,7 @@ export function SetMapVisualizerLab() {
             className={`btn btn-sm ${presetKey === key ? "active" : ""}`}
             onClick={() => applyPreset(key)}
           >
-            {PRESETS[key].label}
+            <InlineMarkdown text={PRESETS[key].label} />
           </button>
         ))}
       </div>

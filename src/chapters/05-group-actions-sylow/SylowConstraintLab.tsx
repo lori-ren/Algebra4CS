@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
-import { MathTex, MathText } from "@/components/MathTex";
+import { MathTex } from "@/components/MathTex";
 import { analyzeSylowOrder } from "./sylowMath";
 import "./ActionSylowLabs.scss";
 
@@ -21,7 +22,7 @@ export function SylowConstraintLab() {
     <LabBox
       tag="交互实验"
       title="西罗（Sylow）子群个数约束与非单群判别器"
-      note={<MathTex tex="n_p \equiv 1 \pmod p,\; n_p \mid m" />}
+      note="$n_p \equiv 1 \pmod p,\; n_p \mid m$"
     >
       <div className="lab-controls lab-controls--tight">
         {PRESET_ORDERS.map((ord) => (
@@ -68,10 +69,10 @@ export function SylowConstraintLab() {
             <div
               className={analysis.isGuaranteedNonSimple ? "lab-note--success" : "lab-note--accent"}
             >
-              <MathText text={analysis.verdictTitle} />
+              <InlineMarkdown text={analysis.verdictTitle} />
             </div>
             <div className="lab-note">
-              <MathText text={analysis.verdictDetail} />
+              <InlineMarkdown text={analysis.verdictDetail} />
             </div>
           </div>
 

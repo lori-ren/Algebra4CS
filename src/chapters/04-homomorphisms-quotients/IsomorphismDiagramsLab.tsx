@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
 import "./HomomorphismLabs.scss";
@@ -12,92 +13,31 @@ export function IsomorphismDiagramsLab() {
 
   const correspInfo: Record<
     "z12" | "2z" | "3z" | "6z",
-    { upLabel: ReactNode; downLabel: ReactNode; index: number; desc: ReactNode }
+    { upLabel: string; downLabel: string; index: number; desc: string }
   > = {
     z12: {
-      upLabel: (
-        <>
-          <MathTex tex="\mathbb{Z}_{12}" />
-          （12 阶）
-        </>
-      ),
-      downLabel: (
-        <>
-          <MathTex tex="\mathbb{Z}_{12} / \langle 6 \rangle \cong \mathbb{Z}_6" />
-          （6 阶）
-        </>
-      ),
+      upLabel: String.raw`$\mathbb{Z}_{12}$（12 阶）`,
+      downLabel: String.raw`$\mathbb{Z}_{12} / \langle 6 \rangle \cong \mathbb{Z}_6$（6 阶）`,
       index: 1,
-      desc: (
-        <>
-          整群对应商群自身，指数 <MathTex tex="[G : G] = 1" />。
-        </>
-      ),
+      desc: String.raw`整群对应商群自身，指数 $[G : G] = 1$。`,
     },
     "2z": {
-      upLabel: (
-        <>
-          <MathTex tex="\langle 2 \rangle = \{0, 2, 4, 6, 8, 10\}" />
-          （6 阶）
-        </>
-      ),
-      downLabel: (
-        <>
-          <MathTex tex="\langle 2 \rangle / \langle 6 \rangle = \{0, 2, 4\} \pmod 6" />
-          （3 阶）
-        </>
-      ),
+      upLabel: String.raw`$\langle 2 \rangle = \{0, 2, 4, 6, 8, 10\}$（6 阶）`,
+      downLabel: String.raw`$\langle 2 \rangle / \langle 6 \rangle = \{0, 2, 4\} \pmod 6$（3 阶）`,
       index: 2,
-      desc: (
-        <>
-          包含 <MathTex tex="N = \langle 6 \rangle" /> 的 6 阶子群，压扁 <MathTex tex="N" />
-          （2 阶）后精确变成商群 <MathTex tex="\mathbb{Z}_6" /> 中唯一的 3 阶子群，指数保持 2 不变！
-        </>
-      ),
+      desc: String.raw`包含 $N = \langle 6 \rangle$ 的 6 阶子群，压扁 $N$（2 阶）后精确变成商群 $\mathbb{Z}_6$ 中唯一的 3 阶子群，指数保持 2 不变！`,
     },
     "3z": {
-      upLabel: (
-        <>
-          <MathTex tex="\langle 3 \rangle = \{0, 3, 6, 9\}" />
-          （4 阶）
-        </>
-      ),
-      downLabel: (
-        <>
-          <MathTex tex="\langle 3 \rangle / \langle 6 \rangle = \{0, 3\} \pmod 6" />
-          （2 阶）
-        </>
-      ),
+      upLabel: String.raw`$\langle 3 \rangle = \{0, 3, 6, 9\}$（4 阶）`,
+      downLabel: String.raw`$\langle 3 \rangle / \langle 6 \rangle = \{0, 3\} \pmod 6$（2 阶）`,
       index: 3,
-      desc: (
-        <>
-          包含 <MathTex tex="N = \langle 6 \rangle" /> 的 4 阶子群，压扁 <MathTex tex="N" /> 后对应{" "}
-          <MathTex tex="\mathbb{Z}_6" /> 中唯一的 2 阶子群，指数保持 3 不变。
-        </>
-      ),
+      desc: String.raw`包含 $N = \langle 6 \rangle$ 的 4 阶子群，压扁 $N$ 后对应 $\mathbb{Z}_6$ 中唯一的 2 阶子群，指数保持 3 不变。`,
     },
     "6z": {
-      upLabel: (
-        <>
-          <MathTex tex="N = \langle 6 \rangle = \{0, 6\}" />
-          （2 阶正规核）
-        </>
-      ),
-      downLabel: (
-        <>
-          <MathTex tex="N / N = \{[0]_6\}" />
-          （1 阶平凡子群）
-        </>
-      ),
+      upLabel: String.raw`$N = \langle 6 \rangle = \{0, 6\}$（2 阶正规核）`,
+      downLabel: String.raw`$N / N = \{[0]_6\}$（1 阶平凡子群）`,
       index: 6,
-      desc: (
-        <>
-          核 <MathTex tex="N" /> 本身被压成商群里的单位元 <MathTex tex="\{e\}" />
-          ；任何不包含 <MathTex tex="N" /> 的子群（如{" "}
-          <MathTex tex="\langle 4 \rangle = \{0, 4, 8\}" />
-          ）不参与此对应。
-        </>
-      ),
+      desc: String.raw`核 $N$ 本身被压成商群里的单位元 $\{e\}$；任何不包含 $N$ 的子群（如 $\langle 4 \rangle = \{0, 4, 8\}$）不参与此对应。`,
     },
   };
 
@@ -449,13 +389,16 @@ export function IsomorphismDiagramsLab() {
           <div className="lab-output lab-output--spaced">
             <div>
               <strong>保序对应：</strong>
-              {correspInfo[correspSelected].upLabel} <MathTex tex="\longleftrightarrow" />{" "}
-              {correspInfo[correspSelected].downLabel}
+              <InlineMarkdown text={correspInfo[correspSelected].upLabel} />{" "}
+              <MathTex tex="\longleftrightarrow" />{" "}
+              <InlineMarkdown text={correspInfo[correspSelected].downLabel} />
               （指数保持 ={" "}
               <span className="text-accent text-strong">{correspInfo[correspSelected].index}</span>
               ）
             </div>
-            <div className="lab-note">{correspInfo[correspSelected].desc}</div>
+            <div className="lab-note">
+              <InlineMarkdown text={correspInfo[correspSelected].desc} />
+            </div>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
 import "./MonoidLabs.scss";
@@ -23,8 +24,8 @@ interface TreeEval {
 }
 
 interface TargetMonoidKeySpec {
-  name: ReactNode;
-  formula: ReactNode;
+  name: string;
+  formula: string;
   emptyLabel: string;
   mapChar: (ch: string) => string;
   evalWord: (word: string) => { mapped: string[]; folded: string };
@@ -32,17 +33,8 @@ interface TargetMonoidKeySpec {
 
 const TARGET_MONOIDS: Record<"length" | "countA" | "mod3", TargetMonoidKeySpec> = {
   length: {
-    name: (
-      <>
-        长度同态 <MathTex tex="(\mathbb{N}, +, 0)" />
-      </>
-    ),
-    formula: (
-      <>
-        <MathTex tex="f(c) = 1" />
-        ，运算为 <MathTex tex="+" />
-      </>
-    ),
+    name: String.raw`长度同态 $(\mathbb{N}, +, 0)$`,
+    formula: String.raw`$f(c) = 1$，运算为 $+$`,
     emptyLabel: "0",
     mapChar: () => "1",
     evalWord: (w) => ({
@@ -51,18 +43,8 @@ const TARGET_MONOIDS: Record<"length" | "countA" | "mod3", TargetMonoidKeySpec> 
     }),
   },
   countA: {
-    name: (
-      <>
-        字符 <code>&apos;a&apos;</code> 计数 <MathTex tex="(\mathbb{N}, +, 0)" />
-      </>
-    ),
-    formula: (
-      <>
-        <MathTex tex="f(\text{'a'}) = 1" />
-        ，其余为 <MathTex tex="0" />
-        ，运算为 <MathTex tex="+" />
-      </>
-    ),
+    name: "字符 `'a'` 计数 $(\\mathbb{N}, +, 0)$",
+    formula: String.raw`$f(\text{'a'}) = 1$，其余为 $0$，运算为 $+$`,
     emptyLabel: "0",
     mapChar: (ch) => (ch === "a" ? "1" : "0"),
     evalWord: (w) => {
@@ -72,16 +54,8 @@ const TARGET_MONOIDS: Record<"length" | "countA" | "mod3", TargetMonoidKeySpec> 
     },
   },
   mod3: {
-    name: (
-      <>
-        校验和 <MathTex tex="(\mathbb{Z}_3, +, 0)" />
-      </>
-    ),
-    formula: (
-      <>
-        <MathTex tex="f(\text{'a'}) = 1,\; f(\text{'b'}) = 2,\; f(\text{'c'}) = 0 \pmod 3" />
-      </>
-    ),
+    name: String.raw`校验和 $(\mathbb{Z}_3, +, 0)$`,
+    formula: String.raw`$f(\text{'a'}) = 1,\; f(\text{'b'}) = 2,\; f(\text{'c'}) = 0 \pmod 3$`,
     emptyLabel: "0",
     mapChar: (ch) => (ch === "a" ? "1" : ch === "b" ? "2" : "0"),
     evalWord: (w) => {
@@ -261,14 +235,7 @@ export function CatalanTreesLab() {
   const allEqual = distinctRoots.size === 1;
 
   return (
-    <LabBox
-      tag="交互图示"
-      title={
-        <>
-          <MathTex tex="n = 4" /> 的全部 5 棵卡特兰加括号二叉树对比
-        </>
-      }
-    >
+    <LabBox tag="交互图示" title="$n = 4$ 的全部 5 棵卡特兰加括号二叉树对比">
       <div className="lab-controls">
         <button
           type="button"
@@ -381,14 +348,7 @@ export function FreeMonoidDiagramLab() {
   const evalRes = useMemo(() => spec.evalWord(cleanWord), [spec, cleanWord]);
 
   return (
-    <LabBox
-      tag="交换图"
-      title={
-        <>
-          自由幺半群 <MathTex tex="\Sigma^*" /> 的泛性质（<code>foldMap</code> 唯一延拓）
-        </>
-      }
-    >
+    <LabBox tag="交换图" title="自由幺半群 $\Sigma^*$ 的泛性质（`foldMap` 唯一延拓）">
       <div className="lab-controls">
         {(Object.keys(TARGET_MONOIDS) as Array<"length" | "countA" | "mod3">).map((key) => (
           <button
@@ -397,7 +357,7 @@ export function FreeMonoidDiagramLab() {
             className={`btn btn-sm ${targetKey === key ? "active" : ""}`}
             onClick={() => setTargetKey(key)}
           >
-            {TARGET_MONOIDS[key].name}
+            <InlineMarkdown text={TARGET_MONOIDS[key].name} />
           </button>
         ))}
         <label>
@@ -511,7 +471,9 @@ export function FreeMonoidDiagramLab() {
         </div>
 
         <div className="lab-output">
-          <div className="lab-comment">{spec.formula}</div>
+          <div className="lab-comment">
+            <InlineMarkdown text={spec.formula} />
+          </div>
           <div>
             <strong>
               输入序列 <MathTex tex="w \in \Sigma^*" />：

@@ -76,11 +76,7 @@ export function D3Sandbox() {
   return (
     <LabBox
       tag="交互实验"
-      title={
-        <>
-          正三角形对称群 <MathTex tex="D_3" /> 变换沙盒
-        </>
-      }
+      title="正三角形对称群 $D_3$ 变换沙盒"
       note="非交换群"
       action={
         <button className="btn btn-sm" type="button" onClick={reset}>

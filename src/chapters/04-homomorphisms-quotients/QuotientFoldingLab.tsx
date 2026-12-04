@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
-import { MathTex, MathText } from "@/components/MathTex";
+import { MathTex } from "@/components/MathTex";
 import {
   analyzeHomomorphism,
   HOMOMORPHISM_PRESETS,
@@ -63,7 +64,7 @@ export function QuotientFoldingLab() {
     <LabBox
       tag="交互实验"
       title="群同态核折叠与第一同构定理工作台"
-      note={<MathTex tex="G / \ker(\varphi) \cong \operatorname{Im}(\varphi)" />}
+      note="$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$"
     >
       <div className="lab-controls lab-controls--tight">
         {HOMOMORPHISM_PRESETS.map((p) => (
@@ -107,7 +108,7 @@ export function QuotientFoldingLab() {
           {analysis.isSurjective ? "满射" : "非满射"}
         </div>
         <div className="lab-note">
-          <MathText text={preset.summary} />
+          <InlineMarkdown text={preset.summary} />
         </div>
       </div>
 
@@ -238,12 +239,7 @@ export function QuotientFoldingLab() {
               value={safeA}
               options={preset.domainElements.map((el) => ({
                 value: el,
-                label: (
-                  <>
-                    <MathTex tex={homElementToTex(el)} />
-                    （所属陪集 <MathTex tex={`\\mapsto ${homElementToTex(preset.map(el))}`} />）
-                  </>
-                ),
+                label: `$${homElementToTex(el)}$（所属陪集 $\\mapsto ${homElementToTex(preset.map(el))}$）`,
               }))}
               onChange={setElemA}
               ariaLabel="选择元素 a"
@@ -257,12 +253,7 @@ export function QuotientFoldingLab() {
               value={safeB}
               options={preset.domainElements.map((el) => ({
                 value: el,
-                label: (
-                  <>
-                    <MathTex tex={homElementToTex(el)} />
-                    （所属陪集 <MathTex tex={`\\mapsto ${homElementToTex(preset.map(el))}`} />）
-                  </>
-                ),
+                label: `$${homElementToTex(el)}$（所属陪集 $\\mapsto ${homElementToTex(preset.map(el))}$）`,
               }))}
               onChange={setElemB}
               ariaLabel="选择元素 b"

@@ -1,7 +1,8 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
-import { MathTex, MathText } from "@/components/MathTex";
+import { MathTex } from "@/components/MathTex";
 import "./D3Labs.scss";
 
 interface ParsedCycleResult {
@@ -173,46 +174,28 @@ function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
   };
 }
 
-const PRESET_EXAMPLES: Array<{ id: string; label: ReactNode; n: number; expr: string }> = [
+const PRESET_EXAMPLES: Array<{ id: string; label: string; n: number; expr: string }> = [
   {
     id: "ex1",
-    label: (
-      <>
-        例 1：
-        <MathTex tex="(1\;3\;5)(2\;3\;4)(1\;2)" />
-      </>
-    ),
+    label: String.raw`例 1：$(1\;3\;5)(2\;3\;4)(1\;2)$`,
     n: 6,
     expr: "(1 3 5)(2 3 4)(1 2)",
   },
   {
     id: "ex2",
-    label: (
-      <>
-        例 2：轮换共轭 <MathTex tex="(1\;2\;3)(2\;4\;5)(1\;3\;2)" />
-      </>
-    ),
+    label: String.raw`例 2：轮换共轭 $(1\;2\;3)(2\;4\;5)(1\;3\;2)$`,
     n: 6,
     expr: "(1 2 3)(2 4 5)(1 3 2)",
   },
   {
     id: "ex3",
-    label: (
-      <>
-        例 3：非交换检验 <MathTex tex="(1\;2)(2\;3)" />
-        （可手动对调对比）
-      </>
-    ),
+    label: String.raw`例 3：非交换检验 $(1\;2)(2\;3)$（可手动对调对比）`,
     n: 4,
     expr: "(1 2)(2 3)",
   },
   {
     id: "ex4",
-    label: (
-      <>
-        例 4：12 阶置换 <MathTex tex="(1\;4\;2\;6)(3\;7\;5)" />
-      </>
-    ),
+    label: String.raw`例 4：12 阶置换 $(1\;4\;2\;6)(3\;7\;5)$`,
     n: 7,
     expr: "(1 4 2 6)(3 7 5)",
   },
@@ -225,15 +208,7 @@ export function PermutationLab() {
   const result = useMemo(() => parseAndEvaluate(expr, n), [expr, n]);
 
   return (
-    <LabBox
-      tag="交互实验"
-      title={
-        <>
-          对称群 <MathTex tex="S_n" /> 轮换复合、有向环图与奇偶分解
-        </>
-      }
-      note="环图与计算"
-    >
+    <LabBox tag="交互实验" title="对称群 $S_n$ 轮换复合、有向环图与奇偶分解" note="环图与计算">
       <div className="lab-controls lab-controls--tight">
         {PRESET_EXAMPLES.map((ex) => (
           <button
@@ -245,7 +220,7 @@ export function PermutationLab() {
               setExpr(ex.expr);
             }}
           >
-            {ex.label}
+            <InlineMarkdown text={ex.label} />
           </button>
         ))}
       </div>
@@ -261,11 +236,7 @@ export function PermutationLab() {
             value={n}
             options={[3, 4, 5, 6, 7, 8].map((k) => ({
               value: k,
-              label: (
-                <>
-                  <MathTex tex={`S_${k}`} />（<MathTex tex={`${k}!`} /> 阶）
-                </>
-              ),
+              label: `$S_${k}$（$${k}!$ 阶）`,
             }))}
             onChange={setN}
             ariaLabel="选择对称群点数 n"
@@ -449,7 +420,7 @@ export function PermutationLab() {
               <div className="lab-trace">
                 {result.steps.map((s, idx) => (
                   <div key={idx}>
-                    <MathText text={s} />
+                    <InlineMarkdown text={s} />
                   </div>
                 ))}
               </div>

@@ -85,11 +85,11 @@ import { IsomorphismDiagramsLab } from "./IsomorphismDiagramsLab";
   5. **同态核刻画**：存在某个群 $H$ 及群同态 $\varphi : G \to H$ 使 $N = \ker(\varphi)$。
 </Proposition>
 
-<Callout type="warning" tag="避坑提醒" title="gN = Ng 是集合整体相等，切勿混同为逐点交换 gn = ng">
+<Callout type="warning" tag="避坑提醒" title="$gN = Ng$ 是集合整体相等，切勿混同为逐点交换 $gn = ng$">
   条件 1 中的 $gN = Ng$ 只要求“对每个 $n \in N$，存在某个 $n' \in N$ 使得 $gn = n'g$”，$n'$ 可以与 $n$ 不同！例如在 $D_3$ 中取旋转子群 $N = \langle r \rangle = \{e, r, r^2\}$：反射 $s$ 与 $r$ 并不交换（$sr = r^2 s \neq rs$），但作为**集合整体**，$sN = \{s, sr, sr^2\}$ 与 $Ns = \{s, rs, r^2 s\} = \{s, sr^2, sr\}$ 完全一致——共轭 $s(\cdot)s^{-1}$ 只是把 $N$ 内部的 $r$ 和 $r^2$ 互换了位置，没有把任何元素踢出 $N$。要求逐点交换 $gn = ng$ 的那是严苛得多的“中心 $Z(G)$”！
 </Callout>
 
-<Proof title="证明 1 ⇔ 2 ⇔ 3 ⇔ 4（并在下文商群定理中补全 4 ⇔ 5）">
+<Proof title="证明 $1 \iff 2 \iff 3 \iff 4$（并在下文商群定理中补全 $4 \iff 5$）">
   **思路导航**：条件 4 要求换代表元 $a' = an_1,\; b' = bn_2$ 时乘积 $(an_1)(bn_2)$ 仍留在 $(ab)N$ 中——关键一步是把夹在中间的 $n_1$ 跨过 $b$ 挪到右边去，写成 $a b (b^{-1} n_1 b) n_2$。只要 $b^{-1} n_1 b$ 落回 $N$，两个 $N$ 中的元素合并后就仍落在该陪集 $(ab)N$ 里，这正是条件 3 的共轭封闭性！
 
   - **$1 \iff 2$**：右乘 $g^{-1}$ 即得 $gN = Ng \iff gNg^{-1} = N$。
@@ -151,7 +151,7 @@ import { IsomorphismDiagramsLab } from "./IsomorphismDiagramsLab";
 
 把上述 <Ref id="normal-subgroup-equiv" />（共轭封闭判正规）与 <Ref id="quotient-group" />（商群与自然投射 $\pi : G \to G/N$）落成一段可复用的有限群计算工具：给定任意以合法 $n \times n$ 凯莱表表示的有限群 $G$（元素编号 `0..n-1`），先检测子集 $N$ 是否满足子群一步判定法（非空即自动包含 $e = aa^{-1}$）与共轭封闭性 $ghg^{-1} \in N$，一旦确认 $N \trianglelefteq G$，便按代表元折叠出商群 $G/N$ 的陪集映射与凯莱表：
 
-<CodeTabs title="算法落点：有限群的正规子群检测与商群 G / N 构造">
+<CodeTabs title="算法落点：有限群的正规子群检测与商群 $G / N$ 构造">
   <CodeTab label="TypeScript" note="基于合法群的凯莱表 mul[a][b] = a * b，依次校验子群一步判定法与共轭封闭性，再由正规性直接按代表元构造商群乘法表。">
 
 ```typescript
@@ -281,7 +281,7 @@ std::optional<QuotientGroup> build_quotient(
 ```
 
   </CodeTab>
-  <CodeTab label="Haskell" note="先对输入去重并校验值域，用高阶列表推导直译命题 4.2 全称量词；通过 Data.Array.array 在 O(n) 构造自然投射数组（完整商群表大小为 m×m，时间与空间为 O(m²)，正规性检测与陪集收集另计）。">
+  <CodeTab label="Haskell" note="先对输入去重并校验值域，用高阶列表推导直译命题 4.2 全称量词；通过 `Data.Array.array` 在 $O(n)$ 构造自然投射数组（完整商群表大小为 $m \times m$，时间与空间为 $O(m^2)$，正规性检测与陪集收集另计）。">
 
 ```haskell
 import Data.Array (Array, (!), array)
@@ -529,7 +529,7 @@ buildQuotient grp@(FiniteGroup n mul _) xs
   由第一同构定理，$G \cong G / \{e\} \cong \operatorname{Im}(\Phi) \le S_G$。当 $|G| = n$ 时，$S_G \cong S_n$，证毕。
 </Proof>
 
-<Callout type="intuition" tag="具象示范" title="把克莱因四元群 V₄ 塞进 S₄">
+<Callout type="intuition" tag="具象示范" title="把克莱因四元群 $V_4$ 塞进 $S_4$">
   给 $V_4 = \{e, a, b, c\}$（满足 $a^2 = b^2 = c^2 = e,\; ab = c$）依次编号为 $1, 2, 3, 4$，逐行读出凯莱表左乘后的重排（下用方括号表示元素列表的重排结果，圆括号表示 $S_4$ 中的轮换）：
   - $L_e : [e, a, b, c] \mapsto [e, a, b, c]$，即 $\mathrm{id}$；
   - $L_a : [e, a, b, c] \mapsto [a, e, c, b]$，对应双对换 $(1\;2)(3\;4)$；
@@ -543,8 +543,8 @@ buildQuotient grp@(FiniteGroup n mul _) xs
 
 把凯莱定理的左正则表示写成一段泛型代码，在数组表示下（0-indexed，即上述 $V_4$ 编号 $1..4$ 减 1 对应 `0..3`）它就是**把群的凯莱表按行切片**——元素 `g` 对应的置换恰好是乘法表第 `g` 行 `mul[g]`；在函数式语言里它甚至直接退化为二元运算的**柯里化** `g -> (x -> g * x)`：
 
-<CodeTabs title="凯莱左正则表示：将任意有限群嵌入对称群 Sₙ">
-  <CodeTab label="TypeScript" note="假定 mul 为 0-indexed 的 n×n 凯莱表；完整校验每行落入 S_n（双射）、各行互异（单射嵌入）以及同态律 L_{gh} = L_g ∘ L_h。">
+<CodeTabs title="凯莱左正则表示：将任意有限群嵌入对称群 $S_n$">
+  <CodeTab label="TypeScript" note="假定 `mul` 为 0-indexed 的 $n \times n$ 凯莱表；完整校验每行落入 $S_n$（双射）、各行互异（单射嵌入）以及同态律 $L_{gh} = L_g \circ L_h$。">
 
 ```typescript
 type Perm = readonly number[];
@@ -589,7 +589,7 @@ function verifyCayleyEmbedding(mul: readonly (readonly number[])[]): boolean {
 ```
 
   </CodeTab>
-  <CodeTab label="C++20" note="显式检验每行双射、行互异与右到左置换复合，避免把常零半群误判为嵌入 S_n。">
+  <CodeTab label="C++20" note="显式检验每行双射、行互异与右到左置换复合，避免把常零半群误判为嵌入 $S_n$。">
 
 ```cpp
 #include <cstddef>
@@ -705,7 +705,7 @@ verifyCayleyEmbedding elems mul =
   综上，$\varphi$ 为群同构，$G \cong H \times K$。
 </Proof>
 
-<Example id="direct-product-examples" title="外直积判循环（ℤₘ × ℤₙ）与内直积拆解正反例">
+<Example id="direct-product-examples" title="外直积判循环（$\mathbb{Z}_m \times \mathbb{Z}_n$）与内直积拆解正反例">
   **1. 什么时候 $\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$？**
   在直积群 $\mathbb{Z}_m \times \mathbb{Z}_n$ 中，元素 $(1, 1)$ 的阶恰好是 $\operatorname{lcm}(m, n)$（因为 $k(1, 1) = (0, 0) \iff m \mid k$ 且 $n \mid k$）。
   - 当 **$\gcd(m, n) = 1$** 时，$| (1, 1) | = \operatorname{lcm}(m, n) = mn = |\mathbb{Z}_m \times \mathbb{Z}_n|$，故 **$\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$**（这正是群论版的中国剩余定理！例如 $\mathbb{Z}_2 \times \mathbb{Z}_3 \cong \mathbb{Z}_6$）；
@@ -716,54 +716,17 @@ verifyCayleyEmbedding elems mul =
   - **反例（$D_3$）**：在 $D_3$ 中取旋转子群 $H = \langle r \rangle \trianglelefteq D_3$ 与反射子群 $K = \langle s \rangle$。虽然同样满足 $H \cap K = \{e\}$ 且 $HK = D_3$，但由于 **$K$ 不正规**，<Ref id="internal-direct-product" /> 失效——$D_3$ 拆不成直积 $\mathbb{Z}_3 \times \mathbb{Z}_2 \cong \mathbb{Z}_6$（$K$ 通过共轭作用于 $H$ 拧出了非交换乘法，这种单边正规构造称为“半直积”）。
 </Example>
 
-<Quiz
-  question={<>设 <MathTex tex="\varphi : \mathbb{Z}_{18} \to \mathbb{Z}_{12}" /> 为群同态，且满足 <MathTex tex="\varphi([1]_{18}) = [4]_{12}" />。关于此同态，下列哪项正确？</>}
-  options={[
-    {
-      label: "A. 该映射甚至不是良定义的群同态",
-      explain: (
-        <>
-          检验良定义需看 <MathTex tex="18 \cdot [4]_{12} = [72]_{12} = [0]_{12}" /> 是否成立：12
-          整除 72，因此 <MathTex tex="\varphi([k]_{18}) = [4k]_{12}" /> 严格良定义且保加法。
-        </>
-      ),
-    },
-    {
-      label: (
-        <>
-          B. <MathTex tex="|\ker(\varphi)| = 6" /> 且{" "}
-          <MathTex tex="\operatorname{Im}(\varphi) \cong \mathbb{Z}_3" />
-        </>
-      ),
-      correct: true,
-      explain: (
-        <>
-          正确！在 <MathTex tex="\mathbb{Z}_{12}" /> 中{" "}
-          <MathTex tex="|[4]_{12}| = 12 / \gcd(12, 4) = 3" />，故{" "}
-          <MathTex tex="\operatorname{Im}(\varphi) = \langle [4]_{12} \rangle = \{0, 4, 8\} \cong \mathbb{Z}_3" />
-          。由第一同构定理，
-          <MathTex tex="|\ker(\varphi)| = |\mathbb{Z}_{18}| / |\operatorname{Im}(\varphi)| = 18 / 3 = 6" />
-          （即 <MathTex tex="\langle [3]_{18} \rangle" />）。
-        </>
-      ),
-    },
-    {
-      label: (
-        <>
-          C. <MathTex tex="|\ker(\varphi)| = 3" /> 且{" "}
-          <MathTex tex="\operatorname{Im}(\varphi) \cong \mathbb{Z}_6" />
-        </>
-      ),
-      explain: (
-        <>
-          把核的阶和像的阶弄反了：像由 <MathTex tex="[4]_{12}" /> 生成，只有{" "}
-          <MathTex tex="\{0, 4, 8\}" /> 共 3 个元素；核是满足 <MathTex tex="12 \mid 4k" /> 即{" "}
-          <MathTex tex="3 \mid k" /> 的元素 <MathTex tex="\{0, 3, 6, 9, 12, 15\}" />，共 6 个元素。
-        </>
-      ),
-    },
-  ]}
-/>
+<Quiz question="设 $\varphi : \mathbb{Z}_{18} \to \mathbb{Z}_{12}$ 为群同态，且满足 $\varphi([1]_{18}) = [4]_{12}$。关于此同态，下列哪项正确？">
+  <QuizOption label="A. 该映射甚至不是良定义的群同态">
+    检验良定义需看 $18 \cdot [4]_{12} = [72]_{12} = [0]_{12}$ 是否成立：12 整除 72，因此 $\varphi([k]_{18}) = [4k]_{12}$ 严格良定义且保加法。
+  </QuizOption>
+  <QuizOption label="B. $|\ker(\varphi)| = 6$ 且 $\operatorname{Im}(\varphi) \cong \mathbb{Z}_3$" correct>
+    正确！在 $\mathbb{Z}_{12}$ 中 $|[4]_{12}| = 12 / \gcd(12, 4) = 3$，故 $\operatorname{Im}(\varphi) = \langle [4]_{12} \rangle = \{0, 4, 8\} \cong \mathbb{Z}_3$。由第一同构定理，$|\ker(\varphi)| = |\mathbb{Z}_{18}| / |\operatorname{Im}(\varphi)| = 18 / 3 = 6$（即 $\langle [3]_{18} \rangle$）。
+  </QuizOption>
+  <QuizOption label="C. $|\ker(\varphi)| = 3$ 且 $\operatorname{Im}(\varphi) \cong \mathbb{Z}_6$">
+    把核的阶和像的阶弄反了：像由 $[4]_{12}$ 生成，只有 $\{0, 4, 8\}$ 共 3 个元素；核是满足 $12 \mid 4k$ 即 $3 \mid k$ 的元素 $\{0, 3, 6, 9, 12, 15\}$，共 6 个元素。
+  </QuizOption>
+</Quiz>
 
 ---
 
@@ -789,7 +752,7 @@ verifyCayleyEmbedding elems mul =
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-4-2" difficulty="基础" title="正规性不具备传递性（D₄ 的经典反例）">
+<Exercise id="ex-4-2" difficulty="基础" title="正规性不具备传递性（$D_4$ 的经典反例）">
   <ExercisePrompt>
     在 8 阶二面体群 $D_4 = \langle r, s \mid r^4 = e,\; s^2 = e,\; rs = sr^{-1} \rangle$ 中，取两个子群 $K = \{e, s\}$ 与 $H = \{e, r^2, s, sr^2\}$。证明：$K \trianglelefteq H$ 且 $H \trianglelefteq D_4$，但 $K \not\trianglelefteq D_4$。
   </ExercisePrompt>
@@ -811,7 +774,7 @@ verifyCayleyEmbedding elems mul =
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-4-3" difficulty="基础" title="循环群的自同构群：Aut(ℤₙ) ≅ ℤₙˣ">
+<Exercise id="ex-4-3" difficulty="基础" title="循环群的自同构群：$\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$">
   <ExercisePrompt>
     设 $n \ge 2$，证明循环群 $(\mathbb{Z}_n, +)$ 的自同构群同构于模 $n$ 乘法群：
 
@@ -851,7 +814,7 @@ verifyCayleyEmbedding elems mul =
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-4-4" difficulty="进阶" title="G / Z(G) 判别法：商去中心后若为循环群，则原群必为阿贝尔群">
+<Exercise id="ex-4-4" difficulty="进阶" title="$G / Z(G)$ 判别法：商去中心后若为循环群，则原群必为阿贝尔群">
   <ExercisePrompt>
     设 $Z(G)$ 为群 $G$ 的中心。证明：如果商群 $G / Z(G)$ 是**循环群**，则 $G$ 必为阿贝尔群（进而 $G / Z(G)$ 实际上只能是平凡群！）。
   </ExercisePrompt>
@@ -884,7 +847,7 @@ verifyCayleyEmbedding elems mul =
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-4-5" difficulty="进阶" title="内自同构群与中心商群：Inn(G) ≅ G / Z(G)">
+<Exercise id="ex-4-5" difficulty="进阶" title="内自同构群与中心商群：$\operatorname{Inn}(G) \cong G / Z(G)$">
   <ExercisePrompt>
     对群 $G$ 中每个元素 $g \in G$，定义共轭映射 $\iota_g : G \to G,\; \iota_g(x) = g x g^{-1}$。
   </ExercisePrompt>
@@ -954,7 +917,7 @@ verifyCayleyEmbedding elems mul =
   </ExercisePart>
 </Exercise>
 
-<Exercise id="ex-4-6" difficulty="挑战" title="换位子群 [G, G] 与最大阿贝尔商群（阿贝尔化）">
+<Exercise id="ex-4-6" difficulty="挑战" title="换位子群 $[G, G]$ 与最大阿贝尔商群（阿贝尔化）">
   <ExercisePrompt>
     设 $G$ 为群，定义元素 $x, y \in G$ 的**换位子**为 $[x, y] = x y x^{-1} y^{-1}$，记全体换位子生成的子群为**换位子群（导出子群）** $G' = [G, G] = \langle \{ [x, y] \mid x, y \in G \} \rangle$。证明：
   </ExercisePrompt>

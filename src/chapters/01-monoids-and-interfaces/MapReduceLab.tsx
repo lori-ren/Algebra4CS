@@ -1,5 +1,6 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { CustomSelect, type SelectOption } from "@/components/CustomSelect";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
 import "./MonoidLabs.scss";
@@ -7,53 +8,14 @@ import "./MonoidLabs.scss";
 type OpMode = "sum" | "mul" | "str" | "sub" | "avg" | "avg_fix" | "float";
 
 const OP_MODE_OPTIONS: SelectOption<OpMode>[] = [
-  {
-    value: "sum",
-    label: (
-      <>
-        加法 <MathTex tex="(\mathbb{Z}, +, 0)" /> — 合法 Monoid
-      </>
-    ),
-  },
-  {
-    value: "mul",
-    label: (
-      <>
-        乘法 <MathTex tex="(\mathbb{Z}, \times, 1)" /> — 合法 Monoid
-      </>
-    ),
-  },
-  {
-    value: "str",
-    label: (
-      <>
-        字符串拼接 <code>(String, +, &quot;&quot;)</code> — 非交换合法 Monoid
-      </>
-    ),
-  },
-  {
-    value: "sub",
-    label: (
-      <>
-        减法 <MathTex tex="(\mathbb{Z}, -)" /> — 违反结合律（且无双边单位元）
-      </>
-    ),
-  },
-  {
-    value: "avg",
-    label: (
-      <>
-        直接平均 <MathTex tex="\mathrm{avg}(a, b) = (a + b) / 2" /> — 违反结合律
-      </>
-    ),
-  },
+  { value: "sum", label: String.raw`加法 $(\mathbb{Z}, +, 0)$ — 合法 Monoid` },
+  { value: "mul", label: String.raw`乘法 $(\mathbb{Z}, \times, 1)$ — 合法 Monoid` },
+  { value: "str", label: '字符串拼接 `(String, +, "")` — 非交换合法 Monoid' },
+  { value: "sub", label: String.raw`减法 $(\mathbb{Z}, -)$ — 违反结合律（且无双边单位元）` },
+  { value: "avg", label: String.raw`直接平均 $\mathrm{avg}(a, b) = (a + b) / 2$ — 违反结合律` },
   {
     value: "avg_fix",
-    label: (
-      <>
-        升维修复平均：二元组 <MathTex tex="(\mathrm{sum}, \mathrm{count})" /> — 合法 Monoid
-      </>
-    ),
+    label: String.raw`升维修复平均：二元组 $(\mathrm{sum}, \mathrm{count})$ — 合法 Monoid`,
   },
   { value: "float", label: "IEEE 754 binary64 浮点加法 — 舍入破坏结合律" },
 ];
@@ -89,7 +51,7 @@ interface EvalResult {
   rightRes: string;
   sampleMatch: boolean;
   globallyAssociative: boolean;
-  explain: ReactNode;
+  explain: string;
 }
 
 function evaluate<T>(
@@ -98,7 +60,7 @@ function evaluate<T>(
   fmt: (x: T) => string,
   eq: (a: T, b: T) => boolean,
   globallyAssociative: boolean,
-  explain: ReactNode
+  explain: string
 ): EvalResult {
   const [a, b, c, d] = items;
   const l1 = op(a, b);
@@ -172,12 +134,7 @@ export function MapReduceLab() {
           String,
           (a, b) => a === b,
           false,
-          <>
-            数学结论：减法不满足结合律：
-            <MathTex tex="((a - b) - c) - d = a - b - c - d" />
-            ，而 <MathTex tex="(a - b) - (c - d) = a - b - c + d" />
-            ，符号发生翻转。
-          </>
+          String.raw`数学结论：减法不满足结合律：$((a - b) - c) - d = a - b - c - d$，而 $(a - b) - (c - d) = a - b - c + d$，符号发生翻转。`
         );
       case "avg":
         return evaluate(
@@ -186,12 +143,7 @@ export function MapReduceLab() {
           (x) => Number(x.toFixed(4)).toString(),
           (a, b) => Math.abs(a - b) < 1e-9,
           false,
-          <>
-            数学结论：标量平均不满足结合律：左折叠隐式分配了权重{" "}
-            <MathTex tex="(\tfrac{1}{8}, \tfrac{1}{8}, \tfrac{1}{4}, \tfrac{1}{2})" />
-            ，平衡树分配了均等权重{" "}
-            <MathTex tex="(\tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4})" />。
-          </>
+          String.raw`数学结论：标量平均不满足结合律：左折叠隐式分配了权重 $(\tfrac{1}{8}, \tfrac{1}{8}, \tfrac{1}{4}, \tfrac{1}{2})$，平衡树分配了均等权重 $(\tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4})$。`
         );
       case "avg_fix":
         return evaluate(
@@ -203,16 +155,7 @@ export function MapReduceLab() {
               : `(${x.sum}, n=${x.count}) ⇒ avg=${(Number(x.sum) / Number(x.count)).toFixed(2)}`,
           (a, b) => a.sum === b.sum && a.count === b.count,
           true,
-          <>
-            数学结论：载体为 <MathTex tex="\mathbb{Z} \times \mathbb{N}" /> 的直积幺半群{" "}
-            <MathTex tex="(\mathrm{sum}, \mathrm{count})" />
-            （此处用 <code>BigInt</code> 精确聚合），单位元为空分片状态 <MathTex tex="e = (0, 0)" />
-            （与任意分片 <MathTex tex="(s, n)" /> 合并均满足{" "}
-            <MathTex tex="(0, 0) + (s, n) = (s, n) + (0, 0) = (s, n)" />
-            ，均值仅在最终 <MathTex tex="\mathrm{count} > 0" /> 时计算；若{" "}
-            <MathTex tex="\mathrm{count} = 0" />{" "}
-            则均值未定义）。该直积运算全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态（注：若底层求和改回浮点数，舍入破坏结合律的问题仍会保留）。
-          </>
+          "数学结论：载体为 $\\mathbb{Z} \\times \\mathbb{N}$ 的直积幺半群 $(\\mathrm{sum}, \\mathrm{count})$（此处用 `BigInt` 精确聚合），单位元为空分片状态 $e = (0, 0)$（与任意分片 $(s, n)$ 合并均满足 $(0, 0) + (s, n) = (s, n) + (0, 0) = (s, n)$，均值仅在最终 $\\mathrm{count} > 0$ 时计算；若 $\\mathrm{count} = 0$ 则均值未定义）。该直积运算全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态（注：若底层求和改回浮点数，舍入破坏结合律的问题仍会保留）。"
         );
       case "float": {
         // In IEEE-754 binary64, adding a small value to +/- 10^k (k >= 16) rounds away the low bits,
@@ -298,7 +241,9 @@ export function MapReduceLab() {
               ? "全局性质：结合律成立，可按任意括号树安全并行归约。"
               : "全局性质：结合律不成立，任意重分组无法保证与原括号结构结果一致（必须保留预先约定的求值树）。"}
           </div>
-          <div className="lab-note">{res.explain}</div>
+          <div className="lab-note">
+            <InlineMarkdown text={res.explain} />
+          </div>
         </div>
       </div>
     </LabBox>

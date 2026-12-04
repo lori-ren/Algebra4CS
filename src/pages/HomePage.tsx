@@ -1,167 +1,79 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { CHAPTERS } from "@/data/chapters";
 import { useAppState } from "@/hooks/useAppState";
 import { useGroupedChapters } from "@/hooks/useChapters";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
-import { MathTex } from "@/components/MathTex";
 import "./HomePage.scss";
 
 interface StructureNode {
   id: string;
   name: string;
-  axioms: ReactNode;
+  axioms: string;
   code: string;
-  examples: ReactNode;
-  power: ReactNode;
+  examples: string;
+  power: string;
 }
 
 const STRUCTURES: StructureNode[] = [
   {
     id: "magma",
     name: "原群 (Magma)",
-    axioms: (
-      <>
-        集合 <MathTex tex="S" /> + 二元运算 <MathTex tex="\mathrm{op} : S \times S \to S" />
-        （仅要求封闭性）
-      </>
-    ),
+    axioms: String.raw`集合 $S$ + 二元运算 $\mathrm{op} : S \times S \to S$（仅要求封闭性）`,
     code: "interface Magma<T> { combine(a: T, b: T): T; }",
-    examples: (
-      <>
-        整数减法 <MathTex tex="(\mathbb{Z}, -)" />
-        、IEEE-754 浮点数加法（受舍入误差影响，严格意义上不满足结合律）
-      </>
-    ),
+    examples: String.raw`整数减法 $(\mathbb{Z}, -)$、IEEE-754 浮点数加法（受舍入误差影响，严格意义上不满足结合律）`,
     power: "约束极弱，连括号位置都无法自由调整，几乎无法推导通用性质。",
   },
   {
     id: "semigroup",
     name: "半群 (Semigroup)",
-    axioms: (
-      <>
-        原群 + 结合律：
-        <MathTex tex="(a \circ b) \circ c = a \circ (b \circ c)" />
-      </>
-    ),
+    axioms: String.raw`原群 + 结合律：$(a \circ b) \circ c = a \circ (b \circ c)$`,
     code: "interface Semigroup<T> extends Magma<T> { /* 契约：结合律成立 */ }",
-    examples: (
-      <>
-        非空字符串拼接、矩阵乘法、取最大值 <MathTex tex="\max(a, b)" />
-      </>
-    ),
-    power: (
-      <>
-        支持分治归约与 <MathTex tex="O(\log n)" />{" "}
-        快速幂。在不改变元素相对次序的前提下，可任意划分计算区间。
-      </>
-    ),
+    examples: String.raw`非空字符串拼接、矩阵乘法、取最大值 $\max(a, b)$`,
+    power: String.raw`支持分治归约与 $O(\log n)$ 快速幂。在不改变元素相对次序的前提下，可任意划分计算区间。`,
   },
   {
     id: "monoid",
     name: "幺半群 (Monoid)",
-    axioms: (
-      <>
-        半群 + 单位元 <MathTex tex="e" />：<MathTex tex="e \circ a = a \circ e = a" />
-      </>
-    ),
+    axioms: String.raw`半群 + 单位元 $e$：$e \circ a = a \circ e = a$`,
     code: "interface Monoid<T> extends Semigroup<T> { empty(): T; }",
-    examples: (
-      <>
-        <MathTex tex="(\mathbb{Z}, +, 0)" />、<code>(String, concat, &quot;&quot;)</code>、
-        <code>(List, append, [])</code>、Git patch 叠加
-      </>
-    ),
+    examples: '$(\\mathbb{Z}, +, 0)$、`(String, concat, "")`、`(List, append, [])`、Git patch 叠加',
     power: "分布式 MapReduce、线段树与增量聚合的理论模型，优雅处理空输入边界。",
   },
   {
     id: "group",
     name: "群 (Group)",
-    axioms: (
-      <>
-        幺半群 + 逆元：每个 <MathTex tex="a" /> 存在 <MathTex tex="a^{-1}" /> 使{" "}
-        <MathTex tex="a \circ a^{-1} = a^{-1} \circ a = e" />
-      </>
-    ),
+    axioms: String.raw`幺半群 + 逆元：每个 $a$ 存在 $a^{-1}$ 使 $a \circ a^{-1} = a^{-1} \circ a = e$`,
     code: "interface Group<T> extends Monoid<T> { inverse(a: T): T; }",
-    examples: (
-      <>
-        <MathTex tex="(\mathbb{Z}, +, 0, -a)" />
-        、正多边形对称变换 <MathTex tex="D_n" />
-        、可逆矩阵 <MathTex tex="GL_n" />
-        、椭圆曲线点加
-      </>
-    ),
-    power: (
-      <>
-        所有操作具备精确可逆性（数学版 Ctrl+Z）；方程 <MathTex tex="a \circ x = b" /> 恒有唯一解。
-      </>
-    ),
+    examples: String.raw`$(\mathbb{Z}, +, 0, -a)$、正多边形对称变换 $D_n$、可逆矩阵 $GL_n$、椭圆曲线点加`,
+    power: String.raw`所有操作具备精确可逆性（数学版 Ctrl+Z）；方程 $a \circ x = b$ 恒有唯一解。`,
   },
   {
     id: "abelian",
     name: "阿贝尔群 (Abelian Group)",
-    axioms: (
-      <>
-        群 + 交换律：
-        <MathTex tex="a \circ b = b \circ a" />
-      </>
-    ),
+    axioms: String.raw`群 + 交换律：$a \circ b = b \circ a$`,
     code: "interface AbelianGroup<T> extends Group<T> { /* 契约：运算可交换 */ }",
-    examples: (
-      <>
-        <MathTex tex="(\mathbb{Z}, +)" />
-        、模加法 <MathTex tex="\mathbb{Z}_n" />
-        、向量加法、定长位向量异或 <code>(BitVec, ^, 0)</code>
-      </>
-    ),
+    examples:
+      "$(\\mathbb{Z}, +)$、模加法 $\\mathbb{Z}_n$、向量加法、定长位向量异或 `(BitVec, ^, 0)`",
     power:
       "运算顺序彻底解耦。Diffie-Hellman 密钥交换正依赖这种可交换结构让两端独立收敛至同一密钥。",
   },
   {
     id: "ring",
     name: "环 (Ring)",
-    axioms: (
-      <>
-        两套运算 <MathTex tex="(+, \times)" />
-        ：加法构成阿贝尔群，乘法构成半群/幺半群，且满足分配律
-      </>
-    ),
+    axioms: String.raw`两套运算 $(+, \times)$：加法构成阿贝尔群，乘法构成半群/幺半群，且满足分配律`,
     code: "interface Ring<T> { add, zero, neg, mul, one /* 满足左/右分配律 */ }",
-    examples: (
-      <>
-        整数 <MathTex tex="\mathbb{Z}" />
-        、32 位无符号整数 <MathTex tex="\mathbb{Z}/2^{32}\mathbb{Z}" />
-        、多项式环 <MathTex tex="F[x]" />
-        、方阵环 <MathTex tex="M_n(\mathbb{R})" />
-      </>
-    ),
-    power: (
-      <>
-        支持加减乘完整运算，允许存在无法求乘法逆元的元素（例如整数 <MathTex tex="2" /> 或模{" "}
-        <MathTex tex="2^{32}" /> 下的偶数）。
-      </>
-    ),
+    examples: String.raw`整数 $\mathbb{Z}$、32 位无符号整数 $\mathbb{Z}/2^{32}\mathbb{Z}$、多项式环 $F[x]$、方阵环 $M_n(\mathbb{R})$`,
+    power: String.raw`支持加减乘完整运算，允许存在无法求乘法逆元的元素（例如整数 $2$ 或模 $2^{32}$ 下的偶数）。`,
   },
   {
     id: "field",
     name: "域 (Field)",
     axioms: "交换幺环 + 所有非零元素均存在乘法逆元",
     code: "interface Field<T> extends Ring<T> { inv(a: T): T; /* a != 0 */ }",
-    examples: (
-      <>
-        有理数 <MathTex tex="\mathbb{Q}" />
-        、实数 <MathTex tex="\mathbb{R}" />
-        、复数 <MathTex tex="\mathbb{C}" />
-        、有限域 <MathTex tex="\mathbb{F}_p" /> 与 <MathTex tex="\mathrm{GF}(2^8)" />
-      </>
-    ),
-    power: (
-      <>
-        完整支持四则运算，线性代数、高斯消元与拉格朗日插值直接适用。
-        <MathTex tex="\mathrm{GF}(2^8)" /> 是 AES 与 Reed-Solomon 纠错码的运算底座。
-      </>
-    ),
+    examples: String.raw`有理数 $\mathbb{Q}$、实数 $\mathbb{R}$、复数 $\mathbb{C}$、有限域 $\mathbb{F}_p$ 与 $\mathrm{GF}(2^8)$`,
+    power: String.raw`完整支持四则运算，线性代数、高斯消元与拉格朗日插值直接适用。$\mathrm{GF}(2^8)$ 是 AES 与 Reed-Solomon 纠错码的运算底座。`,
   },
 ];
 
@@ -231,7 +143,7 @@ export function HomePage() {
           <div className="lab-output-heading">{activeNode.name}</div>
           <div>
             <strong>数学公理：</strong>
-            {activeNode.axioms}
+            <InlineMarkdown text={activeNode.axioms} />
           </div>
           <div className="lab-item-gap">
             <strong>接口对照：</strong>
@@ -239,11 +151,11 @@ export function HomePage() {
           </div>
           <div className="lab-item-gap">
             <strong>典型实例：</strong>
-            {activeNode.examples}
+            <InlineMarkdown text={activeNode.examples} />
           </div>
           <div className="lab-item-gap text-green">
             <strong>工程与理论能力：</strong>
-            {activeNode.power}
+            <InlineMarkdown text={activeNode.power} />
           </div>
         </div>
       </LabBox>

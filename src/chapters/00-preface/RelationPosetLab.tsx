@@ -1,4 +1,5 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
 import "./SetTheoryLabs.scss";
@@ -17,8 +18,8 @@ interface PosetNodeSpec {
 
 interface PosetSpec {
   ariaName: string;
-  name: ReactNode;
-  relationDesc: ReactNode;
+  name: string;
+  relationDesc: string;
   nodes: PosetNodeSpec[];
   coverEdges: Array<[string, string]>; // [lower, upper]
   leq: (a: string, b: string) => boolean;
@@ -37,17 +38,8 @@ const SUBSET_BITS: Record<string, number> = {
 const POSETS: Record<PosetKey, PosetSpec> = {
   div2346: {
     ariaName: "{2, 3, 4, 6} 整除偏序",
-    name: (
-      <>
-        <MathTex tex="\{2, 3, 4, 6\}" /> 整除偏序（双极大元、无最大元）
-      </>
-    ),
-    relationDesc: (
-      <>
-        <MathTex tex="a \preceq b \iff a \mid b" />
-        （整除关系）
-      </>
-    ),
+    name: String.raw`$\{2, 3, 4, 6\}$ 整除偏序（双极大元、无最大元）`,
+    relationDesc: String.raw`$a \preceq b \iff a \mid b$（整除关系）`,
     nodes: [
       { id: "2", label: "2", tex: "2", x: 115, y: 185 },
       { id: "3", label: "3", tex: "3", x: 265, y: 185 },
@@ -63,17 +55,8 @@ const POSETS: Record<PosetKey, PosetSpec> = {
   },
   div12: {
     ariaName: "D_12 整除格",
-    name: (
-      <>
-        <MathTex tex="D_{12} = \{1, 2, 3, 4, 6, 12\}" /> 整除格（有唯一最大/最小元）
-      </>
-    ),
-    relationDesc: (
-      <>
-        <MathTex tex="a \preceq b \iff a \mid b" />
-        （整除关系，构成完整格）
-      </>
-    ),
+    name: String.raw`$D_{12} = \{1, 2, 3, 4, 6, 12\}$ 整除格（有唯一最大/最小元）`,
+    relationDesc: String.raw`$a \preceq b \iff a \mid b$（整除关系，构成完整格）`,
     nodes: [
       { id: "1", label: "1", tex: "1", x: 190, y: 230 },
       { id: "2", label: "2", tex: "2", x: 120, y: 162 },
@@ -95,18 +78,8 @@ const POSETS: Record<PosetKey, PosetSpec> = {
   },
   "proper-subsets": {
     ariaName: "P({1,2,3}) 真子集包含偏序",
-    name: (
-      <>
-        <MathTex tex="\mathcal{P}(\{1,2,3\}) \setminus \{\text{全集}\}" /> 真子集包含偏序（3
-        个极大元）
-      </>
-    ),
-    relationDesc: (
-      <>
-        <MathTex tex="A \preceq B \iff A \subseteq B" />
-        （直接类比环论中的极大理想）
-      </>
-    ),
+    name: String.raw`$\mathcal{P}(\{1,2,3\}) \setminus \{\text{全集}\}$ 真子集包含偏序（3 个极大元）`,
+    relationDesc: String.raw`$A \preceq B \iff A \subseteq B$（直接类比环论中的极大理想）`,
     nodes: [
       { id: "∅", label: "∅", tex: "\\emptyset", x: 190, y: 230 },
       { id: "{1}", label: "{1}", tex: "\\{1\\}", x: 80, y: 148 },
@@ -132,64 +105,29 @@ const POSETS: Record<PosetKey, PosetSpec> = {
 };
 
 interface EquivRule {
-  name: ReactNode;
+  name: string;
   formulaTex: string;
-  generalProof: ReactNode;
+  generalProof: string;
   fn: (rep: number) => number;
 }
 
 const EQUIV_RULES: Record<EquivRuleKey, EquivRule> = {
   "add-one": {
-    name: (
-      <>
-        合法：
-        <MathTex tex="f([a]_6) = [a + 1]_6" />
-      </>
-    ),
+    name: String.raw`合法：$f([a]_6) = [a + 1]_6$`,
     formulaTex: "\\mathrm{rep} \\mapsto (\\mathrm{rep} + 1) \\bmod 6",
-    generalProof: (
-      <>
-        一般论证：设任意同余代表元 <MathTex tex="a' = a + 6k" />（
-        <MathTex tex="k \in \mathbb{Z}" />
-        ），则 <MathTex tex="(a' + 1) - (a + 1) = 6k" /> 恒被 6 整除，故 <MathTex tex="f" />{" "}
-        对全体整数代表元良定义。
-      </>
-    ),
+    generalProof: String.raw`一般论证：设任意同余代表元 $a' = a + 6k$（$k \in \mathbb{Z}$），则 $(a' + 1) - (a + 1) = 6k$ 恒被 6 整除，故 $f$ 对全体整数代表元良定义。`,
     fn: (rep) => (((rep + 1) % 6) + 6) % 6,
   },
   square: {
-    name: (
-      <>
-        合法：
-        <MathTex tex="f([a]_6) = [a^2]_6" />
-      </>
-    ),
+    name: String.raw`合法：$f([a]_6) = [a^2]_6$`,
     formulaTex: "\\mathrm{rep} \\mapsto (\\mathrm{rep}^2) \\bmod 6",
-    generalProof: (
-      <>
-        一般论证：设任意同余代表元 <MathTex tex="a' = a + 6k" />（
-        <MathTex tex="k \in \mathbb{Z}" />
-        ），则 <MathTex tex="(a')^2 - a^2 = 12ak + 36k^2 = 6(2ak + 6k^2)" /> 恒被 6 整除，故{" "}
-        <MathTex tex="f" /> 对全体整数代表元良定义。
-      </>
-    ),
+    generalProof: String.raw`一般论证：设任意同余代表元 $a' = a + 6k$（$k \in \mathbb{Z}$），则 $(a')^2 - a^2 = 12ak + 36k^2 = 6(2ak + 6k^2)$ 恒被 6 整除，故 $f$ 对全体整数代表元良定义。`,
     fn: (rep) => (((rep * rep) % 6) + 6) % 6,
   },
   "half-floor": {
-    name: (
-      <>
-        非法反例：
-        <MathTex tex="h([a]_6) = [\lfloor a/2 \rfloor]_6" />
-      </>
-    ),
+    name: String.raw`非法反例：$h([a]_6) = [\lfloor a/2 \rfloor]_6$`,
     formulaTex: "\\mathrm{rep} \\mapsto \\lfloor \\mathrm{rep} / 2 \\rfloor \\bmod 6",
-    generalProof: (
-      <>
-        反例否决：同一等价类 <MathTex tex="[2]_6" /> 中的两个代表元 <MathTex tex="2" /> 与{" "}
-        <MathTex tex="8" /> 分别映到 <MathTex tex="[1]_6" /> 与 <MathTex tex="[4]_6 \neq [1]_6" />
-        ，商集上不存在该函数。
-      </>
-    ),
+    generalProof: String.raw`反例否决：同一等价类 $[2]_6$ 中的两个代表元 $2$ 与 $8$ 分别映到 $[1]_6$ 与 $[4]_6 \neq [1]_6$，商集上不存在该函数。`,
     fn: (rep) => ((Math.floor(rep / 2) % 6) + 6) % 6,
   },
 };
@@ -282,7 +220,7 @@ export function RelationPosetLab() {
                 className={`btn btn-sm ${posetKey === key ? "active" : ""}`}
                 onClick={() => handlePosetChange(key)}
               >
-                {POSETS[key].name}
+                <InlineMarkdown text={POSETS[key].name} />
               </button>
             ))}
           </div>
@@ -394,7 +332,9 @@ export function RelationPosetLab() {
               </div>
 
               <div className="lab-output">
-                <div className="lab-comment">{poset.relationDesc}</div>
+                <div className="lab-comment">
+                  <InlineMarkdown text={poset.relationDesc} />
+                </div>
                 <div>
                   <strong>当前选中元素：</strong>
                   <MathTex tex={selectedTex} />
@@ -461,7 +401,7 @@ export function RelationPosetLab() {
                 className={`btn btn-sm ${ruleKey === key ? "active" : ""}`}
                 onClick={() => setRuleKey(key)}
               >
-                {EQUIV_RULES[key].name}
+                <InlineMarkdown text={EQUIV_RULES[key].name} />
               </button>
             ))}
           </div>
@@ -501,7 +441,7 @@ export function RelationPosetLab() {
               className={`lab-note ${equivAnalysis.allConsistent ? "lab-note--success" : "lab-note--danger"}`}
             >
               {equivAnalysis.allConsistent ? "所选代表元检验一致！" : "良定义失败！"}
-              {equivAnalysis.rule.generalProof}
+              <InlineMarkdown text={equivAnalysis.rule.generalProof} />
             </div>
           </div>
         </>

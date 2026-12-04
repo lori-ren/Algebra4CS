@@ -1,21 +1,18 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
 import "./MonoidLabs.scss";
 
 interface Preset {
-  label: ReactNode;
+  label: string;
   names: [string, string, string];
   table: number[][];
 }
 
 const PRESETS: Record<string, Preset> = {
   add3: {
-    label: (
-      <>
-        模 3 加法 <MathTex tex="(a + b) \bmod 3" />
-      </>
-    ),
+    label: String.raw`模 3 加法 $(a + b) \bmod 3$`,
     names: ["0", "1", "2"],
     table: [
       [0, 1, 2],
@@ -24,11 +21,7 @@ const PRESETS: Record<string, Preset> = {
     ],
   },
   mul3: {
-    label: (
-      <>
-        模 3 乘法 <MathTex tex="(a \times b) \bmod 3" />
-      </>
-    ),
+    label: String.raw`模 3 乘法 $(a \times b) \bmod 3$`,
     names: ["0", "1", "2"],
     table: [
       [0, 0, 0],
@@ -37,11 +30,7 @@ const PRESETS: Record<string, Preset> = {
     ],
   },
   max: {
-    label: (
-      <>
-        取最大值 <MathTex tex="\max(a, b)" />
-      </>
-    ),
+    label: String.raw`取最大值 $\max(a, b)$`,
     names: ["0", "1", "2"],
     table: [
       [0, 1, 2],
@@ -50,11 +39,7 @@ const PRESETS: Record<string, Preset> = {
     ],
   },
   left: {
-    label: (
-      <>
-        左投影 <MathTex tex="(a, b) \mapsto a" />
-      </>
-    ),
+    label: String.raw`左投影 $(a, b) \mapsto a$`,
     names: ["0", "1", "2"],
     table: [
       [0, 0, 0],
@@ -182,7 +167,7 @@ export function AxiomCheckerLab() {
       <div className="lab-controls">
         {Object.entries(PRESETS).map(([key, p]) => (
           <button key={key} className="btn btn-sm" type="button" onClick={() => applyPreset(key)}>
-            {p.label}
+            <InlineMarkdown text={p.label} />
           </button>
         ))}
       </div>

@@ -151,7 +151,7 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
 
 把上述 Burnside 计数公式写成工程代码，只需几行循环就能用任意精度整数算出 $n$ 颗珠子、$k$ 种颜色的项链（$C_n$）与手链（$D_n$）本质不同方案数；更进一步，在竞赛中对于大 $n$ 还可以按 $\gcd(n, j) = d$ 分组把 $O(n)$ 旋转项优化为 $\sum_{d \mid n} \varphi(n/d)\, k^d$（直接调用第 3 章欧拉函数！）：
 
-<CodeTabs title="算法落点：Burnside 引理精确计算项链（Cₙ）与手链（Dₙ）染色方案数">
+<CodeTabs title="算法落点：Burnside 引理精确计算项链（$C_n$）与手链（$D_n$）染色方案数">
   <CodeTab label="TypeScript" note="使用 BigInt 精确计算任意大方案数，严格避免浮点数除法精度丢失。">
 
 ```typescript
@@ -193,7 +193,7 @@ function countNecklaces(n: number, k: bigint, allowFlip: boolean): bigint {
 ```
 
   </CodeTab>
-  <CodeTab label="C++20" note="使用欧拉函数合并同 gcd 项 + 素数模逆（费马小定理）——算法竞赛处理 n <= 10^9 项链计数的标准 O(√n) 模版（需支持 unsigned __int128 的 64 位 GCC / Clang 目标平台以避免 64 位模乘溢出）。">
+  <CodeTab label="C++20" note="使用欧拉函数合并同 $\gcd$ 项 + 素数模逆（费马小定理）——算法竞赛处理 $n \le 10^9$ 项链计数的标准 $O(\sqrt{n})$ 模版（需支持 `unsigned __int128` 的 64 位 GCC / Clang 目标平台以避免 64 位模乘溢出）。">
 
 ```cpp
 #include <cstdint>
@@ -282,7 +282,7 @@ countNecklaces n k allowFlip
 
 注意一个关键观察：元素 $x$ 的共轭类 $\operatorname{Cl}(x)$ 只有 1 个元素（即 $\{x\}$），当且仅当对所有 $g \in G$ 有 $gxg^{-1} = x$，也就是 **$x \in Z(G)$（群的中心）**！把所有长度为 1 的共轭类单拎出来合并成 $|Z(G)|$，其余非中心元素的共轭类长度均严格大于 1 且由轨道-稳定子定理等于 $[G : C_G(x_i)]$：
 
-<Theorem id="class-equation" title="类方程与有限 p-群基本定理">
+<Theorem id="class-equation" title="类方程与有限 $p$-群基本定理">
   1. **类方程（Class Equation）**：设 $G$ 为有限群，$x_1, x_2, \dots, x_r$ 为全体**非中心共轭类**的代表元（各满足 $[G : C_G(x_i)] > 1$），则：
      $$|G| = |Z(G)| + \sum_{i=1}^{r} [G : C_G(x_i)]$$
   2. **$p$-群中心非平凡定理**：设 $p$ 为素数，若有限群 $G$ 的阶为素数幂 $|G| = p^k$（$k \ge 1$，称为**有限 $p$-群**），则中心必非平凡：$|Z(G)| \ge p$（即 $Z(G) \neq \{e\}$）。
@@ -307,7 +307,7 @@ countNecklaces n k allowFlip
   进一步分类：若 $G$ 中存在 $p^2$ 阶元，则 $G \cong \mathbb{Z}_{p^2}$；若不存在 $p^2$ 阶元，则所有非单位元阶均为 $p$。任取 $a \neq e$ 得 $H = \langle a \rangle$（阶 $p$），再任取 $b \in G \setminus H$ 得 $K = \langle b \rangle$（阶 $p$）。因 $G$ 阿贝尔，$H, K \trianglelefteq G$；因 $H \cap K < H$ 且 $|H| = p$ 为素数，必有 $H \cap K = \{e\}$；由乘积计数公式 $|HK| = p \cdot p / 1 = p^2 = |G|$ 得 $HK = G$。由第 4 章内直积定理（<Ref id="internal-direct-product" />）立得 $G \cong H \times K \cong \mathbb{Z}_p \times \mathbb{Z}_p$。
 </Proof>
 
-<Callout type="intuition" tag="微型热身" title="肉眼看穿 D₄ 的类方程（2-群）">
+<Callout type="intuition" tag="微型热身" title="肉眼看穿 $D_4$ 的类方程（2-群）">
   复用 <Ref id="ex-3-3" /> 的结果：$|D_4| = 8 = 2^3$，中心为 $Z(D_4) = \{e, r^2\}$（2 个 1 元共轭类）。其余 6 个非中心元素分成 3 个长度为 2 的共轭类：$\{r, r^3\}$（$srs^{-1} = r^3$）、$\{s, sr^2\}$（$rsr^{-1} = sr^2$）、$\{sr, sr^3\}$。类方程写成：
   $$8 = \underbrace{2}_{|Z(D_4)|} + 2 + 2 + 2$$
   每个非中心共轭类大小都是 $2$ 的倍数，左端也是 $2$ 的倍数，于是 $|Z(D_4)|$ 被“夹逼”得也必须是 $2$ 的倍数（绝不可能是 $1$）——这就是 <Ref id="class-equation" sub="(2)" /> 的全部秘密。
@@ -319,7 +319,7 @@ countNecklaces n k allowFlip
   设 $G$ 为有限群，$p$ 为素数。若 $p \mid |G|$，则 $G$ 中必存在阶为 $p$ 的元素（从而必含 $p$ 阶子群）。
 </Theorem>
 
-<Proof title="对群阶 |G| 施强归纳 + 类方程">
+<Proof title="对群阶 $|G|$ 施强归纳 + 类方程">
   **思路导航**：如果 $G$ 里某个真子群的阶已经被 $p$ 整除，直接丢给归纳假设就结束了；唯一棘手的情况是**所有真中心化子 $C_G(x_i)$ 的阶都不被 $p$ 整除**——这时 $[G : C_G(x_i)]$ 必然全部被 $p$ 整除，套上类方程立得 $p \mid |Z(G)|$！于是问题直接化归到阿贝尔群 $Z(G)$ 中找 $p$ 阶元。
 
   对 $|G|$ 施加强归纳法（$|G| = 1$ 空真成立）。设 $p \mid |G|$ 且对一切阶严格小于 $|G|$ 的群结论成立：
@@ -337,7 +337,7 @@ countNecklaces n k allowFlip
 
 第 3 章我们发现 $A_4$ 没有 6 阶子群，说明拉格朗日定理的逆命题对一般合数因数不成立。然而 1872 年挪威数学家 Ludwig Sylow 证明了一条核心结构定理：**只要把注意力锁定在群阶素因数分解中的最高素数幂 $p^k$（即 $p^k \mid |G|$ 且 $p^{k+1} \nmid |G|$），这种极大 $p$-子群不仅必然存在，而且全部彼此共轭，其个数还满足明确的整除与同余约束。**
 
-<Definition id="sylow-subgroup" title="西罗 p-子群">
+<Definition id="sylow-subgroup" title="西罗 $p$-子群">
   设有限群 $G$ 的阶分解为 $|G| = p^k m$，其中 $p$ 为素数、$k \ge 1$ 且 $p \nmid m$。称 $G$ 的任意一个阶为 $p^k$ 的子群为 $G$ 的一个**西罗 $p$-子群（Sylow $p$-subgroup）**，记全体西罗 $p$-子群的集合为 $\operatorname{Syl}_p(G)$，其个数记作 $n_p = |\operatorname{Syl}_p(G)|$。
 </Definition>
 
@@ -352,7 +352,7 @@ countNecklaces n k allowFlip
   **核心推论（正规性判据）**：$G$ 的西罗 $p$-子群 $P$ 是**正规子群**（$P \trianglelefteq G$），当且仅当 **$n_p = 1$**（唯一性等价于正规性）。
 </Theorem>
 
-<Callout type="intuition" tag="证明前热身" title="先在 A₄ 里把西罗三大定理摸一遍">
+<Callout type="intuition" tag="证明前热身" title="先在 $A_4$ 里把西罗三大定理摸一遍">
   取第 3 章的 12 阶交错群 $|A_4| = 12 = 2^2 \cdot 3$（虽无 6 阶子群，但最高素数幂分别是 $2^2 = 4$ 与 $3^1 = 3$）：
   - **西罗 2-子群（4 阶）**：$n_2 \equiv 1 \pmod 2$ 且 $n_2 \mid 3 \implies n_2 \in \{1, 3\}$。实际上 $V_4 = \{e, (1\;2)(3\;4), (1\;3)(2\;4), (1\;4)(2\;3)\}$ 是**唯一**的 4 阶子群，故 $n_2 = 1$ 且 $V_4 \trianglelefteq A_4$。
   - **西罗 3-子群（3 阶）**：$n_3 \equiv 1 \pmod 3$ 且 $n_3 \mid 4 \implies n_3 \in \{1, 4\}$。$A_4$ 中的 8 个 3-轮换两两成对构成 **4 个** 3 阶子群（$\langle(1\;2\;3)\rangle,\; \langle(1\;2\;4)\rangle,\; \langle(1\;3\;4)\rangle,\; \langle(2\;3\;4)\rangle$），于是 $n_3 = 4 \equiv 1 \pmod 3$ 且 $4 \mid 4$；它们都不正规，却彼此在 $A_4$ 中共轭！
@@ -442,7 +442,7 @@ countNecklaces n k allowFlip
 把西罗第三定理的数论约束（$n_p \equiv 1 \pmod p$ 且 $n_p \mid m$）写成一段自动化推演脚本——下方交互判别器正是以这套算法为核心，先分解 $|G|$、筛出所有合法候选 $n_p$，再自动检验是否必然强制某个 $n_p = 1$（或在单群假设下触发元素计数溢出）：
 
 <CodeTabs title="算法落点：西罗第三定理候选集计算与素数阶元素计数筛选">
-  <CodeTab label="TypeScript" note="分解 |G| = ∏ p_i^{e_i}，枚举所有满足 n_p ≡ 1 (mod p) 且 n_p | m 的候选，并用素数阶元素下界在满足充分条件时证明该阶群非单。">
+  <CodeTab label="TypeScript" note="分解 $|G| = \prod p_i^{e_i}$，枚举所有满足 $n_p \equiv 1 \pmod p$ 且 $n_p \mid m$ 的候选，并用素数阶元素下界在满足充分条件时证明该阶群非单。">
 
 ```typescript
 interface SylowSpec {
@@ -510,7 +510,7 @@ function analyzeSylow(order: number) {
 ```
 
   </CodeTab>
-  <CodeTab label="C++20" note="试除分解 + O(√m) 无溢出枚举因数筛选合法 n_p；额外包含例 5.3 中的剩余槽位夹逼（如 |G|=12, 56）。">
+  <CodeTab label="C++20" note="试除分解 + $O(\sqrt{m})$ 无溢出枚举因数筛选合法 $n_p$；额外包含例 5.3 中的剩余槽位夹逼（如 $|G| = 12, 56$）。">
 
 ```cpp
 #include <algorithm>
@@ -634,61 +634,17 @@ sylowProvesNotSimple n =
   结果宛如一张群论版的**元素周期表**：一切有限单群全部归入 **18 个无限家族**（素数阶循环群 $\mathbb{Z}_p$、$n \ge 5$ 的交错群 $A_n$，以及 16 族李型有限单群，如有限域上的射影特殊线性群 $PSL_n(\mathbb{F}_q)$），外加 **26 个无法归入任何无限家族的“散在单群”（Sporadic Groups）**。其中最大的散在单群叫**魔群（Monster Group $M$）**，其阶数高达约 $8.08 \times 10^{53}$（大约比地球上的原子总数还要多出几个数量级），而它竟神奇地与弦论和模形式（“月光猜想”）紧密相连。
 </Aside>
 
-<Quiz
-  question={<>设有限群 <MathTex tex="|G| = 45 = 3^2 \cdot 5" />，依据西罗定理与本章结论，下列哪一项<strong>必然成立</strong>？</>}
-  options={[
-    {
-      label: (
-        <>
-          A. <MathTex tex="G" /> 必为非交换群
-        </>
-      ),
-      explain: (
-        <>
-          45 阶群的 Sylow 3-子群（阶 <MathTex tex="3^2 = 9" />
-          ，必阿贝尔）和 Sylow 5-子群（阶 5，必阿贝尔）都唯一正规，故 <MathTex tex="G" />{" "}
-          必为两阿贝尔群的直积，反而是阿贝尔群。
-        </>
-      ),
-    },
-    {
-      label: (
-        <>
-          B. <MathTex tex="G" /> 必为阿贝尔群，且同构于 <MathTex tex="\mathbb{Z}_{45}" /> 或{" "}
-          <MathTex tex="\mathbb{Z}_3 \times \mathbb{Z}_{15}" />
-        </>
-      ),
-      correct: true,
-      explain: (
-        <>
-          正确！<MathTex tex="n_5 \equiv 1 \pmod 5" /> 且 <MathTex tex="n_5 \mid 9" /> 迫使{" "}
-          <MathTex tex="n_5 = 1" />；<MathTex tex="n_3 \equiv 1 \pmod 3" /> 且{" "}
-          <MathTex tex="n_3 \mid 5" /> 迫使 <MathTex tex="n_3 = 1" />。故{" "}
-          <MathTex tex="G \cong P_9 \times P_5" />；而 <MathTex tex="9 = 3^2" /> 阶群必同构于{" "}
-          <MathTex tex="\mathbb{Z}_9" /> 或 <MathTex tex="\mathbb{Z}_3 \times \mathbb{Z}_3" />（
-          <Ref id="class-equation" />），与 <MathTex tex="\mathbb{Z}_5" /> 作直积即得{" "}
-          <MathTex tex="\mathbb{Z}_9 \times \mathbb{Z}_5 \cong \mathbb{Z}_{45}" /> 或{" "}
-          <MathTex tex="(\mathbb{Z}_3 \times \mathbb{Z}_3) \times \mathbb{Z}_5 \cong \mathbb{Z}_3 \times (\mathbb{Z}_3 \times \mathbb{Z}_5) \cong \mathbb{Z}_3 \times \mathbb{Z}_{15}" />
-          。
-        </>
-      ),
-    },
-    {
-      label: (
-        <>
-          C. <MathTex tex="G" /> 是单群，因为 45 是奇数
-        </>
-      ),
-      explain: (
-        <>
-          <MathTex tex="n_5 = 1" /> 且 <MathTex tex="n_3 = 1" />
-          ，两个西罗子群都是真非平凡正规子群，绝非单群。（实际上 Feit-Thompson
-          奇阶定理指出一切奇数阶非素数群都不是单群。）
-        </>
-      ),
-    },
-  ]}
-/>
+<Quiz question="设有限群 $|G| = 45 = 3^2 \cdot 5$，依据西罗定理与本章结论，下列哪一项**必然成立**？">
+  <QuizOption label="A. $G$ 必为非交换群">
+    45 阶群的 Sylow 3-子群（阶 $3^2 = 9$，必阿贝尔）和 Sylow 5-子群（阶 5，必阿贝尔）都唯一正规，故 $G$ 必为两阿贝尔群的直积，反而是阿贝尔群。
+  </QuizOption>
+  <QuizOption label="B. $G$ 必为阿贝尔群，且同构于 $\mathbb{Z}_{45}$ 或 $\mathbb{Z}_3 \times \mathbb{Z}_{15}$" correct>
+    正确！$n_5 \equiv 1 \pmod 5$ 且 $n_5 \mid 9$ 迫使 $n_5 = 1$；$n_3 \equiv 1 \pmod 3$ 且 $n_3 \mid 5$ 迫使 $n_3 = 1$。故 $G \cong P_9 \times P_5$；而 $9 = 3^2$ 阶群必同构于 $\mathbb{Z}_9$ 或 $\mathbb{Z}_3 \times \mathbb{Z}_3$（<Ref id="class-equation" />），与 $\mathbb{Z}_5$ 作直积即得 $\mathbb{Z}_9 \times \mathbb{Z}_5 \cong \mathbb{Z}_{45}$ 或 $(\mathbb{Z}_3 \times \mathbb{Z}_3) \times \mathbb{Z}_5 \cong \mathbb{Z}_3 \times (\mathbb{Z}_3 \times \mathbb{Z}_5) \cong \mathbb{Z}_3 \times \mathbb{Z}_{15}$。
+  </QuizOption>
+  <QuizOption label="C. $G$ 是单群，因为 45 是奇数">
+    $n_5 = 1$ 且 $n_3 = 1$，两个西罗子群都是真非平凡正规子群，绝非单群。（实际上 Feit-Thompson 奇阶定理指出一切奇数阶非素数群都不是单群。）
+  </QuizOption>
+</Quiz>
 
 ---
 
@@ -721,7 +677,7 @@ sylowProvesNotSimple n =
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-5-2" difficulty="基础" title="pq 阶群（p < q）的分类准则">
+<Exercise id="ex-5-2" difficulty="基础" title="$pq$ 阶群（$p < q$）的分类准则">
   <ExercisePrompt>
     设 $p < q$ 为两个素数，$|G| = pq$。证明：
   </ExercisePrompt>
@@ -779,7 +735,7 @@ sylowProvesNotSimple n =
   </ExerciseSolution>
 </Exercise>
 
-<Exercise id="ex-5-4" difficulty="进阶" title="共轭类在 Sₙ 中的计数与类方程实算（S₄）">
+<Exercise id="ex-5-4" difficulty="进阶" title="共轭类在 $S_n$ 中的计数与类方程实算（$S_4$）">
   <ExercisePrompt>
     利用 <Ref id="cycle-conjugation" />（$S_n$ 中两置换共轭当且仅当轮换型相同），写出 $S_4$（阶 24）的全部共轭类、每个共轭类的大小及对应代表元的中心化子阶，并验证类方程成立。
   </ExercisePrompt>
@@ -853,7 +809,7 @@ sylowProvesNotSimple n =
   </ExercisePart>
 </Exercise>
 
-<Exercise id="ex-5-6" difficulty="挑战" title="交错群 A₅（60 阶）是单群的严格证明">
+<Exercise id="ex-5-6" difficulty="挑战" title="交错群 $A_5$（60 阶）是单群的严格证明">
   <ExercisePrompt>
     利用 $A_5$ 的共轭类大小分布，严格证明 60 阶交错群 $A_5$ 是**单群**（它也是阶数最小的非交换单群，将在第 6 章成为不可解群的核心样本，并在第 10 章伽罗瓦理论中直接导致五次方程无一般根式解）。
   </ExercisePrompt>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
+import { InlineMarkdown } from "@/components/InlineMarkdown";
 import { LabBox } from "@/components/LabBox";
-import { MathTex, MathText } from "@/components/MathTex";
+import { MathTex } from "@/components/MathTex";
 import { COSET_GROUPS, computeCosets, groupElementToTex, partitionsMatch } from "./subgroupMath";
 import "./SubgroupLabs.scss";
 
@@ -40,15 +41,7 @@ export function CosetExplorerLab() {
   };
 
   return (
-    <LabBox
-      tag="交互实验"
-      title={
-        <>
-          左陪集 <MathTex tex="gH" /> 与右陪集 <MathTex tex="Hg" /> 划分对照浏览器
-        </>
-      }
-      note="拉格朗日等分"
-    >
+    <LabBox tag="交互实验" title="左陪集 $gH$ 与右陪集 $Hg$ 划分对照浏览器" note="拉格朗日等分">
       <div className="lab-controls lab-controls--tight">
         {COSET_GROUPS.map((g) => (
           <button
@@ -72,12 +65,7 @@ export function CosetExplorerLab() {
             value={subgroup.id}
             options={group.subgroups.map((s) => ({
               value: s.id,
-              label: (
-                <>
-                  <MathTex tex={s.labelTex} />
-                  <MathText text={s.labelSuffix} />
-                </>
-              ),
+              label: `$${s.labelTex}$${s.labelSuffix}`,
             }))}
             onChange={setSubgroupId}
             ariaLabel="选择子群 H"
@@ -105,7 +93,7 @@ export function CosetExplorerLab() {
           )}
         </div>
         <div className="lab-note">
-          <MathText text={subgroup.note} />
+          <InlineMarkdown text={subgroup.note} />
         </div>
       </div>
 

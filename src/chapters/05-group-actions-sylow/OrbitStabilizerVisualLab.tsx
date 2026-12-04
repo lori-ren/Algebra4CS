@@ -167,11 +167,7 @@ export function OrbitStabilizerVisualLab() {
   return (
     <LabBox
       tag="证明图解"
-      title={
-        <>
-          <MathTex tex="D_4" /> 作用在正方形染色上的轨道-稳定子守恒与 Burnside 双向计数
-        </>
-      }
+      title="$D_4$ 作用在正方形染色上的轨道-稳定子守恒与 Burnside 双向计数"
       note="染色实验"
     >
       <div className="os-grid">
