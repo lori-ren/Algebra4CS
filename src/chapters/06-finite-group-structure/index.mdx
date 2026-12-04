@@ -1,24 +1,1030 @@
+import { AbelianClassifierLab } from "./AbelianClassifierLab";
+import { SemidirectBuilderLab } from "./SemidirectBuilderLab";
+
 # 有限群结构：有限阿贝尔群基本定理、半直积与可解群
 
 <p className="lead">
-  本章处于大纲就绪状态，作为 <strong>Part II · 群论</strong> 的收官章。在前五章建立起子群、陪集、同态商群与西罗定理之后，我们将把视角从“局部工具”抬升到“全局结构”：彻底分类一切有限阿贝尔群，构造非交换群的核心拼装方式——<strong>半直积</strong>，并建立通往伽罗瓦理论的最后一块群论基石——<strong>合成列、Jordan–Hölder 定理与可解群</strong>。
+  前五章完成了群论基础工具箱的装配：子群、陪集、商群同构定理、群作用与西罗定理。本章作为 <strong>Part II · 群论</strong> 的收官章，把视角从局部计数抬升到全局结构：用<strong>有限阿贝尔群基本定理</strong>彻底分类一切有限交换群；用<strong>半直积</strong>刻画非交换群的核心拼装机制并分类小阶群；最后通过<strong>合成列、Jordan–Hölder 定理与可解群</strong>建立有限群的“原子分解”与可解判据，直接衔接第 10 章伽罗瓦理论。
 </p>
 
-<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
-  - **有限阿贝尔群基本定理（Fundamental Theorem of Finite Abelian Groups）**：
-    - **初等因子分解**：任意有限阿贝尔群同构于素数幂阶循环群的直积 $\mathbb{Z}_{p_1^{e_1}} \times \dots \times \mathbb{Z}_{p_r^{e_r}}$，且在不计顺序时唯一（结合西罗定理先拆为 $p$-主分量，再对有限阿贝尔 $p$-群作初等归纳证明）。
-    - **不变因子分解**：等价地唯一表为 $\mathbb{Z}_{d_1} \times \mathbb{Z}_{d_2} \times \dots \times \mathbb{Z}_{d_k}$（满足整除链 $1 < d_1 \mid d_2 \mid \dots \mid d_k$），并给出两套分解之间的双向换算算法；顺带应用到模乘法群 $\mathbb{Z}_n^\times$ 的结构分析与同构群计数。
-  - **半直积（Semidirect Product $N \rtimes_\varphi H$）**：
-    - 当群无法拆成内直积（只有一个因子正规）时，利用同态 $\varphi : H \to \operatorname{Aut}(N)$ 定义乘法 $(n_1, h_1)(n_2, h_2) = (n_1 \varphi(h_1)(n_2), h_1 h_2)$，同时给出外半直积构造与内半直积识别定理。
-    - 经典拼装与小阶群分类：$D_n \cong \mathbb{Z}_n \rtimes \mathbb{Z}_2$、完整分类 $pq$ 阶群（$p < q$ 素数：当 $p \nmid q - 1$ 唯一循环，当 $p \mid q - 1$ 恰有 $\mathbb{Z}_{pq}$ 与唯一非交换半直积），以及 $12$ 阶群的结构全景。
-  - **次正规列、合成列与 Jordan–Hölder 定理**：
-    - 将有限群拆解为“基本粒子”——单群因子（Composition Factors）；说明 Jordan–Hölder 定理保证任意两条合成列的单群因子在同构与重排意义下唯一（整数唯一素因数分解在非交换群中的真正对应）。
-  - **换位子群、导出列与可解群（Solvable Groups）**：
-    - 导出列 $G^{(0)} = G,\; G^{(i+1)} = [G^{(i)}, G^{(i)}]$ 与“存在阿贝尔因子次正规列”的等价性；证明可解群对子群、商群与群扩张封闭，一切 $p$-群皆可解，而含非交换单群 $A_5$ 的 $S_n$（$n \ge 5$）不可解——直接为第 10 章伽罗瓦理论铺平道路。
-  - **课后习题与解答**：涵盖给定阶数（如 $72, 100, 360$）的全部有限阿贝尔群分类与计数、构造 $21$ 阶非交换群、验证 $D_4$ 与 $S_4$ 的可解性等经典题。
+## 1. 有限阿贝尔群基本定理：双标准型分解
+
+在整数算术中，<Ref id="fta" /> 告诉我们每个大于 $1$ 的整数都能唯一分解为素数幂之积。如果把“整数乘法”换成“群的直积”，一个自然的问题浮现出来：**所有有限阿贝尔群能不能也拆成一串不可再分的“基本循环群积木”，而且拆分方案在同构与重排意义下唯一？**
+
+直觉上，第 4 章的 <Ref id="direct-product-examples" /> 已经给出了前半段线索：只要 $\gcd(m, n) = 1$，就有 $\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$；反过来，任意有限阿贝尔群 $G$ 按素因子拆成各个西罗 $p$-子群时，由于群可交换，每个西罗 $p$-子群都正规且唯一，因此整群必然先裂解为若干互素阶 $p$-群的直积！剩下的核心工作，就是把每一个**有限阿贝尔 $p$-群**继续拆成素数幂阶循环群的直积，并证明拆分出的阶数多重集完全由群结构唯一决定。
+
+<Theorem id="ftfag" title="有限阿贝尔群基本定理（初等因子与不变因子双形式）">
+  设 $G$ 为任意有限阿贝尔群（$|G| > 1$）。则：
+  1. **初等因子形式（Elementary Divisor Form）**：$G$ 同构于若干素数幂阶循环群的直积：
+
+     $$
+     G \cong \mathbb{Z}_{p_1^{e_1}} \times \mathbb{Z}_{p_2^{e_2}} \times \dots \times \mathbb{Z}_{p_r^{e_r}}
+     $$
+
+     其中 $p_i$ 为素数（允许重复），$e_i \ge 1$。并且素数幂多重集 $\{p_1^{e_1}, \dots, p_r^{e_r}\}$（称为 $G$ 的**初等因子**）在忽略顺序的意义下由 $G$ **唯一决定**。
+  2. **不变因子形式（Invariant Factor Form）**：等价地，$G$ 同构于一列满足整除链的循环群直积：
+
+     $$
+     G \cong \mathbb{Z}_{d_1} \times \mathbb{Z}_{d_2} \times \dots \times \mathbb{Z}_{d_k} \qquad (1 < d_1 \mid d_2 \mid \dots \mid d_k)
+     $$
+
+     其中整除链 $(d_1, d_2, \dots, d_k)$（称为 $G$ 的**不变因子**）由 $G$ **唯一决定**。特别地，最末项 $d_k$ 等于群的**指数（Exponent）** $\exp(G)$——即满足 $\forall g \in G,\; g^m = e$ 的最小正整数 $m$（对有限阿贝尔群而言，它同时恰好等于 $G$ 中所有元素阶的最大值，详见 <Ref id="ex-6-2" />）。
+</Theorem>
+
+在展开完整证明之前，先统一阿贝尔群的加法记号（单位元记作 $0$，群运算记作 $+$，内直积记作直和 $\oplus$），再看一个 $p$-群上的微型热身：为什么选“**阶最大的元素 $a$**”来拆分循环直积因子？取 $G = \mathbb{Z}_4 \times \mathbb{Z}_2$。如果我们盲目挑一个 2 阶元 $(2, 0)$ 生成子群 $A = \langle (2, 0) \rangle$，试图找阶为 $4$ 的补子群 $B$ 使 $G = A \oplus B$，会发现**根本找不到**：
+- 若 $B$ 含有 $4$ 阶元，而 $G$ 中的 $4$ 阶元恰为第一坐标为奇数的四个元素 $(1, 0), (1, 1), (3, 0), (3, 1)$，它们的 $2$ 倍全等于 $(2, 0) \in A$，因而 $(2, 0) \in A \cap B$；
+- 若 $B$ 不含 $4$ 阶元，则 $B$ 只能由阶整除 $2$ 的元素组成，从而等于 $G[2] = \{(0, 0), (2, 0), (0, 1), (2, 1)\}$，它同样包含 $(2, 0) \in A$！
+
+反过来，如果一开始就挑**最大阶元** $a = (1, 0)$（4 阶），就能干净地拆出 $G = \langle (1, 0) \rangle \oplus \langle (0, 1) \rangle$。下方证明正是把这一观察变成严格的归纳步骤。
+
+<Proof title="西罗主分解 + 有限阿贝尔 $p$-群剥离引理 + 削层唯一性计数">
+  **思路导航**：整套证明分三步推进：(1) 利用西罗定理与内直积将 $G$ 拆成唯一的 $p$-主分量之积；(2) 对有限阿贝尔 $p$-群，选取**阶最大的元素 $a$**，把商群 $G/\langle a \rangle$ 的直和生成元调整为原群中的“同阶代表元”，从而把 $\langle a \rangle$ 干净剥离为直和项；(3) 用“不断乘以 $p^k$ 削掉各循环块的底层，再数被 $p$ 消零的子群大小”这一同构不变量锁定初等因子的唯一性，最后用中国剩余定理建立与不变因子整除链的双射。
+
+  **第一步：主分量分解（按素因子拆开）**。
+  设 $|G| = p_1^{a_1} p_2^{a_2} \cdots p_t^{a_t}$（$p_i$ 互异素数，$a_i \ge 1$）。对每个 $i$，定义 $p_i$-主分量（$p_i$-primary component）：
+
+  $$
+  G(p_i) = \{ x \in G \mid \exists m \ge 0,\; p_i^m x = 0 \}
+  $$
+
+  因 $G$ 阿贝尔，$G(p_i)$ 是 $G$ 的子群；由 <Ref id="sylow-theorems" />，唯一的西罗 $p_i$-子群 $P_i$ 必含于 $G(p_i)$，反之 $G(p_i)$ 中所有元素的阶皆为 $p_i$ 的幂，故 $G(p_i)$ 本身是 $p_i$-子群且必等于 $P_i$（阶为 $p_i^{a_i}$）。
+  对任意下标 $i$，子群 $G(p_i)$ 中元素阶为 $p_i$ 的幂，而其余主分量之和 $\sum_{j \neq i} G(p_j)$ 中元素阶仅含异于 $p_i$ 的素因子，故两者交集只能是 $\{0\}$。由于每个主分量与其余主分量之和的交集平凡，逐次应用子群乘积阶数公式，子群之和 $\sum_{i=1}^t G(p_i)$ 的阶恰好等于各分量阶之积 $\prod_{i=1}^t |G(p_i)| = \prod_{i=1}^t p_i^{a_i} = |G|$，因而必然覆盖整个 $G$；迭代应用内直积定理（<Ref id="internal-direct-product" />）即得：
+
+  $$
+  G = G(p_1) \oplus G(p_2) \oplus \dots \oplus G(p_t) \cong P_1 \times P_2 \times \dots \times P_t
+  $$
+
+  **第二步：有限阿贝尔 $p$-群的分解存在性**。
+  设 $G$ 为有限阿贝尔 $p$-群（$|G| = p^n$），对 $n$ 施强数学归纳。当 $n = 1$ 时 $G \cong \mathbb{Z}_p$，显然成立。设结论对一切阶严格小于 $p^n$ 的阿贝尔 $p$-群成立。
+
+  在 $G$ 中任取一个**阶最大的元素** $a \in G$，记 $|a| = p^m$（因 $G$ 是 $p$-群，任意 $x \in G$ 的阶必为 $p$ 的幂且 $\le p^m$，故 $|x| \mid p^m$，从而对所有 $x \in G$ 均有 $p^m x = 0$），令 $A = \langle a \rangle$。若 $A = G$，则 $G \cong \mathbb{Z}_{p^m}$，已证毕。否则 $|G/A| = p^{n-m} < p^n$，对商群 $\bar{G} = G/A$（仍是有限阿贝尔 $p$-群）应用归纳假设，写出其循环直和分解：
+
+  $$
+  \bar{G} = \langle \bar{b}_1 \rangle \oplus \langle \bar{b}_2 \rangle \oplus \dots \oplus \langle \bar{b}_s \rangle
+  $$
+
+  其中每个 $\bar{b}_i = b_i + A$ 在商群中的阶为 $p^{m_i}$。如果直接拿原始代表元 $b_i$ 去生成补子群 $B$，可能因为 $|b_i| > |\bar{b}_i|$ 导致 $p^{m_i} b_i$ 落入 $A \setminus \{0\}$，破坏 $A \cap B = \{0\}$（例如在 $\mathbb{Z}_4 \times \mathbb{Z}_2$ 中取 $A = \langle (1, 0) \rangle$，商群陪集 $(0, 1) + A$ 的阶是 $2$，但若错选代表元 $b_1 = (1, 1)$，就会出现 $2 b_1 = (2, 0) \in A \setminus \{0\}$；把它减去 $a = (1, 0)$ 调成 $c_1 = (0, 1)$ 才与商群同阶）。
+
+  因此我们的目标是为每个陪集 $\bar{b}_i$ 挑选一个**同阶代表元** $c_i \in b_i + A$（满足 $|c_i| = p^{m_i}$）：
+  - 因 $p^{m_i} \bar{b}_i = \bar{0}$，故 $p^{m_i} b_i \in A = \langle a \rangle$，可写成 $p^{m_i} b_i = k a$（$k \in \mathbb{Z}$）。
+  - 注意 $p^m b_i = 0$（由 $a$ 的阶极大性），且 $m_i \le m$（因商群元素阶整除原群元素阶）。将 $p^{m_i} b_i = ka$ 两边同乘 $p^{m - m_i}$：
+
+    $$
+    0 = p^m b_i = p^{m - m_i} (p^{m_i} b_i) = p^{m - m_i} k a
+    $$
+
+    因 $|a| = p^m$，必有 $p^m \mid p^{m - m_i} k$，约去 $p^{m - m_i}$ 得 $p^{m_i} \mid k$！设 $k = p^{m_i} t$（$t \in \mathbb{Z}$）。
+  - 于是定义调整后的代表元 **$c_i := b_i - t a$**。一方面 $c_i + A = b_i + A = \bar{b}_i$（不改变所在陪集），故 $|c_i| \ge |\bar{b}_i| = p^{m_i}$；另一方面：
+
+    $$
+    p^{m_i} c_i = p^{m_i} b_i - p^{m_i} t a = ka - ka = 0
+    $$
+
+    故 $|c_i| \mid p^{m_i}$。两相夹逼得 **$|c_i| = p^{m_i}$**！
+
+  令 $B = \langle c_1, \dots, c_s \rangle \le G$。验证 $G = A \oplus B$：
+  - **覆盖全群 $G = A + B$**：对任意 $x \in G$，在商群中 $\bar{x} = \sum r_i \bar{b}_i = \sum r_i (c_i + A)$，故 $x - \sum r_i c_i \in A$，即 $x \in A + B$。
+  - **交集平凡 $A \cap B = \{0\}$**：设 $y \in A \cap B$，写作 $y = \sum_{i=1}^s r_i c_i$。取商群像得 $\bar{0} = \sum r_i \bar{b}_i$；由于 $\bar{G} = \bigoplus \langle \bar{b}_i \rangle$ 是直和，每个分量必满足 $r_i \bar{b}_i = \bar{0}$，即 $p^{m_i} \mid r_i$。再回到原群中，因 $|c_i| = p^{m_i}$，立得每项 $r_i c_i = 0$，故 $y = 0$！
+
+  因此 $G = A \oplus B \cong \mathbb{Z}_{p^m} \oplus B$。又 $|B| = |G/A| < |G|$，对 $B$ 套用归纳假设即把 $G$ 拆成素数幂循环群的直积。
+
+  **第三步：初等因子唯一性（“削层计数”法）**。
+  主分量 $G(p_i)$ 完全由元素阶定义，是同构不变量，故只需证同一个有限阿贝尔 $p$-群的两套素数幂分解必完全一致。
+  **直观画面**：把每个循环直和项 $\mathbb{Z}_{p^j}$ 想象成一根高度为 $j$ 的积木柱。对群中所有元素乘以 $p^k$（记像群 $p^k G = \{p^k x \mid x \in G\}$），相当于把每根柱子统一往下削掉 $k$ 层——高度 $j \le k$ 的柱子直接归零消失，高度 $j > k$ 的柱子缩成高度 $j - k \ge 1$ 的残柱。接着在剩下的群里数“被 $p$ 消零的元素”（记 $H[p] := \{x \in H \mid px = 0\}$）：每根还活着的柱子恰好贡献 $p$ 个解，因此 $\log_p |(p^k G)[p]|$ 精确等于**高度严格大于 $k$ 的柱子总根数**！（例如 $G = \mathbb{Z}_8 \times \mathbb{Z}_4 \times \mathbb{Z}_2$ 对应高度 $3, 2, 1$：取 $k = 0, 1, 2, 3$ 时，存活柱数依次为 $3, 2, 1, 0$，相邻作差立刻还原出各高度柱子各有 $1, 1, 1$ 根。）
+
+  下面把这一画面写严密：设 $G \cong \bigoplus_{j \ge 1} (\mathbb{Z}_{p^j})^{n_j}$（阶为 $p^j$ 的循环直和项共出现 $n_j$ 次）。因乘法 $x \mapsto p^k x$ 与解方程 $px = 0$ 在直和上均逐分量独立进行（$p^k(\bigoplus H_i) = \bigoplus p^k H_i$ 且 $(\bigoplus H_i)[p] = \bigoplus H_i[p]$），逐个考察单柱 $\mathbb{Z}_{p^j}$：
+  - 当 $j > k$ 时，$p^k \mathbb{Z}_{p^j} \cong \mathbb{Z}_{p^{j-k}}$（设 $r = j - k \ge 1$），其中满足 $px \equiv 0 \pmod{p^r}$ 的元素恰好是 $p^{r-1}$ 的倍数 $\{0, p^{r-1}, 2p^{r-1}, \dots, (p-1)p^{r-1}\}$——共 **$p$ 个**；
+  - 当 $j \le k$ 时，$p^k \mathbb{Z}_{p^j} = \{0\}$，被 $p$ 消零的元素仅有 **$1$ 个**（零元）。
+
+  因此，子群 $(p^k G)[p]$ 的阶完全由群同构类决定，且精确等于：
+
+  $$
+  \bigl|(p^k G)[p]\bigr| = \prod_{j > k} p^{n_j} = p^{\,\sum_{j > k} n_j}
+  $$
+
+  对每个 $k \ge 0$，记 $s_k = \log_p |(p^k G)[p]| = \sum_{j > k} n_j$，则 $s_k$ 是纯同构不变量；相邻两项作差立得 **$n_j = s_{j-1} - s_j$**（$j \ge 1$），从而每个重数 $n_j$ 被 $G$ 唯一锁定！
+
+  **第四步：初等因子与不变因子的等价双向换算**。
+  将初等因子按不同素数 $p_1, \dots, p_t$ 分别排成**递增幂次行**，并将各行**右对齐**（左侧不足处补 $1$），设最长的行长为 $k$。将同一列的各素数幂相乘即得 $d_1, d_2, \dots, d_k$：
+  - 每列中各因子来自不同素数、两两互素，由 <Ref id="direct-product-examples" />（中国剩余定理）得每列直积恰好同构于 $\mathbb{Z}_{d_j}$；
+  - 每行幂次单调不减，故 $1 < d_1 \mid d_2 \mid \dots \mid d_k$ 自动成立；
+  - 反之，给定任意整除链 $1 < d_1 \mid \dots \mid d_k$，把每个 $d_j$ 唯一素因数分解再按素数归类，就严格还原出各素数右对齐的递增幂次行。这种“表格按行乘 vs 按列乘”构成双射，因此不变因子链同样存在且唯一。最后，由于 $d_1, \dots, d_{k-1}$ 皆整除 $d_k$，对所有 $g \in G$ 均有 $d_k g = 0$，而最后一项 $\mathbb{Z}_{d_k}$ 的生成元阶恰为 $d_k$，故 $\exp(G) = d_k$。
+</Proof>
+
+<Example id="abelian-72-360" title="实战演练：手算 $72$ 阶阿贝尔群分类与双分解互转">
+  设 $|G| = 72 = 2^3 \cdot 3^2$。记 **$p(e)$** 为正整数 $e$ 的**整数分拆数**（把 $e$ 写成若干正整数无序之和的方案数，例如 $p(1) = 1,\; p(2) = 2,\; p(3) = 3,\; p(4) = 5$）。对每个素数幂的指数独立作整数分拆：
+  - 指数 $3$（对应素数 $2$）有 $p(3) = 3$ 种分拆：$(3),\; (2, 1),\; (1, 1, 1)$，对应 $8$ 阶阿贝尔 $2$-群的 $3$ 种类型：$\mathbb{Z}_8,\; \mathbb{Z}_4 \times \mathbb{Z}_2,\; \mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2$；
+  - 指数 $2$（对应素数 $3$）有 $p(2) = 2$ 种分拆：$(2),\; (1, 1)$，对应 $9$ 阶阿贝尔 $3$-群的 $2$ 种类型：$\mathbb{Z}_9,\; \mathbb{Z}_3 \times \mathbb{Z}_3$。
+
+  两两组合恰好得到 $3 \times 2 = 6$ 个互不同构的 $72$ 阶阿贝尔群！取其中一组初等因子 $\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_3 \times \mathbb{Z}_3$，演示**右对齐列乘换算**：
+
+  | 素数 | 第 1 列 | 第 2 列 | 第 3 列 |
+  | --- | --- | --- | --- |
+  | $p = 2$ | $2$ | $2$ | $2$ |
+  | $p = 3$ | $1$（左补位） | $3$ | $3$ |
+  | **按列相乘** | **$d_1 = 2$** | **$d_2 = 6$** | **$d_3 = 6$** |
+
+  立即读出其不变因子形式为 **$\mathbb{Z}_2 \times \mathbb{Z}_6 \times \mathbb{Z}_6$**（满足 $2 \mid 6 \mid 6$），元素最大阶 $\exp(G) = 6$！同理，初等因子 $\mathbb{Z}_2 \times \mathbb{Z}_4 \times \mathbb{Z}_3 \times \mathbb{Z}_3$ 右对齐列乘得到 $\mathbb{Z}_6 \times \mathbb{Z}_{12}$（$\exp = 12$）。
+</Example>
+
+<Callout type="code-map" tag="工程与密码学对照" title="为什么 RSA 的真实密钥周期是 Carmichael 函数 $\lambda(N)$ 而非 $\varphi(N)$？">
+  模乘法群 $\mathbb{Z}_n^\times$ 是有限阿贝尔群。由中国剩余定理（第 7 章环论给出完整证明），若 $n = \prod p_i^{e_i}$，则 $\mathbb{Z}_n^\times \cong \prod \mathbb{Z}_{p_i^{e_i}}^\times$。结合初等数论与域论中的原根存在性定理（其中素数模 $\mathbb{Z}_p^\times$ 为循环群将在第 9 章严格证明）：对于奇素数幂，$\mathbb{Z}_{p^e}^\times \cong \mathbb{Z}_{p^{e-1}(p-1)}$ 是循环群；对于 $p = 2$，$\mathbb{Z}_2^\times \cong \{1\}$、$\mathbb{Z}_4^\times \cong \mathbb{Z}_2$，而当 $e \ge 3$ 时 $\mathbb{Z}_{2^e}^\times \cong \mathbb{Z}_2 \times \mathbb{Z}_{2^{e-2}}$（恰如第 2 章 <Ref id="z8-vs-z10" /> 所见 $\mathbb{Z}_8^\times \cong V_4$）。
+
+  顺带记住一条直接来自“右对齐列乘”的实用化简公式：对任意正整数 $a, b$，在每个素数处把两个指数分别取 $\min$ 与 $\max$ 即得 **$\mathbb{Z}_a \times \mathbb{Z}_b \cong \mathbb{Z}_{\gcd(a,b)} \times \mathbb{Z}_{\operatorname{lcm}(a,b)}$**。将其应用到 RSA 模数 $N = pq$（其中 $p, q$ 为互异奇素数）上，立得
+
+  $$
+  \mathbb{Z}_N^\times \cong \mathbb{Z}_{p-1} \times \mathbb{Z}_{q-1} \cong \mathbb{Z}_{\gcd(p-1, q-1)} \times \mathbb{Z}_{\operatorname{lcm}(p-1, q-1)}
+  $$
+
+  由于 $p - 1$ 和 $q - 1$ 都是偶数，$\gcd(p-1, q-1) \ge 2$，该群**绝非循环群**！它的最大不变因子——即群的指数——是 **$\lambda(N) = \operatorname{lcm}(p-1, q-1)$**（严格小于 $\varphi(N) = (p-1)(q-1)$）。因此 RSA 私钥指数真正必须满足的充要同余条件是 $ed \equiv 1 \pmod{\lambda(N)}$；按 $\varphi(N)$ 求逆只是保证它成立的一种充分做法，而直接按更小的模数 $\lambda(N)$ 求逆同样完全正确，且成为诸多现代密码学标准（如 PKCS#1 v2 / FIPS 186）所采纳的规范。
 </Callout>
 
-<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
-  - **有限阿贝尔群分类器与双分解对照台**：输入任意正整数 $n$，自动列出全部互不同构的 $n$ 阶阿贝尔群，并同步对照其**初等因子形式**、**不变因子整除链**以及 **元素最高阶（指数）** 与 $\mathbb{Z}_n^\times$ 同构型。
-  - **半直积 $N \rtimes_\varphi H$ 乘表构造器**：选定 $N, H$ 与自同构作用 $\varphi : H \to \operatorname{Aut}(N)$，实时生成非交换拼装群的乘法表并检验同构类（直观对比直积与非平凡半直积）。
-</LabBox>
+<Aside kind="history" title="从高斯的二次型到弗罗贝尼乌斯与施蒂克尔贝格的抽象结构定理">
+  有限阿贝尔群的分解思想最早萌芽于高斯 1801 年的《算术研究》（*Disquisitiones Arithmeticae*），他在研究二元二次型的“复合运算”时，虽然还没有现代群的公理语言，却已发现有限交换类群可以拆成素数幂阶循环分量。1870 年 Kronecker 首次以公理化方式表述了有限阿贝尔群分解；1879 年 Frobenius 与 Stickelberger 给出完整的现代初等证明（包括不变因子与初等因子双标准型），把具体数论对象升格为纯粹的群结构定理。后来这一结构将在第 8 章作为**主理想整环（PID）上有限生成模结构定理**的特例，与线性代数里的矩阵约旦标准型（Jordan Normal Form）大统一。
+</Aside>
+
+下面的代码实现封装了“**枚举 $n$ 阶全部有限阿贝尔群并将各素数幂初等因子合并为不变因子链**”，可在右侧切换 TypeScript / C++20 / Haskell 三种实现风格对照阅读：
+
+<CodeTabs title="算法落点：有限阿贝尔群枚举与初等因子 → 不变因子换算">
+  <CodeTab label="TypeScript" note="适用于安全正整数范围（$1 \le n \le 2^{53}-1$）：先试除素因数分解并枚举每个指数的整数分拆，经笛卡尔积组合全部同构类，再用右对齐列乘合并为不变因子整除链 $d_1 \mid d_2 \mid \dots \mid d_k$（特别地，$n = 1$ 时返回 `[[]]` 表示平凡群的空直积分解）。">
+
+```typescript
+interface PrimeFactor {
+  p: number;
+  exp: number;
+}
+
+function factorize(n: number): PrimeFactor[] {
+  const out: PrimeFactor[] = [];
+  let rem = n;
+  for (let p = 2; p * p <= rem; p++) {
+    if (rem % p === 0) {
+      let exp = 0;
+      while (rem % p === 0) {
+        rem = Math.floor(rem / p);
+        exp++;
+      }
+      out.push({ p, exp });
+    }
+  }
+  if (rem > 1) out.push({ p: rem, exp: 1 });
+  return out;
+}
+
+function partitions(total: number, minPart = 1): number[][] {
+  if (total === 0) return [[]];
+  const res: number[][] = [];
+  for (let first = minPart; first <= total; first++) {
+    for (const rest of partitions(total - first, first)) {
+      res.push([first, ...rest]);
+    }
+  }
+  return res;
+}
+
+// Right-align each prime's sorted exponent partition and multiply column-wise
+function toInvariantFactors(primeParts: Array<{ p: number; exps: number[] }>): number[] {
+  const cols = primeParts.reduce((m, x) => Math.max(m, x.exps.length), 0);
+  const inv = new Array<number>(cols).fill(1);
+  for (const { p, exps } of primeParts) {
+    const offset = cols - exps.length;
+    for (let i = 0; i < exps.length; i++) {
+      inv[offset + i] *= p ** exps[i];
+    }
+  }
+  return inv;
+}
+
+function classifyAbelian(n: number): number[][] {
+  if (!Number.isSafeInteger(n) || n < 1) {
+    throw new RangeError("n must be a positive safe integer");
+  }
+  let combos: Array<Array<{ p: number; exps: number[] }>> = [[]];
+  for (const { p, exp } of factorize(n)) {
+    const parts = partitions(exp);
+    combos = combos.flatMap((prefix) => parts.map((exps) => [...prefix, { p, exps }]));
+  }
+  return combos.map(toInvariantFactors);
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="使用 `uint64_t` 试除分解与回溯分拆，枚举全部同构类并右对齐列乘为不变因子整除链（因各因子乘积恒不超过原输入 $n$，在 `uint64_t` 范围内不会溢出）。">
+
+```cpp
+#include <algorithm>
+#include <cstdint>
+#include <utility>
+#include <vector>
+
+struct PrimeFactor {
+  uint64_t p;
+  int exp;
+};
+
+std::vector<PrimeFactor> factorize(uint64_t n) {
+  std::vector<PrimeFactor> out;
+  for (uint64_t p = 2; p <= n / p; ++p) {
+    if (n % p == 0) {
+      int e = 0;
+      while (n % p == 0) {
+        n /= p;
+        ++e;
+      }
+      out.push_back({p, e});
+    }
+  }
+  if (n > 1) out.push_back({n, 1});
+  return out;
+}
+
+void genPartitions(int rem, int minPart, std::vector<int>& cur,
+                   std::vector<std::vector<int>>& out) {
+  if (rem == 0) {
+    out.push_back(cur);
+    return;
+  }
+  for (int x = minPart; x <= rem; ++x) {
+    cur.push_back(x);
+    genPartitions(rem - x, x, cur, out);
+    cur.pop_back();
+  }
+}
+
+uint64_t ipow(uint64_t base, int exp) {
+  uint64_t res = 1;
+  while (exp-- > 0) res *= base;
+  return res;
+}
+
+std::vector<uint64_t> toInvariantFactors(
+    const std::vector<std::pair<uint64_t, std::vector<int>>>& primeParts) {
+  size_t cols = 0;
+  for (const auto& [_, exps] : primeParts) cols = std::max(cols, exps.size());
+  std::vector<uint64_t> inv(cols, 1);
+  for (const auto& [p, exps] : primeParts) {
+    const size_t offset = cols - exps.size();
+    for (size_t i = 0; i < exps.size(); ++i) {
+      inv[offset + i] *= ipow(p, exps[i]);
+    }
+  }
+  return inv;
+}
+
+std::vector<std::vector<uint64_t>> classifyAbelian(uint64_t n) {
+  using Combo = std::vector<std::pair<uint64_t, std::vector<int>>>;
+  std::vector<Combo> combos = {{}};
+  for (const auto& [p, exp] : factorize(n)) {
+    std::vector<int> cur;
+    std::vector<std::vector<int>> parts;
+    genPartitions(exp, 1, cur, parts);
+    std::vector<Combo> next;
+    for (const auto& prefix : combos) {
+      for (const auto& exps : parts) {
+        auto item = prefix;
+        item.emplace_back(p, exps);
+        next.push_back(std::move(item));
+      }
+    }
+    combos = std::move(next);
+  }
+  std::vector<std::vector<uint64_t>> result;
+  for (const auto& c : combos) result.push_back(toInvariantFactors(c));
+  return result;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="用 `mapM`（列表单子笛卡尔积）组合各素数分拆，反转各行后通过 `Data.List.transpose` 与 `map product` 直接算出右对齐列乘的不变因子链。">
+
+```haskell
+import Data.List (transpose)
+
+partitions :: Int -> Int -> [[Int]]
+partitions 0 _ = [[]]
+partitions n minP =
+  [ x : rest
+  | x <- [minP .. n]
+  , rest <- partitions (n - x) x
+  ]
+
+-- Right-align ascending prime-power rows by reversing, transposing, and multiplying columns
+toInvariantFactors :: [(Integer, [Int])] -> [Integer]
+toInvariantFactors primeParts =
+  let revRows = [ reverse [p ^ e | e <- exps] | (p, exps) <- primeParts ]
+  in reverse (map product (transpose revRows))
+
+-- Given prime factorization [(p, e)], enumerate all invariant-factor chains
+classifyAbelian :: [(Integer, Int)] -> [[Integer]]
+classifyAbelian factors =
+  map toInvariantFactors $
+    mapM (\(p, e) -> [(p, exps) | exps <- partitions e 1]) factors
+```
+
+  </CodeTab>
+</CodeTabs>
+
+用下方的交互实验输入任意正整数 $n$（试试 $72$、$100$、$360$ 或 $8, 15, 24$），观察所有 $n$ 阶阿贝尔群的初等因子、不变因子整除链以及 $\mathbb{Z}_n^\times$ 的精确同构型：
+
+<AbelianClassifierLab />
+
+---
+
+## 2. 半直积（Semidirect Product）：非交换群的拼装引擎
+
+直积 $N \times H$ 把两个群拼在一起时，左右分量互不干扰：$(n_1, h_1)(n_2, h_2) = (n_1 n_2, h_1 h_2)$。这就像两个彼此独立的微服务中心，合在一起仍是“平行的”；因此若 $N, H$ 都是阿贝尔群，它们的直积 $N \times H$ 也永远只能是阿贝尔群。
+
+但是，现实中许多小群明明满足“拆成两个子群 $N, H$，且 $N \cap H = \{e\},\; NH = G$”，却偏偏**非交换**！最熟悉的例子就是二面体群 $D_n = \langle r \rangle \langle s \rangle$：旋转子群 $N = \langle r \rangle \cong \mathbb{Z}_n$ 是正规子群，反射子群 $H = \langle s \rangle \cong \mathbb{Z}_2$ **不正规**。当计算乘积 $(n_1 h_1)(n_2 h_2)$ 时，我们照样想把 $h_1$ 跨过 $n_2$ 挪到右侧，写法只需要加一个“共轭转换”：
+
+$$
+(n_1 h_1)(n_2 h_2) = n_1 \bigl(h_1 n_2 h_1^{-1}\bigr) h_1 h_2
+$$
+
+注意因为 $N \trianglelefteq G$，对每个 $h \in H$，共轭映射 $\varphi(h) : n \mapsto h n h^{-1}$ 恰好是 $N$ 的一个**自同构**（$\varphi(h) \in \operatorname{Aut}(N)$），且满足 $\varphi(h_1 h_2) = \varphi(h_1) \circ \varphi(h_2)$——即 $\varphi : H \to \operatorname{Aut}(N)$ 是一个**群同态**！这就是半直积的全部思想：**让右边的群 $H$ 通过自同构同态 $\varphi$ 在合并时“扭曲”左边正规群 $N$ 的坐标**。
+
+<Definition id="semidirect-product" title="外半直积（External Semidirect Product）">
+  设 $N, H$ 为两个群，$\varphi : H \to \operatorname{Aut}(N)$ 为一个群同态（简记 $\varphi_h := \varphi(h)$）。在笛卡尔积集合 $N \times H$ 上定义二元运算：
+
+  $$
+  (n_1, h_1) \cdot (n_2, h_2) := \bigl(n_1 \cdot \varphi_{h_1}(n_2),\; h_1 h_2\bigr)
+  $$
+
+  称配有该运算的群为 $N$ 与 $H$ 关于 $\varphi$ 的 **（外）半直积**，记作 **$N \rtimes_\varphi H$**（符号 $\rtimes$ 可看作直积 $\times$ 与正规符号 $\triangleleft$ 的合体，右半边 $\triangleleft$ 的尖端指向正规因子 $N$，正如 $N \triangleleft G$）。
+</Definition>
+
+<Proposition id="semidirect-basic" title="外半直积的群公理与内半直积识别定理">
+  1. **外半直积成群**：对任意群 $N, H$ 与同态 $\varphi : H \to \operatorname{Aut}(N)$，$N \rtimes_\varphi H$ 构成阶为 $|N| \cdot |H|$ 的群，单位元为 $(e_N, e_H)$，逆元为
+
+     $$
+     (n, h)^{-1} = \bigl(\varphi_{h^{-1}}(n^{-1}),\; h^{-1}\bigr)
+     $$
+
+     嵌入子群 $\tilde{N} = N \times \{e_H\} \cong N$ 为正规子群，$\tilde{H} = \{e_N\} \times H \cong H$，满足 $\tilde{N} \cap \tilde{H} = \{(e_N, e_H)\}$、$\tilde{N}\tilde{H} = N \rtimes_\varphi H$，且在群内有共轭关系 $(e_N, h)(n, e_H)(e_N, h)^{-1} = (\varphi_h(n), e_H)$。特别地，当 $\varphi$ 为平凡同态（$\forall h,\; \varphi_h = \mathrm{id}_N$）时，$N \rtimes_\varphi H$ 退化为直积 $N \times H$。
+  2. **内半直积识别定理**：设 $G$ 为群，$N, H \le G$ 为子群，若同时满足三条：
+     - $N \trianglelefteq G$（$N$ 正规）；
+     - $N \cap H = \{e\}$；
+     - $NH = G$（等价地，当 $G$ 有限时只需 $|N| \cdot |H| = |G|$ 且 $N \cap H = \{e\}$）；
+
+     则定义共轭同态 $\varphi : H \to \operatorname{Aut}(N),\; \varphi_h(n) = h n h^{-1}$，有群同构 **$G \cong N \rtimes_\varphi H$**。此时称 $G$ 是 $N$ 与 $H$ 的**内半直积**（在群扩张语言中，这意味着商群 $G/N \cong H$ 在 $G$ 内部存在一个与 $N$ 无交的同构副本 $H$，称扩张**分裂**）。
+</Proposition>
+
+<Proof title="直接校验结合律、逆元与内半直积同构">
+  **思路导航**：验证外半直积结合律的唯一技巧，就是同时用到两件事——$\varphi_{h_1}$ 是 $N$ 的自同构（可拆开乘积）以及 $\varphi$ 本身是同态（$\varphi_{h_1} \circ \varphi_{h_2} = \varphi_{h_1 h_2}$）。内半直积部分则是把 $(n, h) \mapsto nh$ 的乘法展开，正好匹配半直积定义式。
+
+  **1. 外半直积成群**：
+  - **结合律**：任取 $(n_1, h_1), (n_2, h_2), (n_3, h_3) \in N \rtimes_\varphi H$，分别计算两种加括号方式：
+
+    $$
+    \begin{aligned}
+    \bigl((n_1, h_1)(n_2, h_2)\bigr)(n_3, h_3)
+      &= \bigl(n_1 \varphi_{h_1}(n_2),\; h_1 h_2\bigr)(n_3, h_3) \\
+      &= \bigl(n_1 \varphi_{h_1}(n_2) \varphi_{h_1 h_2}(n_3),\; h_1 h_2 h_3\bigr) \\[6pt]
+    (n_1, h_1)\bigl((n_2, h_2)(n_3, h_3)\bigr)
+      &= (n_1, h_1)\bigl(n_2 \varphi_{h_2}(n_3),\; h_2 h_3\bigr) \\
+      &= \bigl(n_1 \varphi_{h_1}\bigl(n_2 \varphi_{h_2}(n_3)\bigr),\; h_1 h_2 h_3\bigr) \\
+      &= \bigl(n_1 \varphi_{h_1}(n_2) \varphi_{h_1}(\varphi_{h_2}(n_3)),\; h_1 h_2 h_3\bigr) && \text{（}\varphi_{h_1} \in \operatorname{Aut}(N)\text{）} \\
+      &= \bigl(n_1 \varphi_{h_1}(n_2) \varphi_{h_1 h_2}(n_3),\; h_1 h_2 h_3\bigr) && \text{（}\varphi \text{ 为群同态）}
+    \end{aligned}
+    $$
+
+    两者完全相等！
+  - **单位元与逆元**：因 $\varphi_{e_H} = \mathrm{id}_N$ 且 $\varphi_h(e_N) = e_N$，易验 $(e_N, e_H)$ 为双边单位元。验证逆元公式：
+
+    $$
+    (n, h)\bigl(\varphi_{h^{-1}}(n^{-1}),\; h^{-1}\bigr)
+    = \bigl(n \cdot \varphi_h(\varphi_{h^{-1}}(n^{-1})),\; h h^{-1}\bigr)
+    = (n \cdot n^{-1}, e_H) = (e_N, e_H)
+    $$
+
+    由 <Ref id="one-sided-group-axioms" />（或对称验左逆），该元素为双边逆元。
+  - **嵌入与共轭关系**：显然 $\tilde{N} \cong N$、$\tilde{H} \cong H$、$\tilde{N} \cap \tilde{H} = \{(e_N, e_H)\}$ 且 $(n, h) = (n, e_H)(e_N, h) \in \tilde{N}\tilde{H}$。最后计算共轭：
+
+    $$
+    (e_N, h)(n, e_H)(e_N, h^{-1}) = (\varphi_h(n), h)(e_N, h^{-1}) = (\varphi_h(n), e_H) \in \tilde{N}
+    $$
+
+    由于任意元素 $(n_0, h) = (n_0, e_H)(e_N, h)$ 对 $\tilde{N}$ 共轭仍留在 $\tilde{N}$ 中，故 $\tilde{N} \trianglelefteq N \rtimes_\varphi H$。
+
+  **2. 内半直积识别**：
+  因 $N \trianglelefteq G$，对每个 $h \in H$，共轭 $\varphi_h(n) = h n h^{-1}$ 是 $N$ 的自同构，且 $\varphi_{h_1 h_2}(n) = (h_1 h_2) n (h_1 h_2)^{-1} = h_1 (h_2 n h_2^{-1}) h_1^{-1} = (\varphi_{h_1} \circ \varphi_{h_2})(n)$，故 $\varphi : H \to \operatorname{Aut}(N)$ 为合法同态。
+  定义映射 $\Psi : N \rtimes_\varphi H \to G,\; (n, h) \mapsto nh$：
+  - **同态**：
+
+    $$
+    \begin{aligned}
+    \Psi\bigl((n_1, h_1)(n_2, h_2)\bigr)
+    &= n_1 \varphi_{h_1}(n_2) h_1 h_2 \\
+    &= n_1 (h_1 n_2 h_1^{-1}) h_1 h_2 \\
+    &= (n_1 h_1)(n_2 h_2) \\
+    &= \Psi(n_1, h_1)\Psi(n_2, h_2)
+    \end{aligned}
+    $$
+
+  - **满射**：因 $G = NH$，每个 $g \in G$ 都可写成 $nh = \Psi(n, h)$。
+  - **单射**：若 $n_1 h_1 = n_2 h_2$，则 $n_2^{-1} n_1 = h_2 h_1^{-1} \in N \cap H = \{e\}$，立得 $n_1 = n_2$ 且 $h_1 = h_2$。
+
+  因此 $\Psi$ 为群同构，$G \cong N \rtimes_\varphi H$。
+</Proof>
+
+<Callout type="pitfall" tag="反例警觉" title="并非所有非交换群都能拆成非平凡半直积：$Q_8$ 的刚性结构">
+  初学者很容易误以为“所有非交换群都能用半直积从两个更小的子群拼出来”。**四元数群 $Q_8 = \{\pm 1, \pm i, \pm j, \pm k\}$ 就是一个干脆利落的反例**：
+  - $Q_8$ 中只有**唯一一个 2 阶元** $-1$，于是 $Q_8$ 的任意非平凡子群 $K$（阶为 $2$ 或 $4$）都必然包含 $-1$！
+  - 因此，任意两个非平凡子群 $N, H < Q_8$ 的交集至少包含 $\{1, -1\}$，**永远无法满足 $N \cap H = \{1\}$**！
+
+  所以 $Q_8$ 无法分解为任何两个真非平凡子群的内半直积（扩张 $N = \langle i \rangle \cong \mathbb{Z}_4,\; Q_8/N \cong \mathbb{Z}_2$ **不分裂**）。从乘法结构上看，问题出在陪集代表元 $j$ 的平方出现了“进位偏移”：$j^2 = -1 \in N$ 无法消回单位元 $1$；而半直积只是“偏移恒为 $e_N$”的特例。这也解释了为什么 8 阶非交换群恰有 $D_4 \cong \mathbb{Z}_4 \rtimes \mathbb{Z}_2$（分裂）与 $Q_8$（非分裂）两个互不同构的家族成员。
+</Callout>
+
+### 2.1 半直积实战：完整分类 $pq$ 阶群与 $12$ 阶群全景
+
+在用半直积分类小阶群时，常会遇到多条看似不同的同态 $\varphi_1, \varphi_2 : H \to \operatorname{Aut}(N)$，实际上却拼出**同构**的群。先提炼两条极好用的“换元消重”准则（直接验证 $(n, h) \mapsto (\beta(n), \alpha(h))$ 保半直积乘法即可）：
+- **换 $H$ 的坐标**：若存在 $\alpha \in \operatorname{Aut}(H)$ 使 $\varphi_2 = \varphi_1 \circ \alpha$，则 $(n, h) \mapsto (n, \alpha(h))$ 给出 $N \rtimes_{\varphi_2} H \cong N \rtimes_{\varphi_1} H$；
+- **换 $N$ 的坐标（共轭同态）**：若存在 $\beta \in \operatorname{Aut}(N)$ 使对所有 $h$ 有 $\varphi_2(h) = \beta^{-1} \circ \varphi_1(h) \circ \beta$，则 $(n, h) \mapsto (\beta(n), h)$ 同样给出同构 $N \rtimes_{\varphi_2} H \cong N \rtimes_{\varphi_1} H$。
+
+下面立刻用这套工具解决第 5 章 <Ref id="ex-5-2" /> 留下的悬念——当 $p \mid (q - 1)$ 时，$pq$ 阶非交换群究竟长什么样、有几个？
+
+<Theorem id="pq-classification" title="$pq$ 阶群的完全分类（$p < q$ 为素数）">
+  设 $p < q$ 为两个素数，$|G| = pq$：
+  1. 若 $p \nmid (q - 1)$，则 $G$ 必为循环群：$G \cong \mathbb{Z}_{pq}$（唯一 1 个同构类）。
+  2. 若 $p \mid (q - 1)$，则在同构意义下恰好存在 **2 个** $pq$ 阶群：
+     - 阿贝尔循环群 $\mathbb{Z}_{pq} \cong \mathbb{Z}_q \times \mathbb{Z}_p$；
+     - 唯一的非交换半直积 $\mathbb{Z}_q \rtimes_\varphi \mathbb{Z}_p$（其中 $\varphi(1)$ 为 $\operatorname{Aut}(\mathbb{Z}_q) \cong \mathbb{Z}_q^\times$ 中的任意一个 $p$ 阶元；选择不同 $p$ 阶元构造出的半直积彼此同构）。
+</Theorem>
+
+<Proof title="西罗强制正规 + 内半直积 + 换 $H$ 生成元消去选择依赖">
+  **思路导航**：由 <Ref id="ex-5-2" /> 已知 Sylow $q$-子群 $Q \cong \mathbb{Z}_q$ 必唯一正规，与任意 Sylow $p$-子群 $P \cong \mathbb{Z}_p$ 自动满足内半直积的全部条件。关键收尾在于说明：当 $p \mid (q - 1)$ 时，尽管 $\operatorname{Aut}(\mathbb{Z}_q) \cong \mathbb{Z}_q^\times$ 里有 $p - 1$ 个不同的 $p$ 阶元，但它们全都在同一个唯一的 $p$ 阶循环子群里——利用上方“换 $H$ 坐标”准则即全部化同构！
+
+  由 <Ref id="sylow-theorems" />，Sylow $q$-子群个数 $n_q \mid p$ 且 $n_q \equiv 1 \pmod q$；因 $p < q$ 迫使 $n_q = 1$，故唯一 Sylow $q$-子群 $Q \cong \mathbb{Z}_q$ 满足 $Q \trianglelefteq G$。另任取一个 Sylow $p$-子群 $P \cong \mathbb{Z}_p$。因 $Q \cap P = \{e\}$ 且 $|Q| \cdot |P| = pq = |G|$，由 <Ref id="semidirect-basic" sub="(2)" /> 立得：
+
+  $$
+  G \cong \mathbb{Z}_q \rtimes_\varphi \mathbb{Z}_p
+  $$
+
+  其中 $\varphi : \mathbb{Z}_p \to \operatorname{Aut}(\mathbb{Z}_q)$ 是群同态。由 <Ref id="ex-4-3" /> 知 $\operatorname{Aut}(\mathbb{Z}_q) \cong \mathbb{Z}_q^\times$，阶为 $q - 1$：
+  - **情形 1：$p \nmid (q - 1)$**。任意同态像元 $\varphi(1)$ 的阶既整除 $|\mathbb{Z}_p| = p$ 又整除 $|\operatorname{Aut}(\mathbb{Z}_q)| = q - 1$，故只能是 $1$，即 $\varphi$ 必为平凡同态，$G \cong \mathbb{Z}_q \times \mathbb{Z}_p \cong \mathbb{Z}_{pq}$。
+  - **情形 2：$p \mid (q - 1)$**。
+    - 若 $\varphi$ 平凡，得阿贝尔群 $\mathbb{Z}_q \times \mathbb{Z}_p \cong \mathbb{Z}_{pq}$；
+    - 若 $\varphi$ 非平凡，因 $p$ 是素数，$\varphi(1)$ 必为 $\mathbb{Z}_q^\times$ 中的一个 $p$ 阶元。由 <Ref id="cauchy-theorem" />，$\mathbb{Z}_q^\times$ 中确有 $p$ 阶元（记作 $r$），从而非平凡半直积 $\mathbb{Z}_q \rtimes_r \mathbb{Z}_p$ **存在**。
+    - **证明唯一性（不依赖 $p$ 阶元的选取）**：设 $r_1, r_2 \in \mathbb{Z}_q^\times$ 为任意两个 $p$ 阶元（对应乘法同态 $\varphi_1(1) = (\times r_1)$ 与 $\varphi_2(1) = (\times r_2)$）。此处暂借一条多项式根个数上界的标准结论（将在第 8 章多项式环中严格证明，读者可先类比实系数多项式）：对素数模 $q$，同余方程 $x^p - 1 \equiv 0 \pmod q$ 至多有 $p$ 个互不同余的解。而 $\langle r_1 \rangle$ 已给出 $p$ 个互异解，故任何其他 $p$ 阶元 $r_2$ 必落在 $\langle r_1 \rangle$ 中，即存在整数 $s$（$1 \le s \le p - 1$）使 **$r_2 \equiv r_1^s \pmod q$**（亦即 $\varphi_2 = \varphi_1 \circ \alpha$，其中自同构 $\alpha(b) = sb \bmod p \in \operatorname{Aut}(\mathbb{Z}_p)$）。
+    - 于是映射 $\Phi : \mathbb{Z}_q \rtimes_{\varphi_2} \mathbb{Z}_p \to \mathbb{Z}_q \rtimes_{\varphi_1} \mathbb{Z}_p,\; (a, b) \mapsto (a, sb \bmod p)$ 为双射；利用 $r_1^p \equiv 1 \pmod q$（故指数 $sb_1$ 与 $sb_1 \bmod p$ 在模 $q$ 幂次下相等），直接验证同态性：
+
+      $$
+      \begin{aligned}
+      \Phi\bigl((a_1, b_1) \cdot_{\varphi_2} (a_2, b_2)\bigr)
+        &= \Phi\bigl(a_1 + r_2^{b_1} a_2,\; b_1 + b_2\bigr) \\
+        &= \bigl(a_1 + r_1^{s b_1} a_2,\; (s b_1 + s b_2) \bmod p\bigr) \\
+        &= \bigl(a_1 + r_1^{(s b_1 \bmod p)} a_2,\; (s b_1 + s b_2) \bmod p\bigr) \\
+        &= (a_1, s b_1 \bmod p) \cdot_{\varphi_1} (a_2, s b_2 \bmod p)
+         = \Phi(a_1, b_1) \cdot_{\varphi_1} \Phi(a_2, b_2)
+      \end{aligned}
+      $$
+
+    因此所有非平凡同态构造出的半直积全部彼此同构！
+</Proof>
+
+<Example id="order-12-classification" title="12 阶群的结构全景：恰好 5 个互不同构的群">
+  结合有限阿贝尔群基本定理、西罗定理与半直积，我们可以把 $|G| = 12 = 2^2 \cdot 3$ 的全部群彻底盘点清楚：
+  1. **阿贝尔群（2 个）**：由 $p(2) \cdot p(1) = 2$，恰有 **$\mathbb{Z}_{12}$** 与 **$\mathbb{Z}_2 \times \mathbb{Z}_6$**（即 $\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_3$）。
+  2. **非交换群（3 个）**：由 <Ref id="sylow-applications" /> 已知，12 阶群中必有 Sylow 3-子群 $P_3 \trianglelefteq G$ 或 Sylow 2-子群 $P_2 \trianglelefteq G$（不能同时 $n_3 = 4$ 且 $n_2 = 3$）：
+     - **情形 A：$P_3 \not\trianglelefteq G$（故 $n_3 = 4$ 且 $P_2 \trianglelefteq G$）**。此时 $G \cong P_2 \rtimes_\varphi \mathbb{Z}_3$ 且 $\varphi$ 非平凡。若 $P_2 \cong \mathbb{Z}_4$，其自同构群 $\operatorname{Aut}(\mathbb{Z}_4) \cong \mathbb{Z}_2$ 无 3 阶元，排除！故必有 $P_2 \cong V_4 = \{e, a, b, c\}$。在 $V_4$ 中任意两非单位元之积等于第三个，故自同构必固定 $e$ 且对 $\{a, b, c\}$ 的任意置换皆保运算，从而 **$\operatorname{Aut}(V_4) \cong S_3$**（线性代数视角下也即 $GL_2(\mathbb{F}_2)$）。$S_3$ 中仅有 2 个 3 阶元且彼此互逆，取 $\alpha(x) = -x \in \operatorname{Aut}(\mathbb{Z}_3)$ 即可化为同一半直积——因此这一分支**至多只有 1 个同构类**。又因交错群 $A_4$ 是 $12$ 阶非交换群且含 $4$ 个 Sylow $3$-子群（$P_3$ 不正规），它必落入此唯一类别，故该半直积即为 **$V_4 \rtimes \mathbb{Z}_3 \cong A_4$**。
+     - **情形 B：$P_3 \trianglelefteq G$（故 $G \cong \mathbb{Z}_3 \rtimes_\varphi P_2$ 且 $\varphi$ 非平凡）**。因 $\operatorname{Aut}(\mathbb{Z}_3) \cong \mathbb{Z}_2$：
+       - 若 $P_2 \cong V_4$：从 $V_4$ 到 $\mathbb{Z}_2$ 的非平凡满同态有 3 个，但 $\operatorname{Aut}(V_4) \cong S_3$ 可任意互换 $V_4$ 的三个非单位元，故由“换 $H$ 坐标”准则全同构。任选其中一个满同态，记 $V_4 = \langle x \rangle \times \langle y \rangle$，使 $y \in \ker \varphi$（$y$ 与 $\mathbb{Z}_3$ 和 $x$ 均交换，故 $y \in Z(G)$）且 $x$ 对 $\mathbb{Z}_3$ 作反演；于是子群 $K = \langle \mathbb{Z}_3, x \rangle \cong \mathbb{Z}_3 \rtimes_{-1} \mathbb{Z}_2 \cong D_3$ 与 $\langle y \rangle \cong \mathbb{Z}_2$ 均正规且无交，由内直积得 **$G \cong D_3 \times \mathbb{Z}_2$**。再看 $D_6 = \langle r, s \mid r^6 = s^2 = e,\; rs = sr^{-1} \rangle$：旋转 $r^3$ 与 $r, s$ 均交换（因 $s r^3 s^{-1} = r^{-3} = r^3$），且与 6 阶子群 $\langle r^2, s \rangle \cong D_3$ 交集平凡，故 **$D_6 \cong D_3 \times \langle r^3 \rangle \cong D_3 \times \mathbb{Z}_2$**（含 7 个 2 阶元）；
+       - 若 $P_2 \cong \mathbb{Z}_4$：从 $\mathbb{Z}_4$ 到 $\mathbb{Z}_2$ 仅有唯一非平凡同态（把 $1 \mapsto -1$，核为 $\{0, 2\}$），拼出 **双循环群（Dicyclic Group）$\mathrm{Dic}_3 \cong \mathbb{Z}_3 \rtimes_{-1} \mathbb{Z}_4$**（又称 $T_{12}$，恰有 1 个 2 阶元和 6 个 4 阶元）。
+
+  核对元素阶分布可知 $A_4$（无 6 阶元、3 个 2 阶元）、$D_6$（7 个 2 阶元）、$\mathrm{Dic}_3$（1 个 2 阶元、6 个 4 阶元）两两不同构，连同 2 个阿贝尔群，**12 阶群恰好有 5 个**！
+</Example>
+
+在下面的半直积工作台里切换预设，直观对比平凡直积 $\mathbb{Z}_3 \times \mathbb{Z}_2$ 与非交换拼装 $D_3$、$D_4$、$D_6$、$\mathrm{Dic}_3$、$F_{20}$ 及最小奇数阶非交换群 $\mathbb{Z}_7 \rtimes_2 \mathbb{Z}_3$ 的乘法扭曲、凯莱表不对称性与元素阶指纹：
+
+<SemidirectBuilderLab />
+
+---
+
+## 3. 次正规列、合成列与 Jordan–Hölder 定理
+
+半直积可以拼装许多非交换群，但正如我们在 $Q_8$ 中所见，并非所有群都能分裂成两个子群的半直积；对于更大的有限群（例如 $S_4$、$S_5$ 或一般的矩阵群），我们还能如何给它们做“结构拆解”？
+
+核心思路是**沿着正规子群链逐层剥皮**：虽然 $G$ 不一定能拆成 $N \rtimes (G/N)$，但只要 $G$ 不是单群，就一定存在真非平凡正规子群 $N \trianglelefteq G$，从而把 $G$ 拆解成两个更小的群——正规子群 $N$ 和商群 $G/N$。接着再把 $N$ 和 $G/N$ 各自继续拆分（由第 4 章第四同构定理，<Ref id="iso-theorems-234" sub="(3)" />，$G/N$ 的正规子群正好对应于 $G$ 中包含 $N$ 的正规子群），直到相邻两层的商群全部变成**不可再分的单群**！
+
+<Definition id="composition-series" title="次正规列、合成列与合成因子">
+  设 $G$ 为群。
+  1. **次正规列（Subnormal Series）**：一列有限长度的子群链
+
+     $$
+     \{e\} = G_0 \trianglelefteq G_1 \trianglelefteq G_2 \trianglelefteq \dots \trianglelefteq G_k = G
+     $$
+
+     其中每一步只要求 **$G_i$ 是上一层 $G_{i+1}$ 的正规子群**（注意：不必求 $G_i \trianglelefteq G$，因为正规性不传递，见 <Ref id="ex-4-2" />）。商群 $G_1/G_0,\; G_2/G_1,\; \dots,\; G_k/G_{k-1}$ 称为该列的**因子（Factors）**。
+  2. **合成列（Composition Series）**：若次正规列中每一个相邻商群 $G_{i+1}/G_i$ 都是**非平凡单群**（特别地包含关系均严格 $G_i \triangleleft G_{i+1}$），则称该列为 $G$ 的一条**合成列**，商群多重集 $\{G_{i+1}/G_i\}_{i=0}^{k-1}$ 称为 $G$ 的**合成因子（Composition Factors）**。
+</Definition>
+
+**立刻检验两个微型例子**：
+- **$\mathbb{Z}_{12}$ 的两条不同合成列**：按不同素数顺序把 $12 = 2 \cdot 2 \cdot 3$ 拆成单群因子：
+  - 路径一：$\{0\} \triangleleft \langle 6 \rangle \triangleleft \langle 2 \rangle \triangleleft \mathbb{Z}_{12}$，相邻商群阶数依次为 $2, 3, 2$，合成因子为 $\mathbb{Z}_2, \mathbb{Z}_3, \mathbb{Z}_2$；
+  - 路径二：$\{0\} \triangleleft \langle 4 \rangle \triangleleft \langle 2 \rangle \triangleleft \mathbb{Z}_{12}$，相邻商群阶数依次为 $3, 2, 2$，合成因子为 $\mathbb{Z}_3, \mathbb{Z}_2, \mathbb{Z}_2$。
+- **为什么只要求“次正规”而不要求“全局正规”？** 观察 $S_4$ 的合成列：
+
+  $$
+  \{e\} \triangleleft \bigl\langle (1\;2)(3\;4) \bigr\rangle \triangleleft V_4 \triangleleft A_4 \triangleleft S_4
+  $$
+
+  合成因子依次为 $\mathbb{Z}_2, \mathbb{Z}_2, \mathbb{Z}_3, \mathbb{Z}_2$。其中 2 阶子群 $\langle (1\;2)(3\;4) \rangle$ 在 $V_4$ 中正规，但在 $A_4$ 与 $S_4$ 中**并不正规**（共轭会把它映到另两个双对换子群）；如果强行要求每一步都在整个 $S_4$ 中正规，就会在 $V_4$ 处卡住而无法拆成单群因子！
+
+两条链条经过的中间子群可以完全不同，但最终拿到的单群“基本粒子”多重集完全相同——这正是算术基本定理在群论中的高维推广！
+
+<Theorem id="jordan-holder" title="Jordan–Hölder 定理">
+  1. **存在性**：任意有限群 $G$（$|G| > 1$）都存在至少一条合成列。
+  2. **唯一性**：若有限群 $G$ 有两条合成列：
+
+     $$
+     \begin{aligned}
+     \{e\} &= G_0 \triangleleft G_1 \triangleleft \dots \triangleleft G_r = G \\
+     \{e\} &= H_0 \triangleleft H_1 \triangleleft \dots \triangleleft H_s = G
+     \end{aligned}
+     $$
+
+     则必有长度相等 **$r = s$**，且存在置换 $\sigma \in S_r$ 使得对所有 $1 \le i \le r$ 有群同构：
+
+     $$
+     G_i / G_{i-1} \cong H_{\sigma(i)} / H_{\sigma(i)-1}
+     $$
+
+     即有限群的合成因子多重集在同构与重排意义下唯一。
+</Theorem>
+
+<Proof title="对群阶 $|G|$ 施强归纳 + 第二同构定理（钻石交叉法）">
+  **思路导航**：如果两条合成列的倒数第二项 $G_{r-1}$ 与 $H_{s-1}$ 恰好相同，直接丢给归纳假设即可。精彩之处在于 $G_{r-1} \neq H_{s-1}$ 的情形：因为它们都是 $G$ 的**极大正规子群**，它们的乘积必撑满整个 $G$（$G_{r-1} H_{s-1} = G$）！于是它们的交集 $K = G_{r-1} \cap H_{s-1}$ 构成一个完美钻石，由第二同构定理（<Ref id="iso-theorems-234" sub="(1)" />）把对边的商群彼此对调同构，再用 $K$ 自己的合成列作为桥梁，把两条链条的因子多重集精准对齐！
+
+  **1. 存在性（对 $|G|$ 强归纳）**：
+  若 $G$ 本身是单群，则 $\{e\} \triangleleft G$ 即为合成列。否则在 $G$ 的全部真非平凡正规子群中任取一个**阶最大**的成员 $M \triangleleft G$。由第四同构定理（<Ref id="iso-theorems-234" sub="(3)" />），$G/M$ 没有任何真非平凡正规子群（否则其原像会是严格大于 $M$ 且小于 $G$ 的正规子群，与 $M$ 极大性矛盾），故 $G/M$ 必为单群。因 $|M| < |G|$，由归纳假设 $M$ 有合成列 $\{e\} = G_0 \triangleleft \dots \triangleleft G_{r-1} = M$，末尾接上 $G$ 即得 $G$ 的合成列。
+
+  **2. 唯一性（对 $|G|$ 强归纳）**：
+  当 $G$ 为单群时，唯一合成列为 $\{e\} \triangleleft G$，显然成立。设对一切阶严格小于 $|G|$ 的有限群结论成立，现给定 $G$ 的两条合成列（分别记极大正规子群 $M = G_{r-1}$ 与 $N = H_{s-1}$）：
+  - **情形 1：$M = N$**。此时末段因子 $G/M = G/N$ 相同；而前面两段均为真子群 $M$（$|M| < |G|$）的合成列，直接由归纳假设知 $r - 1 = s - 1$ 且前段因子在重排下两两同构，故整条列成立。
+  - **情形 2：$M \neq N$**。
+    由第四同构定理（<Ref id="iso-theorems-234" sub="(3)" />），$G/M$ 为单群等价于 $M$ 与 $G$ 之间不存在其他正规子群（$M, N$ 均为 $G$ 的极大正规子群）。因 $M \neq N$，必有 $N \not\subseteq M$（否则 $N \subsetneq M \subsetneq G$ 会与 $N$ 的极大性矛盾）。又因 $M, N \trianglelefteq G$，子群乘积 $MN$ 仍是 $G$ 的正规子群（对任意 $g \in G$，$g(mn)g^{-1} = (gmg^{-1})(gng^{-1}) \in MN$）且严格包含 $M$，故必有 **$MN = G$**。
+
+    令交集 **$K := M \cap N$**。因 $M, N \trianglelefteq G$，必有 $K \trianglelefteq M$ 且 $K \trianglelefteq N$，四个子群构成如下“钻石”结构：
+
+    ```text
+           G = MN
+          /      \
+         M        N
+          \      /
+         K = M ∩ N
+    ```
+
+    套用第二同构定理（<Ref id="iso-theorems-234" sub="(1)" />）得到两组关键的“对边同构”：
+
+    $$
+    \begin{aligned}
+    G / M &= MN / M \cong N / (M \cap N) = N / K \\
+    G / N &= MN / N \cong M / (M \cap N) = M / K
+    \end{aligned}
+    $$
+
+    由于 $G/M$ 和 $G/N$ 都是单群，上述同构说明 **$N/K$ 与 $M/K$ 都是单群**！
+    现在为 $K$ 取一条任意合成列（若 $K = \{e\}$ 则长度为 $0$）：
+
+    $$
+    \{e\} = K_0 \triangleleft K_1 \triangleleft \dots \triangleleft K_t = K
+    $$
+
+    下用 $\approx$ 表示两个商群多重集在同构与重排意义下完全相同。将 $K$ 的合成列分别向上接到 $M$ 和 $N$，构造出两条过渡合成列：
+    - $M$ 的两条合成列：原链前段 $\{e\} = G_0 \triangleleft \dots \triangleleft G_{r-1} = M$，以及新链 $\{e\} = K_0 \triangleleft \dots \triangleleft K_t = K \triangleleft M$。因 $|M| < |G|$，由归纳假设知 $r - 1 = t + 1$，且因子多重集满足：
+
+      $$
+      \{G_1/G_0, \dots, G_{r-1}/G_{r-2}\} \approx \{K_1/K_0, \dots, K_t/K_{t-1},\; M/K\}
+      $$
+
+    - $N$ 的两条合成列：原链前段 $\{e\} = H_0 \triangleleft \dots \triangleleft H_{s-1} = N$，以及新链 $\{e\} = K_0 \triangleleft \dots \triangleleft K_t = K \triangleleft N$。因 $|N| < |G|$，由归纳假设知 $s - 1 = t + 1$，且因子多重集满足：
+
+      $$
+      \{H_1/H_0, \dots, H_{s-1}/H_{s-2}\} \approx \{K_1/K_0, \dots, K_t/K_{t-1},\; N/K\}
+      $$
+
+    最后把各自的末段因子 $G/M$ 与 $G/N$ 补回来，结合对边同构 $G/M \cong N/K$、$M/K \cong G/N$，立刻看到：
+
+    $$
+    \begin{aligned}
+    \{G_1/G_0, \dots, G_{r-1}/G_{r-2},\; G/M\}
+      &\approx \{K_1/K_0, \dots, K_t/K_{t-1},\; M/K,\; G/M\} \\
+      &\approx \{K_1/K_0, \dots, K_t/K_{t-1},\; G/N,\; N/K\} \\
+      &\approx \{H_1/H_0, \dots, H_{s-1}/H_{s-2},\; G/N\}
+    \end{aligned}
+    $$
+
+    且 $r = t + 2 = s$！定理获证。
+</Proof>
+
+<Callout type="warning" tag="重要辨析" title="合成因子唯一，但群本身并不唯一（扩张问题）">
+  在整数中，素因数多重集 $\{2, 3\}$ 唯一确定了数字 $6 = 2 \times 3$。但在群论中，**两个不同构的群完全可以拥有完全相同的合成因子**！
+  - 例如 $\mathbb{Z}_6$ 与 $S_3$：前者的合成列为 $\{0\} \triangleleft \langle 2 \rangle \triangleleft \mathbb{Z}_6$，合成因子为 $\{\mathbb{Z}_3, \mathbb{Z}_2\}$；后者的合成列为 $\{e\} \triangleleft A_3 \triangleleft S_3$，合成因子同样是 $\{\mathbb{Z}_3, \mathbb{Z}_2\}$——一者交换、一者非交换，原因在于它们分别对应平凡直积与非平凡半直积两种不同的“胶水拼装方式”。
+  - 同理，$8$ 阶的 5 个群（$\mathbb{Z}_8,\; \mathbb{Z}_4 \times \mathbb{Z}_2,\; \mathbb{Z}_2^3,\; D_4,\; Q_8$）的合成因子全都是三个 $\mathbb{Z}_2$！
+
+  用工程语言来说：Jordan–Hölder 定理保证了给定群拆解出的“原子服务列表”唯一，但把同一批原子服务按不同拓扑和依赖胶水（群扩张，Group Extension）重新拼装，可以得到结构迥异的复合系统。
+</Callout>
+
+---
+
+## 4. 换位子群、导出列与可解群（Solvable Groups）
+
+在群论走向伽罗瓦理论的最后一步，我们要区分两类截然不同的有限群：一类群的合成因子全都是**素数阶阿贝尔单群 $\mathbb{Z}_p$**（例如 $S_3$、$S_4$、一切阿贝尔群与一切 $p$-群），另一类群的合成列中藏着至少一个**非交换单群**（例如 $A_5$、$S_5$）。正如第 10 章将揭示的，多项式方程能否用四则运算与根式求解，精确等价于它的伽罗瓦群是否属于前者——**可解群（Solvable Group）**！
+
+在 <Ref id="ex-4-6" /> 中我们已经引入了**换位子群（导出子群）** $G' = [G, G] = \langle \{xyx^{-1}y^{-1} \mid x, y \in G\} \rangle$，并证明了两条核心性质：
+- $G' \trianglelefteq G$ 且商群 $G/G'$ 是阿贝尔群；
+- **最小性（泛性质）**：对任意正规子群 $N \trianglelefteq G$，$G/N$ 为阿贝尔群 $\iff G' \subseteq N$。
+
+如果把取换位子群看作一次“剥离最大阿贝尔壳层、提纯非交换残渣”的操作，反复迭代它，就得到群的**导出列（Derived Series）**：
+
+$$
+G^{(0)} = G, \qquad G^{(1)} = [G, G], \qquad G^{(i+1)} = \bigl[G^{(i)}, G^{(i)}\bigr] \quad (i \ge 0)
+$$
+
+<Definition id="solvable-group" title="可解群（Solvable Group）">
+  若群 $G$ 的导出列在有限步内终止于平凡子群 $\{e\}$（即存在非负整数 $m \ge 0$ 使 $G^{(m)} = \{e\}$），则称 $G$ 为**可解群（Solvable Group）**。
+</Definition>
+
+下面这条刻画定理把“导出列归零”“存在阿贝尔因子次正规列”以及（对有限群而言）“合成因子全是素数阶循环群”三者严密打通：
+
+<Theorem id="solvable-equiv" title="可解群的等价刻画">
+  对任意群 $G$，下列条件 (1) 与 (2) 等价；当 $G$ 为**有限群**时，(1)、(2)、(3) 三者等价：
+  1. $G$ 是可解群（存在 $m \ge 0$ 使导出列满足 $G^{(m)} = \{e\}$）；
+  2. $G$ 存在一条**阿贝尔列（Abelian Series）**，即次正规列
+
+     $$
+     \{e\} = H_0 \trianglelefteq H_1 \trianglelefteq \dots \trianglelefteq H_k = G
+     $$
+
+     使得每个商群 $H_{i+1}/H_i$ 均为**阿贝尔群**；
+  3. （$G$ 有限）$G$ 的某条（等价地，由 <Ref id="jordan-holder" />，**任意一条**）合成列的全部合成因子均为**素数阶循环群 $\mathbb{Z}_p$**（亦即不含任何非交换单群因子）。
+</Theorem>
+
+<Proof title="导出列最小性归纳 + 有限阿贝尔群可细化为素数阶链">
+  **思路导航**：(1) $\implies$ (2) 直接由定义得到——导出列本身就是一条阿贝尔列！(2) $\implies$ (1) 只需反复使用换位子群的泛性质（“商群阿贝尔 $\iff$ 包含换位子群”），沿着次正规列从顶层 $G$ 一层层往下压，用归纳法证明 $G^{(i)} \subseteq H_{k-i}$ 即可。
+
+  - **$(1) \implies (2)$**：设 $G^{(m)} = \{e\}$。令 $H_i = G^{(m - i)}$（$0 \le i \le m$），因每一步 $G^{(j+1)} = [G^{(j)}, G^{(j)}] \trianglelefteq G^{(j)}$ 且商群 $G^{(j)}/G^{(j+1)}$ 阿贝尔，故 $\{e\} = H_0 \trianglelefteq H_1 \trianglelefteq \dots \trianglelefteq H_m = G$ 就是满足条件的阿贝尔列。
+  - **$(2) \implies (1)$**：设 $\{e\} = H_0 \trianglelefteq H_1 \trianglelefteq \dots \trianglelefteq H_k = G$ 满足每个 $H_{j+1}/H_j$ 为阿贝尔群。对 $i = 0, 1, \dots, k$ 归纳证明 **$G^{(i)} \subseteq H_{k - i}$**：
+    - $i = 0$ 时 $G^{(0)} = G = H_k$，成立；
+    - 设 $G^{(i)} \subseteq H_{k - i}$。由于换位子生成关系保持包含（若 $A \subseteq B$，则 $[A, A] \subseteq [B, B]$），立刻有
+
+      $$
+      G^{(i+1)} = \bigl[G^{(i)}, G^{(i)}\bigr] \subseteq \bigl[H_{k-i}, H_{k-i}\bigr]
+      $$
+
+      又因 $H_{k-i} / H_{k-i-1}$ 是阿贝尔群，由 <Ref id="ex-4-6" /> 的最小性判据立得 $[H_{k-i}, H_{k-i}] \subseteq H_{k-i-1}$。串起来即得 $G^{(i+1)} \subseteq H_{k-i-1}$！
+    - 取 $i = k$ 得 $G^{(k)} \subseteq H_0 = \{e\}$，故 $G^{(k)} = \{e\}$，$G$ 可解。
+  - **有限群下 $(2) \iff (3)$**：
+    - $(3) \implies (2)$ 显然，因为素数阶循环群 $\mathbb{Z}_p$ 本身是阿贝尔群，该合成列本身即为阿贝尔列。
+    - $(2) \implies (3)$：在阿贝尔列中，对每个非平凡有限阿贝尔商群 $Q = H_{i+1}/H_i$，由 <Ref id="cauchy-theorem" />（或 <Ref id="ftfag" />）可不断抽出素数阶子群（阿贝尔群中一切子群皆正规），把它细化成一条因子全为素数阶循环群的链；再借由第四同构定理（<Ref id="iso-theorems-234" sub="(3)" />）把这些子群拉回 $H_i$ 与 $H_{i+1}$ 之间，并由第三同构定理（<Ref id="iso-theorems-234" sub="(2)" />）保证拉回后的相邻商群仍与原链中的素数阶因子一一同构——逐段插入并去掉重复项，就得到 $G$ 的一条所有合成因子皆为素数阶循环群的合成列！由 <Ref id="jordan-holder" />，任意合成列也必满足此性质。
+</Proof>
+
+紧接着，我们建立可解群最重要的三条**结构封闭律**，以及 $p$-群可解、$S_n$（$n \ge 5$）不可解的标志性结论：
+
+<Theorem id="solvable-closure" title="可解群的封闭性与经典族判定">
+  1. **子群封闭**：若 $G$ 可解且 $H \le G$，则 $H$ 可解。
+  2. **商群封闭**：若 $G$ 可解且 $N \trianglelefteq G$，则 $G/N$ 可解。
+  3. **扩张封闭**：若 $N \trianglelefteq G$，且 $N$ 与商群 $G/N$ 均**可解**，则 $G$ 必**可解**。
+  4. **经典群族判定**：
+     - 一切阿贝尔群、一切有限 $p$-群、以及对称群 $S_1, S_2, S_3, S_4$ 皆**可解**；
+     - 当 $n \ge 5$ 时，交错群 $A_n$ 与对称群 $S_n$ 均**不可解**。
+</Theorem>
+
+<Proof title="导出列保包含 + 满同态保换位子 + $S_4$ 与 $A_5$ 显式验证">
+  **思路导航**：前三条封闭律都直接落在“同态把导出列映进导出列”这一行简洁的恒等式上——对任意群同态 $\varphi : G \to K$，由 $\varphi(xyx^{-1}y^{-1}) = \varphi(x)\varphi(y)\varphi(x)^{-1}\varphi(y)^{-1}$ 归纳立得 **$\varphi(G^{(i)}) \subseteq K^{(i)}$**（当 $\varphi$ 满射时取等号）。至于 $S_n$（$n \ge 5$），只要看到 $A_5 \le S_n$ 且 $A_5$ 为非交换单群导致 $[A_5, A_5] = A_5$ 导出列不再下降，再由子群封闭性的逆否命题即可得到结论。
+
+  **1. 子群封闭**：由 $H \subseteq G$ 对 $i$ 归纳立得 $H^{(i)} \subseteq G^{(i)}$。若 $G^{(m)} = \{e\}$，则 $H^{(m)} = \{e\}$，故 $H$ 可解。
+
+  **2. 商群封闭**：设 $\pi : G \to G/N$ 为自然投射满同态。由于满同态把 $[A, A]$ 的生成元精准映到 $[\pi(A), \pi(A)]$ 的生成元，归纳得 $(G/N)^{(i)} = \pi(G^{(i)})$。若 $G^{(m)} = \{e\}$，则 $(G/N)^{(m)} = \pi(\{e\}) = \{eN\}$，故 $G/N$ 可解。
+
+  **3. 扩张封闭**：设 $N^{(a)} = \{e\}$ 且 $(G/N)^{(b)} = \{eN\}$。由上面满同态公式得 $\pi(G^{(b)}) = (G/N)^{(b)} = \{eN\}$，故 **$G^{(b)} \subseteq \pi^{-1}(\{eN\}) = \ker(\pi) = N$**！两边继续取 $a$ 次导出子群得：
+
+  $$
+  G^{(b + a)} = \bigl(G^{(b)}\bigr)^{(a)} \subseteq N^{(a)} = \{e\}
+  $$
+
+  故 $G^{(b+a)} = \{e\}$，$G$ 可解！
+
+  **4. 经典群族判定**：
+  - **阿贝尔群**：$G^{(1)} = \{e\}$，一步归零。
+  - **有限 $p$-群**：对 $|G| = p^k$ 施强归纳。若 $k = 0$ 平凡可解；若 $k \ge 1$，由 <Ref id="class-equation" sub="(2)" /> 知中心 $Z(G)$ 非平凡（$|Z(G)| \ge p$）。因 $Z(G) \trianglelefteq G$ 阿贝尔可解，商群 $G/Z(G)$ 是阶严格更小的 $p$-群（由归纳假设可解），套用第 3 条扩张封闭立得 $G$ 可解！
+  - **$S_1, S_2, S_3, S_4$ 可解**：$S_1, S_2$ 阿贝尔；$S_3$ 有阿贝尔列 $\{e\} \triangleleft A_3 \triangleleft S_3$（因子为 $\mathbb{Z}_3, \mathbb{Z}_2$）；对 $S_4$，构造显式导出列（同时也是阿贝尔列）：
+
+    $$
+    \{e\} \triangleleft V_4 \triangleleft A_4 \triangleleft S_4
+    $$
+
+    其中 $V_4 = \{e, (1\;2)(3\;4), (1\;3)(2\;4), (1\;4)(2\;3)\} \trianglelefteq S_4$（因为同轮换型的偶置换集合对共轭封闭且构成子群）。核对三段相邻商群：
+    - $S_4 / A_4 \cong \mathbb{Z}_2$（阿贝尔）；
+    - $A_4 / V_4$ 阶为 $12 / 4 = 3$，必同构于 $\mathbb{Z}_3$（阿贝尔）；
+    - $V_4 / \{e\} \cong V_4 \cong \mathbb{Z}_2 \times \mathbb{Z}_2$（阿贝尔）。
+
+    由 <Ref id="solvable-equiv" />，$S_4$ 可解！进一步可以直接用换位子精确核对这条链正是 $S_4$ 的导出列（$S_4^{(1)} = A_4$、$S_4^{(2)} = V_4$、$S_4^{(3)} = \{e\}$）：
+    - 一方面 $S_4 / A_4 \cong \mathbb{Z}_2$ 阿贝尔，故 $S_4^{(1)} \subseteq A_4$；另一方面直接计算相邻对换的换位子（函数复合从右向左）：
+
+      $$
+      \bigl[(1\;2), (2\;3)\bigr] = (1\;2)(2\;3)(1\;2)(2\;3) = (1\;3\;2)
+      $$
+
+      因 $S_4^{(1)} \trianglelefteq S_4$ 且同轮换型的所有 $3$-轮换在 $S_4$ 中彼此共轭（<Ref id="cycle-conjugation" />），$S_4^{(1)}$ 包含全部 $3$-轮换；而任意偶置换可写成若干 $3$-轮换之积（两个相交对换的积为 $3$-轮换，两个不相交对换的积对互异元素 $a, b, c, d$ 满足 $(a\;b)(c\;d) = (a\;b\;c)(b\;c\;d)$），故 $A_4 \subseteq S_4^{(1)}$，得 $S_4^{(1)} = A_4$。
+    - 一方面 $A_4 / V_4 \cong \mathbb{Z}_3$ 阿贝尔，故 $A_4^{(1)} \subseteq V_4$；另一方面在 $A_4$ 中计算两个 $3$-轮换的换位子：
+
+      $$
+      \bigl[(1\;2\;3), (1\;2\;4)\bigr] = (1\;2\;3)(1\;2\;4)(1\;3\;2)(1\;4\;2) = (1\;2)(3\;4)
+      $$
+
+      用 $A_4$ 中的 $3$-轮换 $(2\;3\;4)$ 与 $(2\;4\;3)$ 对 $(1\;2)(3\;4)$ 共轭，立得另外两个双对换 $(1\;3)(4\;2)$ 与 $(1\;4)(2\;3)$，于是 $V_4 \subseteq A_4^{(1)}$，从而 $A_4^{(1)} = V_4$；最后因 $V_4$ 阿贝尔，有 $V_4^{(1)} = \{e\}$。
+    - （顺带一提，在 $S_4$ 中恰好有 $3$ 个双对换，添上 $e$ 才得以自成 $4$ 阶缓冲子群 $V_4$；而在 $S_5$ 中 $15$ 个双对换相乘会生出 $3$-轮换与 $5$-轮换，直接撑满 $A_5$。）
+  - **$A_n$ 与 $S_n$（$n \ge 5$）不可解**：由 <Ref id="ex-5-6" />，$A_5$ 是 **60 阶非交换单群**。因 $[A_5, A_5] \trianglelefteq A_5$ 且 $A_5$ 非交换（故 $[A_5, A_5] \neq \{e\}$），单群定义迫使 **$[A_5, A_5] = A_5$**！于是对所有 $i \ge 0$ 导出列恒等于 $A_5^{(i)} = A_5 \neq \{e\}$，$A_5$ **不可解**。
+    对任意 $n \ge 5$，将 $S_5$ 中仅置换前 5 个数字、固定 $6, \dots, n$ 的偶置换视作子群，即有 $A_5 \le A_n \le S_n$。由第 1 条“子群封闭”的逆否命题，既然子群 $A_5$ 不可解，包含它的 $A_n$ 与 $S_n$ 均**不可解**！
+</Proof>
+
+<Aside kind="case" title="前瞻伽罗瓦理论：为什么二次、三次、四次方程有求根公式，而五次方程没有？">
+  第 10 章的伽罗瓦理论将在特征零域（如 $\mathbb{Q}$）上“多项式分裂域的对称群（伽罗瓦群）”与“根式扩张塔”之间建立精确字典：
+  - 单纯添入一次开 $p$ 次方根（如 $\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$）本身未必是伽罗瓦扩张；但在已含所需 $p$ 次单位根的域上，非平凡的单次素数次根式扩张一定是素数阶循环扩张（伽罗瓦群同构于 $\mathbb{Z}_p$）。为同时容纳全部共轭根，可以先补入相应单位根并把整座根式塔扩充为正规扩张塔，其各层相邻伽罗瓦群都是阿贝尔群（进而可细化为素数阶循环因子链）；
+  - 于是，特征零域上的多项式方程能用有限次加减乘除与开方解出，当且仅当它的伽罗瓦群能沿着阿贝尔商群一路拆到 $\{e\}$——这正是**可解群**名称的来历！
+  - 一般 $n$ 次方程的伽罗瓦群是 $S_n$：二次（$S_2$）、三次（$S_3$）、四次（$S_4$）全都在上面的定理中获证可解，这正对应着中学求根公式、卡尔达诺公式与费拉里公式（将 $S_4$ 的导出列细化为合成列 $S_4 \triangleright A_4 \triangleright V_4 \triangleright \langle (1\;2)(3\;4) \rangle \triangleright \{e\}$，其合成因子阶数依次为 $2, 3, 2, 2$，正对应四次方程求解先降为**三次预解式**、再连解二次方程的步骤）；而五次一般方程的伽罗瓦群 $S_5$ 体内锁着一块敲不开的非交换单群硬核 $A_5$，因此一般五次及以上方程**彻底不存在**根式求根公式。
+</Aside>
+
+<Quiz question="关于有限群的结构分解与可解性，下列哪项判断**完全正确**？">
+  <QuizOption label="A. 两个有限群若具有完全相同的合成因子多重集，则它们必然同构">
+    反例随处可见：$\mathbb{Z}_6$ 与非交换群 $S_3$ 的合成因子都是 $\{\mathbb{Z}_3, \mathbb{Z}_2\}$；$\mathbb{Z}_4$ 与 $V_4$ 的合成因子都是 $\{\mathbb{Z}_2, \mathbb{Z}_2\}$。合成因子相同并不唯一决定群的扩张方式。
+  </QuizOption>
+  <QuizOption label="B. $72$ 阶有限阿贝尔群恰有 $6$ 个同构类，且其中非循环群的元素最大阶严格小于 $72$" correct>
+    正确！$72 = 2^3 \cdot 3^2$，同构类个数为 $p(3) \cdot p(2) = 3 \times 2 = 6$。由 <Ref id="ftfag" />，有限阿贝尔群为循环群当且仅当其不变因子链长度为 $1$（即最大不变因子 $\exp(G) = d_k = |G|$）；一切非循环阿贝尔群至少有 $2$ 个不变因子，故 $\exp(G) = d_k \le |G|/d_1 < |G|$。
+  </QuizOption>
+  <QuizOption label="C. 四元数群 $Q_8$ 是非交换群，因此它既不可解，也无法写成两个非平凡群的半直积">
+    后半句对、前半句错！$Q_8$ 确实无法写成两个非平凡群的半直积（任意非平凡子群都包含 $-1$），但 $Q_8$ 是 $2$-群（$|Q_8| = 2^3$），由 <Ref id="solvable-closure" /> 知一切有限 $p$-群皆可解（显式导出列为 $Q_8 \triangleright \{\pm 1\} \triangleright \{1\}$）。
+  </QuizOption>
+</Quiz>
+
+---
+
+## 本章习题
+
+<Exercise id="ex-6-1" difficulty="基础" title="有限阿贝尔群分类与双分解实算：$100$ 阶与 $360$ 阶">
+  <ExercisePrompt>
+    利用 <Ref id="ftfag" /> 完成以下两项分类与换算：
+  </ExercisePrompt>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      列出全部互不同构的 $100$ 阶阿贝尔群，同时给出每个群的**初等因子形式**、**不变因子形式**以及群的指数 $\exp(G)$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      先分解 $100 = 2^2 \cdot 5^2$，分别枚举指数 $2$ 的分拆并按右对齐列乘。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      因为 $100 = 2^2 \cdot 5^2$，且 $p(2) = 2$（分拆 $(2)$ 与 $(1, 1)$），共有 $2 \times 2 = 4$ 个互不同构的 $100$ 阶阿贝尔群：
+      1. 初等因子 $\mathbb{Z}_4 \times \mathbb{Z}_{25}$ $\iff$ 不变因子 $\mathbb{Z}_{100}$，$\exp = 100$（循环群）；
+      2. 初等因子 $\mathbb{Z}_4 \times \mathbb{Z}_5 \times \mathbb{Z}_5$ $\iff$ 不变因子 $\mathbb{Z}_5 \times \mathbb{Z}_{20}$，$\exp = 20$；
+      3. 初等因子 $\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_{25}$ $\iff$ 不变因子 $\mathbb{Z}_2 \times \mathbb{Z}_{50}$，$\exp = 50$；
+      4. 初等因子 $\mathbb{Z}_2 \times \mathbb{Z}_2 \times \mathbb{Z}_5 \times \mathbb{Z}_5$ $\iff$ 不变因子 $\mathbb{Z}_{10} \times \mathbb{Z}_{10}$，$\exp = 10$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      求互不同构的 $360$ 阶阿贝尔群总数，并将不变因子形式 $\mathbb{Z}_6 \times \mathbb{Z}_{60}$ 换算为初等因子形式，同时求出它恰好有多少个 $2$ 阶元素。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      $360 = 2^3 \cdot 3^2 \cdot 5$；计算 $2$ 阶元素个数时，先算满足 $2x = 0$ 的子群阶数再减 $1$（排除单位元）。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      1. **同构类总数**：$360 = 2^3 \cdot 3^2 \cdot 5^1$，分拆数相乘得 $p(3) \cdot p(2) \cdot p(1) = 3 \times 2 \times 1 = 6$ 个。
+      2. **换算初等因子**：分解每个不变因子：$6 = 2 \cdot 3$，$60 = 2^2 \cdot 3 \cdot 5$，故
+
+         $$
+         \begin{aligned}
+         \mathbb{Z}_6 \times \mathbb{Z}_{60}
+         &\cong (\mathbb{Z}_2 \times \mathbb{Z}_3) \times (\mathbb{Z}_4 \times \mathbb{Z}_3 \times \mathbb{Z}_5) \\
+         &\cong \mathbb{Z}_2 \times \mathbb{Z}_4 \times \mathbb{Z}_3 \times \mathbb{Z}_3 \times \mathbb{Z}_5
+         \end{aligned}
+         $$
+
+      3. **$2$ 阶元素个数**：元素 $(x_1, \dots, x_5)$ 满足 $2x = 0$ 当且仅当每个分量都满足 $2x_i = 0$。在 $\mathbb{Z}_2$ 与 $\mathbb{Z}_4$ 中各有 $2$ 个解（$\{0, 1\}$ 与 $\{0, 2\}$），在奇数阶分量 $\mathbb{Z}_3, \mathbb{Z}_3, \mathbb{Z}_5$ 中均只有 $1$ 个解（$0$）。故满足 $2x = 0$ 的元素共有 $2 \times 2 \times 1 \times 1 \times 1 = 4$ 个，去掉唯一的 $1$ 阶单位元后，恰好有 **$3$ 个** $2$ 阶元素。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-6-2" difficulty="基础" title="有限阿贝尔群的指数可由单个元素实现">
+  <ExercisePrompt>
+    设 $G$ 为有限阿贝尔群。直接利用群的交换性（或借助 <Ref id="ftfag" />）证明：若 $a, b \in G$ 阶分别为 $m, n$，则 $G$ 中必存在阶恰好等于 $\operatorname{lcm}(m, n)$ 的元素；进而说明有限阿贝尔群中**必然存在阶等于群指数 $\exp(G)$ 的元素**，且每个元素的阶都整除 $\exp(G)$。（思考：为何在非交换群中此结论会失效？）
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    素因子分解法最简洁：将 $\operatorname{lcm}(m, n) = \prod p_i^{e_i}$ 中每个素数幂 $p_i^{e_i}$ 分别从 $a$ 或 $b$ 的合适幂次中提取出来（例如若 $p_i^{e_i} \mid m$，则 $a^{m / p_i^{e_i}}$ 的阶恰为 $p_i^{e_i}$），再把这些两两互素阶的元素相乘；非交换反例可直接看 $S_3$。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    **方法一（直接初等构造）**：将 $\operatorname{lcm}(m, n) = p_1^{e_1} p_2^{e_2} \cdots p_r^{e_r}$ 作素因数分解（$p_i$ 互异，$e_i \ge 1$）。对每个 $i$，$p_i^{e_i}$ 至少整除 $m$ 或 $n$ 之一：
+    - 若 $p_i^{e_i} \mid m$，令 $c_i = a^{m / p_i^{e_i}}$，由 <Ref id="element-order-laws" sub="(3)" /> 知 $|c_i| = p_i^{e_i}$；
+    - 否则必有 $p_i^{e_i} \mid n$，令 $c_i = b^{n / p_i^{e_i}}$，同样 $|c_i| = p_i^{e_i}$。
+
+    令 $c = c_1 c_2 \cdots c_r$。因 $G$ 阿贝尔且各 $c_i$ 的阶两两互素，不难归纳验证 $|c| = |c_1| \cdots |c_r| = \prod p_i^{e_i} = \operatorname{lcm}(m, n)$（若 $c^k = e$，记 $M_i = \operatorname{lcm}(m, n) / p_i^{e_i}$，两边同时取 $M_i$ 次幂即可消去其余各因子得 $c_i^{k M_i} = e$，于是 $p_i^{e_i} \mid k M_i$；又 $\gcd(p_i^{e_i}, M_i) = 1$，由 <Ref id="euclid-lemma" sub="(1)" /> 迫使 $p_i^{e_i} \mid k$）。
+
+    由于 $G$ 有限，任取阶最大的元素 $g$，记 $M = |g|$。对任意 $x \in G$，上面已证存在阶为 $\operatorname{lcm}(M, |x|)$ 的元素，由 $M$ 的极大性必有 $\operatorname{lcm}(M, |x|) \le M$，从而 $|x| \mid M$！故 $M$ 同时是元素最大阶与最小公倍指数 $\exp(G)$。
+
+    **方法二（直接由 <Ref id="ftfag" />）**：写成不变因子形式 $\mathbb{Z}_{d_1} \times \dots \times \mathbb{Z}_{d_k}$（$d_1 \mid \dots \mid d_k$），任意元素阶必整除 $d_k$，而元素 $(0, \dots, 0, 1)$ 的阶恰为 $d_k = \exp(G)$。
+
+    **非交换反例**：在 $S_3$ 中存在 $2$ 阶元 $(1\;2)$ 与 $3$ 阶元 $(1\;2\;3)$，但 $\operatorname{lcm}(2, 3) = 6$，而 $S_3$ 中根本不存在 $6$ 阶元素（所有元素阶仅为 $1, 2, 3$）。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-6-3" difficulty="基础" title="半直积构造 $21$ 阶非交换群的完整结构">
+  <ExercisePrompt>
+    记 $G = \mathbb{Z}_7 \rtimes_\varphi \mathbb{Z}_3$，其中同态 $\varphi : \mathbb{Z}_3 \to \operatorname{Aut}(\mathbb{Z}_7)$ 由 $\varphi(1)(a) = 2a \pmod 7$ 给出（即乘法为 $(a_1, b_1)(a_2, b_2) = (a_1 + 2^{b_1} a_2 \bmod 7,\; b_1 + b_2 \bmod 3)$）。完成以下计算：
+  </ExercisePrompt>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      验证 $\varphi$ 是良定义的群同态，并计算 $(1, 1)$ 与 $(0, 1)$ 的逆元以及 $(0, 1)(1, 0)(0, 1)^{-1}$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      检查 $2^3 \equiv 1 \pmod 7$；逆元套用 <Ref id="semidirect-basic" sub="(1)" /> 公式 $(a, b)^{-1} = (-2^{-b} a \bmod 7,\; -b \bmod 3)$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      因为 $\gcd(2, 7) = 1$，乘以 $2$ 是 $\mathbb{Z}_7$ 的自同构；又 $2^3 = 8 \equiv 1 \pmod 7$，故 $\varphi(3) = \mathrm{id}$，$\varphi : \mathbb{Z}_3 \to \operatorname{Aut}(\mathbb{Z}_7)$ 良定义且保加法到复合。
+      - 注意 $2^1 \equiv 2,\; 2^2 \equiv 4,\; 2^{-1} \equiv 4 \pmod 7$：
+        - $(0, 1)^{-1} = (0, 2)$；
+        - $(1, 1)^{-1} = (-2^2 \cdot 1 \bmod 7,\; 2) = (3, 2)$（验算：$(1, 1)(3, 2) = (1 + 2 \cdot 3 \bmod 7,\; 3 \bmod 3) = (0, 0)$）。
+      - 共轭关系：
+
+        $$
+        (0, 1)(1, 0)(0, 2) = (2, 1)(0, 2) = (2, 0) = (1, 0)^2
+        $$
+
+        这正是生成元关系 $y x y^{-1} = x^2$（$x = (1, 0),\; y = (0, 1)$）。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      求出 $G$ 中各阶元素的精确个数、中心 $Z(G)$，并写出 $G$ 的一条合成列。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      先算所有形如 $(a, 1)$ 与 $(a, 2)$ 的元素立方 $(a, b)^3$：用到几何级数 $1 + 2 + 4 = 7 \equiv 0 \pmod 7$！
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      - **元素阶分布**：
+        - $b = 0$ 时，$(a, 0)$ 位于正规子群 $\mathbb{Z}_7 \times \{0\}$ 中：$(0, 0)$ 阶为 $1$，其余 **$6$ 个元素** $(1, 0), \dots, (6, 0)$ 阶均为 $7$。
+        - $b = 1$ 时，对任意 $a \in \mathbb{Z}_7$：
+
+          $$
+          (a, 1)^3 = (a + 2a + 4a \bmod 7,\; 3 \bmod 3) = (7a \bmod 7,\; 0) = (0, 0)
+          $$
+
+          故这 $7$ 个元素阶全为 $3$！同理 $b = 2$ 时 $(a, 2)^3 = (a(1 + 4 + 2) \bmod 7,\; 0) = (0, 0)$，这 $7$ 个元素阶也全为 $3$。
+        - 合计：$1$ 阶元 **$1$ 个**，$3$ 阶元 **$14$ 个**，$7$ 阶元 **$6$ 个**（正好对应 $n_7 = 1,\; n_3 = 7$）。
+      - **中心 $Z(G)$**：若 $Z(G)$ 非平凡，因 $G$ 非交换，由 <Ref id="ex-4-4" />（商去中心后不能循环），$|Z(G)|$ 既不能是 $3$（商为 $7$ 阶循环）也不能是 $7$（商为 $3$ 阶循环），故必有 **$Z(G) = \{(0, 0)\}$**！
+      - **合成列**：$\{(0, 0)\} \triangleleft (\mathbb{Z}_7 \times \{0\}) \triangleleft G$，合成因子为 $\mathbb{Z}_7$ 与 $\mathbb{Z}_3$（均阿贝尔，故 $G$ 可解）。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-6-4" difficulty="进阶" title="半直积何时退化为直积？">
+  <ExercisePrompt>
+    设 $G = N \rtimes_\varphi H$ 为外半直积，记 $\tilde{N} = N \times \{e_H\}$、$\tilde{H} = \{e_N\} \times H$。证明以下三条等价：
+    1. $\varphi : H \to \operatorname{Aut}(N)$ 为平凡同态（$\forall h \in H,\; \varphi_h = \mathrm{id}_N$）；
+    2. $\tilde{H} \trianglelefteq G$；
+    3. 映射 $(n, h) \mapsto (n, h)$ 是从 $N \rtimes_\varphi H$ 到直积 $N \times H$ 的群同构（此时群乘法中 $\tilde{N}$ 与 $\tilde{H}$ 逐点交换）。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    最关键的是 $(2) \implies (1)$：对任意 $n \in N,\; h \in H$，计算换位子 $(n, e_H)(e_N, h)(n, e_H)^{-1}(e_N, h)^{-1}$，证明它同时落在 $\tilde{N}$ 与 $\tilde{H}$ 中！
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    - **$(1) \implies (3)$**：当 $\varphi_h = \mathrm{id}_N$ 恒成立时，半直积乘法 $(n_1, h_1)(n_2, h_2) = (n_1 n_2, h_1 h_2)$ 与直积乘法完全一致，恒等映射即为群同构。
+    - **$(3) \implies (2)$**：在直积 $N \times H$ 中，$\tilde{H} = \{e_N\} \times H$ 是投射 $(n, h) \mapsto n$ 的核，故 $\tilde{H} \trianglelefteq G$。
+    - **$(2) \implies (1)$**：设 $\tilde{H} \trianglelefteq G$。任取 $n \in N,\; h \in H$，考察换位子
+
+      $$
+      c = (n, e_H)(e_N, h)(n^{-1}, e_H)(e_N, h^{-1})
+      $$
+
+      - 一方面，因 $\tilde{N} \trianglelefteq G$，$(e_N, h)(n^{-1}, e_H)(e_N, h)^{-1} = (\varphi_h(n^{-1}), e_H) \in \tilde{N}$，左乘 $(n, e_H) \in \tilde{N}$ 后仍有 $c = \bigl(n \varphi_h(n^{-1}),\; e_H\bigr) \in \tilde{N}$；
+      - 另一方面，因 $\tilde{H} \trianglelefteq G$，$(n, e_H)(e_N, h)(n, e_H)^{-1} \in \tilde{H}$，右乘 $(e_N, h^{-1}) \in \tilde{H}$ 后仍有 $c \in \tilde{H}$。
+
+      于是 $c \in \tilde{N} \cap \tilde{H} = \{(e_N, e_H)\}$，从而 $n \varphi_h(n^{-1}) = e_N$，即 $\varphi_h(n) = n$ 对一切 $n \in N,\; h \in H$ 成立，故 $\varphi$ 为平凡同态！
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-6-5" difficulty="进阶" title="导出列计算：$D_n$ 与上三角矩阵群的可解性">
+  <ExercisePrompt>
+    分别验证两类经典非交换群的可解性，并显式求出它们的换位子群与导出列：
+  </ExercisePrompt>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      求二面体群 $D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle$（$n \ge 3$）的换位子群 $[D_n, D_n]$ 与导出列（注意分 $n$ 为奇数与偶数讨论），从而证明一切 $D_n$ 皆可解。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      先算换位子 $[r, s] = r s r^{-1} s^{-1} = r^2$，说明 $\langle r^2 \rangle \subseteq [D_n, D_n]$；再验证商群 $D_n / \langle r^2 \rangle$ 是阿贝尔群，由泛性质得反向包含！
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      先计算具体换位子：
+
+      $$
+      [r, s] = r s r^{-1} s^{-1} = r (s r^{-1} s) = r \cdot r = r^2
+      $$
+
+      故 $\langle r^2 \rangle \subseteq [D_n, D_n]$。又因 $\langle r^2 \rangle \le \langle r \rangle$ 在 $D_n$ 中对共轭封闭（$r r^2 r^{-1} = r^2,\; s r^2 s^{-1} = r^{-2} \in \langle r^2 \rangle$），有 $\langle r^2 \rangle \trianglelefteq D_n$。考察商群 $D_n / \langle r^2 \rangle$：
+      - 当 **$n$ 为奇数**时，$\gcd(2, n) = 1$，故 $\langle r^2 \rangle = \langle r \rangle$，商群阶为 $2$，同构于 $\mathbb{Z}_2$（阿贝尔）；
+      - 当 **$n$ 为偶数**时，$|\langle r^2 \rangle| = n/2$，商群阶为 $4$，由 <Ref id="class-equation" sub="(3)" />（$2^2$ 阶群必阿贝尔，且生成元 $\bar{r}, \bar{s}$ 阶均为 $2$，故同构于 $V_4$），商群仍是阿贝尔群！
+
+      由换位子群的最小性（<Ref id="ex-4-6" />），必有 $[D_n, D_n] \subseteq \langle r^2 \rangle$，双向包含得 **$[D_n, D_n] = \langle r^2 \rangle$**。因 $\langle r^2 \rangle$ 是循环阿贝尔群，再取一次换位子群立得 $D_n^{(2)} = \{e\}$，故所有 $D_n$ 均是 2 步可解群！
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      设 $B_2(\mathbb{R}) = \left\{ \begin{pmatrix} a & b \\ 0 & d \end{pmatrix} \;\middle|\; a, d \in \mathbb{R}^\times,\; b \in \mathbb{R} \right\} \le GL_2(\mathbb{R})$ 为全体 $2 \times 2$ 可逆实上三角矩阵群。证明 $B_2(\mathbb{R})$ 是可解群（且它是**无限非交换可解群**），并求其导出列。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      构造对角元投射同态 $\Phi : B_2(\mathbb{R}) \to \mathbb{R}^\times \times \mathbb{R}^\times,\; \begin{pmatrix} a & b \\ 0 & d \end{pmatrix} \mapsto (a, d)$，分析其核 $U_2(\mathbb{R})$！
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      定义映射 $\Phi : B_2(\mathbb{R}) \to \mathbb{R}^\times \times \mathbb{R}^\times$，将矩阵 $\begin{pmatrix} a & b \\ 0 & d \end{pmatrix}$ 映到对角元对 $(a, d)$。直接验上三角矩阵乘法：
+
+      $$
+      \begin{pmatrix} a_1 & b_1 \\ 0 & d_1 \end{pmatrix}
+      \begin{pmatrix} a_2 & b_2 \\ 0 & d_2 \end{pmatrix}
+      =
+      \begin{pmatrix} a_1 a_2 & a_1 b_2 + b_1 d_2 \\ 0 & d_1 d_2 \end{pmatrix}
+      $$
+
+      故 $\Phi$ 是满群同态！其核为全体单位上三角矩阵群：
+
+      $$
+      U_2(\mathbb{R}) = \ker(\Phi) = \left\{ \begin{pmatrix} 1 & b \\ 0 & 1 \end{pmatrix} \;\middle|\; b \in \mathbb{R} \right\} \cong (\mathbb{R}, +)
+      $$
+
+      于是 $U_2(\mathbb{R}) \trianglelefteq B_2(\mathbb{R})$ 是阿贝尔群，且商群 $B_2(\mathbb{R}) / U_2(\mathbb{R}) \cong \mathbb{R}^\times \times \mathbb{R}^\times$ 也是阿贝尔群。由 <Ref id="solvable-closure" sub="(3)" />（扩张封闭），$B_2(\mathbb{R})$ 必为可解群（且 $[B_2(\mathbb{R}), B_2(\mathbb{R})] \subseteq U_2(\mathbb{R})$）。
+
+      进一步验算反向包含：对任意 $t \in \mathbb{R}$，取 $X = \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix},\; Y = \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}$，分两步计算换位子：先算共轭 $X Y X^{-1}$，再右乘 $Y^{-1}$：
+
+      $$
+      \begin{aligned}
+      X Y X^{-1}
+      &= \begin{pmatrix} 2 & 0 \\ 0 & 1 \end{pmatrix}
+      \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}
+      \begin{pmatrix} 1/2 & 0 \\ 0 & 1 \end{pmatrix}
+      = \begin{pmatrix} 1 & 2t \\ 0 & 1 \end{pmatrix} \\[6pt]
+      [X, Y] = (X Y X^{-1}) Y^{-1}
+      &= \begin{pmatrix} 1 & 2t \\ 0 & 1 \end{pmatrix}
+      \begin{pmatrix} 1 & -t \\ 0 & 1 \end{pmatrix}
+      = \begin{pmatrix} 1 & t \\ 0 & 1 \end{pmatrix}
+      \end{aligned}
+      $$
+
+      故 $[B_2(\mathbb{R}), B_2(\mathbb{R})] = U_2(\mathbb{R})$，导出列为 $B_2(\mathbb{R}) \triangleright U_2(\mathbb{R}) \triangleright \{I_2\}$。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-6-6" difficulty="挑战" title="不含 $A_5$ 之外的小阶不可解群？证明一切阶小于 $60$ 的群皆可解">
+  <ExercisePrompt>
+    证明：**阶数严格小于 $60$ 的任意有限群 $G$ 都是可解群**（结合 <Ref id="ex-5-6" />，这表明 $60$ 阶交错群 $A_5$ 是**阶数最小的不可解群**，同时也是阶数最小的非交换单群）。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    用反证法取阶小于 $60$ 的**最小阶不可解群 $G$**：首先利用 <Ref id="solvable-closure" /> 证明 $G$ 必为**非交换单群**；然后结合素数阶、素数幂阶（$p$-群）、$pq$ 阶、西罗第三定理、以及 <Ref id="ex-5-5" /> 的小指数嵌入引理，逐批排除 $2 \le |G| \le 59$ 中的所有阶数（注：表示论中另有著名的 Burnside $p^a q^b$ 定理——与第 5 章计数的 Burnside 引理不同——指出一切阶为 $p^a q^b$ 的群皆可解，但本题无需它，仅凭初等西罗定理即可手算穷尽全部阶数）。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    **第一步：归约到非交换单群**。
+    用反证法，假设存在阶小于 $60$ 的不可解群，取其中阶最小者 $G$（$2 \le |G| \le 59$）。
+    - $G$ 必非交换（阿贝尔群可解）。
+    - $G$ 必为**单群**：若 $G$ 含真非平凡正规子群 $N \triangleleft G$，则 $|N| < |G|$ 且 $|G/N| < |G|$；由 $G$ 的极小性，$N$ 与 $G/N$ 均必可解，再由 <Ref id="solvable-closure" sub="(3)" />（扩张封闭）推出 $G$ 可解，矛盾！
+
+    因此只需证明：**$2 \le n \le 59$ 中不存在非交换单群**。
+
+    **第二步：用已有定理批量筛选 $2 \le n \le 59$**。
+    - **排除素数幂 $p^k$**（<Ref id="solvable-closure" sub="(4)" />）：排掉 $2, 3, 4, 5, 7, 8, 9, 11, 13, 16, 17, 19, 23, 25, 27, 29, 31, 32, 37, 41, 43, 47, 49, 53, 59$。
+    - **排除 $pq$ 阶（$p < q$）**（<Ref id="pq-classification" />，必有 $n_q = 1$）：排掉 $6, 10, 14, 15, 21, 22, 26, 33, 34, 35, 38, 39, 46, 51, 55, 57, 58$。
+    - **排除 $p^2 q$ 阶**（若 $n_q > 1$ 则 $n_q \in \{p, p^2\}$；当 $p < q$ 时 $p \not\equiv 1 \pmod q$，故只能 $n_q = p^2$，此时 $q$ 阶元已有 $p^2(q - 1)$ 个，剩下仅 $p^2$ 个空位恰好只够装 $1$ 个 Sylow $p$-子群，迫使 $n_p = 1$！当 $p > q$ 时，$n_p \mid q$ 且 $n_p \equiv 1 \pmod p$ 直接迫使 $n_p = 1$！故一切 $p^2 q$ 阶群绝非单群）：一举排掉 **$12, 18, 20, 28, 44, 45, 50, 52$**！
+    - **排除 $p^3 q$ 及剩余合数阶**（现在 $2 \le n \le 59$ 仅剩 **$24, 30, 36, 40, 42, 48, 54, 56$** 共 8 个数！）：
+      - **$30$ 与 $56$**：已在 <Ref id="sylow-applications" /> 中用西罗素数阶元素计数排掉；
+      - **$40 = 2^3 \cdot 5$**：$n_5 \mid 8$ 且 $n_5 \equiv 1 \pmod 5 \implies n_5 = 1$，非单；
+      - **$42 = 2 \cdot 3 \cdot 7$**：$n_7 \mid 6$ 且 $n_7 \equiv 1 \pmod 7 \implies n_7 = 1$，非单；
+      - **$24 = 2^3 \cdot 3,\; 36 = 2^2 \cdot 3^2,\; 48 = 2^4 \cdot 3,\; 54 = 2 \cdot 3^3$**：全部直接套用 <Ref id="ex-5-5" sub="(2)" />（小指数子群嵌入定理：若 $G$ 为单群且含指数 $k > 1$ 的子群，则 $|G| \mid k!$）：
+        - $|G| = 24$：Sylow $2$-子群指数为 $3$，但 $24 \nmid 3! = 6$；
+        - $|G| = 36$：Sylow $3$-子群指数为 $4$，但 $36 \nmid 4! = 24$；
+        - $|G| = 48$：Sylow $2$-子群指数为 $3$，但 $48 \nmid 3! = 6$；
+        - $|G| = 54$：Sylow $3$-子群指数为 $2$，但 $54 \nmid 2! = 2$（指数 $2$ 直接正规）。
+
+    至此，$2 \le n \le 59$ 的全部 58 个整数无一幸免，不存在非交换单群，从而一切阶小于 $60$ 的有限群皆可解！
+  </ExerciseSolution>
+</Exercise>

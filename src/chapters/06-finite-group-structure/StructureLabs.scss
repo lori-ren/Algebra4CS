@@ -1,0 +1,118 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.abelian-table {
+  width: 100%;
+  margin: 12px 0 0;
+  font-size: 13.5px;
+
+  th,
+  td {
+    padding: 8px 10px;
+    vertical-align: middle;
+  }
+}
+
+.abelian-badge {
+  @include status-pill(var(--accent), var(--accent-soft));
+  font-weight: 600;
+
+  &--cyclic {
+    color: var(--green);
+    background: var(--green-soft);
+  }
+}
+
+.abelian-unit-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.semidirect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.semidirect-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.semidirect-card-title {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.semidirect-table-wrap {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+
+.semidirect-cayley {
+  width: auto;
+  min-width: 100%;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+
+  th,
+  td {
+    padding: 4px 6px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  td {
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+
+    &:hover {
+      background: var(--accent-soft);
+    }
+
+    &.is-selected {
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    &.is-mirror {
+      background: var(--amber-soft);
+      outline: 1px solid var(--amber);
+    }
+
+    &.is-identity {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    &.is-selected.is-identity {
+      color: #ffffff;
+    }
+  }
+}
+
+.semidirect-dist-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.semidirect-dist-pill {
+  @include status-pill(var(--text), var(--bg-subtle));
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+}

@@ -91,7 +91,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "有限群结构：有限阿贝尔群基本定理、半直积与可解群",
     short: "有限群结构与可解群",
     part: "Part II · 群论",
-    status: "planned",
+    status: "ready",
     summary:
       "有限阿贝尔群基本定理（初等因子与不变因子双分解）、半直积构造与小阶群分类、合成列与 Jordan–Hölder 定理、导出列与可解群。",
     tags: ["有限阿贝尔群", "半直积", "可解群"],
