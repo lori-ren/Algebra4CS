@@ -1,0 +1,112 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "chapter",
+    "round",
+    "verdict",
+    "summary",
+    "scores",
+    "previous_issues_status",
+    "issues",
+    "strengths"
+  ],
+  "properties": {
+    "chapter": {
+      "type": "string",
+      "description": "Reviewed chapter directory relative to repo root."
+    },
+    "round": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "verdict": {
+      "type": "string",
+      "enum": ["PASS", "REVISE"],
+      "description": "PASS ONLY when issues array is completely empty (zero blocking, major, or minor issues remaining)."
+    },
+    "summary": {
+      "type": "string",
+      "description": "Concise overall review verdict in Chinese."
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mathematical_rigor",
+        "pedagogical_clarity",
+        "programming_scaffolding",
+        "exercise_quality",
+        "style_and_conventions"
+      ],
+      "properties": {
+        "mathematical_rigor": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "pedagogical_clarity": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "programming_scaffolding": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "exercise_quality": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "style_and_conventions": { "type": "integer", "minimum": 1, "maximum": 10 }
+      }
+    },
+    "previous_issues_status": {
+      "type": "array",
+      "description": "Empty on round 1. On round >= 2, verification status for each issue from the previous round.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "status", "note"],
+        "properties": {
+          "id": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["fixed", "partially-fixed", "unfixed"]
+          },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "issues": {
+      "type": "array",
+      "description": "All currently open issues remaining or newly introduced in the chapter. Empty array when verdict is PASS.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "category", "location", "problem", "suggestion"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": {
+            "type": "string",
+            "enum": ["blocking", "major", "minor"]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "math-correctness",
+              "proof-gap",
+              "pedagogy-depth",
+              "example-or-counterexample",
+              "exercise-solution",
+              "interactive-lab-or-code",
+              "style-and-conventions"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "description": "Repo-relative file path and line number or section heading."
+          },
+          "problem": {
+            "type": "string",
+            "description": "Precise explanation of the defect in Chinese."
+          },
+          "suggestion": {
+            "type": "string",
+            "description": "Concrete, actionable improvement advice in Chinese."
+          }
+        }
+      }
+    },
+    "strengths": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
