@@ -17,7 +17,7 @@ import { FastPowerLab } from "./FastPowerLab";
 <Callout type="code-map" title="💻 思维桥接：代数结构 ≈ 带行为契约的泛型接口">
   在 TypeScript、Rust 或 Haskell 中，定义一个 <code>interface</code> 或 <code>trait</code> 后，我们可以针对接口一次性写出泛型算法。抽象代数采取同样的工作方式：先定义“半群”“群”“环”“域”等接口契约，对着契约证明一整套定理库。此后只要某个具体对象——无论它是模 $n$ 整数、方阵、多项式、几何刚体变换还是椭圆曲线上的点——满足这些公理，便自动继承整套定理，无需为每种类型重复证明。
 
-  唯一的关键差异在于：绝大多数编程语言的编译器只能检查**方法签名**（例如 <code>op(a: T, b: T): T</code>），无法静态检查**行为公理**（例如结合律 <code>op(op(a,b),c) === op(a,op(b,c))</code>）。抽象代数的严格证明，本质上是在为这些行为公理提供零漏洞的数学保证。
+  唯一的关键差异在于：绝大多数编程语言的编译器只能检查**方法签名**（例如 <code>op(a: T, b: T): T</code>），无法静态检查**行为公理**（例如结合律 <code>op(op(a,b),c) === op(a,op(b,c))</code>）。因此在抽象代数中，工作严格分为两步：一方面以公理为假设推导通用定理或算法正确性，另一方面在使用具体对象前逐条验证它确实满足对应公理。
 </Callout>
 
 以快速幂算法 `fastPower` 为例：函数体对 `T` 的内存布局和 `op` 的业务含义一无所知，仅依赖结合律与单位元（下一章定义的幺半群公理），却能用 $O(\log n)$ 次二元运算同时驱动大整数模幂、斐波那契矩阵幂（按矩阵乘法次数计，不含大整数位宽增长开销）、字符串重复与函数复合迭代：
@@ -74,14 +74,24 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 </Callout>
 
 <Proof title="展开证明">
+  **思路导航**：在编程里，“有逆函数”意味着像无损编解码 `encode` / `decode` 一样——给定任意密文 $y$，既能解得出来（满射，保证原像存在），又只能解出唯一明文（单射，保证没有歧义）。唯一性则采用代数中最经典的“桥梁技巧”：把待比较的两个逆映射 $g'$ 和 $g$ 夹在 $f$ 的两侧，借助结合律改换括号位置。
+
   **$(\Rightarrow)$** 若 $f$ 为双射：对每个 $y \in B$，由满射性知至少存在一个 $x \in A$ 使 $f(x) = y$，由单射性知这样的 $x$ 唯一。因此可以无歧义地定义 $g(y) = x$。直接验证得：对任意 $y \in B$，$(f \circ g)(y) = f(x) = y$；对任意 $x \in A$，令 $y = f(x)$，因满足 $f(x') = y$ 的元素唯一，必有 $g(y) = x$，故 $(g \circ f)(x) = x$。
 
   **$(\Leftarrow)$** 若存在双边逆映射 $g$：
   - **单射性**：设 $f(x_1) = f(x_2)$，两边作用 $g$ 得 $x_1 = (g \circ f)(x_1) = (g \circ f)(x_2) = x_2$。
   - **满射性**：任取 $y \in B$，令 $x = g(y) \in A$，则 $f(x) = (f \circ g)(y) = y$。
 
-  **唯一性**：若另有 $g' : B \to A$ 满足 $g' \circ f = \mathrm{id}_A$，结合函数复合的结合律得：
-  $$g' = g' \circ \mathrm{id}_B = g' \circ (f \circ g) = (g' \circ f) \circ g = \mathrm{id}_A \circ g = g$$
+  **唯一性**：若另有 $g' : B \to A$ 满足 $g' \circ f = \mathrm{id}_A$，结合函数复合的结合律逐步改写括号：
+
+  $$
+  \begin{aligned}
+  g' &= g' \circ \mathrm{id}_B && \text{（恒等映射性质）} \\
+     &= g' \circ (f \circ g) && \text{（代入 } f \circ g = \mathrm{id}_B \text{）} \\
+     &= (g' \circ f) \circ g && \text{（函数复合结合律）} \\
+     &= \mathrm{id}_A \circ g = g && \text{（代入 } g' \circ f = \mathrm{id}_A \text{）}
+  \end{aligned}
+  $$
 </Proof>
 
 ## 3. 预备知识二：等价关系、划分与商集
@@ -112,6 +122,8 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 </Callout>
 
 <Proof title="展开证明">
+  **思路导航**：直觉上等价类就像并查集（Union-Find）里的连通分量——两个桶只要沾上哪怕一个共同元素 $z$，就必定完全重合，绝不会出现“部分重叠的半个交集”。下面分三步把这条直觉落成三条公理的直接推论。
+
   1. **非空且覆盖 $S$**：由自反性 $a \sim a$ 知 $a \in [a]$，每个等价类非空，且全体等价类之并覆盖 $S$。
   2. **非交即合**：设 $[a] \cap [b] \neq \emptyset$，任取公共元素 $z \in [a] \cap [b]$，则 $z \sim a$ 且 $z \sim b$。由对称性得 $a \sim z$，再由传递性得 $a \sim b$。进而对任意 $x \in [a]$，由 $x \sim a$ 与 $a \sim b$ 推得 $x \sim b$，故 $x \in [b]$，即 $[a] \subseteq [b]$；对称地可得 $[b] \subseteq [a]$，所以 $[a] = [b]$。
   3. **逆向诱导**：给定划分 $\{P_i\}_{i \in I}$，定义 $a \sim b \iff \exists i \in I,\; a, b \in P_i$。因划分覆盖全集且各块不交，直接验证自反、对称、传递三条公理即得对应等价关系。
@@ -135,7 +147,9 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 
 ## 4. 预备知识三：整数整除、贝祖等式与算术基本定理
 
-整数集 $\mathbb{Z}$ 是整个抽象代数最核心的“原型实验田”。以下四条数论基石全部源自自然数的**良序原理（Well-Ordering Principle）**：任何非空非负整数子集必含最小元。
+整数集 $\mathbb{Z}$ 是整个抽象代数最核心的“原型实验田”。以下数论基石全部源自自然数的**良序原理（Well-Ordering Principle）**：任何非空非负整数子集必含最小元（相当于：只要一个循环的每次继续迭代都会使某个**非负整数**度量**严格减小**，该循环就只能迭代有限次并必然终止）。
+
+在正式证明前，先建立一个几何画面来理解**贝祖等式**：假设你站在数轴原点 $0$，每次只能向左或向右跳步长 $a$ 或步长 $b$，那么所有你能踩到的整数位置正是线性组合集合 $\{ ax + by \mid x, y \in \mathbb{Z} \}$。例如 $a = 6, b = 10$ 时，你能踩到的最小正位置是 $2 = 2 \times 6 - 1 \times 10$，而且所有可达位置恰好都是 $2$ 的倍数——这个“最小正步长”正是 $\gcd(a, b)$！下面的证明把这幅画面严格化。
 
 <Callout type="theorem" title="📜 定理 0.3（带余除法与贝祖等式）">
   1. **带余除法（Division Algorithm）**：对任意 $a \in \mathbb{Z}$ 与正整数 $b \in \mathbb{Z}^+$，存在**唯一**的整数 $q, r$ 满足
@@ -146,15 +160,25 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 </Callout>
 
 <Proof title="展开证明（同时证明带余除法的存在唯一性与贝祖等式）">
+  **思路导航**：两条证明共用同一个“最小非负元 + 反证法”套路——想找合法余数 $r$，就在所有非负候选 $a - bk$ 里取最小的（若还 $\ge b$，再减一个 $b$ 就能得到更小的非负候选，矛盾）；想找最大公因数 $d$，就在所有正线性组合 $ax + by$ 里取最小的（若它不能整除 $a$，做一次带余除法留下的正余数 $r$ 仍然是 $a, b$ 的线性组合，却比 $d$ 更小，矛盾）。
+
   **1. 带余除法**：
   - **存在性**：令 $S = \{ a - bk \mid k \in \mathbb{Z},\; a - bk \ge 0 \}$。无论 $a$ 正负，总可取足够小的整数 $k$（如 $k = -|a|$）使 $a - bk \ge 0$，故 $S$ 非空。由良序原理，$S$ 存在最小元 $r = a - bq \ge 0$。若 $r \ge b$，则 $r - b = a - b(q+1) \in S$ 且严格小于 $r$，矛盾！故 $0 \le r < b$。
   - **唯一性**：若 $a = bq_1 + r_1 = bq_2 + r_2$（$0 \le r_1, r_2 < b$），移项得 $b(q_1 - q_2) = r_2 - r_1$。两边取绝对值有 $b|q_1 - q_2| = |r_2 - r_1| < b$，因此只能 $|q_1 - q_2| = 0$，即 $q_1 = q_2$ 且 $r_1 = r_2$。
 
   **2. 贝祖等式**：
   考虑正线性组合集合 $I^+ = \{ ax + by \mid x, y \in \mathbb{Z},\; ax + by > 0 \}$。因 $a, b$ 不全为零，$I^+$ 非空，由良序原理存在最小元 $d = au + bv > 0$。
-  - **$d \mid a$ 且 $d \mid b$**：作带余除法 $a = dq + r$（$0 \le r < d$），则
-    $$r = a - dq = a - (au + bv)q = a(1 - uq) + b(-vq)$$
-    若 $r > 0$，则 $r \in I^+$ 且 $r < d$，与 $d$ 的最小性矛盾。故 $r = 0$，即 $d \mid a$；同理 $d \mid b$。
+  - **$d \mid a$ 且 $d \mid b$**：作带余除法 $a = dq + r$（$0 \le r < d$），把 $d = au + bv$ 代入余数表达式并整理系数：
+
+    $$
+    \begin{aligned}
+    r &= a - dq \\
+      &= a - (au + bv)q && \text{（代入 } d = au + bv \text{）} \\
+      &= a(1 - uq) + b(-vq) && \text{（合并 } a, b \text{ 的系数）}
+    \end{aligned}
+    $$
+
+    这表明余数 $r$ 同样落在 $a, b$ 的整数线性组合中。若 $r > 0$，则 $r \in I^+$ 且 $r < d$，与 $d$ 的最小性矛盾。故 $r = 0$，即 $d \mid a$；同理 $d \mid b$。
   - **最大性**：设 $c$ 为 $a, b$ 任一公因数，则 $c \mid (au + bv) = d$，故 $c \le d$。因此 $d = \gcd(a, b)$。
 </Proof>
 
@@ -213,6 +237,8 @@ function modInverse(a: bigint, n: bigint): bigint | null {
 </Callout>
 
 <Proof title="展开证明（算术基本定理的存在性与唯一性）">
+  **思路导航**：存在性本质上就是递归拆解一棵因数二叉树（合数就拆成两个更小的正因子，直到叶子全是素数）；唯一性则像“逐个对消”两份素数清单——用欧几里得引理在右侧找出与左侧首个素数 $p_1$ 相等的因子划掉，问题规模减 $1$ 后交给归纳法。
+
   - **存在性（强归纳法）**：$n = 2$ 本身是素数。设对所有 $2 \le k < n$ 命题成立。若 $n$ 为素数则毕；若 $n$ 为合数，可写 $n = ab$（$1 < a, b < n$），由归纳假设 $a, b$ 皆可分解为素数之积，拼在一起即得 $n$ 的素因数分解。
   - **唯一性**：设存在两种素因数分解 $p_1 p_2 \cdots p_r = q_1 q_2 \cdots q_s$（素数可重复，$r, s \ge 1$），对 $r$ 施归纳法。
     - **基例 $r = 1$**：$p_1 = q_1 \cdots q_s$。因每个 $q_i \ge 2$，若 $s \ge 2$ 则右边为合数，与 $p_1$ 为素数矛盾；故必有 $s = 1$ 且 $p_1 = q_1$。
@@ -265,8 +291,16 @@ function modInverse(a: bigint, n: bigint): bigint | null {
   **(2)** $(\Rightarrow)$ 若 $ax \equiv 1 \pmod n$，即存在 $y \in \mathbb{Z}$ 使 $ax + ny = 1$。设 $d = \gcd(a, n)$，因 $d \mid a$ 且 $d \mid n$，必有 $d \mid (ax + ny) = 1$，故 $d = 1$。
   $(\Leftarrow)$ 若 $\gcd(a, n) = 1$，由贝祖等式存在 $u, v$ 使 $au + nv = 1$，两边模 $n$ 立得 $au \equiv 1 \pmod n$，取 $x = u$ 即可。
 
-  **(3)** 辗转相除：$43 = 2 \times 17 + 9$；$17 = 1 \times 9 + 8$；$9 = 1 \times 8 + 1$。
-  回代：$1 = 9 - 8 = 9 - (17 - 9) = 2 \times 9 - 17 = 2(43 - 2 \times 17) - 17 = 2 \times 43 - 5 \times 17$。
+  **(3)** 辗转相除：$43 = 2 \times 17 + 9$；$17 = 1 \times 9 + 8$；$9 = 1 \times 8 + 1$。自底向上回代：
+
+  $$
+  \begin{aligned}
+  1 &= 9 - 8 \\
+    &= 9 - (17 - 9) = 2 \times 9 - 17 \\
+    &= 2(43 - 2 \times 17) - 17 = 2 \times 43 - 5 \times 17
+  \end{aligned}
+  $$
+
   故 $(-5) \times 17 \equiv 1 \pmod{43}$，逆元为 $-5 + 43 = 38$（验算：$17 \times 38 = 646 = 15 \times 43 + 1$）。
 </Exercise>
 
@@ -299,7 +333,15 @@ function modInverse(a: bigint, n: bigint): bigint | null {
     关键一步：因第二分量属于 $\mathbb{Z} \setminus \{0\}$，**$d \neq 0$**，由整数无零因子性质立得 $af = be$，即 $(a, b) \sim (e, f)$！（若允许 $d = 0$，则 $(1, 1) \sim (0, 0)$ 且 $(0, 0) \sim (2, 1)$，但 $(1, 1) \not\sim (2, 1)$，传递性崩塌。）
 
   **(2)** 设 $(a, b) \sim (a', b')$ 且 $(c, d) \sim (c', d')$，即 $ab' = ba'$、$cd' = dc'$。首先因 $b, d \neq 0$，故 $bd \neq 0$，运算封闭。验证代表元等价：
-  $$(ad + bc)(b'd') = (ab')(dd') + (bb')(cd') = (ba')(dd') + (bb')(dc') = (bd)(a'd' + b'c')$$
+
+  $$
+  \begin{aligned}
+  (ad + bc)(b'd') &= (ab')(dd') + (bb')(cd') && \text{（展开并重组因子）} \\
+                  &= (ba')(dd') + (bb')(dc') && \text{（代入 } ab' = ba',\; cd' = dc' \text{）} \\
+                  &= (bd)(a'd' + b'c') && \text{（提取公因子 } bd \text{）}
+  \end{aligned}
+  $$
+
   故 $(ad + bc, bd) \sim (a'd' + b'c', b'd')$，加法良定义。（这正是从整数环 $\mathbb{Z}$ 严格构造有理数域 $\mathbb{Q}$ 的方法，第 7 章会推广至任意整环的分式域。）
 </Exercise>
 
