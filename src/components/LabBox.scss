@@ -1,0 +1,33 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.lab {
+  @include card-surface(20px 22px, var(--shadow-md));
+  border-color: var(--border-strong);
+  margin: 26px 0;
+}
+
+.lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-title {
+  font-weight: 700;
+  font-size: 15.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lab-tag {
+  @include status-pill(var(--accent), var(--accent-soft));
+  font-family: var(--font-mono);
+  font-weight: 600;
+}

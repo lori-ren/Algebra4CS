@@ -1,0 +1,199 @@
+import { useRef, type ReactNode } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { useAppState } from "@/hooks/useAppState";
+import { useArticleToc } from "@/hooks/useArticleToc";
+import { useChapterNavigation, useGroupedChapters } from "@/hooks/useChapters";
+import { useDisclosure } from "@/hooks/useDisclosure";
+import { useScrollToTop } from "@/hooks/useScrollToTop";
+import "./Layout.scss";
+
+interface LayoutProps {
+  chapterId?: string;
+  children: ReactNode;
+}
+
+export function Layout({ chapterId, children }: LayoutProps) {
+  const { theme, toggleTheme, completed, toggleComplete } = useAppState();
+  const mobileMenu = useDisclosure(false);
+  const articleRef = useRef<HTMLElement>(null);
+  const location = useLocation();
+
+  useScrollToTop();
+  const headings = useArticleToc(articleRef, `${location.pathname}:${chapterId ?? "home"}`);
+  const parts = useGroupedChapters();
+  const {
+    current: currentChapter,
+    prev: prevChapter,
+    next: nextChapter,
+  } = useChapterNavigation(chapterId);
+
+  const isDone = chapterId ? completed.has(chapterId) : false;
+
+  return (
+    <>
+      <div
+        className={`sidebar-backdrop ${mobileMenu.isOpen ? "open" : ""}`}
+        onClick={mobileMenu.close}
+      />
+      <div className="layout">
+        <aside className={`sidebar ${mobileMenu.isOpen ? "open" : ""}`}>
+          <div className="sidebar-header">
+            <Link className="brand" to="/" onClick={mobileMenu.close}>
+              <span className="brand-badge">G*</span>
+              <span>Algebra4CS</span>
+            </Link>
+            <button className="icon-btn" type="button" onClick={toggleTheme} title="切换深浅色主题">
+              {theme === "dark" ? "☀️ 浅色" : "🌙 深色"}
+            </button>
+          </div>
+
+          <nav className="sidebar-nav" aria-label="课程章节导航">
+            <Link
+              className={`nav-item ${!chapterId ? "active" : ""}`}
+              to="/"
+              onClick={mobileMenu.close}
+            >
+              <span className="nav-num">⌂</span>
+              <span>课程总览与地图</span>
+            </Link>
+
+            {parts.map((group) => (
+              <div key={group.part}>
+                <div className="nav-section-title">{group.part}</div>
+                {group.items.map((ch) => {
+                  const active = ch.id === chapterId;
+                  const chDone = completed.has(ch.id);
+                  return (
+                    <Link
+                      key={ch.id}
+                      className={`nav-item ${active ? "active" : ""}`}
+                      to={`/chapter/${ch.id}`}
+                      onClick={mobileMenu.close}
+                    >
+                      <span className="nav-num">{ch.num}</span>
+                      <span>{ch.short}</span>
+                      {chDone ? (
+                        <span className="nav-status done">✓ 已读</span>
+                      ) : ch.status === "ready" ? (
+                        <span className="nav-status ready">已上线</span>
+                      ) : (
+                        <span className="nav-status planned">规划中</span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
+          </nav>
+
+          <div className="sidebar-footer">
+            <span>程序员的抽象代数</span>
+            <Link to="/" onClick={mobileMenu.close}>
+              目录
+            </Link>
+          </div>
+        </aside>
+
+        <div className="main">
+          <header className="mobile-bar">
+            <button className="icon-btn" type="button" onClick={mobileMenu.toggle}>
+              ☰ 章节目录
+            </button>
+            <Link className="brand brand--compact" to="/">
+              Algebra4CS
+            </Link>
+            <button className="icon-btn" type="button" onClick={toggleTheme}>
+              {theme === "dark" ? "☀️ 浅色" : "🌙 深色"}
+            </button>
+          </header>
+
+          <div className="content-grid">
+            <main className="article" ref={articleRef}>
+              {currentChapter && (
+                <div className="chapter-kicker">
+                  CHAPTER {currentChapter.num} · {currentChapter.part.toUpperCase()}
+                  {currentChapter.status === "planned" ? " · 规划中" : ""}
+                </div>
+              )}
+
+              {children}
+
+              {currentChapter && (
+                <footer className="chapter-footer">
+                  <div className="complete-row">
+                    <div>
+                      <strong>阅读状态</strong>
+                      <div className="complete-hint">
+                        {isDone
+                          ? "本章已记录为已完成，进度保存在本地浏览器中。"
+                          : "阅读与实验完成后，可在此更新本章进度。"}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`btn ${isDone ? "btn-primary" : ""}`}
+                      onClick={() => toggleComplete(currentChapter.id)}
+                    >
+                      {isDone ? "✓ 已完成本章" : "标记为已学完"}
+                    </button>
+                  </div>
+
+                  <div className="pager">
+                    {prevChapter ? (
+                      <Link className="pager-link" to={`/chapter/${prevChapter.id}`}>
+                        <span className="pager-dir">← 上一章</span>
+                        <span className="pager-title">
+                          {prevChapter.num}. {prevChapter.short}
+                        </span>
+                      </Link>
+                    ) : (
+                      <Link className="pager-link" to="/">
+                        <span className="pager-dir">← 返回</span>
+                        <span className="pager-title">课程总览与路线图</span>
+                      </Link>
+                    )}
+
+                    {nextChapter ? (
+                      <Link className="pager-link next" to={`/chapter/${nextChapter.id}`}>
+                        <span className="pager-dir">下一章 →</span>
+                        <span className="pager-title">
+                          {nextChapter.num}. {nextChapter.short}
+                        </span>
+                      </Link>
+                    ) : (
+                      <Link className="pager-link next" to="/">
+                        <span className="pager-dir">返回总览 →</span>
+                        <span className="pager-title">课程首页</span>
+                      </Link>
+                    )}
+                  </div>
+                </footer>
+              )}
+            </main>
+
+            {headings.length > 0 && (
+              <aside className="toc" aria-label="本页目录">
+                <div className="toc-title">本页目录</div>
+                <ul>
+                  {headings.map((h) => (
+                    <li key={h.id} className={h.level === 3 ? "toc-h3" : ""}>
+                      <a
+                        href={`#${h.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          document.getElementById(h.id)?.scrollIntoView({ behavior: "smooth" });
+                        }}
+                      >
+                        {h.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

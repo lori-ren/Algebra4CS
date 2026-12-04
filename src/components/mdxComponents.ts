@@ -1,0 +1,19 @@
+import { Callout } from "./Callout";
+import { Proof } from "./Proof";
+import { LabBox } from "./LabBox";
+import { Quiz } from "./Quiz";
+import { CodeBlock } from "./CodeBlock";
+import { MathTex } from "./MathTex";
+import { Exercise } from "./Exercise";
+import { MdxPre } from "./MdxPre";
+
+export const mdxComponents = {
+  pre: MdxPre,
+  Callout,
+  Proof,
+  LabBox,
+  Quiz,
+  CodeBlock,
+  MathTex,
+  Exercise,
+};

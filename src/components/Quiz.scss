@@ -1,0 +1,64 @@
+@use "@/styles/mixins" as *;
+
+.quiz {
+  @include card-surface(20px 22px);
+  border-color: var(--border-strong);
+  margin: 24px 0;
+}
+
+.quiz-q {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.quiz-options {
+  display: grid;
+  gap: 8px;
+}
+
+.quiz-opt {
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14.5px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  &.correct {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+
+  &.wrong {
+    border-color: var(--rose);
+    background: var(--rose-soft);
+  }
+}
+
+.quiz-feedback {
+  margin-top: 12px;
+  font-size: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+
+  &.ok {
+    background: var(--green-soft);
+    color: var(--text);
+    border-left: 3px solid var(--green);
+  }
+
+  &.err {
+    background: var(--rose-soft);
+    color: var(--text);
+    border-left: 3px solid var(--rose);
+  }
+}

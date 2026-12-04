@@ -1,0 +1,151 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.hero {
+  background: linear-gradient(135deg, var(--accent-soft), var(--sky-soft));
+  border: 1px solid var(--accent-border);
+  border-radius: $radius-lg;
+  padding: 32px 28px;
+  margin-bottom: 32px;
+
+  h1 {
+    margin-bottom: 10px;
+  }
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.hero-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  font-size: 12.5px;
+  padding: 4px 11px;
+  border-radius: $radius-pill;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.progress-wrap {
+  @include card-surface(16px 20px);
+  margin: 20px 0 28px;
+}
+
+.progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: none;
+  border-radius: $radius-pill;
+  background: var(--bg-subtle);
+  overflow: hidden;
+  display: block;
+
+  &::-webkit-progress-bar {
+    background: var(--bg-subtle);
+    border-radius: $radius-pill;
+  }
+
+  &::-webkit-progress-value {
+    background: linear-gradient(90deg, #4f46e5, #06b6d4);
+    border-radius: $radius-pill;
+    transition: width 0.3s ease;
+  }
+
+  &::-moz-progress-bar {
+    background: linear-gradient(90deg, #4f46e5, #06b6d4);
+    border-radius: $radius-pill;
+  }
+}
+
+.part-heading {
+  margin-top: 26px;
+}
+
+.chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 16px;
+  margin: 16px 0 32px;
+}
+
+.chapter-card {
+  @include card-surface(18px 20px);
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  transition:
+    transform 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    text-decoration: none;
+  }
+
+  h3 {
+    margin: 0 0 8px;
+    font-size: 16.5px;
+  }
+
+  p {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+    flex: 1;
+  }
+}
+
+.chapter-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.chapter-card-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.chapter-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mini-tag {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.proof-hint {
+  color: var(--accent);
+  font-weight: 600;
+}

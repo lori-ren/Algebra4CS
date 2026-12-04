@@ -1,0 +1,49 @@
+.callout {
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 22px 0;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  background: var(--bg-elevated);
+
+  p:last-child,
+  ul:last-child,
+  ol:last-child {
+    margin-bottom: 0;
+  }
+
+  &--intuition {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+
+  &--code-map {
+    border-left-color: var(--sky);
+    background: var(--sky-soft);
+  }
+
+  &--warning {
+    border-left-color: var(--amber);
+    background: var(--amber-soft);
+  }
+
+  &--theorem {
+    border-left-color: var(--green);
+    background: var(--green-soft);
+  }
+
+  &--pitfall {
+    border-left-color: var(--rose);
+    background: var(--rose-soft);
+  }
+}
+
+.callout-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

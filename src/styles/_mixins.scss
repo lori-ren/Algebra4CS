@@ -1,0 +1,53 @@
+@use "tokens" as *;
+
+// Responsive media helpers
+@mixin respond-max($bp) {
+  @media (max-width: $bp) {
+    @content;
+  }
+}
+
+// Elevated card surface
+@mixin card-surface($padding: 20px 22px, $shadow: none) {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: $padding;
+  @if $shadow != none {
+    box-shadow: $shadow;
+  }
+}
+
+// Collapsible <details> summary trigger with rotating arrow
+@mixin disclosure-summary($color: var(--accent), $padding: 12px 18px, $glyph: "▶") {
+  cursor: pointer;
+  padding: $padding;
+  font-weight: 600;
+  color: $color;
+  background: var(--bg-subtle);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &::before {
+    content: $glyph;
+    font-size: 11px;
+    transition: transform 0.18s ease;
+  }
+}
+
+// Semantic status pill
+@mixin status-pill($color, $bg) {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: $radius-pill;
+  color: $color;
+  background: $bg;
+  white-space: nowrap;
+}

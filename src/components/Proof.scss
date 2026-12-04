@@ -1,0 +1,22 @@
+@use "@/styles/mixins" as *;
+
+.proof {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  margin: 18px 0 24px;
+  overflow: hidden;
+
+  summary {
+    @include disclosure-summary(var(--accent), 12px 18px, "▶");
+  }
+
+  &[open] summary::before {
+    transform: rotate(90deg);
+  }
+}
+
+.proof-body {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+}
