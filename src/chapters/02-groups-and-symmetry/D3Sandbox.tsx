@@ -10,30 +10,61 @@ const SLOTS = [
 ];
 
 const VERTEX_COLORS = ["#4f46e5", "#059669", "#e11d48"];
+const MAX_VISIBLE_OPS = 14;
+
+interface SandboxState {
+  curKey: D3Key;
+  // Folded prefix preserves exact algebraic product when operation history exceeds MAX_VISIBLE_OPS.
+  prefixKey: D3Key | null;
+  history: D3Key[];
+}
+
+const INITIAL_STATE: SandboxState = {
+  curKey: "e",
+  prefixKey: null,
+  history: [],
+};
 
 export function D3Sandbox() {
-  const [curKey, setCurKey] = useState<D3Key>("e");
-  const [history, setHistory] = useState<D3Key[]>([]);
+  const [state, setState] = useState<SandboxState>(INITIAL_STATE);
+  const { curKey, prefixKey, history } = state;
 
   const el = D3_BY_KEY[curKey];
   const invEl = D3_BY_KEY[el.inv];
   const isFlipped = curKey.startsWith("s");
 
   const applyOp = (opKey: D3Key) => {
-    setCurKey((prev) => mulD3(opKey, prev));
-    setHistory((prev) => [...prev.slice(-13), opKey]);
+    setState((prev) => {
+      const nextCur = mulD3(opKey, prev.curKey);
+      if (prev.history.length < MAX_VISIBLE_OPS) {
+        return {
+          curKey: nextCur,
+          prefixKey: prev.prefixKey,
+          history: [...prev.history, opKey],
+        };
+      }
+      const [oldest, ...rest] = prev.history;
+      const nextPrefix = prev.prefixKey ? mulD3(oldest, prev.prefixKey) : oldest;
+      return {
+        curKey: nextCur,
+        prefixKey: nextPrefix,
+        history: [...rest, opKey],
+      };
+    });
   };
 
   const reset = () => {
-    setCurKey("e");
-    setHistory([]);
+    setState(INITIAL_STATE);
   };
 
   const runPair = (first: D3Key, second: D3Key) => {
     const afterFirst = mulD3(first, "e");
     const finalKey = mulD3(second, afterFirst);
-    setCurKey(finalKey);
-    setHistory([first, second]);
+    setState({
+      curKey: finalKey,
+      prefixKey: null,
+      history: [first, second],
+    });
   };
 
   const vertexPos = [0, 1, 2].map((vIdx) => {
@@ -72,13 +103,13 @@ export function D3Sandbox() {
               翻转轴 s
             </text>
             <text x="0" y="-92" textAnchor="middle" fontSize="10" fill="var(--text-faint)" dy="-3">
-              槽位 Top
+              顶部槽位
             </text>
             <text x="86" y="64" textAnchor="middle" fontSize="10" fill="var(--text-faint)">
-              Right
+              右下
             </text>
             <text x="-86" y="64" textAnchor="middle" fontSize="10" fill="var(--text-faint)">
-              Left
+              左下
             </text>
 
             <polygon
@@ -152,7 +183,7 @@ export function D3Sandbox() {
               )}
             </div>
             <div>
-              <strong>槽位排布 (Top, Right, Left)：</strong>
+              <strong>槽位排布（顶部、右下、左下）：</strong>
               <code>[{el.from.map((i) => i + 1).join(", ")}]</code>
             </div>
             <div>
@@ -163,18 +194,31 @@ export function D3Sandbox() {
             </div>
           </div>
 
-          <div className="d3-history-label">操作栈（从右向左复合，最近一次在最左侧）：</div>
+          <div className="d3-history-label">
+            操作栈（从右向左复合，最近一次在最左侧；超过 {MAX_VISIBLE_OPS}{" "}
+            步时最右侧以合成元素折合保留精确乘积）：
+          </div>
           <div className="d3-history-chips">
             {history.length > 0 ? (
-              history
-                .slice()
-                .reverse()
-                .map((k, idx) => (
-                  <span key={idx} className="d3-history-step">
-                    {idx > 0 && <span className="text-faint">∘</span>}
-                    <span className="d3-chip">{D3_BY_KEY[k].label}</span>
+              <>
+                {history
+                  .slice()
+                  .reverse()
+                  .map((k, idx) => (
+                    <span key={idx} className="d3-history-step">
+                      {idx > 0 && <span className="text-faint">∘</span>}
+                      <span className="d3-chip">{D3_BY_KEY[k].label}</span>
+                    </span>
+                  ))}
+                {prefixKey && (
+                  <span className="d3-history-step">
+                    <span className="text-faint">∘</span>
+                    <span className="d3-chip d3-chip--folded" title="更早操作已按群乘法折合">
+                      [前序={D3_BY_KEY[prefixKey].label}]
+                    </span>
                   </span>
-                ))
+                )}
+              </>
             ) : (
               <span className="d3-chip d3-chip--empty">e (空操作栈)</span>
             )}

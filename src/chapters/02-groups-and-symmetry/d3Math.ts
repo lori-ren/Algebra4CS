@@ -13,7 +13,7 @@ export const D3_ELEMENTS: D3Element[] = [
   { key: "e", label: "e", from: [0, 1, 2], desc: "恒等变换（原地不动）", order: 1, inv: "e" },
   { key: "r", label: "r", from: [2, 0, 1], desc: "顺时针旋转 120°", order: 3, inv: "r2" },
   { key: "r2", label: "r²", from: [1, 2, 0], desc: "顺时针旋转 240°", order: 3, inv: "r" },
-  { key: "s", label: "s", from: [0, 2, 1], desc: "沿顶轴翻转 (Right↔Left)", order: 2, inv: "s" },
+  { key: "s", label: "s", from: [0, 2, 1], desc: "沿顶轴翻转 (右下↔左下)", order: 2, inv: "s" },
   {
     key: "sr",
     label: "sr",

@@ -174,7 +174,7 @@ function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
 const PRESET_EXAMPLES = [
   { label: "例 1：(1 3 5)(2 3 4)(1 2)", n: 6, expr: "(1 3 5)(2 3 4)(1 2)" },
   { label: "例 2：轮换共轭 (1 2 3)(2 4 5)(1 3 2)", n: 6, expr: "(1 2 3)(2 4 5)(1 3 2)" },
-  { label: "例 3：非交换检验 (1 2)(2 3) vs (2 3)(1 2)", n: 4, expr: "(1 2)(2 3)" },
+  { label: "例 3：非交换检验 (1 2)(2 3) 与 (2 3)(1 2)", n: 4, expr: "(1 2)(2 3)" },
   { label: "例 4：12 阶置换 (1 4 2 6)(3 7 5)", n: 7, expr: "(1 4 2 6)(3 7 5)" },
 ];
 
@@ -204,11 +204,11 @@ export function PermutationLab() {
 
       <div className="lab-controls">
         <label>
-          阶数 n (Sₙ)：{" "}
+          点数 n（对称群 Sₙ）：{" "}
           <select value={n} onChange={(e) => setN(Number(e.target.value))}>
             {[3, 4, 5, 6, 7, 8].map((k) => (
               <option key={k} value={k}>
-                S_{k} ({k}! 阶)
+                S_{k}（{k}! 阶）
               </option>
             ))}
           </select>

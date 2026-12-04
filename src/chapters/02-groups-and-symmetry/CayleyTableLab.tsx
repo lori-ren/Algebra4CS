@@ -11,7 +11,7 @@ export function CayleyTableLab() {
   const commutes = ab !== null && ab === ba;
 
   return (
-    <LabBox title="📊 交互式 D₃ 凯莱表（乘法表）" tag="点击单元格检视">
+    <LabBox title="📊 交互式 D₃ 凯莱表（乘法表）" tag="点击或键盘选择单元格">
       <div className="scroll-x">
         <table className="cayley-table">
           <thead>
@@ -32,19 +32,24 @@ export function CayleyTableLab() {
                   const isMain = selected?.a === row.key && selected?.b === col.key;
                   const isSym = selected?.a === col.key && selected?.b === row.key && !isMain;
                   const cls = [
+                    "cayley-cell-btn",
                     prodKey === "e" ? "hl-diag" : "",
                     isMain ? "hl-cell" : isSym ? "hl-cross" : "",
                   ]
                     .filter(Boolean)
                     .join(" ");
                   return (
-                    <td
-                      key={col.key}
-                      className={cls}
-                      title={`${row.label} · ${col.label} = ${prodEl.label}`}
-                      onClick={() => setSelected({ a: row.key, b: col.key })}
-                    >
-                      {prodEl.label}
+                    <td key={col.key}>
+                      <button
+                        type="button"
+                        className={cls}
+                        aria-pressed={isMain}
+                        aria-label={`${row.label} 乘以 ${col.label} 等于 ${prodEl.label}`}
+                        title={`${row.label} · ${col.label} = ${prodEl.label}`}
+                        onClick={() => setSelected({ a: row.key, b: col.key })}
+                      >
+                        {prodEl.label}
+                      </button>
                     </td>
                   );
                 })}
@@ -85,7 +90,7 @@ export function CayleyTableLab() {
             )}
           </>
         ) : (
-          "点击表格内任意格子，系统将高亮 a · b 与其对称位置 b · a，并校验该对元素是否可交换。"
+          "点击或使用键盘选择表格内任意格子，系统将高亮 a · b 与其对称位置 b · a，并校验该对元素是否可交换。"
         )}
       </div>
     </LabBox>
