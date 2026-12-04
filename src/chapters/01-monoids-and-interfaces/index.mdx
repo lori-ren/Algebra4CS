@@ -1,0 +1,281 @@
+import { MapReduceLab } from "./MapReduceLab";
+import { AxiomCheckerLab } from "./AxiomCheckerLab";
+
+# 二元运算、半群与幺半群
+
+<p className="lead">
+  代数结构的最底层构件是集合上的<strong>二元运算</strong>。本章严格建立原群、半群与幺半群的公理体系，通过强归纳法证明<strong>广义结合律</strong>，推导单边单位元与逆元的唯一性，揭示每个幺半群内部自然伴生的<strong>可逆元群 $M^\times$</strong>，并系统介绍<strong>幺半群同态</strong>与<strong>自由幺半群</strong>的泛性质。
+</p>
+
+## 1. 二元运算与半群、幺半群定义
+
+<Callout type="theorem" title="📐 定义 1.1（二元运算、半群与幺半群）">
+  设 $S$ 为非空集合。映射 $\bullet : S \times S \to S$ 称为 $S$ 上的一个**二元运算（Binary Operation）**，像 $\bullet(a, b)$ 简记为 $a \bullet b$。值域落在 $S$ 内部这一要求即**封闭性（Closure）**。
+
+  1. **原群（Magma）：**偶对 $(S, \bullet)$。
+  2. **半群（Semigroup）：**若 $\bullet$ 满足**结合律（Associativity）**：
+     $$\forall a, b, c \in S, \quad (a \bullet b) \bullet c = a \bullet (b \bullet c)$$
+     则称 $(S, \bullet)$ 为一个半群。
+  3. **幺半群（Monoid）：**若半群 $(S, \bullet)$ 中存在元素 $e \in S$，满足**单位元公理（Identity）**：
+     $$\forall a \in S, \quad e \bullet a = a \bullet e = a$$
+     则称 $(S, \bullet, e)$ 为一个幺半群。
+  4. **交换性（Commutativity）：**若额外满足 $\forall a, b \in S,\; a \bullet b = b \bullet a$，则冠以“交换”二字。
+</Callout>
+
+<Callout type="intuition" title="🔎 例 1.1：正例与精妙反例对照">
+  在急于做抽象推导前，先用六个具体样本校准直觉：
+
+  1. **$(\mathbb{N}, +, 0)$ 与 $(\mathbb{N}, \times, 1)$：**自然数加法与乘法构成两个交换幺半群；若把 $0$ 从加法里拿走变成正整数 $(\mathbb{Z}^+, +)$，则失去单位元，退化为**真半群**。
+  2. **字符串拼接 $(\Sigma^*, \cdot, \varepsilon)$ 与列表追加 `List<T>`：**满足结合律、含单位元（空串 `""` / 空表 `[]`），但**不满足交换律**。
+  3. **自映射复合 $(\operatorname{End}(X), \circ, \mathrm{id}_X)$：**设 $X$ 为集合，记 $\operatorname{End}(X) = \{ f \mid f : X \to X \}$ 为全体自映射，运算为函数复合 $(f \circ g)(x) = f(g(x))$。对任意 $f, g, h$ 与 $x \in X$：
+     $$((f \circ g) \circ h)(x) = (f \circ g)(h(x)) = f(g(h(x))) = (f \circ (g \circ h))(x)$$
+     因此函数复合**天然满足结合律**，恒等映射 $\mathrm{id}_X$ 是单位元，构成极其重要的非交换幺半群（中间件 Pipeline 与状态机转移函数的数学底座）。
+  4. **区间最大子段和的线段树节点（工程构造的典型幺半群）：**对于数组子区间，仅保存“区间最大子段和”无法合并两个相邻区间（破坏封闭性与结合律）。将其扩充为四元组 `(sum, maxPref, maxSuf, best)` 后，相邻区间合并操作成为一个**非交换幺半群**，单位元为 `(0, -∞, -∞, -∞)`（或将空区间特殊处理），从而支持 $O(\log n)$ 区间查询与单点修改。
+  5. **反例一：减法 $(\mathbb{Z}, -)$：**$(10 - 4) - 2 = 4 \neq 10 - (4 - 2) = 8$，破坏结合律，仅为原群。
+  6. **反例二：带边界的整数（或浮点数）加法：**IEEE-754 浮点数在计算机里仅满足封闭性（含 `Infinity`/`NaN`），由于舍入误差，$(10^{16} + 1) - 10^{16} = 0 \neq 10^{16} + (1 - 10^{16}) = 1$，严格意义上**破坏结合律**。
+</Callout>
+
+## 2. 广义结合律：为什么连乘可以省略括号？
+
+结合律公理表面上只约束了 **3 个元素** 的两种加括号方式：$(a \bullet b) \bullet c = a \bullet (b \bullet c)$。但在实际运算中，我们经常随意写出 $a_1 \bullet a_2 \bullet \dots \bullet a_n$ 或 $a^n$。对于 $n$ 个元素，合法的完全加括号方案共有**卡特兰数（Catalan Number）** $C_{n-1} = \frac{1}{n}\binom{2n-2}{n-1}$ 种（$n=4$ 时有 5 种，$n=5$ 时有 14 种，$n=10$ 时高达 4862 种）。下面的定理严格保证：只要 3 元结合律成立，这 $C_{n-1}$ 种加括号方式必然全部相等。
+
+<Callout type="theorem" title="📜 定理 1.1（广义结合律 / Generalized Associativity）">
+  设 $(S, \bullet)$ 为半群，对任意正整数 $n \ge 1$ 及任意序列 $a_1, a_2, \dots, a_n \in S$，所有保持元素顺序的合法加括号方式均等于标准左结合乘积：
+  $$P_L(a_1, \dots, a_n) = (\dots((a_1 \bullet a_2) \bullet a_3)\dots) \bullet a_n$$
+  因此无括号记号 $a_1 \bullet a_2 \bullet \dots \bullet a_n$ 良定义。进而定义正整数幂 $a^n = \underbrace{a \bullet \dots \bullet a}_{n}$（幺半群中再约定 $a^0 = e$），对所有 $m, n \ge 1$（幺半群中 $m, n \ge 0$）成立指数律：
+  $$a^m \bullet a^n = a^{m+n}, \qquad (a^m)^n = a^{mn}$$
+</Callout>
+
+### 推导热身：先看 $n = 4$ 的全部 5 种加括号如何归一
+
+在看一般 $n$ 的归纳证明前，先用手把 $n = 4$ 的 5 棵语法树全部化到标准左结合 $((ab)c)d$（省略运算符 $\bullet$），感受归纳步的动作：
+1. $((ab)c)d$：已是标准形式；
+2. $(a(bc))d = ((ab)c)d$（对内层 3 元用结合律）；
+3. $(ab)(cd) = ((ab)c)d$（把 $ab$ 看成一个整体 $X$，对 $X(cd)$ 用结合律）；
+4. $a((bc)d) = (a(bc))d = ((ab)c)d$（先对外层 3 元用结合律把 $d$ 剥出来，再对内层用结合律）；
+5. $a(b(cd)) = a((bc)d) = ((ab)c)d$（先化简右子树，再转回第 4 种）。
+
+规律一眼可见：**只要把任何一棵二叉语法树的右子树先化简成 `(其余) ∘ a_n`，再用一次 3 元结合律把最后元素 $a_n$ 剥离到最外层右侧，问题规模就从 $n$ 降到了 $n - 1$！**
+
+<Proof title="展开完整证明（对元素个数 n 作强数学归纳）">
+  对序列长度 $n$ 施加强归纳法。
+
+  - **基础情形：**$n = 1, 2$ 仅有唯一写法；$n = 3$ 即结合律公理本身。
+  - **归纳假设：**设对所有长度 $1 \le k < n$（$n \ge 4$）的序列，任意合法加括号方式均等于标准左结合乘积 $P_L$。
+  - **归纳步：**考察 $a_1, \dots, a_n$ 的任意一种合法加括号方式 $Q$。观察 $Q$ 二叉表达式树的根节点（即最后执行的那次二元运算），它把序列切分为左右两段：$Q = Q_1 \bullet Q_2$，其中 $Q_1$ 覆盖 $a_1, \dots, a_k$，$Q_2$ 覆盖 $a_{k+1}, \dots, a_n$（$1 \le k \le n - 1$）。
+    - **情况 A（$k = n - 1$）：**此时 $Q_2 = a_n$。由归纳假设 $Q_1 = P_L(a_1, \dots, a_{n-1})$，直接得
+      $$Q = P_L(a_1, \dots, a_{n-1}) \bullet a_n = P_L(a_1, \dots, a_n)$$
+    - **情况 B（$k \le n - 2$）：**此时 $Q_2$ 包含至少 2 个元素，且长度 $n - k < n$。由归纳假设，右子树 $Q_2$ 可改写为标准左结合形式 $Y \bullet a_n$，其中 $Y = P_L(a_{k+1}, \dots, a_{n-1})$。对三元组 $(Q_1, Y, a_n)$ 使用 3 元结合律：
+      $$Q = Q_1 \bullet (Y \bullet a_n) = (Q_1 \bullet Y) \bullet a_n$$
+      观察 $Q_1 \bullet Y$：它是长度为 $n - 1$ 的序列 $a_1, \dots, a_{n-1}$ 的一种合法加括号方式！再次套用归纳假设，有 $Q_1 \bullet Y = P_L(a_1, \dots, a_{n-1})$，从而
+      $$Q = P_L(a_1, \dots, a_{n-1}) \bullet a_n = P_L(a_1, \dots, a_n)$$
+
+  指数律直接由无括号连乘的定义得出：$a^m \bullet a^n$ 是 $m$ 个 $a$ 连乘再拼上 $n$ 个 $a$，共 $m+n$ 个 $a$；$(a^m)^n$ 是 $n$ 组长度为 $m$ 的 $a$ 连乘，共 $mn$ 个 $a$。
+</Proof>
+
+下面的交互模拟器以 $n = 4$ 为例，把同一输入送入左折叠、平衡树（MapReduce）与右折叠，直观观察合法幺半群、状态升维构造以及非结合运算的差异：
+
+<MapReduceLab />
+
+<Callout type="code-map" title="💻 代数结构直积：平均值升维与线段树合并的数学本质">
+  若 $(M_1, \bullet_1, e_1)$ 与 $(M_2, \bullet_2, e_2)$ 皆为幺半群，则它们的**直积（Direct Product）** $M_1 \times M_2$ 在按分量运算
+  $$(a_1, a_2) \bullet (b_1, b_2) = (a_1 \bullet_1 b_1,\; a_2 \bullet_2 b_2), \qquad e = (e_1, e_2)$$
+  下仍为幺半群。在上面的 MapReduce 实验里，“把平均值拆成 `(sum, count)`”正是直积幺半群 $(\mathbb{R}, +, 0) \times (\mathbb{N}, +, 0)$ 的应用：先在直积幺半群内并行归约，最后通过投影函数 $(s, c) \mapsto s / c$ 读出答案。
+</Callout>
+
+## 3. 单位元的唯一性与可逆元群 $M^\times$
+
+在具体数系中，“$0$ 只有一个”似乎是常识；但在未知集合 $S$ 上，单边单位元甚至可以不唯一！下面这条定理精确划定了唯一性的边界。
+
+<Callout type="theorem" title="📜 定理 1.2（单位元与逆元的唯一性）">
+  1. 在任意原群 $(S, \bullet)$ 中，若 $e_L$ 是左单位元（$\forall x,\; e_L \bullet x = x$），$e_R$ 是右单位元（$\forall x,\; x \bullet e_R = x$），则必有 $e_L = e_R$。特别地，双边单位元若存在则唯一。
+  2. 在幺半群 $(M, \bullet, e)$ 中，若 $b$ 是 $a$ 的左逆元（$b \bullet a = e$），$c$ 是 $a$ 的右逆元（$a \bullet c = e$），则必有 $b = c$。特别地，元素 $a$ 的双边逆元若存在则唯一，记作 $a^{-1}$。
+</Callout>
+
+<Proof title="展开证明" defaultOpen={true}>
+  **1.** 考察乘积 $e_L \bullet e_R$：利用 $e_L$ 的左单位元性质得 $e_L \bullet e_R = e_R$；利用 $e_R$ 的右单位元性质得 $e_L \bullet e_R = e_L$。由等号传递性立得 $e_L = e_R$。
+
+  **2.** 利用结合律对三元乘积 $b \bullet a \bullet c$ 施加两种加括号方式：
+  $$b = b \bullet e = b \bullet (a \bullet c) = (b \bullet a) \bullet c = e \bullet c = c$$
+</Proof>
+
+<Callout type="warning" title="⚠️ 反例：仅有左单位元时可以有无穷多个！">
+  考察任意集合 $S$（$|S| \ge 2$）上的**右投影半群**：定义 $a \bullet b = b$。显然结合律成立，且集合中**每一个元素** $u \in S$ 都满足 $u \bullet x = x$，因此全体元素都是左单位元！然而不存在任何右单位元（因为 $x \bullet u = u$ 不可能对所有 $x$ 都等于 $x$）。这解释了为什么定理 1.2 必须同时具备一左一右两个单位元才能锁定唯一性。
+</Callout>
+
+在一个幺半群 $(M, \bullet, e)$ 中，并非所有元素都可逆（例如整数乘法中只有 $\pm 1$ 可逆，矩阵乘法中只有满秩矩阵可逆）。把所有**可逆元（Invertible Elements / Units）**单独筛选出来，会得到一个极具结构美感的子集：
+
+<Callout type="theorem" title="📜 命题 1.3（幺半群的可逆元群）">
+  设 $(M, \bullet, e)$ 为幺半群，定义其可逆元集合（单位群 / Group of Units）：
+  $$M^\times = \{ a \in M \mid \exists b \in M,\; a \bullet b = b \bullet a = e \}$$
+  则 $M^\times$ 对 $\bullet$ 封闭、包含单位元 $e$，且每个元素在 $M^\times$ 中皆有逆元——即 $(M^\times, \bullet, e)$ 构成下一章的核心主角：**群（Group）**。
+</Callout>
+
+<Proof title="展开证明">
+  - **含单位元：**因 $e \bullet e = e$，故 $e \in M^\times$ 且 $e^{-1} = e$。
+  - **对运算封闭：**任取 $a, b \in M^\times$，记它们的逆元为 $a^{-1}, b^{-1}$。直接验证 $b^{-1} \bullet a^{-1}$ 为 $a \bullet b$ 的双边逆元：
+    $$(a \bullet b) \bullet (b^{-1} \bullet a^{-1}) = a \bullet (b \bullet b^{-1}) \bullet a^{-1} = a \bullet e \bullet a^{-1} = a \bullet a^{-1} = e$$
+    $$(b^{-1} \bullet a^{-1}) \bullet (a \bullet b) = b^{-1} \bullet (a^{-1} \bullet a) \bullet b = b^{-1} \bullet e \bullet b = b^{-1} \bullet b = e$$
+    因此 $a \bullet b \in M^\times$，且 $(a \bullet b)^{-1} = b^{-1} \bullet a^{-1}$。
+  - **对逆元封闭：**若 $a \in M^\times$，由对称性 $a$ 本身即为 $a^{-1}$ 的双边逆元，故 $a^{-1} \in M^\times$。
+</Proof>
+
+命题 1.3 一举批量生产了整部抽象代数中最常见的四大群族：
+
+| 底层幺半群 $(M, \bullet, e)$ | 提取可逆元群 $M^\times$ | 数学名称 |
+| :--- | :--- | :--- |
+| $n \times n$ 实方阵 $(M_n(\mathbb{R}), \times, I_n)$ | $\{ A \in M_n(\mathbb{R}) \mid \det(A) \neq 0 \}$ | 一般线性群 $GL_n(\mathbb{R})$ |
+| 自映射全体 $(\operatorname{End}(X), \circ, \mathrm{id}_X)$ | $\{ f : X \to X \mid f \text{ 为双射} \}$ | 对称群 $S_X$（有限时为 $S_n$） |
+| 模 $n$ 整数乘法 $(\mathbb{Z}_n, \times, [1]_n)$ | $\{ [a]_n \in \mathbb{Z}_n \mid \gcd(a, n) = 1 \}$ | 模 $n$ 乘法群 $\mathbb{Z}_n^\times$（阶为 $\varphi(n)$） |
+| 整数环乘法 $(\mathbb{Z}, \times, 1)$ | $\{1, -1\}$ | 2 阶符号群 |
+
+## 4. 幺半群同态与自由幺半群的泛性质
+
+为了比较不同幺半群之间的结构联系，我们先正式引入全书最核心的理念之一：**保结构映射（同态）**。
+
+<Callout type="theorem" title="📐 定义 1.2（幺半群同态 / Monoid Homomorphism）">
+  设 $(M, \bullet, e_M)$ 与 $(N, \star, e_N)$ 为两个幺半群。映射 $\varphi : M \to N$ 称为**幺半群同态**，若同时满足：
+  1. **保运算：**$\forall a, b \in M,\; \varphi(a \bullet b) = \varphi(a) \star \varphi(b)$；
+  2. **保单位元：**$\varphi(e_M) = e_N$。
+
+  若 $\varphi$ 还是双射，则称为**幺半群同构（Isomorphism）**，记作 $M \cong N$。
+</Callout>
+
+<Callout type="intuition" title="🔎 例 1.2：三个直观的幺半群同态">
+  - **字符串长度 `len`：**$\varphi : (\Sigma^*, \cdot, \varepsilon) \to (\mathbb{N}, +, 0)$，$\varphi(s) = |s|$。满足 `len(u + v) = len(u) + len(v)` 与 `len("") = 0`。它把非交换的字符串拼接映射成了交换的自然数加法。
+  - **矩阵行列式 `det`：**$\det : (M_n(\mathbb{R}), \times, I_n) \to (\mathbb{R}, \times, 1)$。满足 $\det(AB) = \det(A)\det(B)$ 与 $\det(I_n) = 1$。
+  - **反例（为什么必须显式要求保单位元）：**考虑 $\varphi : (\mathbb{N}, \times, 1) \to (\mathbb{N}, \times, 1)$ 定义为常零映射 $\varphi(n) = 0$。它满足 $\varphi(ab) = 0 = 0 \cdot 0 = \varphi(a)\varphi(b)$，但 $\varphi(1) = 0 \neq 1$！在幺半群中由于缺少逆元，保运算无法自动推出保单位元，所以定义 1.2 必须把第二条单独列出（到下一章的群同态时，第二条将可以由第一条自动推出）。
+</Callout>
+
+有了幺半群同态的正式定义，我们就可以精确阐述**自由幺半群**为什么在代数和计算机科学（自动机、编译器、函数式编程）中占据基础地位：
+
+<Callout type="theorem" title="📐 定义 1.3 与命题 1.4（自由幺半群及其泛性质）">
+  设 $\Sigma$ 为任意集合（字母表）。由 $\Sigma$ 中元素构成的全体有限序列（含空序列 $\varepsilon$）记作 $\Sigma^*$，在串联运算下构成**自由幺半群** $(\Sigma^*, \cdot, \varepsilon)$。
+
+  **泛性质（Universal Property）：**对任意幺半群 $(M, \bullet, e)$ 及任意集合映射 $f : \Sigma \to M$，存在**唯一**的幺半群同态 $\tilde{f} : \Sigma^* \to M$ 满足对所有单字符 $c \in \Sigma$ 有 $\tilde{f}(c) = f(c)$。
+</Callout>
+
+<Proof title="展开证明（泛性质的存在性与唯一性）">
+  - **唯一性：**设 $\tilde{f} : \Sigma^* \to M$ 是满足条件的幺半群同态。由保单位元必有 $\tilde{f}(\varepsilon) = e$；对任意长度为 $k \ge 1$ 的序列 $w = c_1 c_2 \cdots c_k$，反复利用保运算性质并结合 $\tilde{f}(c_i) = f(c_i)$ 强制得出：
+    $$\tilde{f}(c_1 c_2 \cdots c_k) = \tilde{f}(c_1) \bullet \tilde{f}(c_2) \bullet \dots \bullet \tilde{f}(c_k) = f(c_1) \bullet f(c_2) \bullet \dots \bullet f(c_k)$$
+    因此 $\tilde{f}$ 在 $\Sigma^*$ 每一点上的取值被完全锁死，若存在则必唯一。
+  - **存在性：**直接按上述公式定义 $\tilde{f}(\varepsilon) = e$ 及 $\tilde{f}(c_1 \cdots c_k) = f(c_1) \bullet \dots \bullet f(c_k)$。由广义结合律（定理 1.1），对任意 $u = c_1 \cdots c_k$ 与 $v = d_1 \cdots d_m$，有
+    $$\tilde{f}(uv) = f(c_1) \bullet \dots \bullet f(c_k) \bullet f(d_1) \bullet \dots \bullet f(d_m) = \tilde{f}(u) \bullet \tilde{f}(v)$$
+    当 $u$ 或 $v$ 为空串 $\varepsilon$ 时由单位元公理显然成立。故 $\tilde{f}$ 是合法的幺半群同态。
+</Proof>
+
+用程序员的话翻译命题 1.4：$\tilde{f}$ 正是函数式编程里的 `foldMap(f, M)`——先把列表 `List<A>` 里的每个元素经 `f: A -> M` 映射进目标幺半群，再用 `M.op` 与 `M.empty` 归约成一个值。**自由幺半群之所以“自由”，是因为它只保留了元素的先后次序，没有丢失任何信息；任何具体幺半群的批量求值，都可以唯一地表示为自由幺半群上的一个同态！**
+
+```typescript
+// Universal property of Free Monoid (Array<A>) implemented as foldMap
+function foldMap<A, M>(
+  list: readonly A[],
+  f: (item: A) => M,
+  monoid: { empty: M; op: (x: M, y: M) => M }
+): M {
+  return list.reduce((acc, item) => monoid.op(acc, f(item)), monoid.empty);
+}
+```
+
+## 5. 交互实验：有限集合的公理自动化检测器
+
+对于有限集合 $S$，可以通过穷举所有 $|S|^3$ 组三元组 $(a, b, c)$ 判定运算表是否构成半群、幺半群或群。下方展示 $S = \{0, 1, 2\}$ 的二元运算表；点击预设或直接点击单元格修改运算结果，观察系统判定的实时跃迁。
+
+<AxiomCheckerLab />
+
+---
+
+## 本章习题
+
+<Exercise
+  num="1.1"
+  difficulty="基础"
+  title="在实数上构造非标准的交换幺半群"
+  statement={<>在集合 <MathTex tex="S = \mathbb{R}" /> 上定义二元运算 <MathTex tex="a * b = a + b + ab" />。<br />(1) 验证 <MathTex tex="(S, *)" /> 是否构成交换幺半群，并求出单位元；<br />(2) 求出可逆元群 <MathTex tex="S^\times" /> 以及每个可逆元的逆元公式；<br />(3) 构造从 <MathTex tex="(S, *, 0)" /> 到普通实数乘法幺半群 <MathTex tex="(\mathbb{R}, \times, 1)" /> 的幺半群同构。</>}
+  hint="观察恒等式 a + b + ab + 1 = (a + 1)(b + 1)。"
+>
+  **(1)** 改写为 $a * b = (a + 1)(b + 1) - 1$。封闭性与交换律显然；结合律验证：
+  $$(a * b) * c = ((a+1)(b+1) - 1 + 1)(c+1) - 1 = (a+1)(b+1)(c+1) - 1 = a * (b * c)$$
+  解 $a * e = a \iff (a + 1)(e + 1) - 1 = a$ 对所有 $a \in \mathbb{R}$ 成立，得唯一单位元 $e = 0$。
+
+  **(2)** $a * b = 0 \iff (a + 1)(b + 1) = 1$。该方程有实数解当且仅当 $a \neq -1$，此时 $a^{-1} = \frac{1}{a+1} - 1 = -\frac{a}{a+1}$。故 $S^\times = \mathbb{R} \setminus \{-1\}$。
+
+  **(3)** 定义 $\varphi : \mathbb{R} \to \mathbb{R},\; \varphi(a) = a + 1$。显然 $\varphi$ 为双射（逆映射 $\varphi^{-1}(y) = y - 1$），且满足：
+  $$\varphi(a * b) = (a + b + ab) + 1 = (a + 1)(b + 1) = \varphi(a)\varphi(b), \qquad \varphi(0) = 1$$
+  故 $\varphi$ 为幺半群同构。这也从本质上解释了为什么“$-1$ 没有逆元”——它在同构下正好对应普通乘法里的 $0$！
+</Exercise>
+
+<Exercise
+  num="1.2"
+  difficulty="基础"
+  title="在单字母表与双字母表上检验自由幺半群"
+  statement={<>(1) 设字母表 <MathTex tex="\Sigma = \{a\}" /> 仅含单个字符，证明自由幺半群 <MathTex tex="(\Sigma^*, \cdot, \varepsilon)" /> 同构于自然数加法幺半群 <MathTex tex="(\mathbb{N}, +, 0)" />；<br />(2) 设 <MathTex tex="\Sigma = \{a, b\}" /> 含两个不同字符，证明 <MathTex tex="(\Sigma^*, \cdot, \varepsilon)" /> 不可能与任何交换幺半群同构，且除空串 <MathTex tex="\varepsilon" /> 外没有任何可逆元。</>}
+  hint="(1) 把长度为 n 的字符串 a^n 映到整数 n；(2) 用反证法结合同构保交换律，并用字符串长度函数 len(uv) = len(u) + len(v) 判定可逆元。"
+>
+  **(1)** 集合 $\Sigma^* = \{\varepsilon, a, aa, aaa, \dots\} = \{a^n \mid n \in \mathbb{N}\}$。定义映射 $\varphi : \Sigma^* \to \mathbb{N},\; \varphi(a^n) = n$。显然 $\varphi$ 为双射，且 $\varphi(a^m \cdot a^n) = \varphi(a^{m+n}) = m + n = \varphi(a^m) + \varphi(a^n)$，$\varphi(\varepsilon) = \varphi(a^0) = 0$，故 $\Sigma^* \cong (\mathbb{N}, +, 0)$。
+
+  **(2)** 若存在同构 $\varphi : \Sigma^* \to M$ 且 $M$ 为交换幺半群，则 $\varphi(ab) = \varphi(a)\varphi(b) = \varphi(b)\varphi(a) = \varphi(ba)$；由 $\varphi$ 单射得 $ab = ba$，与 $a \neq b$ 矛盾。
+  对于可逆元：若 $u \cdot v = \varepsilon$，两边取长度同态得 $|u| + |v| = |\varepsilon| = 0$。因长度非负，必有 $|u| = |v| = 0$，即 $u = v = \varepsilon$。因此 $(\Sigma^*)^\times = \{\varepsilon\}$。
+</Exercise>
+
+<Exercise
+  num="1.3"
+  difficulty="基础"
+  title="自映射幺半群中的左逆与右逆分离现象"
+  statement={<>考察自然数集 <MathTex tex="\mathbb{N}" /> 上的自映射幺半群 <MathTex tex="M = (\operatorname{End}(\mathbb{N}), \circ, \mathrm{id}_{\mathbb{N}})" />。定义两个函数：<MathTex tex="f(n) = n + 1" />，以及 <MathTex tex="g(0) = 0,\; g(n) = n - 1\;(n \ge 1)" />。<br />(1) 验证 <MathTex tex="g \circ f = \mathrm{id}_{\mathbb{N}}" />，但 <MathTex tex="f \circ g \neq \mathrm{id}_{\mathbb{N}}" />；<br />(2) 由此说明：在无限幺半群中，一个元素可以拥有左逆元却完全没有右逆元（从而不可逆）。</>}
+  hint="将 0 代入 (f ∘ g)(0) 计算；若 f 另有右逆元 h，利用定理 1.2(2) 导出矛盾。"
+>
+  **(1)** 对任意 $n \in \mathbb{N}$，$(g \circ f)(n) = g(n + 1) = (n + 1) - 1 = n$，故 $g \circ f = \mathrm{id}_{\mathbb{N}}$（$g$ 是 $f$ 的左逆元）。但 $(f \circ g)(0) = f(0) = 1 \neq 0$，故 $f \circ g \neq \mathrm{id}_{\mathbb{N}}$。
+
+  **(2)** 假设 $f$ 存在右逆元 $h$（$f \circ h = \mathrm{id}_{\mathbb{N}}$），则由定理 1.2(2) 必有 $g = h$，从而推出 $f \circ g = \mathrm{id}_{\mathbb{N}}$，与 (1) 矛盾！因此 $f$ 只有左逆元、没有右逆元（同理 $g$ 只有右逆元、没有左逆元）。在有限集合 $X$ 上则不可能出现这种现象（鸽巢原理强制左逆 $\iff$ 右逆）。
+</Exercise>
+
+<Exercise
+  num="1.4"
+  difficulty="进阶"
+  title="有限消去半群必为群"
+  statement={<>设 <MathTex tex="(S, \bullet)" /> 是一个<strong>有限</strong>非空半群，且同时满足左消去律（<MathTex tex="ab = ac \implies b = c" />）与右消去律（<MathTex tex="ba = ca \implies b = c" />）。证明 <MathTex tex="(S, \bullet)" /> 必为一个群，并举例说明当 <MathTex tex="S" /> 无限时结论失效。</>}
+  hint="利用有限集到自身的单射必为双射。固定元素 a，由左乘映射 L_a 满射找到 e 使 ae = a，再借右乘映射 R_a 证明 e 是全局右单位元。"
+>
+  设 $|S| = n < \infty$。对任意 $a \in S$，定义 $L_a(x) = ax$ 与 $R_a(x) = xa$。
+
+  1. 由左右消去律，$L_a$ 与 $R_a$ 皆为 $S \to S$ 的单射；因 $S$ 有限，它们必同时为**双射**。
+  2. 任取 $a \in S$。由 $L_a$ 满射，存在 $e \in S$ 使 $ae = a$。对任意 $x \in S$，由 $R_a$ 满射存在 $y \in S$ 使 $ya = x$，于是
+     $$xe = (ya)e = y(ae) = ya = x$$
+     即 $e$ 为全局右单位元。
+  3. 对称地，由 $R_a$ 满射存在 $e' \in S$ 使 $e'a = a$；对任意 $x = az$（由 $L_a$ 满射），有 $e'x = e'(az) = (e'a)z = az = x$，即 $e'$ 为全局左单位元。
+  4. 由定理 1.2(1)，$e' = e'e = e$ 为唯一双边单位元。
+  5. 对每个 $x \in S$，由 $L_x, R_x$ 满射分别存在 $y, z \in S$ 使 $xy = e$ 且 $zx = e$；再由定理 1.2(2) 知 $y = z$。故每个元素皆可逆，$(S, \bullet)$ 为群。
+
+  **无限反例：**$(\mathbb{Z}^+, +)$ 满足双边消去律，但不存在单位元。
+</Exercise>
+
+<Exercise
+  num="1.5"
+  difficulty="进阶"
+  title="半群上的外挂单位元构造（Monoid Completion）"
+  statement={<>设 <MathTex tex="(S, \bullet)" /> 为任意半群（可能没有单位元，也可能已有单位元）。取一个不在 <MathTex tex="S" /> 中的新符号 <MathTex tex="1 \notin S" />，令 <MathTex tex="S^1 = S \cup \{1\}" />，将运算延拓为：<MathTex tex="1 \bullet 1 = 1" />，且对所有 <MathTex tex="a \in S" /> 令 <MathTex tex="1 \bullet a = a \bullet 1 = a" />。<br />证明 <MathTex tex="(S^1, \bullet, 1)" /> 是一个幺半群。（在编程语言中，这正是用 <code>Option&lt;T&gt;</code> / <code>Maybe a</code> 把任意 <code>Semigroup</code> 提升为 <code>Monoid</code> 的标准技巧！）</>}
+  hint="按 (a, b, c) 中是否出现新符号 1 分情况验证结合律即可。"
+>
+  封闭性与单位元 $1$ 的公理直接由定义满足。验证对任意 $x, y, z \in S^1$ 成立 $(xy)z = x(yz)$：
+  - 若 $x, y, z \in S$：继承自半群 $S$ 的结合律。
+  - 若 $x = 1$：$(1 \cdot y)z = yz = 1 \cdot (yz)$。
+  - 若 $y = 1$：$(x \cdot 1)z = xz = x(1 \cdot z)$。
+  - 若 $z = 1$：$(xy) \cdot 1 = xy = x(y \cdot 1)$。
+
+  全部情形均成立，故 $(S^1, \bullet, 1)$ 为幺半群。（对应 Rust/Haskell 代码：对任意实现 `Semigroup` 的类型 `T`，`Option<T>` 以 `None` 为单位元自动成为 `Monoid`，且当遇到非空值时用内部运算合并，无需为类型强行伪造极值哨兵如 `-Infinity`。）
+</Exercise>
+
+<Exercise
+  num="1.6"
+  difficulty="挑战"
+  title="矩阵幂等元与子幺半群的局部单位元"
+  statement={<>设 <MathTex tex="M = M_2(\mathbb{R})" /> 为 <MathTex tex="2 \times 2" /> 实矩阵乘法幺半群，矩阵 <MathTex tex="P = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}" />。考察子集 <MathTex tex="T = \{ PAP \mid A \in M_2(\mathbb{R}) \}" />。<br />证明 <MathTex tex="T" /> 对矩阵乘法构成幺半群，但它的单位元与母幺半群 <MathTex tex="M" /> 的单位元 <MathTex tex="I_2" /> <strong>不同</strong>；并解释为何在群中不可能出现这种现象。</>}
+  hint="验证 P² = P，写出 PAP 的显式矩阵形式；后半问在群中对 e_H · e_H = e_H = e_H · e_G 运用消去律。"
+>
+  直接计算得 $P^2 = P$，且对任意 $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ 有
+  $$PAP = \begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix}$$
+  故 $T = \left\{ \begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix} \;\middle|\; a \in \mathbb{R} \right\}$。其乘积为 $\begin{pmatrix} ab & 0 \\ 0 & 0 \end{pmatrix} \in T$，结合律继承自矩阵乘法；矩阵 $P \in T$ 满足 $P(PAP) = P^2AP = PAP = (PAP)P$，故 $P$ 是 $T$ 的单位元，且 $P \neq I_2$。
+
+  **群中的对比：**若 $H$ 是群 $G$ 的子集且自身按 $G$ 的运算成群，设其单位元为 $e_H$。在母群 $G$ 中成立 $e_H \cdot e_H = e_H = e_H \cdot e_G$，对母群施加左消去律立得 $e_H = e_G$。矩阵幺半群 $M_2(\mathbb{R})$ 之所以允许“局部单位元”，根源在于 $P$ 不可逆、无法消去。
+</Exercise>

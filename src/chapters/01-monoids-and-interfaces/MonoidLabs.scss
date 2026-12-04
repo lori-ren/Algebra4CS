@@ -1,0 +1,72 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.mr-tree-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 12px;
+
+  @include respond-max($bp-compact) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.mr-tree-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+
+  h4 {
+    margin: 0 0 8px;
+    font-size: 13.5px;
+    color: var(--text-muted);
+  }
+}
+
+.checker-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.checker-table {
+  width: auto;
+  margin: 0;
+  text-align: center;
+
+  th {
+    min-width: 48px;
+    text-align: center;
+  }
+
+  td {
+    padding: 4px;
+    text-align: center;
+  }
+}
+
+.checker-cell-btn {
+  min-width: 42px;
+  font-family: var(--font-mono);
+}
+
+.checker-report {
+  flex: 1;
+  min-width: 260px;
+}
+
+.axiom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
