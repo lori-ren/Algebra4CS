@@ -1,36 +1,17 @@
 import { memo, useMemo } from "react";
-import katex from "katex";
+import { renderKatexCached } from "@/utils/katexRender";
 
 interface MathProps {
   tex: string;
   block?: boolean;
+  display?: boolean;
 }
 
-// Cache rendered KaTeX strings across repeated inline symbols (e.g. G, H, a, b, Z_n) within a session.
-const katexCache = new Map<string, string>();
+export const MathTex = memo(function MathTex({ tex, block = false, display = false }: MathProps) {
+  const isBlock = block || display;
+  const html = useMemo(() => renderKatexCached(tex, isBlock), [tex, isBlock]);
 
-function renderKatexCached(tex: string, block: boolean): string {
-  const key = `${block ? "1" : "0"}:${tex}`;
-  const cached = katexCache.get(key);
-  if (cached !== undefined) return cached;
-
-  let html: string;
-  try {
-    html = katex.renderToString(tex, {
-      displayMode: block,
-      throwOnError: false,
-    });
-  } catch {
-    html = tex;
-  }
-  katexCache.set(key, html);
-  return html;
-}
-
-export const MathTex = memo(function MathTex({ tex, block = false }: MathProps) {
-  const html = useMemo(() => renderKatexCached(tex, block), [tex, block]);
-
-  if (block) {
+  if (isBlock) {
     return <div className="math-display-wrap" dangerouslySetInnerHTML={{ __html: html }} />;
   }
   return <span dangerouslySetInnerHTML={{ __html: html }} />;

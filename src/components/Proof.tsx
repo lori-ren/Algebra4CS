@@ -3,16 +3,22 @@ import { useLazyDetails } from "@/hooks/useDisclosure";
 import "./Proof.scss";
 
 interface ProofProps {
+  id?: string;
   title?: string;
   defaultOpen?: boolean;
   children: ReactNode;
 }
 
-export function Proof({ title = "展开证明", defaultOpen = false, children }: ProofProps) {
+export function Proof({ id, title = "展开证明", defaultOpen = false, children }: ProofProps) {
   const { hasOpened, onToggle } = useLazyDetails(defaultOpen);
 
   return (
-    <details className="proof" open={defaultOpen} onToggle={onToggle}>
+    <details
+      id={id ? `ref-${id}` : undefined}
+      className="proof"
+      open={defaultOpen}
+      onToggle={onToggle}
+    >
       <summary>{title}</summary>
       {hasOpened && (
         <div className="proof-body">

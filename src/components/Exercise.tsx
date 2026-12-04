@@ -11,6 +11,7 @@ const DIFF_MODIFIER: Record<Difficulty, string> = {
 };
 
 interface ExerciseProps {
+  id?: string;
   num: string;
   difficulty?: Difficulty;
   title?: string;
@@ -20,6 +21,7 @@ interface ExerciseProps {
 }
 
 export function Exercise({
+  id,
   num,
   difficulty = "基础",
   title,
@@ -31,7 +33,7 @@ export function Exercise({
   const solutionDetails = useLazyDetails(false);
 
   return (
-    <div className="exercise">
+    <div id={id} className="exercise">
       <div className="exercise-header">
         <div className="exercise-title">
           <span className="exercise-num">习题 {num}</span>

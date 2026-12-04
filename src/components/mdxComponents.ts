@@ -8,11 +8,19 @@ import { CodeTab, CodeTabs } from "./CodeTabs";
 import { MathTex } from "./MathTex";
 import { Exercise } from "./Exercise";
 import { MdxPre } from "./MdxPre";
+import { Ref } from "./Ref";
+import { Corollary, Definition, Example, Lemma, Proposition, Theorem } from "./MathBlocks";
 
 export const mdxComponents = {
   pre: MdxPre,
   Aside,
   Callout,
+  Definition,
+  Theorem,
+  Proposition,
+  Lemma,
+  Corollary,
+  Example,
   Proof,
   LabBox,
   Quiz,
@@ -21,4 +29,5 @@ export const mdxComponents = {
   CodeTabs,
   MathTex,
   Exercise,
+  Ref,
 };

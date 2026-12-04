@@ -1,6 +1,7 @@
 @use "@/styles/mixins" as *;
 
 .proof {
+  scroll-margin-top: 24px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-elevated);

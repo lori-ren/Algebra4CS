@@ -6,14 +6,11 @@ import katex from "katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import rehypeSlug from "rehype-slug";
-
-interface HastNode {
-  type: string;
-  tagName?: string;
-  value?: string;
-  properties?: { className?: string | string[] };
-  children?: HastNode[];
-}
+import {
+  algebraRefsPlugin,
+  createRehypeCrossRefs,
+  type HastNode,
+} from "./scripts/algebraRefsPlugin";
 
 function getTextContent(node: HastNode): string {
   if (node.type === "text") return node.value ?? "";
@@ -93,6 +90,10 @@ function rehypeCompactMath() {
   };
 }
 
+const chaptersDir = fileURLToPath(new URL("./src/chapters", import.meta.url));
+const algebraRefs = algebraRefsPlugin(chaptersDir);
+const rehypeCrossRefs = createRehypeCrossRefs(algebraRefs.getValidKeys);
+
 export default defineConfig({
   base: "./",
   resolve: {
@@ -101,12 +102,13 @@ export default defineConfig({
     },
   },
   plugins: [
+    algebraRefs.plugin,
     {
       enforce: "pre",
       ...mdx({
         providerImportSource: "@mdx-js/react",
         remarkPlugins: [remarkGfm, remarkMath],
-        rehypePlugins: [rehypeSlug, rehypeCompactMath],
+        rehypePlugins: [rehypeSlug, rehypeCompactMath, rehypeCrossRefs],
       }),
     },
     react({ include: /\.(jsx|js|mdx|md|tsx|ts)$/ }),

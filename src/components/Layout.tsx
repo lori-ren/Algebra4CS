@@ -4,6 +4,7 @@ import { useAppState } from "@/hooks/useAppState";
 import { useArticleToc } from "@/hooks/useArticleToc";
 import { useChapterNavigation, useGroupedChapters } from "@/hooks/useChapters";
 import { useDisclosure } from "@/hooks/useDisclosure";
+import { useRefAnchorScroll } from "@/hooks/useRefAnchorScroll";
 import { useScrollToTop } from "@/hooks/useScrollToTop";
 import "./Layout.scss";
 
@@ -20,6 +21,7 @@ export function Layout({ chapterId, children }: LayoutProps) {
   const location = useLocation();
 
   useScrollToTop();
+  useRefAnchorScroll();
   const headings = useArticleToc(articleRef, `${location.pathname}:${chapterId ?? "home"}`);
   const parts = useGroupedChapters();
   const {
