@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 import { COSET_GROUPS, computeCosets, partitionsMatch } from "./subgroupMath";
 import "./SubgroupLabs.scss";
@@ -54,16 +55,15 @@ export function CosetExplorerLab() {
       </div>
 
       <div className="lab-controls">
-        <label>
-          选择子群 H：{" "}
-          <select value={subgroup.id} onChange={(e) => setSubgroupId(e.target.value)}>
-            {group.subgroups.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="lab-field">
+          <span>选择子群 H：</span>
+          <CustomSelect
+            value={subgroup.id}
+            options={group.subgroups.map((s) => ({ value: s.id, label: s.label }))}
+            onChange={setSubgroupId}
+            ariaLabel="选择子群 H"
+          />
+        </span>
       </div>
 
       <div className="lab-output">

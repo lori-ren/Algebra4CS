@@ -1,8 +1,19 @@
 import { useMemo, useState } from "react";
+import { CustomSelect, type SelectOption } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 import "./MonoidLabs.scss";
 
 type OpMode = "sum" | "mul" | "str" | "sub" | "avg" | "avg_fix" | "float";
+
+const OP_MODE_OPTIONS: SelectOption<OpMode>[] = [
+  { value: "sum", label: "加法 (ℤ, +, 0) — 合法 Monoid" },
+  { value: "mul", label: "乘法 (ℤ, ×, 1) — 合法 Monoid" },
+  { value: "str", label: '字符串拼接 (String, +, "") — 非交换合法 Monoid' },
+  { value: "sub", label: "减法 (ℤ, -) — 违反结合律（且无双边单位元）" },
+  { value: "avg", label: "直接平均 avg(a, b) = (a+b)/2 — 违反结合律" },
+  { value: "avg_fix", label: "升维修复平均：二元组 (sum, count) — 合法 Monoid" },
+  { value: "float", label: "IEEE 754 binary64 浮点加法 — 舍入破坏结合律" },
+];
 
 const NUM_SAMPLES = [
   [10, 4, 2, 8],
@@ -160,18 +171,15 @@ export function MapReduceLab() {
   return (
     <LabBox title="🔀 交互实验：哪些运算支持安全 MapReduce？" tag="结合律检测">
       <div className="lab-controls">
-        <label>
-          选择运算：{" "}
-          <select value={mode} onChange={(e) => setMode(e.target.value as OpMode)}>
-            <option value="sum">加法 (ℤ, +, 0) — 合法 Monoid</option>
-            <option value="mul">乘法 (ℤ, ×, 1) — 合法 Monoid</option>
-            <option value="str">字符串拼接 (String, +, &quot;&quot;) — 非交换合法 Monoid</option>
-            <option value="sub">减法 (ℤ, -) — 违反结合律（且无双边单位元）</option>
-            <option value="avg">直接平均 avg(a, b) = (a+b)/2 — 违反结合律</option>
-            <option value="avg_fix">升维修复平均：二元组 (sum, count) — 合法 Monoid</option>
-            <option value="float">IEEE 754 binary64 浮点加法 — 舍入破坏结合律</option>
-          </select>
-        </label>
+        <span className="lab-field">
+          <span>选择运算：</span>
+          <CustomSelect
+            value={mode}
+            options={OP_MODE_OPTIONS}
+            onChange={setMode}
+            ariaLabel="选择运算"
+          />
+        </span>
         <button className="btn btn-sm" type="button" onClick={() => setSampleIdx((i) => i + 1)}>
           切换测试样本
         </button>

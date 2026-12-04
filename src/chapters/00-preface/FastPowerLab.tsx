@@ -1,4 +1,5 @@
 import { useMemo, useState, type ChangeEvent } from "react";
+import { CustomSelect, type SelectOption } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 
 interface MonoidImpl<T> {
@@ -8,6 +9,14 @@ interface MonoidImpl<T> {
 }
 
 type ModeKey = "modmul" | "str" | "fib" | "add" | "affine";
+
+const MODE_OPTIONS: SelectOption<ModeKey>[] = [
+  { value: "modmul", label: "1. 模乘法 (RSA 核心原语) — (ℤ_97, ×, 1)" },
+  { value: "str", label: '2. 字符串重复 — (String, +, "")' },
+  { value: "fib", label: "3. 2×2 矩阵乘法（O(log n) 次乘法求斐波那契）— (Mat2, ×, I)" },
+  { value: "add", label: "4. 整数加法（退化为快速乘法）— (ℤ, +, 0)" },
+  { value: "affine", label: "5. 仿射函数复合 f(x)=2x+1 迭代 n 次 — (Fn, ∘, id)" },
+];
 
 function fastPower<T>(M: MonoidImpl<T>, base: T, exp: number) {
   if (!Number.isSafeInteger(exp) || exp < 0) {
@@ -156,16 +165,15 @@ export function FastPowerLab() {
       tag="可运行"
     >
       <div className="lab-controls">
-        <label>
-          选择代数实现：{" "}
-          <select value={mode} onChange={(e) => setMode(e.target.value as ModeKey)}>
-            <option value="modmul">1. 模乘法 (RSA 核心原语) — (ℤ_97, ×, 1)</option>
-            <option value="str">2. 字符串重复 — (String, +, &quot;&quot;)</option>
-            <option value="fib">3. 2×2 矩阵乘法（O(log n) 次乘法求斐波那契）— (Mat2, ×, I)</option>
-            <option value="add">4. 整数加法（退化为快速乘法）— (ℤ, +, 0)</option>
-            <option value="affine">5. 仿射函数复合 f(x)=2x+1 迭代 n 次 — (Fn, ∘, id)</option>
-          </select>
-        </label>
+        <span className="lab-field">
+          <span>选择代数实现：</span>
+          <CustomSelect
+            value={mode}
+            options={MODE_OPTIONS}
+            onChange={setMode}
+            ariaLabel="选择代数实现"
+          />
+        </span>
         <label>
           指数 n：{" "}
           <input

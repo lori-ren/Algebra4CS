@@ -1,0 +1,135 @@
+@use "@/styles/tokens" as *;
+
+.cselect {
+  display: inline-flex;
+  vertical-align: middle;
+  max-width: 100%;
+}
+
+.cselect-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 5px 10px 5px 11px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  &:focus-visible,
+  &.is-open {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+}
+
+.cselect-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cselect-chevron {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition:
+    transform 0.16s ease,
+    color 0.15s ease;
+
+  &.is-open {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+}
+
+.cselect-menu {
+  position: fixed;
+  z-index: 120;
+  left: var(--cselect-left, 0px);
+  top: var(--cselect-top, 0px);
+  min-width: var(--cselect-min-w, 160px);
+  max-width: min(460px, calc(100vw - 20px));
+  max-height: var(--cselect-max-h, 280px);
+  overflow-y: auto;
+  padding: 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: cselect-pop 0.12s ease-out;
+}
+
+.cselect-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 0.1s ease,
+    color 0.1s ease;
+
+  &.is-highlighted {
+    background: var(--bg-subtle);
+  }
+
+  &.is-selected {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+.cselect-option-label {
+  word-break: break-word;
+}
+
+.cselect-check {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+@keyframes cselect-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 import {
   analyzeHomomorphism,
@@ -176,26 +177,30 @@ export function QuotientFoldingLab() {
           {preset.id === "s3-sgn" ? "，复合从右向左执行" : ""}）：
         </div>
         <div className="lab-controls lab-controls--compact">
-          <label>
-            元素 a：{" "}
-            <select value={safeA} onChange={(e) => setElemA(e.target.value)}>
-              {preset.domainElements.map((el) => (
-                <option key={el} value={el}>
-                  {el}（所属陪集 ↦ {preset.map(el)}）
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            元素 b：{" "}
-            <select value={safeB} onChange={(e) => setElemB(e.target.value)}>
-              {preset.domainElements.map((el) => (
-                <option key={el} value={el}>
-                  {el}（所属陪集 ↦ {preset.map(el)}）
-                </option>
-              ))}
-            </select>
-          </label>
+          <span className="lab-field">
+            <span>元素 a：</span>
+            <CustomSelect
+              value={safeA}
+              options={preset.domainElements.map((el) => ({
+                value: el,
+                label: `${el}（所属陪集 ↦ ${preset.map(el)}）`,
+              }))}
+              onChange={setElemA}
+              ariaLabel="选择元素 a"
+            />
+          </span>
+          <span className="lab-field">
+            <span>元素 b：</span>
+            <CustomSelect
+              value={safeB}
+              options={preset.domainElements.map((el) => ({
+                value: el,
+                label: `${el}（所属陪集 ↦ ${preset.map(el)}）`,
+              }))}
+              onChange={setElemB}
+              ariaLabel="选择元素 b"
+            />
+          </span>
         </div>
 
         <div className="hom-verify-grid">

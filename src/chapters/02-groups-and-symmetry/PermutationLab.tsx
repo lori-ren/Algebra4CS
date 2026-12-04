@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 import "./D3Labs.scss";
 
@@ -203,16 +204,15 @@ export function PermutationLab() {
       </div>
 
       <div className="lab-controls">
-        <label>
-          点数 n（对称群 Sₙ）：{" "}
-          <select value={n} onChange={(e) => setN(Number(e.target.value))}>
-            {[3, 4, 5, 6, 7, 8].map((k) => (
-              <option key={k} value={k}>
-                S_{k}（{k}! 阶）
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="lab-field">
+          <span>点数 n（对称群 Sₙ）：</span>
+          <CustomSelect
+            value={n}
+            options={[3, 4, 5, 6, 7, 8].map((k) => ({ value: k, label: `S_${k}（${k}! 阶）` }))}
+            onChange={setN}
+            ariaLabel="选择对称群点数 n"
+          />
+        </span>
         <label className="perm-input-wrap">
           轮换表达式：{" "}
           <input

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 import {
   gcd,
@@ -91,26 +92,27 @@ export function CyclicLatticeLab() {
   return (
     <LabBox title="🔄 交互实验：循环群 ℤₙ 生成轨道与子群格浏览器" tag="子群 ↔ 正因数">
       <div className="lab-controls">
-        <label>
-          模数 n（群 ℤₙ）：{" "}
-          <select value={n} onChange={(e) => handleModulusChange(Number(e.target.value))}>
-            {MODULUS_OPTIONS.map((m) => (
-              <option key={m} value={m}>
-                ℤ_{m}（{m} 阶）
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          选取元素 g（0..{n - 1}）：{" "}
-          <select value={safeStep} onChange={(e) => setStep(Number(e.target.value))}>
-            {Array.from({ length: n }, (_, k) => (
-              <option key={k} value={k}>
-                g = {k}（阶 {n / gcd(n, k)}）
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="lab-field">
+          <span>模数 n（群 ℤₙ）：</span>
+          <CustomSelect
+            value={n}
+            options={MODULUS_OPTIONS.map((m) => ({ value: m, label: `ℤ_${m}（${m} 阶）` }))}
+            onChange={handleModulusChange}
+            ariaLabel="选择循环群模数 n"
+          />
+        </span>
+        <span className="lab-field">
+          <span>选取元素 g（0..{n - 1}）：</span>
+          <CustomSelect
+            value={safeStep}
+            options={Array.from({ length: n }, (_, k) => ({
+              value: k,
+              label: `g = ${k}（阶 ${n / gcd(n, k)}）`,
+            }))}
+            onChange={setStep}
+            ariaLabel="选择循环群元素 g"
+          />
+        </span>
       </div>
 
       <div className="cyclic-stage">

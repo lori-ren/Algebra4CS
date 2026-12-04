@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 import { computeBurnsidePolygon } from "./sylowMath";
 import "./ActionSylowLabs.scss";
@@ -18,27 +19,25 @@ export function BurnsideColoringLab() {
   return (
     <LabBox title="🎨 交互实验：Burnside 引理正多边形对称染色计数器" tag="轨道平均不动点">
       <div className="lab-controls">
-        <label>
-          正多边形顶点数 n：{" "}
-          <select value={n} onChange={(e) => setN(Number(e.target.value))}>
-            {[3, 4, 5, 6, 7, 8].map((v) => (
-              <option key={v} value={v}>
-                正 {v} 边形
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="lab-field">
+          <span>正多边形顶点数 n：</span>
+          <CustomSelect
+            value={n}
+            options={[3, 4, 5, 6, 7, 8].map((v) => ({ value: v, label: `正 ${v} 边形` }))}
+            onChange={setN}
+            ariaLabel="选择正多边形顶点数 n"
+          />
+        </span>
 
-        <label>
-          可用颜色数 k：{" "}
-          <select value={colors} onChange={(e) => setColors(Number(e.target.value))}>
-            {[2, 3, 4, 5].map((c) => (
-              <option key={c} value={c}>
-                {c} 种颜色
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className="lab-field">
+          <span>可用颜色数 k：</span>
+          <CustomSelect
+            value={colors}
+            options={[2, 3, 4, 5].map((c) => ({ value: c, label: `${c} 种颜色` }))}
+            onChange={setColors}
+            ariaLabel="选择可用颜色数 k"
+          />
+        </span>
 
         <button
           type="button"
