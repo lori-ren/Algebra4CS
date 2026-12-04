@@ -25,7 +25,8 @@ interface EvalResult {
   p2: string;
   parRes: string;
   rightRes: string;
-  ok: boolean;
+  sampleMatch: boolean;
+  globallyAssociative: boolean;
   explain: string;
 }
 
@@ -34,6 +35,7 @@ function evaluate<T>(
   op: (a: T, b: T) => T,
   fmt: (x: T) => string,
   eq: (a: T, b: T) => boolean,
+  globallyAssociative: boolean,
   explain: string
 ): EvalResult {
   const [a, b, c, d] = items;
@@ -58,7 +60,8 @@ function evaluate<T>(
     p2: fmt(p2),
     parRes: fmt(parRes),
     rightRes: fmt(rightRes),
-    ok: eq(leftRes, parRes) && eq(parRes, rightRes),
+    sampleMatch: eq(leftRes, parRes) && eq(parRes, rightRes),
+    globallyAssociative,
     explain,
   };
 }
@@ -78,7 +81,8 @@ export function MapReduceLab() {
           (a, b) => a + b,
           String,
           (a, b) => a === b,
-          "加法满足结合律，任意括号划分与分片拓扑均产出完全一致的结果。"
+          true,
+          "数学结论：整数加法全局满足结合律，任意括号划分与分片拓扑均产出完全一致的结果。"
         );
       case "mul":
         return evaluate(
@@ -86,7 +90,8 @@ export function MapReduceLab() {
           (a, b) => a * b,
           String,
           (a, b) => a === b,
-          "乘法满足结合律，平衡树并行归约与顺序扫描严格等价。"
+          true,
+          "数学结论：整数乘法全局满足结合律，平衡树并行归约与顺序扫描严格等价。"
         );
       case "str":
         return evaluate(
@@ -94,7 +99,8 @@ export function MapReduceLab() {
           (a, b) => a + b,
           (x) => `"${x}"`,
           (a, b) => a === b,
-          "字符串拼接不可交换，但结合律成立。只要最终按原始分片顺序拼接，即可安全并发执行。"
+          true,
+          "数学结论：字符串拼接不可交换，但全局满足结合律。只要最终按原始分片顺序拼接，即可安全并发执行。"
         );
       case "sub":
         return evaluate(
@@ -102,7 +108,8 @@ export function MapReduceLab() {
           (a, b) => a - b,
           String,
           (a, b) => a === b,
-          "减法破坏结合律：((a-b)-c)-d = a-b-c-d，而 (a-b)-(c-d) = a-b-c+d，符号发生翻转。"
+          false,
+          "数学结论：减法不满足结合律：((a-b)-c)-d = a-b-c-d，而 (a-b)-(c-d) = a-b-c+d，符号发生翻转。"
         );
       case "avg":
         return evaluate(
@@ -110,7 +117,8 @@ export function MapReduceLab() {
           (a, b) => (a + b) / 2,
           (x) => Number(x.toFixed(4)).toString(),
           (a, b) => Math.abs(a - b) < 1e-9,
-          "标量平均破坏结合律：左折叠隐式分配了权重 (1/8, 1/8, 1/4, 1/2)，平衡树分配了均等权重 (1/4, 1/4, 1/4, 1/4)。"
+          false,
+          "数学结论：标量平均不满足结合律：左折叠隐式分配了权重 (1/8, 1/8, 1/4, 1/2)，平衡树分配了均等权重 (1/4, 1/4, 1/4, 1/4)。"
         );
       case "avg_fix":
         return evaluate(
@@ -118,15 +126,21 @@ export function MapReduceLab() {
           (a, b) => ({ sum: a.sum + b.sum, count: a.count + b.count }),
           (x) => `(${x.sum}, n=${x.count}) ⇒ avg=${(x.sum / x.count).toFixed(2)}`,
           (a, b) => a.sum === b.sum && a.count === b.count,
-          "升维为 (sum, count) 后重新满足结合律，三种括号策略产出完全一致的聚合状态。"
+          true,
+          "数学结论：直积状态 (sum, count) 全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态。"
         );
       case "float":
+        // In IEEE-754 binary64:
+        // Left-fold:  (((1e16 + 1) + -1e16) + 1) = (1e16 + -1e16) + 1 = 1
+        // Balanced:   (1e16 + 1) + (-1e16 + 1)   = 1e16 + (-1e16)     = 0
+        // Right-fold: 1e16 + (1 + (-1e16 + 1))   = 1e16 + (-1e16)     = 0
         return evaluate(
-          [1e16, 1, 1, -1e16],
+          [1e16, 1, -1e16, 1],
           (a, b) => a + b,
           String,
           (a, b) => a === b,
-          "实数加法满足结合律，但 IEEE-754 float64 受限于 53 位尾数精度（1e16 + 1 === 1e16），在工程上破坏了结合律。分布式浮点汇总出现幽灵误差往往源于此处。"
+          false,
+          "数学结论：IEEE-754 binary64 浮点数加法受限于 53 位有效尾数精度（1e16 + 1 === 1e16、-1e16 + 1 === -1e16），全局不满足结合律。左折叠得 1，平衡树与右折叠均得 0。"
         );
     }
   }, [mode, sampleIdx]);
@@ -143,7 +157,7 @@ export function MapReduceLab() {
             <option value="sub">减法 (ℤ, -, 0) — 违反结合律</option>
             <option value="avg">直接平均 avg(a, b) = (a+b)/2 — 违反结合律</option>
             <option value="avg_fix">升维修复平均：二元组 (sum, count) — 合法 Monoid</option>
-            <option value="float">IEEE 754 浮点数加法 — 有限精度导致的结合律破缺</option>
+            <option value="float">IEEE 754 binary64 浮点加法 — 舍入破坏结合律</option>
           </select>
         </label>
         <button className="btn btn-sm" type="button" onClick={() => setSampleIdx((i) => i + 1)}>
@@ -166,8 +180,8 @@ export function MapReduceLab() {
           </div>
           <div className="mr-tree-card">
             <h4>策略 B：双机并行 MapReduce (a ∘ b) ∘ (c ∘ d)</h4>
-            <div>Worker 1: a ∘ b = {res.p1}</div>
-            <div>Worker 2: c ∘ d = {res.p2}</div>
+            <div>工作节点 1：a ∘ b = {res.p1}</div>
+            <div>工作节点 2：c ∘ d = {res.p2}</div>
             <div>
               Reduce 汇总 = <strong>{res.parRes}</strong>
             </div>
@@ -177,10 +191,15 @@ export function MapReduceLab() {
           <div>
             附加校验：右折叠 a ∘ (b ∘ (c ∘ d)) = <strong>{res.rightRes}</strong>
           </div>
-          <div className={`lab-item-gap ${res.ok ? "badge-ok" : "badge-bad"}`}>
-            {res.ok
-              ? "✅ 三种结合顺序结果一致，支持安全并行归约。"
-              : "❌ 结果分歧，结合律失效，无法直接并行归约。"}
+          <div className={`lab-item-gap ${res.sampleMatch ? "badge-ok" : "badge-bad"}`}>
+            {res.sampleMatch
+              ? "✓ 本样本所比较的三种括号方式结果一致（注：单个样本一致仅作必要检验，全局是否可并行仍取决于结合律证明）。"
+              : "✗ 本样本三种括号方式结果分歧，已直接构成结合律失效的反例。"}
+          </div>
+          <div className={`lab-item-gap ${res.globallyAssociative ? "badge-ok" : "badge-bad"}`}>
+            {res.globallyAssociative
+              ? "全局性质：结合律成立，支持安全并行归约。"
+              : "全局性质：结合律不成立，禁止直接并行归约。"}
           </div>
           <div className="lab-note">{res.explain}</div>
         </div>
