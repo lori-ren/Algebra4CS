@@ -182,12 +182,13 @@ export function CyclicLatticeLab() {
         <div>
           <div className="lattice-box">
             <div className="lattice-title">
-              ℤ_{n} 的全部子群格（点击任意正因数 d 直接切换至对应唯一 d 阶子群）：
+              ℤ_{n} 的全部子群格（按子群阶 d 的素因子个数计重数分层，例如 12 = 2²×3 计 3
+              层；点击节点切换至对应唯一 d 阶子群）：
             </div>
             <div className="lattice-levels">
               {data.levels.map((lvl) => (
                 <div key={lvl.rank} className="lattice-row">
-                  <span className="lattice-rank">素因子数 {lvl.rank}</span>
+                  <span className="lattice-rank">素因子数（计重数）{lvl.rank}</span>
                   {lvl.orders.map((d) => {
                     const canon = (n / d) % n;
                     const active = d === data.subgroupOrder;
@@ -217,10 +218,10 @@ export function CyclicLatticeLab() {
               <code>{data.sequence.join(" → ")} → 0</code>
             </div>
             <div className="lab-item-gap">
-              <strong>子群阶与指数：</strong>
+              <strong>子群阶与整群倍率：</strong>
               |⟨{safeStep}⟩| = <span className="text-accent text-strong">{data.subgroupOrder}</span>
-              （= {n} / gcd({n}, {safeStep})），指数 [ℤ_{n} : ⟨{safeStep}⟩] ={" "}
-              <strong>{n / data.subgroupOrder}</strong>
+              （= {n} / gcd({n}, {safeStep})），整群阶与子群阶之比 |ℤ_{n}| / |⟨{safeStep}⟩| ={" "}
+              <strong>{n / data.subgroupOrder}</strong>（第 3 节称为指数 [ℤ_{n} : ⟨{safeStep}⟩]）
             </div>
             <div className="lab-item-gap">
               <strong>格中紧邻关系：</strong>

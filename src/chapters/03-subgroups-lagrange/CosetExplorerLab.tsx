@@ -22,6 +22,10 @@ export function CosetExplorerLab() {
     };
   }, [group, subgroup]);
 
+  const isAdditive = group.id === "Z12";
+  const leftLabel = isAdditive ? "左陪集划分 g + H" : "左陪集划分 gH";
+  const rightLabel = isAdditive ? "右陪集划分 H + g" : "右陪集划分 Hg";
+
   const handleGroupChange = (nextId: "Z12" | "D3" | "D4") => {
     setGroupId(nextId);
     const nextGroup = COSET_GROUPS.find((g) => g.id === nextId) ?? COSET_GROUPS[0];
@@ -66,8 +70,8 @@ export function CosetExplorerLab() {
         </div>
         <div className={samePartition ? "lab-note--success" : "lab-note--danger"}>
           {samePartition
-            ? "✓ 左陪集划分与右陪集划分完全重合（该子群为正规子群，下一章可构造商群 G/H）。"
-            : "✗ 左陪集划分与右陪集划分不重合（高亮红框表示该块未出现在另一侧划分中，该子群非正规）。"}
+            ? "✓ 左陪集划分与右陪集划分完全重合（满足第 4 章“正规子群”条件，可将陪集块良定义地乘成商群 G/H）。"
+            : "✗ 左陪集划分与右陪集划分不重合（高亮红框表示该块未出现在另一侧划分中，第 4 章将看到这类子群无法良定义陪集乘法）。"}
         </div>
         <div className="lab-note">{subgroup.note}</div>
       </div>
@@ -75,7 +79,7 @@ export function CosetExplorerLab() {
       <div className="coset-columns">
         <div className="coset-panel">
           <div className="coset-panel-head">
-            <span>左陪集划分 gH</span>
+            <span>{leftLabel}</span>
             <span className="text-faint">{leftCosets.length} 块</span>
           </div>
           {leftCosets.map((block) => {
@@ -102,7 +106,7 @@ export function CosetExplorerLab() {
 
         <div className="coset-panel">
           <div className="coset-panel-head">
-            <span>右陪集划分 Hg</span>
+            <span>{rightLabel}</span>
             <span className="text-faint">{rightCosets.length} 块</span>
           </div>
           {rightCosets.map((block) => {
