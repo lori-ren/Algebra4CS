@@ -9,10 +9,10 @@
   - **自然变换（Natural Transformation）与自然性方块**：函子之间的态射 $\alpha : F \Rightarrow G$ 与自然性交换方块 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$；结合多态函数（如 `safeHead :: [a] -> Maybe a`、`reverse :: [a] -> [a]`）理解参数多态（Parametricity）如何自动给出自然性。
   - **米田引理（Yoneda Lemma）与凯莱定理大统一**：完整证明米田引理 $\operatorname{Nat}(\operatorname{Hom}(A, -), F) \cong F(A)$ 与米田嵌入的忠实满性；立刻推出第 4 章**凯莱定理**仅是米田嵌入在单对象群范畴上的特例，并展示它在函数式编程中的直接化身——**延续传递风格（CPS）与差分列表（`DList`）**。
   - **伴随函子（Adjunction $F \dashv U$）**：Hom-集自然同构 $\operatorname{Hom}_{\mathcal{D}}(F(X), Y) \cong \operatorname{Hom}_{\mathcal{C}}(X, U(Y))$ 与单位/余单位（Unit / Counit）刻画；三大跨章经典实例——自由-忘却伴随、第 11 章柯里化伴随 $(- \times A) \dashv (-)^A$，以及回扣第 10 章的**伽罗瓦连接（Galois Connection）**。
-  - **单子（Monad）= 自函子范畴上的幺半群**：严格展开自函子范畴 $\operatorname{End}(\mathcal{C})$ 上的幺半群对象 $(T, \eta, \mu)$，证明其与 Kleisli 三元组（`return / pure` 与 `bind / flatMap` 三条单子律）的完全等价性，以及任意伴随 $F \dashv U$ 自动诱导出单子 $T = U \circ F$；通过 `Maybe` / `Result` / `List` / `State` 落实工程用法，并剖析 JavaScript `Promise` 自动展平嵌套导致违反单子律的经典反例。
+  - **单子（Monad）= 自函子范畴上的幺半群**：严格展开自函子范畴 $\operatorname{End}(\mathcal{C})$ 上的幺半群对象 $(T, \eta, \mu)$，证明其与 Kleisli 三元组（`return / pure` 与 `bind / flatMap` 三条单子律）的完全等价性，以及任意伴随 $F \dashv U$ 自动诱导出单子 $T = U \circ F$（详细的多语言函数式编程工程实战与 `Promise` 破律剖析见第 13 章）。
   - **课后习题与解答**：涵盖验证自然变换方块、用米田引理证明同构判定、推导由自由幺半群伴随诱导的 `List` 单子、检验给定类型构造子是否违反 Functor/Monad 律等分级题。
 </Callout>
 
 <LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
-  - **Functor / Naturality / Monad 定律检测沙盒**：内置合法实现（`Option`/`Result`/`List`）与经典破律反例（破坏恒等律的带计数 `map`、破坏结合律或左单位律的类 `Promise` 展平容器），通过交互输入与自动属性测试实时高亮哪条交换图/单子公理失败。
+  - **自然性方块与伴随同构验证器**：选取具体函子与自然变换（如 `safeHead`、`reverse`、自由-忘却伴随），交互指定态射 $f : A \to B$ 并同步计算交换方块两条路径的输出，直观核对自然性等式 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$。
 </LabBox>

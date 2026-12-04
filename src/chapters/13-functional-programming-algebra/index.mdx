@@ -1,0 +1,17 @@
+# 函数式编程中的代数抽象：以 Haskell 为主的实战视角
+
+<p className="lead">
+  本章处于大纲就绪状态，作为 <strong>Part V · 范畴论与现代函数式编程</strong> 的收官实践章。我们把第 1 章的幺半群与第 11–12 章的 ADT、函子、伴随与单子真正写进可运行的现代函数式代码里：以 <strong>Haskell</strong> 为主力表达媒介（因其语法与类型系统几乎直接誊写代数公式），辅以 <strong>TypeScript</strong> 与 <strong>C++20/23</strong> 对照解释，展示同一套代数接口如何在不同类型系统下落地与取舍。
+</p>
+
+<Callout type="intuition" title="📋 本章核心内容大纲">
+  - **克制的 Haskell 速览导引（面向 TS / C++ 工程师）**：只聚焦读懂代数抽象所需的极简语法子集——函数类型与默认柯里化（`a -> b -> c`）、代数数据类型（`data` / `newtype` 对照 TS 联合类型与 `std::variant`）、模式匹配、`typeclass` 约束（对照 C++20 `concept` 与 TS 显式字典接口）以及 `do` 记号（仅作 `>>=` 脱糖规则讲解，绝不展开为冗长语言教程）。
+  - **Typeclass 代数层级全景**：按公理强弱梳理 `Semigroup` $\to$ `Monoid` $\to$ `Functor` $\to$ `Applicative` $\to$ `Monad`（及 `Foldable` / `Traversable`），逐条对照前文证明过的数学定律，并剖析为何 TypeScript 缺少原生高阶类型（HKT）时常需具体化或技巧编码、C++ 模板如何在编译期零开销单态化这一抽象。
+  - **不可变表达式树、F-Algebra 与泛化折叠（`fold` / Catamorphism）**：用算术/布尔表达式求值器与符号化简器演示如何把递归数据结构写成函子不动点，把 `fold` 还原为始代数上的唯一态射。
+  - **单子工程模式与三语言对照**：通过四个高频工程场景落地单子抽象——可空与错误处理（Haskell `Maybe` / `Either` $\leftrightarrow$ TS 判别联合 `Result<T, E>` $\leftrightarrow$ C++23 `std::expected`）、只读配置透传（`Reader`）、纯状态演进（`State`）与非确定性搜索（`List`）；演示如何以属性测试检验代数定律，并剖析 JavaScript `Promise` 自动展平嵌套违反单子左单位律的经典工程陷阱。
+  - **课后习题与解答**：涵盖为自定义树结构手写 `Functor`/`Foldable` 实例并验证定律、用 `Either` 与 `State` 重构带错误恢复的解析器、在 TypeScript/C++ 中模拟 `Applicative` 校验器与排查破律实现等分级题。
+</Callout>
+
+<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
+  - **Typeclass 定律与 `do` 脱糖实验台**：交互把 Haskell `do` 代码块逐步脱糖为显式 `>>=` 链，并对照运行 TypeScript / C++ 等价管道；内置合法单子与破律容器（如展平嵌套的伪 `Promise`），自动运行属性检验并高亮违背结合律或单位律的反例输入。
+</LabBox>

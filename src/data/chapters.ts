@@ -169,15 +169,27 @@ export const CHAPTERS: ChapterMeta[] = [
     component: lazy(() => import("@/chapters/12-functors-adjunctions-monads/index.mdx")),
   },
   {
-    id: "13-applications-cs",
+    id: "13-functional-programming-algebra",
     num: "13",
+    title: "函数式编程中的代数抽象：Haskell、C++ 与 TypeScript 实战",
+    short: "函数式编程与代数抽象",
+    part: "Part V · 范畴论与现代函数式编程",
+    status: "planned",
+    summary:
+      "面向工程背景的极简 Haskell 语法速览，串起 Typeclass 代数层级、F-Algebra 与泛化折叠、Maybe/Either/Reader/State 单子工程落点及 C++/TypeScript 跨语言对照。",
+    tags: ["Haskell", "Typeclass 层级", "F-Algebra / Monad"],
+    component: lazy(() => import("@/chapters/13-functional-programming-algebra/index.mdx")),
+  },
+  {
+    id: "14-applications-cs",
+    num: "14",
     title: "专题附录：现代计算机科学中的代数模型",
     short: "专题：CS 中的代数模型",
     part: "Part VI · 计算专题附录",
     status: "planned",
     summary:
-      "回望前十二章理论在计算机科学中的集中落点：离散对数/RSA/椭圆曲线群、AES 有限域、CRC 与 Reed-Solomon 纠错码、Shamir 秘密共享与格/CRDT 半格。",
+      "回望全书理论在系统与安全工程中的集中落点：离散对数/RSA/椭圆曲线群、AES 有限域、CRC 与 Reed-Solomon 纠错码、Shamir 秘密共享与格/CRDT 半格。",
     tags: ["ECC / RSA", "Reed-Solomon", "格与 CRDT"],
-    component: lazy(() => import("@/chapters/13-applications-cs/index.mdx")),
+    component: lazy(() => import("@/chapters/14-applications-cs/index.mdx")),
   },
 ];
