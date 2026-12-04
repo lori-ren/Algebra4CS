@@ -173,3 +173,80 @@
   border: 1px solid var(--border-strong);
   color: var(--text);
 }
+
+.coset-bijection-box {
+  margin-top: 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.coset-bijection-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.coset-bijection-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.coset-svg-wrap {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+.coset-svg {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  display: block;
+}
+
+.coset-svg-title {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+}
+
+.coset-svg-arrow {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.coset-svg-op {
+  fill: var(--text-faint);
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.coset-svg-node {
+  rect {
+    fill: var(--bg-subtle);
+    stroke: var(--border-strong);
+    stroke-width: 1.6;
+  }
+
+  text {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  &--target rect {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+  }
+}

@@ -6,6 +6,7 @@ import "./SubgroupLabs.scss";
 export function CosetExplorerLab() {
   const [groupId, setGroupId] = useState<"Z12" | "D3" | "D4">("D3");
   const [subgroupId, setSubgroupId] = useState<string>("d3-ref");
+  const [selectedLeftIdx, setSelectedLeftIdx] = useState<number>(1);
 
   const group = COSET_GROUPS.find((g) => g.id === groupId) ?? COSET_GROUPS[1];
   const subgroup = group.subgroups.find((s) => s.id === subgroupId) ?? group.subgroups[0];
@@ -26,10 +27,15 @@ export function CosetExplorerLab() {
   const leftLabel = isAdditive ? "左陪集划分 g + H" : "左陪集划分 gH";
   const rightLabel = isAdditive ? "右陪集划分 H + g" : "右陪集划分 Hg";
 
+  const safeLeftIdx = selectedLeftIdx < leftCosets.length ? selectedLeftIdx : 0;
+  const activeCoset = leftCosets[safeLeftIdx] ?? leftCosets[0];
+  const activeRep = activeCoset?.reps[0] ?? group.elements[0];
+
   const handleGroupChange = (nextId: "Z12" | "D3" | "D4") => {
     setGroupId(nextId);
     const nextGroup = COSET_GROUPS.find((g) => g.id === nextId) ?? COSET_GROUPS[0];
     setSubgroupId(nextGroup.subgroups[0].id);
+    setSelectedLeftIdx(1);
   };
 
   return (
@@ -131,6 +137,90 @@ export function CosetExplorerLab() {
           })}
         </div>
       </div>
+
+      {activeCoset && (
+        <div className="coset-bijection-box">
+          <div className="coset-bijection-head">
+            <span>
+              📐 拉格朗日等势性图解：左平移双射 h ↦{" "}
+              {isAdditive ? `${activeRep} + h` : `${activeRep}·h`}（点击切换目标左陪集）
+            </span>
+            <div className="coset-bijection-tabs">
+              {leftCosets.map((blk, idx) => (
+                <button
+                  key={blk.key}
+                  type="button"
+                  className={`btn btn-sm ${idx === safeLeftIdx ? "active" : ""}`}
+                  onClick={() => setSelectedLeftIdx(idx)}
+                >
+                  {isAdditive ? `${blk.reps[0]}+H` : `${blk.reps[0]}H`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="coset-svg-wrap">
+            <svg
+              className="coset-svg"
+              viewBox={`0 0 380 ${Math.max(120, subgroup.elements.length * 42 + 44)}`}
+              role="img"
+              aria-label={`从子群 H 到左陪集 ${isAdditive ? `${activeRep} + H` : `${activeRep}H`} 的左平移双射图`}
+            >
+              <defs>
+                <marker
+                  id="coset-bij-arrow"
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+                </marker>
+              </defs>
+              <text x="84" y="22" textAnchor="middle" className="coset-svg-title">
+                子群 H（|H| = {subgroup.elements.length}）
+              </text>
+              <text x="296" y="22" textAnchor="middle" className="coset-svg-title">
+                左陪集 {isAdditive ? `${activeRep} + H` : `${activeRep}H`}（
+                {isAdditive ? "|g + H|" : "|gH|"} = {activeCoset.members.length}）
+              </text>
+              {subgroup.elements.map((h, i) => {
+                const y = 52 + i * 40;
+                const target = group.mul(activeRep, h);
+                return (
+                  <g key={h}>
+                    <line
+                      x1="112"
+                      y1={y}
+                      x2="264"
+                      y2={y}
+                      className="coset-svg-arrow"
+                      markerEnd="url(#coset-bij-arrow)"
+                    />
+                    <text x="190" y={y - 6} textAnchor="middle" className="coset-svg-op">
+                      {isAdditive ? `${activeRep} + ${h}` : `${activeRep} · ${h}`}
+                    </text>
+                    <g className="coset-svg-node">
+                      <rect x="56" y={y - 14} width="54" height="28" rx="7" />
+                      <text x="83" y={y + 4} textAnchor="middle">
+                        {h}
+                      </text>
+                    </g>
+                    <g className="coset-svg-node coset-svg-node--target">
+                      <rect x="270" y={y - 14} width="54" height="28" rx="7" />
+                      <text x="297" y={y + 4} textAnchor="middle">
+                        {target}
+                      </text>
+                    </g>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </div>
+      )}
     </LabBox>
   );
 }

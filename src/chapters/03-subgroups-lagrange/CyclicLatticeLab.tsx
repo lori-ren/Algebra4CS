@@ -182,8 +182,9 @@ export function CyclicLatticeLab() {
         <div>
           <div className="lattice-box">
             <div className="lattice-title">
-              ℤ_{n} 的全部子群格（按子群阶 d 的素因子个数计重数分层，例如 12 = 2²×3 计 3
-              层；点击节点切换至对应唯一 d 阶子群）：
+              ℤ_{n} 的全部子群格（按子群阶 d 的素因子数计重数分层，例如 12 = 2²×3 的素因子数计重数为
+              3，对应子群位于第 3 层，连同第 0 层平凡子群共 4 层；点击节点切换至对应唯一 d
+              阶子群）：
             </div>
             <div className="lattice-levels">
               {data.levels.map((lvl) => (

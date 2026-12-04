@@ -185,7 +185,7 @@ export function PermutationLab() {
   const result = useMemo(() => parseAndEvaluate(expr, n), [expr, n]);
 
   return (
-    <LabBox title="🔀 交互实验：对称群 Sₙ 轮换复合与分解计算器" tag="从右向左复合">
+    <LabBox title="🔀 交互实验：对称群 Sₙ 轮换复合、有向环图与奇偶分解" tag="环图与计算">
       <div className="lab-controls lab-controls--tight">
         {PRESET_EXAMPLES.map((ex) => (
           <button
@@ -258,6 +258,108 @@ export function PermutationLab() {
                 共 {result.transpositions.length} 个对换（
                 {result.isEven ? "偶置换 ∈ Aₙ，sgn = +1" : "奇置换 ∉ Aₙ，sgn = -1"}）
               </span>
+            </div>
+            <div className="lab-section-gap">
+              <strong>有向轨道环图（每个点入度 = 出度 = 1，天然分解为不相交有向环）：</strong>
+              <div className="perm-svg-wrap">
+                <svg
+                  className="perm-svg"
+                  viewBox="-156 -128 312 256"
+                  role="img"
+                  aria-label={`对称群 S_${n} 置换有向环图`}
+                >
+                  <defs>
+                    <marker
+                      id="perm-arrow"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="5.5"
+                      markerHeight="5.5"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)" />
+                    </marker>
+                    <marker
+                      id="perm-loop-arrow"
+                      viewBox="0 0 10 10"
+                      refX="8"
+                      refY="5"
+                      markerWidth="5"
+                      markerHeight="5"
+                      orient="auto-start-reverse"
+                    >
+                      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)" />
+                    </marker>
+                  </defs>
+                  {Array.from({ length: n }, (_, i) => {
+                    const angle1 = (2 * Math.PI * i) / n - Math.PI / 2;
+                    const ux = Math.cos(angle1);
+                    const uy = Math.sin(angle1);
+                    const tx = -uy;
+                    const ty = ux;
+                    const x1 = 74 * ux;
+                    const y1 = 74 * uy;
+                    const target = result.perm[i];
+                    if (target === i) {
+                      // Directed self-loop exiting and re-entering the fixed-point node along the outward normal
+                      const sx = x1 + ux * 12 + tx * 8;
+                      const sy = y1 + uy * 12 + ty * 8;
+                      const ex = x1 + ux * 13 - tx * 8;
+                      const ey = y1 + uy * 13 - ty * 8;
+                      const c1x = x1 + ux * 36 + tx * 22;
+                      const c1y = y1 + uy * 36 + ty * 22;
+                      const c2x = x1 + ux * 36 - tx * 22;
+                      const c2y = y1 + uy * 36 - ty * 22;
+                      return (
+                        <path
+                          key={`loop-${i}`}
+                          d={`M ${sx.toFixed(1)} ${sy.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`}
+                          className="perm-self-loop"
+                          markerEnd="url(#perm-loop-arrow)"
+                        />
+                      );
+                    }
+                    const angle2 = (2 * Math.PI * target) / n - Math.PI / 2;
+                    const x2 = 74 * Math.cos(angle2);
+                    const y2 = 74 * Math.sin(angle2);
+                    const dx = x2 - x1;
+                    const dy = y2 - y1;
+                    const len = Math.hypot(dx, dy) || 1;
+                    const sx = x1 + (dx / len) * 16;
+                    const sy = y1 + (dy / len) * 16;
+                    const ex = x2 - (dx / len) * 18;
+                    const ey = y2 - (dy / len) * 18;
+                    const mx = (sx + ex) / 2 - (dy / len) * 16;
+                    const my = (sy + ey) / 2 + (dx / len) * 16;
+                    return (
+                      <path
+                        key={`arc-${i}`}
+                        d={`M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`}
+                        className="perm-arc"
+                        markerEnd="url(#perm-arrow)"
+                      />
+                    );
+                  })}
+                  {Array.from({ length: n }, (_, i) => {
+                    const angle = (2 * Math.PI * i) / n - Math.PI / 2;
+                    const x = 74 * Math.cos(angle);
+                    const y = 74 * Math.sin(angle);
+                    const isFixed = result.perm[i] === i;
+                    return (
+                      <g
+                        key={`node-${i}`}
+                        className={`perm-node ${isFixed ? "perm-node--fixed" : ""}`}
+                      >
+                        <circle cx={x} cy={y} r="14" />
+                        <text x={x} y={y + 4} textAnchor="middle">
+                          {i + 1}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
+              </div>
             </div>
             <div className="lab-section-gap">
               <strong>从右向左逐点追踪轨迹：</strong>

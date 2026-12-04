@@ -149,3 +149,139 @@
   flex: 1;
   min-width: 180px;
 }
+
+.perm-svg-wrap {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+
+.perm-svg {
+  width: 260px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.perm-arc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.perm-self-loop {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.perm-node {
+  circle {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 1.8;
+  }
+
+  text {
+    fill: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &--fixed circle {
+    fill: var(--bg-subtle);
+    stroke: var(--border-strong);
+  }
+}
+
+.conj-svg-wrap {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  overflow-x: auto;
+}
+
+.conj-svg {
+  width: 100%;
+  min-width: 440px;
+  height: auto;
+  display: block;
+}
+
+.conj-col-head {
+  fill: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--font-sans);
+}
+
+.conj-stage-caption {
+  fill: var(--text-faint);
+  font-size: 11px;
+  font-family: var(--font-mono);
+}
+
+.conj-wire {
+  line {
+    stroke-linecap: round;
+  }
+
+  &--muted line {
+    stroke: var(--border-strong);
+    stroke-width: 1.3;
+    opacity: 0.45;
+  }
+
+  &--active line {
+    stroke: var(--accent);
+    stroke-width: 2.8;
+  }
+}
+
+.conj-node {
+  cursor: pointer;
+
+  circle {
+    fill: var(--bg-elevated);
+    stroke: var(--border-strong);
+    stroke-width: 1.6;
+  }
+
+  text {
+    fill: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    circle {
+      stroke: var(--accent);
+      stroke-width: 3;
+    }
+  }
+
+  &--static {
+    cursor: default;
+  }
+
+  &--active circle {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
+  &--active text {
+    fill: #ffffff;
+    font-weight: 700;
+  }
+}

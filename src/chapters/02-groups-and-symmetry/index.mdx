@@ -1,6 +1,7 @@
 import { D3Sandbox } from "./D3Sandbox";
 import { CayleyTableLab } from "./CayleyTableLab";
 import { PermutationLab } from "./PermutationLab";
+import { ConjugationPipelineLab } from "./ConjugationPipelineLab";
 
 # 群公理、经典群族与对称群
 
@@ -484,6 +485,10 @@ $$
 3. 再用 $\tau$ 把结果**重新编码**回新编号。
 
 整套操作下来，本质上不过是在新编号体系下照搬旧规则——**共轭仅仅是对轮换里的数字按 $\tau$ 批量重命名**！
+
+在下方三阶段 SVG 流水线图中点击任意输入编号 $y$，直观追踪 `τ⁻¹(decode) → σ(run) → τ(encode)` 如何把旧轮换重命名成新轮换：
+
+<ConjugationPipelineLab />
 
 <Callout type="theorem" title="📜 命题 2.4（轮换共轭公式与共轭判别）">
   对任意 $\tau \in S_n$ 以及任意 $k$-轮换 $(a_1\; a_2\; \dots\; a_k) \in S_n$，恒有：
