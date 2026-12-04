@@ -187,7 +187,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "专题附录：现代计算机科学中的代数模型",
     short: "专题：CS 中的代数模型",
     part: "Part VI · 计算专题附录",
-    status: "planned",
+    status: "ready",
     summary:
       "回望全书理论在系统与安全工程中的集中落点：离散对数/RSA/椭圆曲线群、AES 有限域、CRC 与 Reed-Solomon 纠错码、Shamir 秘密共享与格/CRDT 半格。",
     tags: ["ECC / RSA", "Reed-Solomon", "格与 CRDT"],
