@@ -5,7 +5,7 @@ Guidance for coding agents contributing to **Algebra4CS** (Vite + React + TypeSc
 ## Placement Rules
 
 - `src/chapters/<chapter-id>/` — Self-contained chapter folders: prose (`index.mdx`) plus chapter-specific interactive lab components (`*.tsx`), math helpers (`*.ts`), and styles (`*.scss`).
-- `src/components/` — Reusable layout and pedagogical UI components with co-located `.scss` files. Pedagogical blocks (`Callout`, `Proof`, `Exercise`, `LabBox`, `Quiz`, `MathTex`, `CodeBlock`, `CodeTabs`, `CodeTab`) are globally provided to MDX via `src/components/mdxComponents.ts`.
+- `src/components/` — Reusable layout and pedagogical UI components with co-located `.scss` files. Pedagogical blocks (`Aside`, `Callout`, `Proof`, `Exercise`, `LabBox`, `Quiz`, `MathTex`, `CodeBlock`, `CodeTabs`, `CodeTab`) are globally provided to MDX via `src/components/mdxComponents.ts`.
 - `src/hooks/` — Reusable custom React hooks for any shared stateful or effectful logic.
 - `src/styles/` — Shared Sass partials (`_tokens.scss`, `_mixins.scss`, `_base.scss`, `_labs.scss`) and global entry (`main.scss`).
 - `src/data/` — Course registry (`chapters.ts`) and global state providers (`AppProvider.tsx`, `appContext.ts`).
@@ -37,6 +37,7 @@ Guidance for coding agents contributing to **Algebra4CS** (Vite + React + TypeSc
     2. _At the start of non-trivial `<Proof>` blocks:_ Include a concise **思路导航** (1–2 sentences) explaining _why_ the key trick or auxiliary construction is chosen (e.g., why take the minimal positive element, why square $aa'$, why introduce a probe polynomial).
     3. _During multi-step symbolic chains:_ Break long equality/equivalence chains into aligned intermediate steps with brief axiom labels, and add a tiny concrete warm-up (e.g., $n = 3$ or small numbers) whenever an abstract construction looks unmotivated.
   - Treat programming analogies, concrete engineering/algorithm code examples, and interactive sandboxes as intuition scaffolds, not substitutes for the mathematics. When illustrating algebraic interfaces or algorithms with code, use `<CodeTabs>` with `<CodeTab label="..." note="...">` children wrapping fenced Markdown code blocks (never raw JS template strings inside JSX attributes, which MDX strips leading indentation from) to offer multi-language perspectives where helpful — e.g. **TypeScript** (balanced mainstream baseline), **C++** (systems/engineering templates & `concepts`), and **Haskell** (academic type classes & algebraic data types). Cover serious undergraduate abstract algebra depth (definitions, formal theorems, collapsible `<Proof>` derivations, counterexamples).
+  - **Collapsible mathematical history & real-world case studies (`<Aside>`):** Enrich chapters with collapsed-by-default `<Aside kind="history" title="...">` (math history & conceptual origin) and `<Aside kind="case" title="...">` (concrete engineering, security, puzzle, or cross-disciplinary case studies) so proofs stay vivid without interrupting the core derivation flow. Keep the collapsed `title` concise and scannable, and keep each chapter's `<Aside>` blocks focused (typically 1–3 per chapter) and tightly anchored to the theorem or definition immediately above — expanded prose does not need a rigid word-count cap, so take enough space to explain the story or mechanism clearly while avoiding off-topic essays or sprawling biographical trivia.
   - End every completed chapter with graded `<Exercise>` problems (`基础` / `进阶` / `挑战`) containing collapsed hints and full solutions.
 
 ## Git Workflow & Commit Convention
@@ -52,7 +53,7 @@ Guidance for coding agents contributing to **Algebra4CS** (Vite + React + TypeSc
 ## Authoring a New Chapter
 
 1. Write the chapter prose in `src/chapters/<chapter-id>/index.mdx` using Markdown, `$...$` / `$$...$$` LaTeX math, and fenced code blocks.
-2. Use globally injected MDX components directly without importing: `<Callout>`, `<Proof>`, `<Exercise>`, `<Quiz>`, `<LabBox>`, `<MathTex>`, `<CodeTabs>`, `<CodeTab>`.
+2. Use globally injected MDX components directly without importing: `<Aside>`, `<Callout>`, `<Proof>`, `<Exercise>`, `<Quiz>`, `<LabBox>`, `<MathTex>`, `<CodeTabs>`, `<CodeTab>`.
 3. Place chapter-specific interactive labs and `.scss` stylesheets in the same chapter folder, importing shared modules via `@/`.
 4. Update the chapter's `status` from `"planned"` to `"ready"` in `src/data/chapters.ts`.
 5. Verify with `pnpm format:check && pnpm lint && pnpm build`.

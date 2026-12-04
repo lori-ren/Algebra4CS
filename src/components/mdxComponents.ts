@@ -1,3 +1,4 @@
+import { Aside } from "./Aside";
 import { Callout } from "./Callout";
 import { Proof } from "./Proof";
 import { LabBox } from "./LabBox";
@@ -10,6 +11,7 @@ import { MdxPre } from "./MdxPre";
 
 export const mdxComponents = {
   pre: MdxPre,
+  Aside,
   Callout,
   Proof,
   LabBox,

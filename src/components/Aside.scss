@@ -1,0 +1,70 @@
+@use "@/styles/mixins" as *;
+@use "@/styles/tokens" as *;
+
+.aside {
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  margin: 16px 0 22px;
+  overflow: hidden;
+
+  summary {
+    @include disclosure-summary(var(--text), 11px 16px, "▶");
+    font-size: 14px;
+    font-weight: 500;
+    flex-wrap: wrap;
+  }
+
+  &[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  &--history {
+    border-left-color: var(--amber);
+
+    summary::before {
+      color: var(--amber);
+    }
+
+    .aside-badge {
+      @include status-pill(var(--amber), var(--amber-soft));
+      font-weight: 600;
+    }
+  }
+
+  &--case {
+    border-left-color: var(--sky);
+
+    summary::before {
+      color: var(--sky);
+    }
+
+    .aside-badge {
+      @include status-pill(var(--sky), var(--sky-soft));
+      font-weight: 600;
+    }
+  }
+}
+
+.aside-title {
+  color: var(--text);
+}
+
+.aside-body {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--text-muted);
+
+  p:last-child,
+  ul:last-child,
+  ol:last-child {
+    margin-bottom: 0;
+  }
+
+  strong {
+    color: var(--text);
+  }
+}
