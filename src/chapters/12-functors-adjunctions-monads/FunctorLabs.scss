@@ -1,0 +1,108 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.func-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.func-card {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.func-card-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.func-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+
+  label {
+    font-weight: 600;
+    color: var(--text);
+  }
+}
+
+.func-square-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.func-path-box {
+  padding: 10px 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+.func-mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+}
+
+.func-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.func-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+.func-pill {
+  @include status-pill(var(--accent), var(--accent-soft));
+  font-weight: 600;
+
+  &--ok {
+    color: var(--green);
+    background: var(--green-soft);
+  }
+
+  &--bad {
+    color: var(--red);
+    background: var(--red-soft);
+  }
+}
+
+.func-table {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 6px 9px;
+    vertical-align: middle;
+  }
+}

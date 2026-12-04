@@ -1,18 +1,1099 @@
+import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
+
 # 函子、自然变换、伴随与单子
 
 <p className="lead">
-  本章处于大纲就绪状态，承接第 11 章的范畴与泛性质，进入范畴论最富威力的“结构间高阶映射”：<strong>函子、自然变换、米田引理、伴随与单子</strong>。我们将看到第 4 章的<strong>凯莱定理</strong>原来只是米田引理的一则特例，第 10 章的<strong>伽罗瓦基本定理</strong>是一对反变伴随，而现代函数式编程里广受讨论的 <strong>Functor、Parametricity 与 Monad</strong> 则是同一批代数定理在程序语言中的精确投影。
+  上一章我们把代数对象和程序类型统一进了“范畴与泛性质”的框架。但在数学与软件工程中，许多关键结构出现在<strong>不同范畴之间</strong>：如何把群映射到集合、把字母表提升为自由幺半群、把一种容器变换为另一种容器？本章依次展开范畴论的五项核心内容——<strong>函子（Functor）</strong>、<strong>自然变换（Natural Transformation）</strong>、<strong>米田引理（Yoneda Lemma）</strong>、<strong>伴随函子（Adjunction）</strong>与<strong>单子（Monad）</strong>。沿着这条主线，我们会看到第 4 章的<strong>凯莱定理</strong>是米田引理的一则特例，第 10 章的<strong>伽罗瓦基本定理</strong>对应一对伽罗瓦连接，而现代函数式编程中的 <code>map</code>、参数多态、延续传递风格（CPS）与 <code>flatMap</code> 正是同一套代数定理的直接落点。
 </p>
 
-<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
-  - **函子（Functor）与反变函子**：范畴间的“同态”——保持恒等态射与复合律；对照纯数学实例（忘却函子 $U : \mathbf{Grp} \to \mathbf{Set}$、自由幺半群函子 $F : \mathbf{Set} \to \mathbf{Mon}$、阿贝尔化函子 $G \mapsto G/[G, G]$、Hom 函子）与现代 FP（Haskell `Functor`、TypeScript / C++ 容器 `map` 与反变谓词 `Contravariant`）。
-  - **自然变换（Natural Transformation）与自然性方块**：函子之间的态射 $\alpha : F \Rightarrow G$ 与自然性交换方块 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$；结合多态函数（如 `safeHead :: [a] -> Maybe a`、`reverse :: [a] -> [a]`）理解参数多态（Parametricity）如何自动给出自然性。
-  - **米田引理（Yoneda Lemma）与凯莱定理大统一**：完整证明米田引理 $\operatorname{Nat}(\operatorname{Hom}(A, -), F) \cong F(A)$ 与米田嵌入的忠实满性；立刻推出第 4 章**凯莱定理**仅是米田嵌入在单对象群范畴上的特例，并展示它在函数式编程中的直接化身——**延续传递风格（CPS）与差分列表（`DList`）**。
-  - **伴随函子（Adjunction $F \dashv U$）**：Hom-集自然同构 $\operatorname{Hom}_{\mathcal{D}}(F(X), Y) \cong \operatorname{Hom}_{\mathcal{C}}(X, U(Y))$ 与单位/余单位（Unit / Counit）刻画；三大跨章经典实例——自由-忘却伴随、第 11 章柯里化伴随 $(- \times A) \dashv (-)^A$，以及回扣第 10 章的**伽罗瓦连接（Galois Connection）**。
-  - **单子（Monad）= 自函子范畴上的幺半群**：严格展开自函子范畴 $\operatorname{End}(\mathcal{C})$ 上的幺半群对象 $(T, \eta, \mu)$，证明其与 Kleisli 三元组（`return / pure` 与 `bind / flatMap` 三条单子律）的完全等价性，以及任意伴随 $F \dashv U$ 自动诱导出单子 $T = U \circ F$（详细的多语言函数式编程工程实战与 `Promise` 破律剖析见第 13 章）。
-  - **课后习题与解答**：涵盖验证自然变换方块、用米田引理证明同构判定、推导由自由幺半群伴随诱导的 `List` 单子、检验给定类型构造子是否违反 Functor/Monad 律等分级题。
-</Callout>
+## 1. 函子：范畴之间的“保结构同态”
 
-<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
-  - **自然性方块与伴随同构验证器**：选取具体函子与自然变换（如 `safeHead`、`reverse`、自由-忘却伴随），交互指定态射 $f : A \to B$ 并同步计算交换方块两条路径的输出，直观核对自然性等式 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$。
-</LabBox>
+在群论中，群与群之间的保结构映射叫群同态；在环论中叫环同态。在范畴层面上，保持恒等态射与复合律的范畴间映射就是**函子（Functor）**。
+
+<Definition id="functor-def" title="协变函子（Covariant Functor）与反变函子（Contravariant Functor）">
+  设 $\mathcal{C}, \mathcal{D}$ 为两个范畴：
+  1. 一个从 $\mathcal{C}$ 到 $\mathcal{D}$ 的**协变函子**（简称**函子**）$F : \mathcal{C} \to \mathcal{D}$ 由两层对应构成：
+     - **对象映射**：对每个对象 $A \in \operatorname{Ob}(\mathcal{C})$，指定对象 $F(A) \in \operatorname{Ob}(\mathcal{D})$；
+     - **态射映射**：对每条态射 $f : A \to B$，指定态射 $F(f) : F(A) \to F(B)$；
+     并满足两条**函子律（Functor Laws）**：
+     - **保恒等**：对每个对象 $A$，$F(\operatorname{id}_A) = \operatorname{id}_{F(A)}$；
+     - **保复合**：对任意可复合态射 $f : A \to B$ 与 $g : B \to C$，$F(g \circ f) = F(g) \circ F(f)$。
+  2. 一个**反变函子（Contravariant Functor）** $G : \mathcal{C}^{\mathrm{op}} \to \mathcal{D}$ 将每条态射 $f : A \to B$ 映为**反向态射** $G(f) : G(B) \to G(A)$，满足 $G(\operatorname{id}_A) = \operatorname{id}_{G(A)}$ 与反向复合律：
+
+     $$
+     G(g \circ f) = G(f) \circ G(g)
+     $$
+
+  3. 当 $\mathcal{C} = \mathcal{D}$ 时，函子 $F : \mathcal{C} \to \mathcal{C}$ 称为**自函子（Endofunctor）**。
+</Definition>
+
+> **直观与编程对照**：在函数式编程中，容器类型构造子（如 `List<A>`、`Option<A>`）连同 `map` 函数在理想化的纯总函数模型下构成**自函子**：对象映射把类型 `A` 映为 `List<A>`，态射映射 `map` 把纯函数 `f : A -> B` 提升为 `List(f) : List<A> -> List<B>`。在逐元素外延相等的意义下（注意在 JavaScript/TypeScript 中 `Array.prototype.map` 会分配新数组，不能使用引用相等 `===`，而应比较逐元素结构相等），函子律表述为：对任意有限列表 `xs` 与纯函数 `f, g`，`xs.map(id)` 与 `xs` 逐元素相等，且 `xs.map(x => g(f(x)))` 与 `xs.map(f).map(g)` 逐元素相等——在无副作用纯函数前提下，后一条正是编译器 **循环融合（Map Fusion）** 优化的代数依据。
+
+<Example id="functor-examples" title="贯穿全书的六大函子实例（含反变函子与 Hom 函子）">
+  1. **忘却函子（Forgetful Functor）** $U : \mathbf{Grp} \to \mathbf{Set}$（或 $\mathbf{Mon} \to \mathbf{Set}$、$\mathbf{Ring} \to \mathbf{Ab}$）：把群 $(G, \cdot)$ 映为其底层集合 $G$（“忘掉”乘法结构），把群同态 $\varphi : G \to H$ 映为底层的集合函数。
+  2. **自由幺半群函子** $F : \mathbf{Set} \to \mathbf{Mon}$：把集合 $\Sigma$ 映为列表幺半群 $(\Sigma^*, \cdot, \varepsilon)$，把集合映射 $f : \Sigma \to \Gamma$ 映为逐元素映射的幺半群同态 $F(f)([x_1, \dots, x_k]) = [f(x_1), \dots, f(x_k)]$（即 `map(f)`）。
+  3. **阿贝尔化函子** $(-)^{\mathrm{ab}} : \mathbf{Grp} \to \mathbf{Ab}$：把群 $G$ 映为商群 $G / [G, G]$，把群同态 $\varphi : G \to H$ 映为良定义的诱导同态 $\bar{\varphi}(g[G, G]) = \varphi(g)[H, H]$（因为 $\varphi([G, G]) \subseteq [H, H]$）。
+  4. **群论与序论的微型函子**：记任意群 $G$ 对应的单对象群胚为 **$\mathcal{B}G$**（唯一对象 $\bullet$，态射集 $\operatorname{Hom}_{\mathcal{B}G}(\bullet, \bullet) = G$，复合为群乘法）：
+     - 两个单对象群范畴之间的函子 $\mathcal{B}G \to \mathcal{B}H$，**逐字就是群同态** $G \to H$；
+     - 从 $\mathcal{B}G$ 到 $\mathbf{Set}$ 的函子指定一个集合 $X = F(\bullet)$ 及每个 $g \in G$ 对应的映射 $F(g) : X \to X$，满足 $F(e) = \operatorname{id}_X$ 与 $F(gh) = F(g) \circ F(h)$（因 $F(g) \circ F(g^{-1}) = \operatorname{id}_X = F(g^{-1}) \circ F(g)$，$F(g)$ 自动是双射）——这**恰好就是第 5 章的左群作用**；
+     - 两个偏序集范畴 $(P, \le) \to (Q, \preceq)$ 之间的协变函子恰好是**保序（单调递增）映射**，反变函子恰好是**反序（单调递减）映射**。
+  5. **反变谓词函子与协变直接像的对照**：固定靶对象 $R$（例如布尔集 $\mathbf{2}$），记 $P(A) := \operatorname{Hom}_{\mathbf{Set}}(A, R)$（在编程中当 $R = \mathbf{2}$ 时对应谓词类型 `Predicate<A> = (a: A) => boolean`）。给定函数 $f : A \to B$，通过 **前置复合（contramap）** 可以自然地把 $B$ 上的函数拉回成 $A$ 上的函数：
+
+     $$
+     P(f)(q) := q \circ f : A \longrightarrow R \qquad (q : B \to R)
+     $$
+
+     容易检验 $P(g \circ f)(q) = q \circ (g \circ f) = (q \circ g) \circ f = P(f)(P(g)(q))$，由此构成**反变函子** $P : \mathbf{Set}^{\mathrm{op}} \to \mathbf{Set}$。（注：当 $R = \mathbf{2}$ 时，因为布尔谓词与子集一一对应，同一对象映射上若改用存在量化 $p \mapsto (b \mapsto \exists a \in A,\; f(a) = b \land p(a))$ 也可赋予**协变直接像函子**结构，即习题 <Ref id="ex-12-1" /> 中的 $\mathcal{P}_+$；两者对应同一对象族上的两种不同态射作用，而前置复合 $q \mapsto q \circ f$ 适用于任意靶对象 $R$ 且天然为反变。）
+  6. **协变与反变 Hom 函子**：在任意局部小范畴 $\mathcal{C}$ 中固定一个对象 $A$：
+     - **协变 Hom 函子** $\operatorname{Hom}_{\mathcal{C}}(A, -) : \mathcal{C} \to \mathbf{Set}$：把对象 $X$ 映为集合 $\operatorname{Hom}_{\mathcal{C}}(A, X)$，把态射 $f : X \to Y$ 映为**后置复合** $f_* : \operatorname{Hom}_{\mathcal{C}}(A, X) \to \operatorname{Hom}_{\mathcal{C}}(A, Y),\; h \mapsto f \circ h$；
+     - **反变 Hom 函子** $\operatorname{Hom}_{\mathcal{C}}(-, A) : \mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$：把对象 $X$ 映为集合 $\operatorname{Hom}_{\mathcal{C}}(X, A)$，把态射 $f : X \to Y$ 映为**前置复合** $f^* : \operatorname{Hom}_{\mathcal{C}}(Y, A) \to \operatorname{Hom}_{\mathcal{C}}(X, A),\; h \mapsto h \circ f$。
+     这对 Hom 函子正是第 3 节**米田引理**的主角。
+</Example>
+
+---
+
+## 2. 自然变换与参数多态（Naturality）
+
+范畴之间有函子；那么**两个平行函子 $F, G : \mathcal{C} \to \mathcal{D}$ 之间**怎样才算“保结构的态射”？直观上，对每个对象 $A \in \mathcal{C}$，我们要给一条从 $F(A)$ 走到 $G(A)$ 的转换态射 $\alpha_A : F(A) \to G(A)$，并且这套转换对所有对象采取统一的结构操作——先用 $F(f)$ 映射内容再转换容器，与先转换容器再用 $G(f)$ 映射内容得到相同结果。
+
+<Definition id="natural-transformation" title="自然变换（Natural Transformation）与函子范畴">
+  设 $F, G : \mathcal{C} \to \mathcal{D}$ 是两个协变函子。一个从 $F$ 到 $G$ 的**自然变换** $\alpha : F \Rightarrow G$ 是对每个对象 $A \in \operatorname{Ob}(\mathcal{C})$ 指定一条态射（称为**分量 / Component**）$\alpha_A : F(A) \to G(A)$，使得对 $\mathcal{C}$ 中**任意**态射 $f : A \to B$，下方 **自然性方块（Naturality Square）** 均交换：
+
+  ```text
+              F(f)
+      F(A) ---------> F(B)
+       |               |
+    α_A|               |α_B
+       v               v
+      G(A) ---------> G(B)
+              G(f)
+  ```
+
+  即满足**自然性等式**：
+
+  $$
+  \alpha_B \circ F(f) \;=\; G(f) \circ \alpha_A
+  $$
+
+  - 若对每个对象 $A$，分量 $\alpha_A : F(A) \xrightarrow{\sim} G(A)$ 都是 $\mathcal{D}$ 中的同构，则称 $\alpha$ 为**自然同构（Natural Isomorphism）**，记作 $F \cong G$（易验其逐点逆 $\alpha_A^{-1}$ 自动构成自然变换 $\alpha^{-1} : G \Rightarrow F$）。
+  - 固定**小范畴** $\mathcal{C}$（对象全体与态射全体均为集合，确保自然变换构成集合）与局部小范畴 $\mathcal{D}$，全体函子 $\mathcal{C} \to \mathcal{D}$ 作为对象、全体自然变换作为态射，按分量复合 $(\beta \circ \alpha)_A := \beta_A \circ \alpha_A$（称为**垂直复合 / Vertical Composition**）构成**函子范畴（Functor Category）** $[\mathcal{C}, \mathcal{D}]$（亦记作 $\mathcal{D}^{\mathcal{C}}$）。特别地，记自函子范畴为 $\operatorname{End}(\mathcal{C}) := [\mathcal{C}, \mathcal{C}]$。
+</Definition>
+
+> **工程师视角：参数多态函数与自然性的联系与边界**
+> 在纯、总且满足 **关系参数化（Relational Parametricity，Reynolds 1983 / Wadler 1989）** 的类型系统中，对类型参数 `a` 完全参数多态的容器转换函数（如 `safeHead :: [a] -> Maybe a`、`reverse :: [a] -> [a]`）无法依据具体类型分支处理元素内容，从而自动满足自然性等式 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$（这被称为**免费定理 / Theorems for Free**）。
+>
+> 在实际工程语言中需注意两点边界：
+> - TypeScript 泛型允许在运行时做 `typeof x === "number"` 等类型检视，Haskell 也存在底值 $\bot$ 与 `seq` 严格求值操作，因此实际语言里并不自动保证每段泛型代码都满足参数化条件；
+> - 另一方面，哪怕函数做了某种检查，只要检查结果不影响最终行为，方块仍可能交换；但一旦实现按具体元素值改变容器结构——例如 $\beta_{\mathbb{Z}}$ 过滤整数 `0`、$\beta_{\{\text{偶},\text{奇}\}}$ 过滤 `"偶"`——取奇偶映射 $f : \mathbb{Z} \to \{\text{偶}, \text{奇}\}$ 与列表 `[0, 1, 2, 3]`，两条路径分别给出 `[奇, 奇]` 与 `[奇, 偶, 奇]`，自然性方块立刻破裂。
+
+在下面的交互实验台中，先在**自然性交换方块**模式下对比 `safeHead`、`reverse`、`optionToList` 与上述非自然反例，观察两条复合路径的计算差异；也可以切换第二个标签页体验第 4 节的自由-忘却伴随双射：
+
+<NaturalityAdjunctionLab />
+
+> **数学里的经典自然同构与方向辨析**：
+> 1. **群作用的等变映射**：把左群作用看作函子 $F, G : \mathcal{B}G \to \mathbf{Set}$，它们之间的自然变换 $\alpha : F \Rightarrow G$ 仅有一个分量 $\alpha_\bullet : X \to Y$，自然性方块写成 $\alpha(g \cdot x) = g \cdot \alpha(x)$——**恰好就是群作用的等变映射（$G$-Equivariant Map）**。
+> 2. **有限维向量空间的对偶与双对偶**：记 $\mathbf{FinVect}_F$ 为域 $F$ 上的有限维向量空间范畴。对偶空间构造 $(-)^* : \mathbf{FinVect}_F^{\mathrm{op}} \to \mathbf{FinVect}_F$ 把线性映射 $T : V \to W$ 映为转置 $T^* : W^* \to V^*$，是**反变函子**，与协变恒等函子 $\operatorname{Id}$ 并非平行函子，因此在整个 $\mathbf{FinVect}_F$ 上根本谈不上 $\operatorname{Id} \Rightarrow (-)^*$ 的自然变换。（即便把范畴缩小到仅含线性同构的群胚 $\mathbf{FinVect}_F^{\cong}$ 上、通过 $(T^{-1})^*$ 把 $(-)^*$ 协变化，对每个 $V$ 靠选基拼出的同构 $V \cong V^*$ 依然不满足自然性方块。）
+>    相比之下，连续取两次对偶得到**协变双对偶函子** $(-)^{**} : \mathbf{FinVect}_F \to \mathbf{FinVect}_F$，而典范求值映射 $\operatorname{ev}_V : V \xrightarrow{\sim} V^{**},\; v \mapsto (\varphi \mapsto \varphi(v))$ 完全不依赖基的选择，且对任意线性映射 $T : V \to W$ 满足 $T^{**} \circ \operatorname{ev}_V = \operatorname{ev}_W \circ T$，构成真正的**自然同构** $\operatorname{Id} \cong (-)^{**}$——这正是 Eilenberg 与 Mac Lane 创立范畴论时最先刻画的范例。
+
+---
+
+## 3. 米田引理：凯莱定理、CPS 与差分列表的大统一
+
+在范畴论中，地位最核心的定理之一是**米田引理（Yoneda Lemma）**。在写出定理之前，先明确两个常用术语：
+- 称函子 $F : \mathcal{C} \to \mathcal{D}$ 为**忠实（Faithful）**的，若对每对对象 $A, B$，态射映射 $F_{A, B} : \operatorname{Hom}_{\mathcal{C}}(A, B) \to \operatorname{Hom}_{\mathcal{D}}(F(A), F(B))$ 都是**单射**；称为**满（Full）**的，若每个 $F_{A, B}$ 都是**满射**；同时满足两者称为**满忠实（Fully Faithful）**（即每个 $F_{A, B}$ 都是双射）。
+- 对局部小范畴 $\mathcal{C}$，全体反变函子 $\mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$ 构成的函子范畴 $[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$ 常称为**预层范畴（Presheaf Category）**。
+
+> **核心直觉**：要确定从协变 Hom 函子 $h^A = \operatorname{Hom}_{\mathcal{C}}(A, -)$ 射向任意集合值函子 $F : \mathcal{C} \to \mathbf{Set}$ 的整个自然变换 $\alpha : h^A \Rightarrow F$，只需确定它在对象 $A$ 处把**恒等态射 $\operatorname{id}_A$** 映到了 $F(A)$ 里的哪个元素 $u = \alpha_A(\operatorname{id}_A)$。一旦选定 $u$，自然性方块就会像多米诺骨牌一样，唯一锁死 $\alpha_X(f)$ 在全宇宙所有对象 $X$ 和所有态射 $f : A \to X$ 上的取值：
+>
+> ```text
+>             h^A(f) = f_*
+>     Hom(A, A) ----------> Hom(A, X)         id_A |-------> f = f ∘ id_A
+>         |                     |               |               |
+>     α_A |                     | α_X           v               v
+>         v                     v               u  |-------> α_X(f) = F(f)(u)
+>        F(A) --------------> F(X)
+>                 F(f)
+> ```
+
+<Theorem id="yoneda-lemma" title="米田引理（Yoneda Lemma）与米田嵌入">
+  设 $\mathcal{C}$ 为局部小范畴，$A \in \operatorname{Ob}(\mathcal{C})$，$F : \mathcal{C} \to \mathbf{Set}$ 为任意协变函子。记 $h^A := \operatorname{Hom}_{\mathcal{C}}(A, -) : \mathcal{C} \to \mathbf{Set}$ 为由 $A$ 表示的协变 Hom 函子。
+  1. **米田双射**：从 $h^A$ 到 $F$ 的自然变换全体 $\operatorname{Nat}(h^A, F)$ 与集合 $F(A)$ 之间存在典范双射（且对 $A$ 与 $F$ 均自然）：
+
+     $$
+     \Phi : \operatorname{Nat}\bigl(\operatorname{Hom}_{\mathcal{C}}(A, -),\; F\bigr) \;\xrightarrow{\;\sim\;}\; F(A), \qquad \Phi(\alpha) := \alpha_A(\operatorname{id}_A)
+     $$
+
+     其逆映射 $\Psi : F(A) \to \operatorname{Nat}(h^A, F)$ 将每个元素 $u \in F(A)$ 映为自然变换 $\Psi(u)$，其在任意对象 $X$ 上的分量为：
+
+     $$
+     \Psi(u)_X(f) := F(f)(u) \qquad (\forall f \in \operatorname{Hom}_{\mathcal{C}}(A, X))
+     $$
+
+  2. **米田嵌入（Yoneda Embedding）的满忠实性**：取 $F = h^B = \operatorname{Hom}_{\mathcal{C}}(B, -)$，立刻得到双射：
+
+     $$
+     \operatorname{Nat}\bigl(\operatorname{Hom}_{\mathcal{C}}(A, -),\; \operatorname{Hom}_{\mathcal{C}}(B, -)\bigr) \;\cong\; \operatorname{Hom}_{\mathcal{C}}(B, A)
+     $$
+
+     （注意 $A, B$ 顺序反转，故 $A \mapsto h^A$ 是反变嵌入。）对偶地，使用反变 Hom 函子 $h_A := \operatorname{Hom}_{\mathcal{C}}(-, A) : \mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$，并把态射 $k : A \to B$ 映为后置复合自然变换 $k_* : h_A \Rightarrow h_B$（$(k_*)_X(g) = k \circ g$），则得协变**米田嵌入** $y : \mathcal{C} \to [\mathcal{C}^{\mathrm{op}}, \mathbf{Set}],\; A \mapsto h_A$，它是**满忠实**的：
+
+     $$
+     \operatorname{Nat}(h_A, h_B) \;\cong\; \operatorname{Hom}_{\mathcal{C}}(A, B)
+     $$
+
+  3. **同构判定推论**：两个对象 $A, B \in \operatorname{Ob}(\mathcal{C})$ 同构，**当且仅当**它们的 Hom 函子自然同构（$\operatorname{Hom}_{\mathcal{C}}(A, -) \cong \operatorname{Hom}_{\mathcal{C}}(B, -)$，等价地 $\operatorname{Hom}_{\mathcal{C}}(-, A) \cong \operatorname{Hom}_{\mathcal{C}}(-, B)$）。
+</Theorem>
+
+<Proof title="将自然性方块作用于恒等态射 $\operatorname{id}_A$ 的核心推导">
+  **思路导航**：在任意态射 $f : A \to X$ 的自然性方块中，把左上角输入取为 $\operatorname{id}_A \in h^A(A)$。由于 $h^A(f)(\operatorname{id}_A) = f \circ \operatorname{id}_A = f$，方块右侧输出 $\alpha_X(f)$，左侧输出 $F(f)(\alpha_A(\operatorname{id}_A))$，从而把整个自然变换 $\alpha$ 唯一压缩为单个元素 $\alpha_A(\operatorname{id}_A) \in F(A)$。
+
+  1. **验证 $\Psi(u)$ 确实是自然变换**：固定 $u \in F(A)$，任取态射 $g : X \to Y$ 以及元素 $f \in h^A(X) = \operatorname{Hom}_{\mathcal{C}}(A, X)$。检验自然性方块的两条路径：
+
+     $$
+     \begin{aligned}
+     \bigl(\Psi(u)_Y \circ h^A(g)\bigr)(f)
+     &= \Psi(u)_Y(g \circ f) \\
+     &= F(g \circ f)(u) \\
+     &= \bigl(F(g) \circ F(f)\bigr)(u) && \text{（} F \text{ 保复合）} \\
+     &= F(g)\bigl(\Psi(u)_X(f)\bigr) \\
+     &= \bigl(F(g) \circ \Psi(u)_X\bigr)(f)
+     \end{aligned}
+     $$
+
+     对一切 $f$ 成立，故 $\Psi(u) : h^A \Rightarrow F$ 是合法的自然变换。
+  2. **验证 $\Phi \circ \Psi = \operatorname{id}_{F(A)}$**：对任意 $u \in F(A)$，由 $F$ 保恒等态射：
+
+     $$
+     (\Phi \circ \Psi)(u) = \Psi(u)_A(\operatorname{id}_A) = F(\operatorname{id}_A)(u) = \operatorname{id}_{F(A)}(u) = u
+     $$
+
+  3. **验证 $\Psi \circ \Phi = \operatorname{id}_{\operatorname{Nat}(h^A, F)}$**：任取自然变换 $\alpha : h^A \Rightarrow F$，记 $u := \Phi(\alpha) = \alpha_A(\operatorname{id}_A) \in F(A)$。对任意对象 $X$ 与任意态射 $f : A \to X$，将 $\alpha$ 关于态射 $f : A \to X$ 的自然性等式 $\alpha_X \circ h^A(f) = F(f) \circ \alpha_A$ 作用于元素 $\operatorname{id}_A \in h^A(A)$：
+
+     $$
+     \begin{aligned}
+     \alpha_X(f)
+     &= \alpha_X(f \circ \operatorname{id}_A) \\
+     &= \bigl(\alpha_X \circ h^A(f)\bigr)(\operatorname{id}_A) \\
+     &= \bigl(F(f) \circ \alpha_A\bigr)(\operatorname{id}_A) && \text{（自然性方块）} \\
+     &= F(f)\bigl(\alpha_A(\operatorname{id}_A)\bigr) \\
+     &= F(f)(u) = \Psi(u)_X(f)
+     \end{aligned}
+     $$
+
+     因此对一切对象 $X$ 均有 $\alpha_X = \Psi(\Phi(\alpha))_X$，即 $\Psi \circ \Phi = \operatorname{id}$。（即便 $\operatorname{Ob}(\mathcal{C})$ 是真类而非小集合，这一双射也确保 $\operatorname{Nat}(h^A, F)$ 与小集合 $F(A)$ 一一对应，从而自身构成小集合。）
+  4. **关于 $F$ 与 $A$ 的自然性及同构判定推论**：
+     - 对自然变换 $\gamma : F \Rightarrow G$ 与 $\alpha : h^A \Rightarrow F$，$\Phi_G(\gamma \circ \alpha) = (\gamma \circ \alpha)_A(\operatorname{id}_A) = \gamma_A(\alpha_A(\operatorname{id}_A)) = \gamma_A(\Phi_F(\alpha))$，故 $\Phi$ 对 $F$ 自然。
+     - 对态射 $k : A \to B$，前置复合诱导自然变换 $k^* : h^B \Rightarrow h^A$，从而把 $\alpha : h^A \Rightarrow F$ 映为 $\alpha \circ k^* : h^B \Rightarrow F$；计算得 $\Phi_{B, F}(\alpha \circ k^*) = \alpha_B(k^*_B(\operatorname{id}_B)) = \alpha_B(k) = F(k)(\alpha_A(\operatorname{id}_A)) = F(k)(\Phi_{A, F}(\alpha))$，故 $\Phi$ 对 $A$ 自然。
+     - **推论（同构判定）**：若 $\alpha : h^A \xrightarrow{\sim} h^B$ 为自然同构，逆为 $\beta : h^B \xrightarrow{\sim} h^A$，记 $u := \alpha_A(\operatorname{id}_A) \in \operatorname{Hom}_{\mathcal{C}}(B, A)$ 与 $v := \beta_B(\operatorname{id}_B) \in \operatorname{Hom}_{\mathcal{C}}(A, B)$。由第 3 步公式，对任意 $f : A \to X$ 有 $\alpha_X(f) = h^B(f)(u) = f \circ u$，对任意 $g : B \to X$ 有 $\beta_X(g) = h^A(g)(v) = g \circ v$。于是：
+
+       $$
+       \operatorname{id}_A = \beta_A\bigl(\alpha_A(\operatorname{id}_A)\bigr) = \beta_A(u) = u \circ v
+       $$
+
+       对称地 $\operatorname{id}_B = \alpha_B(\beta_B(\operatorname{id}_B)) = \alpha_B(v) = v \circ u$，故 $v : A \xrightarrow{\sim} B$ 为同构；反之若 $A \cong B$，显然 $h^A \cong h^B$。
+</Proof>
+
+> **米田引理的两项代表性应用（数学 + 计算机科学）**：
+> 1. **纯数学：第 4 章凯莱定理（<Ref id="cayley-theorem" />）是米田嵌入的特例**
+>    把任意群 $G$ 视作单对象范畴 $\mathcal{B}G$（唯一对象 $\bullet$，态射集 $\operatorname{Hom}(\bullet, \bullet) = G$）。米田嵌入 $y : \mathcal{B}G \to [(\mathcal{B}G)^{\mathrm{op}}, \mathbf{Set}]$ 把对象 $\bullet$ 映为反变 Hom 函子 $h_\bullet$（其在唯一对象 $\bullet$ 上求值得到底层集合 $h_\bullet(\bullet) = G$，右作用为右乘），把每个群元素 $g \in G$ 映为自然变换 $g_* : h_\bullet \Rightarrow h_\bullet$，它在 $\bullet$ 上的分量恰好是**左平移双射** $L_g : G \to G,\; x \mapsto g \cdot x$。函子公理保证 $g \mapsto L_g$ 保复合与单位元（是群同态），而米田嵌入的**忠实性**直接给出该同态为单射——于是 $G$ 同构于对称群 $S_G$ 的左平移子群（米田嵌入的**满性**更进一步说明：$G$ 上一切与右乘交换的自映射都必是某个左平移 $L_g$）。
+> 2. **计算机科学：延续传递风格（CPS）与差分列表（`DList`）**
+>    - 取 $F = \operatorname{Id}$ 应用于理想化类型范畴，米田双射写成类型同构 `forall r. (a -> r) -> r  ≅  a`（其中 `forall r.` 表示对任意返回类型 `r` 参数多态，对应自然变换的分量族 $\alpha_r$）：把一个值 `a` 编码为“接收任意后续回调函数 `k : a -> r` 并返回 `k a` 的高阶函数”——这正是编译器后端与控制流变换中的 **延续传递风格（Continuation-Passing Style, CPS）**。
+>    - 将米田嵌入施于自由幺半群（列表），每个列表 `xs` 对应前缀拼接函数 `(xs ++)`（即 **差分列表 / Difference List `DList`**，须保持**表示不变量**：内部函数满足 $d(\text{tail}) = \text{xs} \mathbin{+\!+} \text{tail}$，因此外部 API 需封装构造器而非暴露任意 `[a] -> [a]` 函数）。对于不可变单链表，右结合拼接 `xs ++ (ys ++ zs)` 只需线性时间 $O(n)$，而反复左结合追加 `((xs ++ ys) ++ zs)` 会重复扫描前缀导致 $O(n^2)$。通过 `DList` 把每次拼接变成函数复合 `f . g`（每次组合成本 $O(1)$），最终传入 `[]`（对应米田提取 $\Phi(\alpha) = \alpha(\operatorname{id})$）求值时自动按右结合顺序在 $O(n + k)$ 时间内物化完整链表（其中 $n$ 为元素总数、$k$ 为组合次数）。
+
+---
+
+## 4. 伴随函子：自由-忘却、柯里化与伽罗瓦连接的大统一
+
+数学里许多成对出现的操作并非严格互逆（例如“由字母表生成自由幺半群”与“忘掉幺半群的乘法”并不是同构——$\Sigma^*$ 远比 $\Sigma$ 大），但它们之间存在一种精准刻画“最优双向桥梁”的对称关系：**伴随（Adjunction）**。
+
+<Definition id="adjunction-def" title="伴随函子（Adjunction $F \dashv U$）：Hom-集与单位/余单位等价刻画">
+  设 $F : \mathcal{C} \to \mathcal{D}$ 与 $U : \mathcal{D} \to \mathcal{C}$ 为两个协变函子。称 $F$ 是 $U$ 的**左伴随（Left Adjoint）**、$U$ 是 $F$ 的**右伴随（Right Adjoint）**，记作 $F \dashv U$，若对任意对象 $X \in \operatorname{Ob}(\mathcal{C})$ 与 $Y \in \operatorname{Ob}(\mathcal{D})$，存在对 $X, Y$ 均**自然**的双射：
+
+  $$
+  \Phi_{X, Y} : \operatorname{Hom}_{\mathcal{D}}\bigl(F(X),\; Y\bigr) \;\xrightarrow{\;\sim\;}\; \operatorname{Hom}_{\mathcal{C}}\bigl(X,\; U(Y)\bigr)
+  $$
+
+  （自然性意为：因 $X$ 在左侧源位置呈反变、$Y$ 在右侧靶位置呈协变，对任意 $p : X' \to X$、$q : Y \to Y'$ 与 $g : F(X) \to Y$，满足 $\Phi_{X', Y'}(q \circ g \circ F(p)) = U(q) \circ \Phi_{X, Y}(g) \circ p$。）
+
+  **等价的单位/余单位（Unit / Counit）刻画**：
+  - 令 $Y = F(X)$ 并把 $\operatorname{id}_{F(X)}$ 送入 $\Phi$，得**单位自然变换（Unit）** $\eta : \operatorname{Id}_{\mathcal{C}} \Rightarrow U \circ F$，分量为 $\eta_X := \Phi_{X, F(X)}(\operatorname{id}_{F(X)}) : X \to U(F(X))$；
+  - 令 $X = U(Y)$ 并把 $\operatorname{id}_{U(Y)}$ 送入 $\Phi^{-1}$，得**余单位自然变换（Counit）** $\varepsilon : F \circ U \Rightarrow \operatorname{Id}_{\mathcal{D}}$，分量为 $\varepsilon_Y := \Phi^{-1}_{U(Y), Y}(\operatorname{id}_{U(Y)}) : F(U(Y)) \to Y$；
+  - 它们满足两条**三角恒等式（Triangle Identities）**：
+
+    $$
+    \begin{aligned}
+    \varepsilon_{F(X)} \circ F(\eta_X) &= \operatorname{id}_{F(X)} && (\forall X \in \operatorname{Ob}(\mathcal{C})) \\
+    U(\varepsilon_Y) \circ \eta_{U(Y)} &= \operatorname{id}_{U(Y)} && (\forall Y \in \operatorname{Ob}(\mathcal{D}))
+    \end{aligned}
+    $$
+
+  反之，给定自然变换 $\eta : \operatorname{Id}_{\mathcal{C}} \Rightarrow UF$ 与 $\varepsilon : FU \Rightarrow \operatorname{Id}_{\mathcal{D}}$ 满足两条三角恒等式，就唯一确定伴随双射 $\Phi(g) = U(g) \circ \eta_X$ 与 $\Phi^{-1}(f) = \varepsilon_Y \circ F(f)$。
+</Definition>
+
+<Proposition id="adjunction-equiv" title="伴随的 Hom-集定义与单位/余单位定义的等价性">
+  上述两种定义完全等价：由自然双射 $\Phi$ 诱导的 $(\eta, \varepsilon)$ 是自然变换且满足两条三角恒等式；反之，由满足三角恒等式的自然变换 $(\eta, \varepsilon)$ 构造的 $\Phi(g) := U(g) \circ \eta_X$ 与 $\Psi(f) := \varepsilon_Y \circ F(f)$ 互为自然双射。
+</Proposition>
+
+<Proof title="自然性展开与三角恒等式双向检验">
+  **思路导航**：正向把双变量自然性公式分别特化到 $\operatorname{id}_{F(X)}$ 与 $\operatorname{id}_{U(Y)}$，同步得到 $\eta, \varepsilon$ 的自然性、显式公式与三角恒等式；反向检验 $\Psi(\Phi(g)) = g$ 时，利用 $\varepsilon$ 的自然性方块把 $F(U(g))$ 挪到 $\varepsilon$ 左侧，立即显现第一条三角恒等式。
+
+  1. **Hom-集双射 $\implies$ 自然变换 $(\eta, \varepsilon)$ 与三角恒等式**：
+     - 对任意 $g : F(X) \to Y$，在自然性等式中取 $p = \operatorname{id}_X,\; q = g$ 作用于 $\operatorname{id}_{F(X)}$，得 $\Phi(g) = \Phi(g \circ \operatorname{id}_{F(X)}) = U(g) \circ \Phi(\operatorname{id}_{F(X)}) = U(g) \circ \eta_X$。对称地，对 $f : X \to U(Y)$ 得 $\Phi^{-1}(f) = \varepsilon_Y \circ F(f)$。
+     - **验证 $\eta$ 的自然性**：对任意 $h : X \to X'$，分别将自然性用于 $q = F(h),\; p = \operatorname{id}_X$ 与 $q = \operatorname{id}_{F(X')},\; p = h$：
+
+       $$
+       \begin{aligned}
+       U(F(h)) \circ \eta_X
+       &= \Phi_{X, F(X')}\bigl(F(h) \circ \operatorname{id}_{F(X)}\bigr) \\
+       &= \Phi_{X, F(X')}\bigl(\operatorname{id}_{F(X')} \circ F(h)\bigr) \\
+       &= \eta_{X'} \circ h
+       \end{aligned}
+       $$
+
+       完全对称地可证 $\varepsilon$ 对 $Y$ 自然。
+     - **验证三角恒等式**：将 $f = \eta_X$ 代入 $\Phi^{-1}(\Phi(\operatorname{id}_{F(X)})) = \operatorname{id}_{F(X)}$，得 $\varepsilon_{F(X)} \circ F(\eta_X) = \operatorname{id}_{F(X)}$；将 $g = \varepsilon_Y$ 代入 $\Phi(\Phi^{-1}(\operatorname{id}_{U(Y)})) = \operatorname{id}_{U(Y)}$，得 $U(\varepsilon_Y) \circ \eta_{U(Y)} = \operatorname{id}_{U(Y)}$。
+  2. **单位/余单位 + 三角恒等式 $\implies$ 自然双射**：
+     - 检验 $\Psi(\Phi(g)) = g$（对任意 $g : F(X) \to Y$）：
+
+       $$
+       \begin{aligned}
+       \Psi(\Phi(g))
+       &= \varepsilon_Y \circ F\bigl(U(g) \circ \eta_X\bigr) \\
+       &= \varepsilon_Y \circ F(U(g)) \circ F(\eta_X) && \text{（} F \text{ 保复合）} \\
+       &= g \circ \varepsilon_{F(X)} \circ F(\eta_X) && \text{（} \varepsilon \text{ 对 } g \text{ 的自然性方块）} \\
+       &= g \circ \operatorname{id}_{F(X)} = g && \text{（第一条三角恒等式）}
+       \end{aligned}
+       $$
+
+     - 对称地，检验 $\Phi(\Psi(f)) = f$（对任意 $f : X \to U(Y)$）：
+
+       $$
+       \begin{aligned}
+       \Phi(\Psi(f))
+       &= U\bigl(\varepsilon_Y \circ F(f)\bigr) \circ \eta_X \\
+       &= U(\varepsilon_Y) \circ U(F(f)) \circ \eta_X && \text{（} U \text{ 保复合）} \\
+       &= U(\varepsilon_Y) \circ \eta_{U(Y)} \circ f && \text{（} \eta \text{ 对 } f \text{ 的自然性方块）} \\
+       &= \operatorname{id}_{U(Y)} \circ f = f && \text{（第二条三角恒等式）}
+       \end{aligned}
+       $$
+
+     - **检验 $\Phi$ 的自然性**：对 $p : X' \to X,\; q : Y \to Y'$ 与 $g : F(X) \to Y$：
+
+       $$
+       \begin{aligned}
+       \Phi_{X', Y'}(q \circ g \circ F(p))
+       &= U(q) \circ U(g) \circ U(F(p)) \circ \eta_{X'} \\
+       &= U(q) \circ U(g) \circ \eta_X \circ p && \text{（} \eta \text{ 的自然性）} \\
+       &= U(q) \circ \Phi_{X, Y}(g) \circ p
+       \end{aligned}
+       $$
+</Proof>
+
+<Example id="three-grand-adjunctions" title="贯穿全书的三大经典伴随实例">
+  1. **自由-忘却伴随（Free–Forgetful Adjunction）**：自由幺半群函子 $F : \mathbf{Set} \to \mathbf{Mon}$ 是忘却函子 $U : \mathbf{Mon} \to \mathbf{Set}$ 的左伴随（$F \dashv U$）：
+
+     $$
+     \operatorname{Hom}_{\mathbf{Mon}}(\Sigma^*,\; M) \;\cong\; \operatorname{Hom}_{\mathbf{Set}}(\Sigma,\; U(M))
+     $$
+
+     单位 $\eta_\Sigma : \Sigma \to U(\Sigma^*)$ 是单元素列表构造 $x \mapsto [x]$；余单位 $\varepsilon_M : U(M)^* \to M$ 是列表归约（`fold`）：$[m_1, \dots, m_k] \mapsto m_1 \cdot \dots \cdot m_k$。第 1 章的自由幺半群泛性质（<Ref id="free-monoid-universal" />）正是这条伴随同构。
+     - **两条三角恒等式的具象验算**：
+       - $\varepsilon_{F(\Sigma)}(F(\eta_\Sigma)([a, b])) = \operatorname{concat}([[a], [b]]) = [a, b]$（把每个元素包成单元素列表再拼接压平，还原原列表）；
+       - $U(\varepsilon_M)(\eta_{U(M)}(m)) = \operatorname{fold}([m]) = m$（把单个幺半群元素放进单元素列表再归约，还原自身）。
+     读者可在上方交互实验台的第二个标签页实时验证这套双射。
+  2. **柯里化伴随（Currying Adjunction）**：在任意笛卡尔闭范畴 $\mathcal{C}$ 中固定对象 $A$，积自函子 $(- \times A)$ 是指数自函子 $(-)^A$ 的左伴随（$(- \times A) \dashv (-)^A$，其中 $(-)^A$ 把态射 $h : B_1 \to B_2$ 映为后置复合 $h^A : B_1^A \to B_2^A,\; k \mapsto h \circ k$）：
+
+     $$
+     \operatorname{Hom}_{\mathcal{C}}(C \times A,\; B) \;\cong\; \operatorname{Hom}_{\mathcal{C}}(C,\; B^A)
+     $$
+
+     单位 $\eta_C : C \to (C \times A)^A$ 是配对构造 $c \mapsto (a \mapsto (c, a))$；余单位 $\varepsilon_B : B^A \times A \to B$ 恰好就是第 11 章的赋值态射 $\operatorname{eval}$。
+  3. **偏序集上的伴随 = 伽罗瓦连接（Galois Connection）**：设 $(P, \le)$ 与 $(Q, \preceq)$ 为偏序集（薄范畴），保序映射 $F : P \to Q$ 与 $U : Q \to P$ 构成伴随 $F \dashv U$，因为任意两点间至多一条箭头，Hom-集双射直接退化为逻辑等价：
+
+     $$
+     F(x) \preceq y \;\Longleftrightarrow\; x \le U(y) \qquad (\forall x \in P,\; \forall y \in Q)
+     $$
+
+     - **整数取整的经典小例**：嵌入 $\iota : \mathbb{Z} \hookrightarrow \mathbb{R}$ 同时有左伴随**向上取整 $\lceil - \rceil$** 与右伴随**向下取整 $\lfloor - \rfloor$**（$\lceil - \rceil \dashv \iota \dashv \lfloor - \rfloor$），因为对一切 $x \in \mathbb{R},\; n \in \mathbb{Z}$ 有：
+
+       $$
+       \lceil x \rceil \le n \iff x \le n, \qquad n \le \lfloor x \rfloor \iff n \le x
+       $$
+
+     - **回扣第 10 章伽罗瓦基本定理（<Ref id="fundamental-theorem-galois" />）**：对于域扩张 $E / F$，在原本的子域包含序 $(\mathcal{F}, \subseteq)$ 与子群包含序 $(\mathcal{G}, \le)$ 之间，两个映射 $\operatorname{Gal}(E/-) : K \mapsto \operatorname{Gal}(E/K)$ 与 $\operatorname{Fix} : H \mapsto E^H$ 都是反序的。把子群格翻转为对偶序 $(\mathcal{G}^{\mathrm{op}}, \supseteq)$ 后，它们化为一对**保序函子** $\operatorname{Gal} : \mathcal{F} \to \mathcal{G}^{\mathrm{op}}$ 与 $\operatorname{Fix} : \mathcal{G}^{\mathrm{op}} \to \mathcal{F}$，且满足伴随 $\operatorname{Gal} \dashv \operatorname{Fix}$：
+
+       $$
+       \operatorname{Gal}(E/K) \supseteq H \;\Longleftrightarrow\; K \subseteq E^H
+       $$
+
+       此时伴随的单位对应不等式 $K \subseteq E^{\operatorname{Gal}(E/K)}$，余单位对应 $H \le \operatorname{Gal}(E/E^H)$。伽罗瓦基本定理的核心断言，正是指出当 $E / F$ 为有限伽罗瓦扩张时，上述两个包含关系全变成等号，伴随升级为反序格同构。
+</Example>
+
+---
+
+## 5. 单子（Monad）：自函子范畴上的幺半群与 Kleisli 等价性
+
+现在我们来完整拆解计算机科学界流传极广的那句话：
+
+> **“单子是自函子范畴上的幺半群（A monad is just a monoid in the category of endofunctors）。”** —— 源自 Mac Lane《Categories for the Working Mathematician》
+
+### 5.1 自函子范畴中的幺半群对象与须饰记号
+
+在一般具备张量积 $(\otimes, I)$ 的幺半范畴（Monoidal Category）中，**幺半群对象**由对象 $M$、乘法态射 $m : M \otimes M \to M$ 与单位态射 $e : I \to M$ 组成（第 1 章的普通幺半群对应 $\mathbf{Set}$ 配笛卡尔积 $(\times, \mathbf{1})$）。
+
+转向自函子范畴 $\operatorname{End}(\mathcal{C})$：对象是自函子 $T : \mathcal{C} \to \mathcal{C}$，态射是自然变换；**自函子复合 $\circ$ 充当张量积 $\otimes$**（单位对象为恒等自函子 $\operatorname{Id}_{\mathcal{C}}$），自然变换的 **水平复合（Horizontal Composition）** 把 $\alpha : S \Rightarrow S'$ 与 $\beta : T \Rightarrow T'$ 组合为 $\alpha * \beta : ST \Rightarrow S'T'$，其分量为 $(\alpha * \beta)_A := \alpha_{T'(A)} \circ S(\beta_A) = S'(\beta_A) \circ \alpha_{T(A)}$。将其一端取为恒等自然变换，即得两条常用的**须饰（Whiskering）自然变换**：
+- $T\alpha := \operatorname{id}_T * \alpha : TS \Rightarrow TS'$，分量为 $(T\alpha)_A := T(\alpha_A) : T(S(A)) \to T(S'(A))$；
+- $\alpha T := \alpha * \operatorname{id}_T : ST \Rightarrow S'T$，分量为 $(\alpha T)_A := \alpha_{T(A)} : S(T(A)) \to S'(T(A))$。
+
+在 $(\operatorname{End}(\mathcal{C}), \circ, \operatorname{Id}_{\mathcal{C}})$ 中，乘法态射就是自然变换 $\mu : T \circ T \Rightarrow T$，单位态射就是自然变换 $\eta : \operatorname{Id}_{\mathcal{C}} \Rightarrow T$，相应的幺半群公理化为三条透明的交换图：
+
+<Definition id="monad-def" title="单子（Monad）的范畴论定义（自函子范畴上的幺半群）">
+  范畴 $\mathcal{C}$ 上的一个 **单子（Monad）** 是一个三元组 $(T, \eta, \mu)$，其中：
+  - $T : \mathcal{C} \to \mathcal{C}$ 是一个**自函子**；
+  - $\eta : \operatorname{Id}_{\mathcal{C}} \Rightarrow T$ 是自然变换，称为**单位（Unit / `return` / `pure`）**（对每个 $A$ 有 $\eta_A : A \to T(A)$）；
+  - $\mu : T \circ T \Rightarrow T$ 是自然变换，称为**乘法（Multiplication / `join` / `flatten`）**（对每个 $A$ 有 $\mu_A : T(T(A)) \to T(A)$）；
+
+  它们满足如下三条交换图公理（对每个对象 $A \in \operatorname{Ob}(\mathcal{C})$）：
+  1. **结合律（Associativity）**：将三层嵌套 $T^3(A)$ 压平为 $T(A)$ 时，先压外层还是先压内层结果一致：
+
+     ```text
+                T(μ_A)
+      T³(A) -------------> T²(A)
+        |                    |
+     μ_{T(A)}                | μ_A
+        v                    v
+      T²(A) -------------> T(A)
+                 μ_A
+     ```
+
+     $$
+     \mu_A \circ \mu_{T(A)} \;=\; \mu_A \circ T(\mu_A) \qquad \bigl(\text{简记 } \mu \circ \mu T = \mu \circ T\mu\bigr)
+     $$
+
+  2. **左右单位律（Left & Right Unit Laws）**：用 $\eta$ 包裹一层（包在外层 $\eta_{T(A)}$ 或包在内层 $T(\eta_A)$）再压平，恰好回到原样：
+
+     ```text
+             η_{T(A)}                T(η_A)
+       T(A) ---------> T²(A) <--------- T(A)
+         \               |               /
+       id \              | μ_A          / id
+           \             v             /
+            ----------> T(A) <---------
+     ```
+
+     $$
+     \mu_A \circ \eta_{T(A)} \;=\; \operatorname{id}_{T(A)} \;=\; \mu_A \circ T(\eta_A) \qquad \bigl(\text{简记 } \mu \circ \eta T = \operatorname{id}_T = \mu \circ T\eta\bigr)
+     $$
+</Definition>
+
+> **以 `List` 为例直观区分 $\mu_{T(A)}$ 与 $T(\mu_A)$**：
+> - 取三层列表 `x = [[[1, 2], [3]], [[4]]]`:
+>   - 先压外层得 $\mu_{T(A)}(x) = [[1, 2], [3], [4]]$，再施 $\mu_A$ 压平得 $\mu_A([[1, 2], [3], [4]]) = [1, 2, 3, 4]$；
+>   - 先用 `map(flatten)` 压内层得 $T(\mu_A)(x) = [[1, 2, 3], [4]]$，再施 $\mu_A$ 压平得 $\mu_A([[1, 2, 3], [4]]) = [1, 2, 3, 4]$。
+> - 取单层列表 `y = [1, 2]`:
+>   - 外层包裹 $\eta_{T(A)}(y) = [[1, 2]]$，压平得 `[1, 2]`；
+>   - 内层逐元素包裹 $T(\eta_A)(y) = [[1], [2]]$，压平得 `[1, 2]`。
+
+### 5.2 从任意伴随自动诞生单子
+
+每一对伴随函子 $F \dashv U$，都会自动在源范畴 $\mathcal{C}$ 上诱导出一个单子：
+
+<Theorem id="adjunction-induces-monad" title="任意伴随 $F \dashv U$ 诱导单子 $T = U \circ F$">
+  设 $F : \mathcal{C} \to \mathcal{D}$ 与 $U : \mathcal{D} \to \mathcal{C}$ 为一对伴随函子（$F \dashv U$），其单位与余单位为 $\eta : \operatorname{Id}_{\mathcal{C}} \Rightarrow U F$ 与 $\varepsilon : F U \Rightarrow \operatorname{Id}_{\mathcal{D}}$。令自函子 $T := U \circ F : \mathcal{C} \to \mathcal{C}$，并定义乘法自然变换：
+
+  $$
+  \mu_A := U(\varepsilon_{F(A)}) : U\bigl(F(U(F(A)))\bigr) \longrightarrow U(F(A))
+  $$
+
+  则 $(T, \eta, \mu)$ 构成 $\mathcal{C}$ 上的一个**单子**。
+</Theorem>
+
+<Proof title="用 $\varepsilon$ 自然性证结合律，用两条三角恒等式证左右单位律">
+  **思路导航**：两条单位律直接就是伴随的两条三角恒等式；结合律则是将 $\varepsilon$ 的通用自然性等式 $\varepsilon_{Y_2} \circ (FU)(g) = g \circ \varepsilon_{Y_1}$ 应用于态射 $g = \varepsilon_{F(A)}$ 自身，再在外层施加函子 $U$。
+
+  1. **自然性**：因 $\varepsilon : FU \Rightarrow \operatorname{Id}_{\mathcal{D}}$ 是自然变换，$U, F$ 为函子，须饰变换 $\mu = U \varepsilon F : T^2 \Rightarrow T$ 自动是自然变换。
+  2. **结合律**：对任意 $A \in \operatorname{Ob}(\mathcal{C})$，将 $\varepsilon$ 的自然性方块 $\varepsilon_{Y_2} \circ (FU)(g) = g \circ \varepsilon_{Y_1}$ 应用于态射 $g = \varepsilon_{F(A)} : FU(F(A)) \to F(A)$（此处 $Y_1 = FU(F(A)),\; Y_2 = F(A)$），得：
+
+     $$
+     \varepsilon_{F(A)} \circ (FU)(\varepsilon_{F(A)}) \;=\; \varepsilon_{F(A)} \circ \varepsilon_{FU(F(A))}
+     $$
+
+     对等式两边同时施加函子 $U$（利用 $U$ 保复合及 $T = UF,\; \mu_X = U(\varepsilon_{F(X)})$）：
+
+     $$
+     \begin{aligned}
+     \mu_A \circ T(\mu_A)
+     &= U(\varepsilon_{F(A)}) \circ UF\bigl(U(\varepsilon_{F(A)})\bigr) \\
+     &= U\bigl(\varepsilon_{F(A)} \circ (FU)(\varepsilon_{F(A)})\bigr) \\
+     &= U\bigl(\varepsilon_{F(A)} \circ \varepsilon_{FU(F(A))}\bigr) \\
+     &= U(\varepsilon_{F(A)}) \circ U(\varepsilon_{F(T(A))}) \\
+     &= \mu_A \circ \mu_{T(A)}
+     \end{aligned}
+     $$
+
+  3. **左右单位律**：
+     - **左单位律**：直接对伴随的第二条三角恒等式 $U(\varepsilon_Y) \circ \eta_{U(Y)} = \operatorname{id}_{U(Y)}$ 取 $Y = F(A)$：
+
+       $$
+       \begin{aligned}
+       \mu_A \circ \eta_{T(A)}
+       &= U(\varepsilon_{F(A)}) \circ \eta_{U(F(A))} \\
+       &= \operatorname{id}_{U(F(A))} = \operatorname{id}_{T(A)}
+       \end{aligned}
+       $$
+
+     - **右单位律**：对伴随的第一条三角恒等式 $\varepsilon_{F(A)} \circ F(\eta_A) = \operatorname{id}_{F(A)}$ 两边同时施加函子 $U$：
+
+       $$
+       \begin{aligned}
+       \mu_A \circ T(\eta_A)
+       &= U(\varepsilon_{F(A)}) \circ U\bigl(F(\eta_A)\bigr) \\
+       &= U\bigl(\varepsilon_{F(A)} \circ F(\eta_A)\bigr) \\
+       &= U(\operatorname{id}_{F(A)}) = \operatorname{id}_{T(A)}
+       \end{aligned}
+       $$
+</Proof>
+
+> **伴随诱导单子的两个核心实例**：
+> - 将定理 <Ref id="adjunction-induces-monad" /> 施于自由幺半群伴随 $F \dashv U$（$\mathbf{Set} \leftrightarrows \mathbf{Mon}$）：
+>   - $T(A) = U(F(A)) = A^*$（**列表 `List<A>`**）；
+>   - $\eta_A(a) = [a]$（单元素列表包装 `pure`）；
+>   - $\mu_A = U(\varepsilon_{A^*}) : (A^*)^* \to A^*$ 将两层列表按顺序拼接压平（**`concat` / `flatten`**）。
+> - 将定理施于第 11 章的柯里化伴随 $(- \times S) \dashv (-)^S$：
+>   - $T(A) = (A \times S)^S$，即类型 `S -> (A, S)`——这正是函数式编程中的 **状态单子 `State S A`**（具体推导见习题 <Ref id="ex-12-5" />）。
+
+### 5.3 从 $(T, \eta, \mu)$ 到 Kleisli 三元组（`pure` / `flatMap`）
+
+在编程语言接口中，单子通常采用 `return / pure`（$\eta$）和 `bind / >>= / flatMap` 来呈现。下面定理证明：Kleisli 三元组表述与范畴论定义 $(T, \eta, \mu)$ 完全等价。
+
+<Theorem id="monad-kleisli-equiv" title="单子 $(T, \eta, \mu)$ 与 Kleisli 三元组（`pure` + `bind`）的完全等价性">
+  在范畴 $\mathcal{C}$ 上，给定单子 $(T, \eta, \mu)$，定义对任意态射 $f : A \to T(B)$ 的 **Kleisli 提升（`bind`）** 算子 $(-)^* : \operatorname{Hom}(A, T(B)) \to \operatorname{Hom}(T(A), T(B))$ 为：
+
+  $$
+  f^* \;:=\; \mu_B \circ T(f) : T(A) \longrightarrow T(B)
+  $$
+
+  （在编程中写作 `xs.flatMap(f) = flatten(map(f)(xs))` 或 `xs >>= f`。）则算子 $(-)^*$ 自动满足三条 **Kleisli 单子律**：
+  1. **左单位律**：$f^* \circ \eta_A = f$（代码形式：`pure(a) >>= f` 与 `f(a)` 等价）；
+  2. **右单位律**：$(\eta_A)^* = \operatorname{id}_{T(A)}$（代码形式：`m >>= pure` 与 `m` 等价）；
+  3. **结合律**：对 $f : A \to T(B)$ 与 $g : B \to T(C)$，有 $(g^* \circ f)^* = g^* \circ f^*$（代码形式：`(m >>= f) >>= g` 与 `m >>= (x => f(x) >>= g)` 等价）。
+
+  反之，若仅给定对象映射 $A \mapsto T(A)$、态射族 $\eta_A : A \to T(A)$ 及满足上述三条 Kleisli 律的提升算子 $(-)^*$，则定义 $T(h) := (\eta_B \circ h)^*$（对 $h : A \to B$）与 $\mu_A := (\operatorname{id}_{T(A)})^*$，可精确还原出满足全部公理的单子 $(T, \eta, \mu)$，且两种表示互为双射。
+</Theorem>
+
+<Proof title="用自然性方块与单子公理双向互推">
+  **思路导航**：正向把 $f^* = \mu_B \circ T(f)$ 代入三条 Kleisli 律，逐条对照 $\eta, \mu$ 的自然性方块和单子公理；反向把 `map` 与 `join` 用 `bind` 编码，再用 Kleisli 三条公理验证函子律、自然性与单子公理，最后检验双向构造互逆。
+
+  1. **$(T, \eta, \mu) \implies$ Kleisli 三条公理**：
+     - **左单位律**：利用 $\eta$ 对 $f : A \to T(B)$ 的自然性与单子左单位律 $\mu_B \circ \eta_{T(B)} = \operatorname{id}_{T(B)}$：
+
+       $$
+       \begin{aligned}
+       f^* \circ \eta_A
+       &= \mu_B \circ T(f) \circ \eta_A \\
+       &= \mu_B \circ \eta_{T(B)} \circ f && \text{（} \eta \text{ 的自然性）} \\
+       &= \operatorname{id}_{T(B)} \circ f = f && \text{（单子左单位律）}
+       \end{aligned}
+       $$
+
+     - **右单位律**：直接由单子右单位律得 $(\eta_A)^* = \mu_A \circ T(\eta_A) = \operatorname{id}_{T(A)}$。
+     - **结合律**：对 $f : A \to T(B),\; g : B \to T(C)$，将 $\mu$ 的自然性应用于态射 $g : B \to T(C)$，得 $\mu_{T(C)} \circ T^2(g) = T(g) \circ \mu_B$；再结合单子结合律 $\mu_C \circ T(\mu_C) = \mu_C \circ \mu_{T(C)}$：
+
+       $$
+       \begin{aligned}
+       (g^* \circ f)^*
+       &= \mu_C \circ T\bigl(\mu_C \circ T(g) \circ f\bigr) \\
+       &= \mu_C \circ T(\mu_C) \circ T^2(g) \circ T(f) && \text{（} T \text{ 保复合）} \\
+       &= \mu_C \circ \mu_{T(C)} \circ T^2(g) \circ T(f) && \text{（单子结合律）} \\
+       &= \mu_C \circ T(g) \circ \mu_B \circ T(f) && \text{（} \mu \text{ 对 } g \text{ 的自然性方块）} \\
+       &= g^* \circ f^*
+       \end{aligned}
+       $$
+
+  2. **Kleisli 三元组 $\implies (T, \eta, \mu)$**：令 $T(h) := (\eta_B \circ h)^*$（$h : A \to B$）与 $\mu_A := (\operatorname{id}_{T(A)})^*$。
+     - **函子律**：$T(\operatorname{id}_A) = (\eta_A)^* = \operatorname{id}_{T(A)}$（Kleisli 右单位）；对 $h_1 : A \to B,\; h_2 : B \to C$：
+
+       $$
+       \begin{aligned}
+       T(h_2) \circ T(h_1)
+       &= (\eta_C \circ h_2)^* \circ (\eta_B \circ h_1)^* \\
+       &= \bigl((\eta_C \circ h_2)^* \circ \eta_B \circ h_1\bigr)^* && \text{（Kleisli 结合律）} \\
+       &= (\eta_C \circ h_2 \circ h_1)^* && \text{（Kleisli 左单位律）} \\
+       &= T(h_2 \circ h_1)
+       \end{aligned}
+       $$
+
+     - **$\eta$ 与 $\mu$ 的自然性**：$T(h) \circ \eta_A = (\eta_B \circ h)^* \circ \eta_A = \eta_B \circ h$（左单位）。对 $\mu$，分别展开两条路径：
+
+       $$
+       \begin{aligned}
+       T(h) \circ \mu_A
+       &= (\eta_B \circ h)^* \circ (\operatorname{id}_{T(A)})^* \\
+       &= \bigl((\eta_B \circ h)^* \circ \operatorname{id}_{T(A)}\bigr)^* = \bigl(T(h)\bigr)^*
+       \end{aligned}
+       $$
+
+       $$
+       \begin{aligned}
+       \mu_B \circ T(T(h))
+       &= (\operatorname{id}_{T(B)})^* \circ (\eta_{T(B)} \circ T(h))^* \\
+       &= \bigl((\operatorname{id}_{T(B)})^* \circ \eta_{T(B)} \circ T(h)\bigr)^* \\
+       &= \bigl(\operatorname{id}_{T(B)} \circ T(h)\bigr)^* = \bigl(T(h)\bigr)^*
+       \end{aligned}
+       $$
+
+       故 $T(h) \circ \mu_A = \mu_B \circ T(T(h))$。
+     - **单子结合律与左右单位律**：
+       - 左单位：$\mu_A \circ \eta_{T(A)} = (\operatorname{id}_{T(A)})^* \circ \eta_{T(A)} = \operatorname{id}_{T(A)}$；
+       - 右单位：
+
+         $$
+         \begin{aligned}
+         \mu_A \circ T(\eta_A)
+         &= (\operatorname{id}_{T(A)})^* \circ (\eta_{T(A)} \circ \eta_A)^* \\
+         &= \bigl((\operatorname{id}_{T(A)})^* \circ \eta_{T(A)} \circ \eta_A\bigr)^* \\
+         &= (\eta_A)^* = \operatorname{id}_{T(A)}
+         \end{aligned}
+         $$
+
+       - 结合律：分别展开两条路径：
+
+         $$
+         \begin{aligned}
+         \mu_A \circ \mu_{T(A)}
+         &= (\operatorname{id}_{T(A)})^* \circ (\operatorname{id}_{T^2(A)})^* \\
+         &= \bigl((\operatorname{id}_{T(A)})^* \circ \operatorname{id}_{T^2(A)}\bigr)^* && \text{（Kleisli 结合律）} \\
+         &= \bigl((\operatorname{id}_{T(A)})^*\bigr)^* = (\mu_A)^*
+         \end{aligned}
+         $$
+
+         $$
+         \begin{aligned}
+         \mu_A \circ T(\mu_A)
+         &= (\operatorname{id}_{T(A)})^* \circ (\eta_{T(A)} \circ \mu_A)^* \\
+         &= \bigl((\operatorname{id}_{T(A)})^* \circ \eta_{T(A)} \circ \mu_A\bigr)^* && \text{（Kleisli 结合律）} \\
+         &= \bigl(\operatorname{id}_{T(A)} \circ \mu_A\bigr)^* = (\mu_A)^* && \text{（Kleisli 左单位律）}
+         \end{aligned}
+         $$
+
+         两者相等。
+     - **双向互逆检验**：
+       - 从 Kleisli 到单子再回到 Kleisli：
+
+         $$
+         \begin{aligned}
+         f^*_{\text{new}}
+         &= \mu_B \circ T(f) \\
+         &= (\operatorname{id}_{T(B)})^* \circ (\eta_{T(B)} \circ f)^* \\
+         &= \bigl((\operatorname{id}_{T(B)})^* \circ \eta_{T(B)} \circ f\bigr)^* && \text{（Kleisli 结合律）} \\
+         &= (\operatorname{id}_{T(B)} \circ f)^* = f^* && \text{（Kleisli 左单位律）}
+         \end{aligned}
+         $$
+
+       - 从单子到 Kleisli 再回到单子：
+
+         $$
+         \begin{aligned}
+         T_{\text{new}}(h)
+         &= (\eta_B \circ h)^* \\
+         &= \mu_B \circ T(\eta_B \circ h) \\
+         &= \mu_B \circ T(\eta_B) \circ T(h) && \text{（} T \text{ 保复合）} \\
+         &= \operatorname{id}_{T(B)} \circ T(h) = T(h) && \text{（单子右单位律）}
+         \end{aligned}
+         $$
+
+         $$
+         \begin{aligned}
+         \mu_{A, \text{new}}
+         &= (\operatorname{id}_{T(A)})^* \\
+         &= \mu_A \circ T(\operatorname{id}_{T(A)}) \\
+         &= \mu_A \circ \operatorname{id}_{T^2(A)} = \mu_A && \text{（} T \text{ 保恒等）}
+         \end{aligned}
+         $$
+
+         两者严格互逆。
+</Proof>
+
+> **Kleisli 范畴 $\mathcal{C}_T$**：给单子 $(T, \eta, \mu)$ 换一种等价视角——构造新范畴 $\mathcal{C}_T$，对象仍为 $\operatorname{Ob}(\mathcal{C})$，从 $A$ 到 $B$ 的态射是“带计算效应的函数” $f : A \to T(B)$（例如 `A -> Option<B>` 或 `A -> List<B>`）。恒等态射是 $\eta_A : A \to T(A)$，复合运算定义为 $g \circ_T f := g^* \circ f : A \to T(C)$（编程中常按从左到右顺序写作鱼形算子 `f >=> g := g ∘_T f`）。于是 **Kleisli 的三条单子律逐字就是 $\mathcal{C}_T$ 的范畴单位律与结合律**。
+
+下面用三语言代码并行呈现本章的两个核心落地：**封装表示不变量的差分列表（`DList`）与 CPS 编码**，以及**单子 `(map, pure, join)` 与 `flatMap` / Kleisli 复合 `f >=> g` 的双向等价实现**（关于 `Either`、`Reader`、`State` 与 JavaScript `Promise` 破律的工程实战将在第 13 章展开）：
+
+<CodeTabs title="算法落点：米田差分列表（DList）与单子 join ↔ bind 双向等价实现">
+  <CodeTab label="TypeScript" note="使用不可变单链表 `ConsList<A>` 封装 `DList<A>`（`fromArray` 构造时复制私有快照以防外部数组别名修改，构造成本 $O(|\text{xs}|)$，保持前缀拼接不变量 $d(\text{tail}) = \text{xs} \mathbin{+\!+} \text{tail}$；此后每次 `append` 均为 $O(1)$、最终物化到链表为 $O(n + k)$ 线性时间），并展示 `Option` 单子 `join` 与 `flatMap` 的双向互推。">
+
+```typescript
+// 1. Immutable singly-linked list + encapsulated Yoneda DList (preserves d(tail) = xs ++ tail)
+type ConsList<A> = { readonly tag: "Nil" } | { readonly tag: "Cons"; readonly head: A; readonly tail: ConsList<A> };
+const nil = <A>(): ConsList<A> => ({ tag: "Nil" });
+const cons = <A>(head: A, tail: ConsList<A>): ConsList<A> => ({ tag: "Cons", head, tail });
+
+class DList<A> {
+  // Private constructor enforces the Yoneda representation invariant: fn(tail) === prefix ++ tail
+  private constructor(private readonly fn: (tail: ConsList<A>) => ConsList<A>) {}
+
+  static empty<A>(): DList<A> {
+    return new DList((tail) => tail);
+  }
+  static singleton<A>(a: A): DList<A> {
+    return new DList((tail) => cons(a, tail));
+  }
+  // Copy input into a private snapshot so external mutations to xs cannot break immutability (O(xs.length))
+  static fromArray<A>(xs: readonly A[]): DList<A> {
+    const snapshot = [...xs];
+    return new DList((tail) => {
+      let acc = tail;
+      for (let i = snapshot.length - 1; i >= 0; i--) acc = cons(snapshot[i], acc);
+      return acc;
+    });
+  }
+  // O(1) composition of prefix-prepend endomorphisms
+  append(other: DList<A>): DList<A> {
+    return new DList((tail) => this.fn(other.fn(tail)));
+  }
+  // Yoneda extraction Phi(alpha) = alpha(id) = fn(Nil): O(n + k) materialization
+  toArray(): A[] {
+    const out: A[] = [];
+    let cur = this.fn(nil());
+    while (cur.tag === "Cons") {
+      out.push(cur.head);
+      cur = cur.tail;
+    }
+    return out;
+  }
+}
+
+// 2. Option Monad: (map, pure, join) <-> (pure, flatMap) and Kleisli composition (f >=> g)
+type Option<A> = { readonly tag: "None" } | { readonly tag: "Some"; readonly value: A };
+const none = <A>(): Option<A> => ({ tag: "None" });
+const pureOpt = <A>(value: A): Option<A> => ({ tag: "Some", value });
+
+const mapOpt = <A, B>(f: (a: A) => B, oa: Option<A>): Option<B> =>
+  oa.tag === "None" ? none() : pureOpt(f(oa.value));
+
+const joinOpt = <A>(ooa: Option<Option<A>>): Option<A> =>
+  ooa.tag === "None" ? none() : ooa.value;
+
+// Derive flatMap from (map, join), and inversely recover join from flatMap
+const flatMapOpt = <A, B>(f: (a: A) => Option<B>, oa: Option<A>): Option<B> =>
+  joinOpt(mapOpt(f, oa));
+
+const joinFromFlatMap = <A>(ooa: Option<Option<A>>): Option<A> =>
+  flatMapOpt((x) => x, ooa);
+
+// Kleisli composition (f >=> g): runs f first, then feeds its result into g
+const composeKleisli =
+  <A, B, C>(f: (a: A) => Option<B>, g: (b: B) => Option<C>) =>
+  (a: A): Option<C> =>
+    flatMapOpt(g, f(a));
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="使用 `std::optional` 演示单子三元组 `(pure, map, join)` 到 `bind`、反向 `join_from_bind` 以及 Kleisli 复合 `f >=> g`，并用泛型闭包表达 CPS（米田同构 $A \cong \forall R.\; (A \to R) \to R$）。">
+
+```cpp
+#include <functional>
+#include <optional>
+#include <utility>
+
+// 1. Option Monad primitives: pure (eta), map (T), join (mu)
+template <class A>
+std::optional<A> pure_opt(A a) {
+  return std::optional<A>(std::move(a));
+}
+
+template <class A, class F>
+auto map_opt(const std::optional<A>& oa, F f) -> std::optional<std::invoke_result_t<F, const A&>> {
+  if (!oa.has_value()) return std::nullopt;
+  return std::invoke(f, *oa);
+}
+
+template <class A>
+std::optional<A> join_opt(const std::optional<std::optional<A>>& ooa) {
+  if (!ooa.has_value()) return std::nullopt;
+  return *ooa;
+}
+
+// Kleisli bind: f*(oa) = join(map(f, oa))
+template <class A, class F>
+auto bind_opt(const std::optional<A>& oa, F f) {
+  return join_opt(map_opt(oa, std::move(f)));
+}
+
+// Inverse recovery: join(ooa) = bind(ooa, id)
+template <class A>
+std::optional<A> join_from_bind(const std::optional<std::optional<A>>& ooa) {
+  return bind_opt(ooa, [](const std::optional<A>& inner) { return inner; });
+}
+
+// Kleisli composition: (f >=> g)(a) = bind(f(a), g)
+template <class F, class G>
+auto kleisli_compose(F f, G g) {
+  return [f = std::move(f), g = std::move(g)](const auto& a) {
+    return bind_opt(std::invoke(f, a), g);
+  };
+}
+
+// 2. Yoneda CPS encoding: to_cps(a) takes any continuation k : A -> R
+template <class A>
+auto to_cps(A a) {
+  return [a = std::move(a)](auto k) { return std::invoke(k, a); };
+}
+
+// Extract back via identity continuation Phi(alpha) = alpha(id)
+template <class CpsVal>
+auto from_cps(const CpsVal& cps) {
+  return cps([](auto x) { return x; });
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="Haskell 用 `RankNTypes` 将米田引理写为类型同构 `Yoneda f a`（`forall b.` 表示对任意类型 `b` 参数多态），并通过模块导出列表隐藏 `DList` 构造器以保证表示不变量，同时给出 `join` 与 `(>>=)` / `(>=>)` 的双向互推。">
+
+```haskell
+{-# LANGUAGE RankNTypes #-}
+module YonedaAndMonad
+  ( Yoneda(..)
+  , toYoneda
+  , fromYoneda
+  , DList -- Constructor intentionally not exported to enforce prefix-prepend invariant
+  , dEmpty
+  , dFromList
+  , dAppend
+  , dToList
+  , joinFromBind
+  , bindFromJoin
+  , kleisliCompose
+  ) where
+
+-- 1. Yoneda Lemma as a type isomorphism: Nat(Hom(a, -), f) <-> f a
+newtype Yoneda f a = Yoneda { runYoneda :: forall b. (a -> b) -> f b }
+
+toYoneda :: Functor f => f a -> Yoneda f a
+toYoneda fa = Yoneda (\k -> fmap k fa)
+
+fromYoneda :: Yoneda f a -> f a
+fromYoneda (Yoneda alpha) = alpha id
+
+-- 2. Encapsulated Difference List (invariant: unDList d tail == prefix ++ tail)
+newtype DList a = DList { unDList :: [a] -> [a] }
+
+dEmpty :: DList a
+dEmpty = DList id
+
+dFromList :: [a] -> DList a
+dFromList xs = DList (xs ++)
+
+dAppend :: DList a -> DList a -> DList a
+dAppend (DList f) (DList g) = DList (f . g)
+
+dToList :: DList a -> [a]
+dToList (DList f) = f []
+
+-- 3. Equivalence between (fmap, return, join) and Kleisli (>=>)
+joinFromBind :: Monad m => m (m a) -> m a
+joinFromBind mma = mma >>= id
+
+bindFromJoin :: Functor m => (forall x. m (m x) -> m x) -> m a -> (a -> m b) -> m b
+bindFromJoin joinFn ma f = joinFn (fmap f ma)
+
+kleisliCompose :: Monad m => (a -> m b) -> (b -> m c) -> (a -> m c)
+kleisliCompose f g a = f a >>= g
+```
+
+  </CodeTab>
+</CodeTabs>
+
+<Aside kind="history" title="米田信夫的“火车站台引理”与单子如何从拓扑走进编程语言">
+  1954 年，日本数学家 **米田信夫（Nobuo Yoneda）** 在巴黎北站的火车站台上向 Saunders Mac Lane 简述了这一引理的骨架——Mac Lane 随即意识到它的核心地位，在随后的专著中正式以米田的名字命名。尽管米田引理的证明只有短短数行，它已成为现代代数几何（Grothendieck 函子点观点）、同伦论与类型论的共同基石。
+
+  至于**单子（Monad）**，它最早于 1958 年以“标准构造（Standard Construction）”之名出现在 Roger Godement 的层论专著中，1965 年由 Eilenberg–Moore 与 Heinrich Kleisli 分别给出了与伴随函子的双向联系。到了 1989–1990 年，计算机科学家 **Eugenio Moggi** 用单子建模计算副作用（异常、状态、非确定性、IO），**Philip Wadler** 将其引入 Haskell 语言设计，使“自函子范畴上的幺半群”从代数拓扑走进了函数式编程语言的核心实践。
+</Aside>
+
+<Quiz question="关于函子、自然变换、米田引理与单子，下列哪项陈述**完全正确**？">
+  <QuizOption label="A. 任意一个多态变换家族 $\alpha_A : F(A) \to G(A)$（即使在 $A = \mathbb{Z}$ 上过滤掉 $0$、在其他类型上保持不变）都是自然变换">
+    错误：自然变换必须对**所有**态射 $f : A \to B$ 满足交换方块 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$。针对特定类型按元素值过滤的分支规则会破坏自然性（可在上方交互实验台的“非自然反例”中直接观察到违例）。
+  </QuizOption>
+  <QuizOption label="B. 任意一对伴随函子 $F \dashv U$（$F : \mathcal{C} \to \mathcal{D},\; U : \mathcal{D} \to \mathcal{C}$）自动在 $\mathcal{C}$ 上诱导出单子 $T = U \circ F$，其中乘法 $\mu = U \varepsilon F$ 由伴随的余单位 $\varepsilon$ 给出" correct>
+    正确：由定理 <Ref id="adjunction-induces-monad" />，单子的左右单位律直接由伴随的两条三角恒等式得出，单子的结合律直接由余单位 $\varepsilon$ 的自然性得出。自由-忘却伴随诱导 `List` 单子，柯里化伴随诱导 `State` 单子。
+  </QuizOption>
+  <QuizOption label="C. 固定靶对象 $R$，若为映射空间 $P(A) = \operatorname{Hom}_{\mathbf{Set}}(A, R)$ 配备前置复合作用 $q \mapsto q \circ f$，则对任意 $f : A \to B$ 它将 $P(A)$ 映到 $P(B)$，从而构成协变函子">
+    错误：前置复合 $q \mapsto q \circ f$ 的输入是 $q : B \to R$，输出是 $q \circ f : A \to R$，因此它把 $P(B)$ 映到 $P(A)$（反转箭头方向），构成的是**反变函子** $P : \mathbf{Set}^{\mathrm{op}} \to \mathbf{Set}$。
+  </QuizOption>
+</Quiz>
+
+---
+
+## 本章习题
+
+<Exercise id="ex-12-1" difficulty="基础" title="检验函子律与自函数空间的变性障碍">
+  <ExercisePrompt>
+    在集合范畴 $\mathbf{Set}$ 中，回答下列两个关于函子变性的问题：
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      **幂集构造**：对每个集合 $A$，令 $\mathcal{P}(A)$ 为 $A$ 的全部子集构成的集合。分别验证：
+      1. **像映射** $\mathcal{P}_+(f)(S) := \{ f(a) \mid a \in S \}$（$f : A \to B$）构成协变自函子；
+      2. **原像映射** $\mathcal{P}^*(f)(T) := \{ a \in A \mid f(a) \in T \}$（$f : A \to B$）构成反变自函子。
+    </ExercisePrompt>
+    <ExerciseHint>
+      回忆序章（<Ref id="map-composition" />）关于像与原像在复合下的行为：原像会反转复合顺序。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **$\mathcal{P}_+$ 是协变自函子 $\mathbf{Set} \to \mathbf{Set}$**：
+         - 保恒等：对任意 $S \subseteq A$，$\mathcal{P}_+(\operatorname{id}_A)(S) = \{ \operatorname{id}_A(a) \mid a \in S \} = S$；
+         - 保复合：对 $f : A \to B,\; g : B \to C$ 与 $S \subseteq A$：
+
+           $$
+           \begin{aligned}
+           \mathcal{P}_+(g \circ f)(S)
+           &= \{ g(f(a)) \mid a \in S \} \\
+           &= \{ g(b) \mid b \in \mathcal{P}_+(f)(S) \} \\
+           &= \bigl(\mathcal{P}_+(g) \circ \mathcal{P}_+(f)\bigr)(S)
+           \end{aligned}
+           $$
+
+      2. **$\mathcal{P}^*$ 是反变自函子 $\mathbf{Set}^{\mathrm{op}} \to \mathbf{Set}$**：
+         - 方向反转：对 $f : A \to B$，原像映射 $\mathcal{P}^*(f) : \mathcal{P}(B) \to \mathcal{P}(A)$；
+         - 保恒等：$\mathcal{P}^*(\operatorname{id}_A)(S) = \{ a \in A \mid a \in S \} = S$；
+         - 反向保复合：对 $f : A \to B,\; g : B \to C$ 与 $W \subseteq C$：
+
+           $$
+           \begin{aligned}
+           a \in \mathcal{P}^*(g \circ f)(W)
+           &\iff g(f(a)) \in W \\
+           &\iff f(a) \in \mathcal{P}^*(g)(W) \\
+           &\iff a \in \mathcal{P}^*(f)\bigl(\mathcal{P}^*(g)(W)\bigr)
+           \end{aligned}
+           $$
+
+           故 $\mathcal{P}^*(g \circ f) = \mathcal{P}^*(f) \circ \mathcal{P}^*(g)$。（当把子集视作 $\mathbf{2}$-值谓词时，$\mathcal{P}^*$ 即反变谓词函子，而 $\mathcal{P}_+$ 即同一对象族上的协变直接像函子。）
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      **自函数空间 $E(A) := \operatorname{Hom}_{\mathbf{Set}}(A, A)$ 的兼容提升障碍**：给定映射 $f : A \to B$，若希望定义提升映射 $E(f) : E(A) \to E(B)$，使每个自映射 $h : A \to A$ 被映为一个与 $f$ **交换（半共轭）** 的自映射 $h' = E(f)(h) : B \to B$，即满足 $h' \circ f = f \circ h$。证明：对一般非双射 $f$，这种兼容提升**未必存在、也未必唯一**（请分别给出非单射导致不存在、非满射导致不唯一的最小反例）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      在 $h' \circ f = f \circ h$ 中，若 $f(a_1) = f(a_2)$，必须有 $f(h(a_1)) = f(h(a_2))$；因此只需找一个把 $f$ 的同一纤维映到不同纤维的 $h$ 即可破坏存在性！
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **非单射 $f$ 破坏存在性（纤维分裂反例）**：取 $A = \{0, 1, 2\},\; B = \{0, 1\}$，令：
+         - $f(0) = 0,\; f(1) = 0,\; f(2) = 1$（非单射，$0$ 与 $1$ 同属 $f^{-1}(0)$）；
+         - $h(0) = 0,\; h(1) = 2,\; h(2) = 2$。
+         若存在 $h' : B \to B$ 满足 $h' \circ f = f \circ h$，则分别代入 $0$ 与 $1$ 得：
+
+         $$
+         \begin{aligned}
+         h'(0) &= h'(f(0)) = f(h(0)) = f(0) = 0 \\
+         h'(0) &= h'(f(1)) = f(h(1)) = f(2) = 1
+         \end{aligned}
+         $$
+
+         矛盾！故对这样的 $h$，不存在任何满足 $h' \circ f = f \circ h$ 的映射 $h'$。
+      2. **非满射 $f$ 破坏唯一性**：取 $A = \{0\},\; B = \{0, 1\},\; f(0) = 0,\; h = \operatorname{id}_A$。方程 $h' \circ f = f \circ h$ 仅约束 $h'(0) = 0$，而像集外的元素 $1 \notin \operatorname{im}(f)$ 可以任意取值 $h'(1) = 0$ 或 $h'(1) = 1$，无法唯一确定。
+      3. **范畴本质**：在 $E(A) = \operatorname{Hom}_{\mathbf{Set}}(A, A)$ 中，$A$ 同时出现在反变（输入）与协变（输出）两个位置（称为**不变位置 / Invariant Position**）。一般而言，$\operatorname{Hom}(-, -)$ 是双函子 $\mathcal{C}^{\mathrm{op}} \times \mathcal{C} \to \mathbf{Set}$；只有把范畴限制到仅含双射（同构）的**群胚**上，才能用共轭公式 $E(f)(h) := f \circ h \circ f^{-1}$ 构成良定义且唯一的协变函子。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-12-2" difficulty="基础" title="自然变换验证与行列式 $\det : \operatorname{GL}_n \Rightarrow (-)^{\times}$">
+  <ExercisePrompt>
+    记 $\mathbf{CRing}$ 为交换含幺环范畴。固定正整数 $n \ge 1$，定义两个协变函子 $\mathbf{CRing} \to \mathbf{Grp}$：
+    - 一般线性群函子 $\operatorname{GL}_n$：把交换环 $R$ 映为可逆 $n \times n$ 矩阵群 $\operatorname{GL}_n(R)$，把环同态 $\varphi : R \to S$ 映为逐元素施加 $\varphi$ 的群同态 $\operatorname{GL}_n(\varphi)([a_{ij}]) := [\varphi(a_{ij})]$；
+    - 单位群函子 $(-)^{\times}$：把 $R$ 映为其乘法可逆元群 $R^{\times}$，把 $\varphi : R \to S$ 映为限制同态 $\varphi^{\times} : R^{\times} \to S^{\times}$。
+
+    证明：行列式家族 $\det_R : \operatorname{GL}_n(R) \to R^{\times}$ 构成自然变换 $\det : \operatorname{GL}_n \Rightarrow (-)^{\times}$。
+  </ExercisePrompt>
+  <ExerciseHint>
+    把行列式按 Leibniz 展开式 $\det([a_{ij}]) = \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^n a_{i, \sigma(i)}$ 写出来，利用环同态 $\varphi$ 保加、保乘、保 $\pm 1$ 即可验证自然性方块。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **确认两个函子与分量良定义**：若 $M \in \operatorname{GL}_n(R)$ 可逆（$M N = I_n$），因环同态 $\varphi$ 保加法、乘法与 $0, 1$，逐元素施 $\varphi$ 得 $\operatorname{GL}_n(\varphi)(M)\operatorname{GL}_n(\varphi)(N) = I_n$，故 $\operatorname{GL}_n(\varphi)(M) \in \operatorname{GL}_n(S)$；且 $\det_R(M) \det_R(M^{-1}) = 1_R$，故 $\det_R(M) \in R^{\times}$，且 $\det_R(M_1 M_2) = \det_R(M_1)\det_R(M_2)$ 为群同态。
+    2. **检验自然性方块**：对任意环同态 $\varphi : R \to S$ 与任意矩阵 $M = [a_{ij}] \in \operatorname{GL}_n(R)$，使用 Leibniz 公式计算两条路径：
+
+       $$
+       \begin{aligned}
+       \bigl(\det_S \circ \operatorname{GL}_n(\varphi)\bigr)(M)
+       &= \det_S\bigl([\varphi(a_{ij})]\bigr) \\
+       &= \sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^n \varphi(a_{i, \sigma(i)}) \\
+       &= \varphi\!\left(\sum_{\sigma \in S_n} \operatorname{sgn}(\sigma) \prod_{i=1}^n a_{i, \sigma(i)}\right) && \text{（} \varphi \text{ 保加、乘与 } \pm 1 \text{）} \\
+       &= \bigl(\varphi^{\times} \circ \det_R\bigr)(M)
+       \end{aligned}
+       $$
+
+       即 $\det_S \circ \operatorname{GL}_n(\varphi) = \varphi^{\times} \circ \det_R$，自然性方块严格交换。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-12-3" difficulty="进阶" title="用米田引理一步重写第 11 章的指数律 $(B^A)^C \cong B^{C \times A}$ 与 $B^{A+C} \cong B^A \times B^C$">
+  <ExercisePrompt>
+    借助米田引理的同构判定推论（<Ref id="yoneda-lemma" sub="(3)" />：“$U \cong V \iff \operatorname{Hom}_{\mathcal{C}}(-, U) \cong \operatorname{Hom}_{\mathcal{C}}(-, V)$ 自然同构”），在双笛卡尔闭范畴 $\mathcal{C}$ 中：
+    1. 给出 $(B^A)^C \cong B^{C \times A}$ 的米田证明（并说明每一步双射关于测试对象 $X$ 自然）；
+    2. 结合“积与余积的泛性质双射对测试对象自然”，同理证明 $B^{A + C} \cong B^A \times B^C$。
+  </ExercisePrompt>
+  <ExerciseHint>
+    把任意测试对象 $X$ 放在 $\operatorname{Hom}(X, -)$ 的左侧，依次应用柯里化自然同构与积的结合律 / 分配律自然同构。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **$(B^A)^C \cong B^{C \times A}$**：对任意对象 $X \in \operatorname{Ob}(\mathcal{C})$，有对 $X$ 自然的双射链：
+
+       $$
+       \begin{aligned}
+       \operatorname{Hom}_{\mathcal{C}}\bigl(X,\; (B^A)^C\bigr)
+       &\cong \operatorname{Hom}_{\mathcal{C}}(X \times C,\; B^A) && \text{（柯里化伴随，对 } X \text{ 自然）} \\
+       &\cong \operatorname{Hom}_{\mathcal{C}}\bigl((X \times C) \times A,\; B\bigr) && \text{（柯里化伴随，对 } X \times C \text{ 自然）} \\
+       &\cong \operatorname{Hom}_{\mathcal{C}}\bigl(X \times (C \times A),\; B\bigr) && \text{（积结合同构 } \alpha \text{ 对 } X \text{ 自然）} \\
+       &\cong \operatorname{Hom}_{\mathcal{C}}\bigl(X,\; B^{C \times A}\bigr) && \text{（逆柯里化，对 } X \text{ 自然）}
+       \end{aligned}
+       $$
+
+       因上述每一步都是关于 $X$ 的自然同构，其复合给出反变 Hom 函子的自然同构 $\operatorname{Hom}(-, (B^A)^C) \cong \operatorname{Hom}(-, B^{C \times A})$。由米田引理推论（<Ref id="yoneda-lemma" sub="(3)" />），立得 $(B^A)^C \cong B^{C \times A}$。
+    2. **$B^{A + C} \cong B^A \times B^C$**：同理，对任意测试对象 $X$，依次使用柯里化伴随、第 11 章分配律同构 $X \times (A+C) \cong (X \times A) + (X \times C)$（对 $X$ 自然）、余积泛性质自然同构与积泛性质自然同构：
+
+       $$
+       \begin{aligned}
+       \operatorname{Hom}_{\mathcal{C}}(X,\; B^{A+C})
+       &\cong \operatorname{Hom}_{\mathcal{C}}\bigl(X \times (A + C),\; B\bigr) \\
+       &\cong \operatorname{Hom}_{\mathcal{C}}\bigl((X \times A) + (X \times C),\; B\bigr) \\
+       &\cong \operatorname{Hom}_{\mathcal{C}}(X \times A,\; B) \times \operatorname{Hom}_{\mathcal{C}}(X \times C,\; B) \\
+       &\cong \operatorname{Hom}_{\mathcal{C}}(X,\; B^A) \times \operatorname{Hom}_{\mathcal{C}}(X,\; B^C) \\
+       &\cong \operatorname{Hom}_{\mathcal{C}}(X,\; B^A \times B^C)
+       \end{aligned}
+       $$
+
+       再由米田引理推论，直接推出 $B^{A + C} \cong B^A \times B^C$。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-12-4" difficulty="进阶" title="右伴随保持极限（特例：右伴随保持积与终对象）">
+  <ExercisePrompt>
+    （**RAPL：Right Adjoints Preserve Limits** 的核心特例）设 $F \dashv U$ 是一对伴随函子（$F : \mathcal{C} \to \mathcal{D},\; U : \mathcal{D} \to \mathcal{C}$）。仅用伴随定义与积/终对象的泛性质证明：
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      若 $T_{\mathcal{D}}$ 是 $\mathcal{D}$ 的终对象，则 $U(T_{\mathcal{D}})$ 必是 $\mathcal{C}$ 的终对象。
+    </ExercisePrompt>
+    <ExerciseHint>
+      计算对任意 $X \in \operatorname{Ob}(\mathcal{C})$ 的态射集 $\operatorname{Hom}_{\mathcal{C}}(X, U(T_{\mathcal{D}}))$。
+    </ExerciseHint>
+    <ExerciseSolution>
+      对任意对象 $X \in \operatorname{Ob}(\mathcal{C})$，利用伴随双射 $F \dashv U$：
+
+      $$
+      \operatorname{Hom}_{\mathcal{C}}\bigl(X,\; U(T_{\mathcal{D}})\bigr) \;\cong\; \operatorname{Hom}_{\mathcal{D}}\bigl(F(X),\; T_{\mathcal{D}}\bigr)
+      $$
+
+      因为 $T_{\mathcal{D}}$ 是 $\mathcal{D}$ 中的终对象，右端恰含唯一一条态射；于是左端对任意 $X \in \operatorname{Ob}(\mathcal{C})$ 也恰含唯一一条态射，即 $U(T_{\mathcal{D}})$ 是 $\mathcal{C}$ 的终对象。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      若 $A \times B$ 是 $\mathcal{D}$ 中的积，则 $U(A \times B)$（连同投射 $U(\pi_1), U(\pi_2)$）必是 $\mathcal{C}$ 中 $U(A)$ 与 $U(B)$ 的积，即 $U(A \times B) \cong U(A) \times U(B)$；并由此说明为什么群直积与环直积的底层集合都是笛卡尔积，以及为什么 $(B_1 \times B_2)^A \cong B_1^A \times B_2^A$。
+    </ExercisePrompt>
+    <ExerciseHint>
+      对任意 $X \in \operatorname{Ob}(\mathcal{C})$ 写出 $\operatorname{Hom}_{\mathcal{C}}(X, U(A \times B))$ 的自然双射链，并追踪投射态射的对应关系。
+    </ExerciseHint>
+    <ExerciseSolution>
+      对任意对象 $X \in \operatorname{Ob}(\mathcal{C})$，连用伴随自然双射与 $\mathcal{D}$ 中积的泛性质：
+
+      $$
+      \begin{aligned}
+      \operatorname{Hom}_{\mathcal{C}}\bigl(X,\; U(A \times B)\bigr)
+      &\cong \operatorname{Hom}_{\mathcal{D}}\bigl(F(X),\; A \times B\bigr) \\
+      &\cong \operatorname{Hom}_{\mathcal{D}}\bigl(F(X),\; A\bigr) \times \operatorname{Hom}_{\mathcal{D}}\bigl(F(X),\; B\bigr) \\
+      &\cong \operatorname{Hom}_{\mathcal{C}}\bigl(X,\; U(A)\bigr) \times \operatorname{Hom}_{\mathcal{C}}\bigl(X,\; U(B)\bigr)
+      \end{aligned}
+      $$
+
+      追踪上述双射对具体态射的作用：给定 $u : X \to U(A \times B)$，它依次映为 $(\pi_1 \circ \Phi^{-1}(u),\; \pi_2 \circ \Phi^{-1}(u))$，再经自然性 $\Phi(\pi_i \circ \Phi^{-1}(u)) = U(\pi_i) \circ u$，恰好对应配对 $(U(\pi_1) \circ u,\; U(\pi_2) \circ u)$。因此对任意 $f : X \to U(A),\; g : X \to U(B)$，存在唯一态射 $u : X \to U(A \times B)$ 满足 $U(\pi_1) \circ u = f$ 与 $U(\pi_2) \circ u = g$，即 $(U(A \times B), U(\pi_1), U(\pi_2))$ 正是 $U(A), U(B)$ 在 $\mathcal{C}$ 中的积。
+
+      **跨章应用**：
+      - 忘却函子 $U : \mathbf{Grp} \to \mathbf{Set}$、$\mathbf{Mon} \to \mathbf{Set}$、$\mathbf{Ring} \to \mathbf{Set}$、$\mathbf{CRing} \to \mathbf{Set}$ 分别以自由群、自由幺半群、非交换自由结合含幺环 $\mathbb{Z}\langle \Sigma \rangle$、交换多项式环 $\mathbb{Z}[\Sigma]$ 为左伴随，故这些忘却函子均为右伴随，必然保持积——这就统一解释了为何群直积、环直积的底层集合都是笛卡尔积。（相对地，$U$ 不保持余积可直接由反例看出：在 $\mathbf{Grp}$ 中两个平凡群 $\{e\}$ 的余积仍是单元素平凡群 $\{e\}$，而两个单点集在 $\mathbf{Set}$ 中的不交并有 $2$ 个元素。）
+      - 固定 $A$，指数函子 $(-)^A$ 是 $(- \times A)$ 的右伴随，故直接推得 $(B_1 \times B_2)^A \cong B_1^A \times B_2^A$（对偶地，左伴随 $(- \times A)$ 保持余积，同样直接导出第 11 章的分配律 $(B + C) \times A \cong (B \times A) + (C \times A)$）。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-12-5" difficulty="进阶" title="由柯里化伴随导出 `State` 单子，并检验三条单子律">
+  <ExercisePrompt>
+    固定状态集合 $S$，在 $\mathbf{Set}$ 中考察柯里化伴随 $(- \times S) \dashv (-)^S$：
+    1. 根据定理 <Ref id="adjunction-induces-monad" />，显式写出它诱导的**状态单子** $T(A) := (A \times S)^S$ 的单位 $\eta_A : A \to (A \times S)^S$ 与乘法 $\mu_A : ((A \times S)^S \times S)^S \to (A \times S)^S$ 的具体元素公式；
+    2. 进而写出对应的 Kleisli 提升 `bind`（`m >>= f`）公式，并直接验证左单位律、右单位律与结合律三条 Kleisli 单子律。
+  </ExercisePrompt>
+  <ExerciseHint>
+    把状态计算看作函数 $m : S \to A \times S$（接收旧状态 $s$，返回结果 $a$ 与新状态 $s'$）；$\mu_A$ 接收一个外层计算，先算出内层计算与中间状态，再把中间状态喂给内层计算。
+  </ExerciseHint>
+  <ExerciseSolution>
+    1. **单位 $\eta_A$ 与乘法 $\mu_A$**：
+       - 左伴随 $F(X) = X \times S$，右伴随 $U(Y) = Y^S$，伴随单位 $\eta_A : A \to (A \times S)^S$ 与余单位 $\varepsilon_Y = \operatorname{eval} : Y^S \times S \to Y$。
+       - **单子单位** $\eta_A$（不修改状态，直接返回值 $a$）：
+
+         $$
+         \eta_A(a)(s) := (a, s) \qquad (a \in A,\; s \in S)
+         $$
+
+       - **单子乘法** $\mu_A = U(\varepsilon_{F(A)}) : ((A \times S)^S \times S)^S \to (A \times S)^S$：给定 $M : S \to (A \times S)^S \times S$ 与初始状态 $s \in S$，先执行外层计算得到 $(m_1, s_1) := M(s)$（其中 $m_1 : S \to A \times S$），再将 $\operatorname{eval}$ 施于 $(m_1, s_1)$ 得：
+
+         $$
+         \mu_A(M)(s) := \operatorname{eval}(M(s)) = m_1(s_1)
+         $$
+
+    2. **Kleisli `bind` 公式与三条单子律验证**：
+       对 $m : S \to A \times S$ 与 $f : A \to (B \times S)^S$，按 $f^* = \mu_B \circ T(f)$ 计算：先有 $T(f)(m)(s) = (f(a), s')$（其中 $(a, s') := m(s)$），再施以 $\mu_B$ 得状态传递链：
+
+       $$
+       (m \mathbin{>\!\!>\!\!=} f)(s) \;=\; f(a)(s'), \qquad \text{其中 } (a, s') := m(s)
+       $$
+
+       - **左单位律**：$(\eta_A(a) \mathbin{>\!\!>\!\!=} f)(s)$ 先算 $\eta_A(a)(s) = (a, s)$，再算 $f(a)(s)$，故 $\eta_A(a) \mathbin{>\!\!>\!\!=} f = f(a)$；
+       - **右单位律**：$(m \mathbin{>\!\!>\!\!=} \eta_A)(s)$ 先算 $(a, s') = m(s)$，再算 $\eta_A(a)(s') = (a, s') = m(s)$，故 $m \mathbin{>\!\!>\!\!=} \eta_A = m$；
+       - **结合律**：对任意 $m : S \to A \times S,\; f : A \to (B \times S)^S,\; g : B \to (C \times S)^S$ 与任意初始状态 $s \in S$，记 $(a, s_1) := m(s)$、$(b, s_2) := f(a)(s_1)$：
+         - 左侧 $\bigl((m \mathbin{>\!\!>\!\!=} f) \mathbin{>\!\!>\!\!=} g\bigr)(s)$ 先计算 $(m \mathbin{>\!\!>\!\!=} f)(s) = f(a)(s_1) = (b, s_2)$，再喂给 $g$ 得 $g(b)(s_2)$；
+         - 右侧 $\bigl(m \mathbin{>\!\!>\!\!=} (x \mapsto f(x) \mathbin{>\!\!>\!\!=} g)\bigr)(s)$ 先算 $(a, s_1) = m(s)$，再算 $(f(a) \mathbin{>\!\!>\!\!=} g)(s_1)$，先得 $(b, s_2) = f(a)(s_1)$，再喂给 $g$ 同样得 $g(b)(s_2)$。
+         两侧在一切初始状态 $s \in S$ 上相等，故结合律成立。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-12-6" difficulty="挑战" title="真伪单子鉴别：非空有限幂集与带计数器的伪 Writer">
+  <ExercisePrompt>
+    在日常工程中，并非所有长得像“容器 + `flatMap`”的结构都满足单子公理。考察以下两个候选构造，逐一判定其是否构成 $\mathbf{Set}$ 上的单子（若是，给出完整 $(T, \eta, \mu)$ 并验证公理；若否，给出具体反例指出哪条单子律被打破）：
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      **非空有限幂集** $T(A) := \{ S \subseteq A \mid 0 < |S| < \infty \}$，令 $\eta_A(a) := \{a\}$，$\mu_A(\mathcal{S}) := \bigcup_{S \in \mathcal{S}} S$。
+    </ExercisePrompt>
+    <ExerciseHint>
+      先验证有限个非空有限集的并仍是非空有限集，再检验并集运算的结合律与单元素并的单位律。
+    </ExerciseHint>
+    <ExerciseSolution>
+      **这是一个合法单子**（非空有限幂集单子，用于建模有限非确定性计算）：
+      - **良定义与自然性**：若 $\mathcal{S} \in T(T(A))$ 是非空有限族且每个成员 $S \in \mathcal{S}$ 非空有限，则并集 $\bigcup_{S \in \mathcal{S}} S$ 非空且有限；对任意 $f : A \to B$，$T(f)(S) = \{ f(a) \mid a \in S \}$ 保非空有限性，且 $\eta_B(f(a)) = \{f(a)\} = T(f)(\{a\})$、$\mu_B(T^2(f)(\mathcal{S})) = \bigcup_{S \in \mathcal{S}} f(S) = f(\bigcup_{S \in \mathcal{S}} S) = T(f)(\mu_A(\mathcal{S}))$，均为自然变换。
+      - **结合律**：对任意三层非空有限族 $\mathcal{U} \in T^3(A)$，两种压平方式都给出完全相同的集合 $\{ a \in A \mid \exists \mathcal{S} \in \mathcal{U},\; \exists S \in \mathcal{S},\; a \in S \}$，故 $\mu_A \circ \mu_{T(A)} = \mu_A \circ T(\mu_A)$。
+      - **左右单位律**：对任意 $S \in T(A)$，$\mu_A(\eta_{T(A)}(S)) = \bigcup \{ S \} = S$，且 $\mu_A(T(\eta_A)(S)) = \bigcup_{a \in S} \{ a \} = S$。全部公理严格成立。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      **带日志计数器的“伪 Writer”**：令 $W(A) := A \times \mathbb{Z}_{\ge 0}$（附带一个非负整数计步器），定义 $\eta_A(a) := (a, 0)$，但企图在每次压平 $\mu_A : (A \times \mathbb{Z}_{\ge 0}) \times \mathbb{Z}_{\ge 0} \to A \times \mathbb{Z}_{\ge 0}$ 时额外加 $1$ 来统计“调用了多少次 `join`”：
+
+      $$
+      \mu_A\bigl((a, m),\; n\bigr) \;:=\; (a,\; m + n + 1)
+      $$
+
+      检验该定义是否满足单子的三条公理（结合律、左单位律、右单位律），并指出究竟哪几条成立、哪几条失败。
+    </ExercisePrompt>
+    <ExerciseHint>
+      同时计算结合律和左右单位律：$(m + n + 1)$ 其实满足结合律，但它撞上了另一条公理。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **结合律成立**：对三层嵌套 $(((a, k), m), n) \in W^3(A)$：
+         - 先压外层再压内层：$\mu_A(\mu_{W(A)}(((a, k), m), n)) = \mu_A((a, k), m + n + 1) = (a, k + m + n + 2)$；
+         - 先压内层再压外层：$\mu_A(W(\mu_A)(((a, k), m), n)) = \mu_A((a, k + m + 1), n) = (a, k + m + n + 2)$。
+         两者相等（代数本质：二元运算 $x \oplus y := x + y + 1$ 在 $\mathbb{Z}$ 上结合，因为它是同构 $x \mapsto x + 1$ 下的加法，其真正单位元是 $-1$）。
+      2. **左、右单位律均失败**：取 $x = (a, 0) \in W(A)$：
+         - **左单位律**：$\mu_A(\eta_{W(A)}((a, 0))) = \mu_A(((a, 0), 0)) = (a, 0 + 0 + 1) = (a, 1) \neq (a, 0)$；
+         - **右单位律**：$\mu_A(W(\eta_A)((a, 0))) = \mu_A(((a, 0), 0)) = (a, 1) \neq (a, 0)$。
+         由于 $\mathbb{Z}_{\ge 0}$ 中不存在元素 $e$ 使 $m + e + 1 = m$（需要 $e = -1 \notin \mathbb{Z}_{\ge 0}$），无论如何修改 $\eta$ 都无法修复。这说明一个普遍结论：**Writer 构造 $W(A) = A \times M$ 构成单子，当且仅当 $(M, \cdot, e)$ 是一个合法幺半群。**
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>

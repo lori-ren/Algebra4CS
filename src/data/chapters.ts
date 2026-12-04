@@ -163,7 +163,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "函子、自然变换、伴随与单子",
     short: "函子、伴随与单子",
     part: "Part V · 范畴论与现代函数式编程",
-    status: "planned",
+    status: "ready",
     summary:
       "协变/反变函子、自然变换与参数多态、米田引理与凯莱定理大统一、伴随函子（自由-忘却与伽罗瓦连接）以及单子作为自函子范畴上的幺半群。",
     tags: ["Functor", "米田引理", "Adjunction / Monad"],
