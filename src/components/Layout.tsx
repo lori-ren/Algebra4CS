@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { AboutModal } from "@/components/AboutModal";
 import { useAppState } from "@/hooks/useAppState";
 import { useArticleToc } from "@/hooks/useArticleToc";
 import { useChapterNavigation, useGroupedChapters } from "@/hooks/useChapters";
@@ -13,10 +14,109 @@ interface LayoutProps {
   children: ReactNode;
 }
 
+function SunIcon() {
+  return (
+    <svg
+      className="icon-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2" />
+      <path d="M12 20v2" />
+      <path d="m4.93 4.93 1.41 1.41" />
+      <path d="m17.66 17.66 1.41 1.41" />
+      <path d="M2 12h2" />
+      <path d="M20 12h2" />
+      <path d="m6.34 17.66-1.41 1.41" />
+      <path d="m19.07 4.93-1.41 1.41" />
+    </svg>
+  );
+}
+
+function MoonIcon() {
+  return (
+    <svg
+      className="icon-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  );
+}
+
+function CollapseSidebarIcon() {
+  return (
+    <svg
+      className="icon-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m11 17-5-5 5-5" />
+      <path d="m18 17-5-5 5-5" />
+    </svg>
+  );
+}
+
+function MenuIcon() {
+  return (
+    <svg
+      className="icon-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 6h16" />
+      <path d="M4 12h16" />
+      <path d="M4 18h16" />
+    </svg>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg
+      className="icon-svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path d="M12 16v-4" />
+      <path d="M12 8h.01" />
+    </svg>
+  );
+}
+
 export function Layout({ chapterId, children }: LayoutProps) {
   const { theme, toggleTheme, completed, toggleComplete, sidebarCollapsed, toggleSidebar } =
     useAppState();
   const mobileMenu = useDisclosure(false);
+  const aboutModal = useDisclosure(false);
   const articleRef = useRef<HTMLElement>(null);
   const location = useLocation();
 
@@ -51,16 +151,16 @@ export function Layout({ chapterId, children }: LayoutProps) {
             </Link>
             <div className="sidebar-actions">
               <button
-                className="icon-btn"
+                className="icon-btn icon-btn--square"
                 type="button"
                 onClick={toggleTheme}
-                title="切换深浅色主题"
-                aria-label="切换深浅色主题"
+                title={theme === "dark" ? "切换至浅色模式" : "切换至深色模式"}
+                aria-label={theme === "dark" ? "切换至浅色模式" : "切换至深色模式"}
               >
-                {theme === "dark" ? "☀️" : "🌙"}
+                {theme === "dark" ? <SunIcon /> : <MoonIcon />}
               </button>
               <button
-                className="icon-btn sidebar-collapse-btn"
+                className="icon-btn icon-btn--square sidebar-collapse-btn"
                 type="button"
                 onClick={toggleSidebar}
                 title="收起左侧导航栏"
@@ -68,7 +168,7 @@ export function Layout({ chapterId, children }: LayoutProps) {
                 aria-controls="course-sidebar"
                 aria-expanded={!sidebarCollapsed}
               >
-                «
+                <CollapseSidebarIcon />
               </button>
             </div>
           </div>
@@ -112,9 +212,15 @@ export function Layout({ chapterId, children }: LayoutProps) {
 
           <div className="sidebar-footer">
             <span>程序员的抽象代数</span>
-            <Link to="/" onClick={mobileMenu.close}>
-              目录
-            </Link>
+            <button
+              type="button"
+              className="icon-btn icon-btn--square sidebar-about-btn"
+              onClick={aboutModal.open}
+              title="关于本教程与许可信息"
+              aria-label="关于本教程与许可信息"
+            >
+              <InfoIcon />
+            </button>
           </div>
         </aside>
 
@@ -129,16 +235,17 @@ export function Layout({ chapterId, children }: LayoutProps) {
               aria-controls="course-sidebar"
               aria-expanded={false}
             >
-              ☰ 目录
+              <MenuIcon />
+              <span>目录</span>
             </button>
             <button
-              className="icon-btn"
+              className="icon-btn icon-btn--square"
               type="button"
               onClick={toggleTheme}
-              title="切换深浅色主题"
-              aria-label="切换深浅色主题"
+              title={theme === "dark" ? "切换至浅色模式" : "切换至深色模式"}
+              aria-label={theme === "dark" ? "切换至浅色模式" : "切换至深色模式"}
             >
-              {theme === "dark" ? "☀️" : "🌙"}
+              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
             </button>
           </div>
         )}
@@ -146,13 +253,15 @@ export function Layout({ chapterId, children }: LayoutProps) {
         <div className="main">
           <header className="mobile-bar">
             <button className="icon-btn" type="button" onClick={mobileMenu.toggle}>
-              ☰ 章节目录
+              <MenuIcon />
+              <span>章节目录</span>
             </button>
             <Link className="brand brand--compact" to="/">
               Algebra4CS
             </Link>
             <button className="icon-btn" type="button" onClick={toggleTheme}>
-              {theme === "dark" ? "☀️ 浅色" : "🌙 深色"}
+              {theme === "dark" ? <SunIcon /> : <MoonIcon />}
+              <span>{theme === "dark" ? "浅色" : "深色"}</span>
             </button>
           </header>
 
@@ -243,6 +352,7 @@ export function Layout({ chapterId, children }: LayoutProps) {
           </div>
         </div>
       </div>
+      <AboutModal isOpen={aboutModal.isOpen} onClose={aboutModal.close} />
     </>
   );
 }

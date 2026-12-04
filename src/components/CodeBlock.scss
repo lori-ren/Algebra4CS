@@ -39,6 +39,9 @@
   margin: 0;
   padding: 16px 18px;
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   font-family: var(--font-mono);
   font-size: 13.5px;
   line-height: 1.65;
@@ -49,6 +52,7 @@
     border: none;
     padding: 0;
     font-size: inherit;
+    white-space: inherit;
   }
 }
 
