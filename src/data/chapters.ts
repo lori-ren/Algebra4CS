@@ -54,7 +54,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "子群、循环群、陪集与拉格朗日定理",
     short: "子群与拉格朗日定理",
     part: "Part II · 群论",
-    status: "planned",
+    status: "ready",
     summary:
       "子群判定定理、生成子群、循环群分类及其子群格结构、陪集等价类分解、拉格朗日定理与欧拉/费马定理。",
     tags: ["循环群分类", "陪集划分", "拉格朗日定理"],

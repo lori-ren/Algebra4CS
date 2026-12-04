@@ -1,18 +1,427 @@
+import { CyclicLatticeLab } from "./CyclicLatticeLab";
+import { CosetExplorerLab } from "./CosetExplorerLab";
+
 # 子群、循环群、陪集与拉格朗日定理
 
 <p className="lead">
-  本章处于大纲就绪状态，将建立有限群结构分析的第一根支柱：从子群判定准则与循环群的完整分类出发，用等价关系构造陪集划分，严格推导<strong>拉格朗日定理</strong>，并讨论其逆命题的反例（<MathTex tex="A_4" />）以及在数论中的直接推论。
+  面对一个结构复杂的大型群，剖析它的第一把手术刀是观察内部<strong>自洽的子系统——子群（Subgroup）</strong>。本章建立子群判定准则与中心/中心化子等核心结构，完整分类全部<strong>循环群</strong>并刻画其子群格，随后用等价关系构造<strong>陪集划分</strong>，严格证明有限群论的第一座丰碑——<strong>拉格朗日定理</strong>，推导出欧拉定理与费马小定理，并分析其逆命题的反例（<MathTex tex="A_4" /> 不含 6 阶子群）。
 </p>
 
-<Callout type="intuition" title="📋 本章核心数学大纲">
-  - **子群（Subgroup）与子群判定定理**：一步判定法（$ab^{-1} \in H$）、有限子群判定法、生成子群 $\langle S \rangle$、中心 $Z(G)$ 与中心化子 $C_G(a)$。
-  - **循环群（Cyclic Groups）分类定理**：任意循环群必同构于 $(\mathbb{Z}, +)$ 或 $(\mathbb{Z}_n, +)$；循环群的任一子群仍是循环群；有限循环群 $C_n$ 的子群与 $n$ 的正因数一一对应（子群格 Hasse 图）。
-  - **陪集（Cosets）与拉格朗日定理**：以左陪集 $gH$ 诱导等价关系，证明所有陪集等势，得出 $|G| = [G:H]|H|$；推论包含元素阶整除群阶、素数阶群必为循环群、欧拉定理与费马小定理。
-  - **拉格朗日定理逆命题的局限性**：严格证明 12 阶交错群 $A_4$ 不含 6 阶子群，为第 5 章西罗定理埋下伏笔。
-  - **课后习题与解答**：涵盖子群交并判定、循环群生成元计数（欧拉函数 $\varphi(n)$）、$HK$ 子群乘积阶数公式 $|HK| = \frac{|H||K|}{|H \cap K|}$ 等经典证明题。
+## 1. 子群、一步判定法与重要子群构造
+
+如果把一个群 $G$ 看作一组满足封闭、单位元与逆元契约的“可逆操作集合”，那么**子群 $H \le G$** 就是其中的一个功能子集——只允许调用 $H$ 里的操作及其逆操作时，系统状态永远不会逃出 $H$。
+
+<Callout type="theorem" title="📐 定义 3.1（子群 / Subgroup）">
+  设 $(G, \cdot)$ 为群，$H$ 为 $G$ 的非空子集。若 $H$ 在沿用 $G$ 的同一个二元运算下自身也构成群，则称 $H$ 为 $G$ 的**子群**，记作 $H \le G$（若 $H \neq G$，称为真子群，记作 $H < G$）。
+
+  每个群都有平凡子群 $\{e\}$ 与整群 $G$ 自身；当 $G$ 非平凡时，它们是两个不同的子群。
 </Callout>
 
-<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
-  - **循环群生成轨迹与子群格可视化器**：输入模数 $n$ 与步长 $g$，实时绘制 $\mathbb{Z}_n$ 轨道圆图与所有子群的 Hasse 包含关系格。
-  - **陪集划分浏览器**：在 $\mathbb{Z}_{12}$、$D_3$、$D_4$ 中任选子群 $H$，对比左陪集 $gH$ 与右陪集 $Hg$ 的划分块是否重合（引出下一章正规子群）。
-</LabBox>
+按定义检验子群似乎要查结合律、单位元、封闭性、逆元四件事；但结合律自动继承自母群 $G$，单位元必与母群单位元重合（回想第 1 章习题 1.6 的消去律论证），因此检验工作可以压缩成极简的一步法则：
+
+<Callout type="theorem" title="📜 定理 3.1（子群的一步判定法与有限子群判定法）">
+  设 $H$ 为群 $G$ 的非空子集：
+  1. **一步判定法**：$H \le G$ 当且仅当
+     $$\forall a, b \in H, \quad ab^{-1} \in H$$
+  2. **有限子群判定法**：若 $H$ 为**有限非空子集**，则 $H \le G$ 当且仅当 $H$ 仅对乘法封闭（$\forall a, b \in H,\; ab \in H$），逆元自动落回 $H$ 内部。
+</Callout>
+
+<Proof title="展开证明">
+  **思路导航**：一步判定法把“单位元、逆元、封闭性”三条打包进同一个表达式 $ab^{-1}$——取 $a = b$ 逼出单位元 $e$，取 $a = e$ 逼出逆元 $b^{-1}$，再把 $b$ 换成 $b^{-1}$ 就还原出乘积 $ab$。有限子群判定法则利用鸽巢原理：在有限封闭集合里不断自乘 $a, a^2, a^3, \dots$ 迟早回到 $e$，而回到 $e$ 的前一步正是 $a^{-1}$。
+
+  **1. 一步判定法**：
+  - **$ (\Rightarrow) $**：若 $H \le G$，对任意 $a, b \in H$ 有 $b^{-1} \in H$，再由封闭性得 $ab^{-1} \in H$。
+  - **$ (\Leftarrow) $**：因 $H$ 非空，任取 $x \in H$：
+    - **含单位元**：令 $a = b = x$，得 $e = xx^{-1} \in H$；
+    - **含逆元**：对任意 $b \in H$，令 $a = e$，得 $b^{-1} = eb^{-1} \in H$；
+    - **对乘法封闭**：对任意 $a, b \in H$，已证 $b^{-1} \in H$，于是 $ab = a(b^{-1})^{-1} \in H$；
+    - **结合律**：自动继承自母群 $G$。故 $H \le G$。
+
+  **2. 有限子群判定法**：
+  设 $H$ 有限非空且对乘法封闭。任取 $a \in H$，所有正整数幂 $a, a^2, a^3, \dots$ 由封闭性均落在有限集 $H$ 中。由鸽巢原理存在正整数 $1 \le i < j$ 使 $a^i = a^j$，在母群 $G$ 中消去 $a^i$ 得 $a^{j-i} = e$，令 $m = j - i \ge 1$：
+  - 若 $m = 1$，则 $a = e$，故 $e \in H$ 且 $a^{-1} = e \in H$；
+  - 若 $m \ge 2$，则 $e = a^m \in H$，且 $a \cdot a^{m-1} = a^{m-1} \cdot a = a^m = e$，故 $a^{-1} = a^{m-1} \in H$。
+
+  综上 $H$ 含单位元且对乘法与逆元封闭，故 $H \le G$。（反例：无限集 $\mathbb{N} \subset (\mathbb{Z}, +)$ 对加法封闭却缺负整数，因此有限性条件不可省略。）
+</Proof>
+
+<Callout type="intuition" title="🔎 例 3.1：四个高频子群家族（生成子群、中心、中心化子与子群交）">
+  利用一步判定法可以立刻验证以下四类贯穿群论的标准子群：
+  1. **循环生成子群 $\langle a \rangle$**：对任意 $a \in G$，集合 $\langle a \rangle = \{ a^k \mid k \in \mathbb{Z} \}$ 满足 $a^m (a^n)^{-1} = a^{m-n} \in \langle a \rangle$，它是包含 $a$ 的最小子群。更一般地，对任意非空子集 $S \subseteq G$，由 $S$ 中元素及其逆元的全部有限乘积构成的集合记作**生成子群 $\langle S \rangle$**。
+  2. **群的中心（Center）$Z(G)$**：收集群里“与所有人都可交换”的元素：
+     $$Z(G) = \{ z \in G \mid \forall g \in G,\; zg = gz \}$$
+     若 $z_1, z_2 \in Z(G)$，则对任意 $g \in G$ 有 $z_2 g = g z_2 \implies g z_2^{-1} = z_2^{-1} g$，从而 $(z_1 z_2^{-1})g = z_1(g z_2^{-1}) = g(z_1 z_2^{-1})$，故 $Z(G) \le G$。群 $G$ 为阿贝尔群当且仅当 $Z(G) = G$；而在非交换群中中心可能很小（例如 $Z(D_3) = \{e\}$，$Z(D_4) = \{e, r^2\}$，$Z(Q_8) = \{1, -1\}$）。
+  3. **元素 $a$ 的中心化子（Centralizer）$C_G(a)$**：收集所有与指定元素 $a$ 交换的元素：
+     $$C_G(a) = \{ g \in G \mid ga = ag \}$$
+     同样由一步判定法知 $C_G(a) \le G$，且显然有 $Z(G) = \bigcap_{a \in G} C_G(a)$。
+  4. **任意多个子群的交仍是子群**：若 $\{H_i\}_{i \in I}$ 是一族子群，则交集 $\bigcap_{i \in I} H_i$ 含 $e$ 且对 $ab^{-1}$ 封闭，必为子群。（但两个子群的**并集**通常失去封闭性，见习题 3.1。）
+</Callout>
+
+## 2. 循环群的完全分类与子群格
+
+如果整个群 $G$ 都能由**单个元素** $g$ 的整数幂生成，即 $G = \langle g \rangle = \{ g^k \mid k \in \mathbb{Z} \}$，称 $G$ 为**循环群（Cyclic Group）**，$g$ 称为它的**生成元**。由于 $g^i g^j = g^{i+j} = g^j g^i$，循环群必然是阿贝尔群。
+
+在程序员看来，循环群只有两种截然不同的形态：要么像无限长整数刻度线一样永不回头（$(\mathbb{Z}, +)$），要么像长度为 $n$ 的环形缓冲区一样首尾相接（$(\mathbb{Z}_n, +)$）。下面的定理证明：在同构意义下，宇宙中所有循环群无一例外落入这两类，且它们的内部子群结构透明得像整数整除表一样。
+
+<Callout type="theorem" title="📜 定理 3.2（循环群分类定理与子群基本定理）">
+  设 $G = \langle g \rangle$ 为循环群：
+  1. **分类定理**：
+     - 若 $|g| = \infty$，则 $G \cong (\mathbb{Z}, +)$；
+     - 若 $|g| = n < \infty$，则 $G \cong (\mathbb{Z}_n, +)$。
+  2. **子群封闭为循环群**：循环群 $G$ 的每一个子群 $H \le G$ 仍然是循环群。
+  3. **有限循环群的子群一一对应**：若 $|G| = n < \infty$，则：
+     - $G$ 中任意子群 $H$ 的阶必整除 $n$；
+     - 对 $n$ 的**每一个正因数 $d \mid n$**，存在**唯一**的 $d$ 阶子群，即 $H = \langle g^{n/d} \rangle$。
+  4. **生成元计数**：当 $|G| = n < \infty$ 时，$g^k$（$0 \le k < n$）是 $G$ 的生成元当且仅当 $\gcd(k, n) = 1$，因此 $G$ 恰好有 $\varphi(n)$ 个生成元。
+</Callout>
+
+<Proof title="展开证明（带余除法锁定最小正指数）">
+  **思路导航**：第 1 条直接把整数指数 $k$ 映到 $g^k$，结合第 2 章命题 2.2 检验单满射即可。第 2 条借助第 0 章的**良序原理**——在非平凡子群 $H$ 里挑出使 $g^m \in H$ 的**最小正指数 $m$**，那么 $H$ 中任何其他元素的指数 $k$ 作带余除法 $k = mq + r$ 后，余数 $r$ 必为 $0$（否则 $g^r \in H$ 违反 $m$ 的最小性），因此 $H$ 必然等于 $\langle g^m \rangle$。
+
+  **1. 分类定理**：
+  - 若 $|g| = \infty$，定义 $\varphi : (\mathbb{Z}, +) \to G,\; k \mapsto g^k$。它保运算（$\varphi(i+j) = g^{i+j} = g^i g^j$），按定义满射；若 $g^i = g^j$（$i \ge j$），则 $g^{i-j} = e$，因 $|g| = \infty$ 必有 $i = j$，故 $\varphi$ 为双射（同构）。
+  - 若 $|g| = n < \infty$，定义 $\psi : (\mathbb{Z}_n, +) \to G,\; [k]_n \mapsto g^k$。由第 2 章命题 2.2(2)，$g^i = g^j \iff i \equiv j \pmod n \iff [i]_n = [j]_n$，同时保证了 $\psi$ **良定义**且**单射**；又显然满射且保运算，故 $\mathbb{Z}_n \cong G$。
+
+  **2. 子群仍是循环群**：
+  若 $H = \{e\}$，则 $H = \langle e \rangle$ 为循环群。设 $H \neq \{e\}$，取非单位元 $g^k \in H$（$k \neq 0$）；因 $g^{-k} = (g^k)^{-1} \in H$，故正整数集合 $P = \{ t \in \mathbb{Z}^+ \mid g^t \in H \}$ 非空。由良序原理，$P$ 存在最小元 $m \ge 1$。我们断言 $H = \langle g^m \rangle$：
+  - 显然 $\langle g^m \rangle \subseteq H$（因 $g^m \in H$）。
+  - 任取 $g^k \in H$，作带余除法 $k = mq + r$（$0 \le r < m$），于是
+
+    $$
+    g^r = g^{k - mq} = g^k (g^m)^{-q} \in H
+    $$
+
+    若 $r > 0$，则 $r \in P$ 且 $r < m$，与 $m$ 的最小性矛盾。故 $r = 0$，即 $k = mq$，$g^k = (g^m)^q \in \langle g^m \rangle$。因此 $H = \langle g^m \rangle$。
+
+  **3. 有限循环群子群与正因数一一对应**：
+  设 $|G| = n$，子群 $H \neq \{e\}$ 由上文可写作 $H = \langle g^m \rangle$，其中 $m$ 为使 $g^t \in H$ 的最小正整数。因 $g^n = e \in H$，对 $n$ 作带余除法 $n = mq + r$（$0 \le r < m$）得 $g^r = g^n (g^m)^{-q} \in H$，同样由最小性强制 $r = 0$，即 **$m \mid n$**！此时由第 2 章命题 2.2(3)：
+
+  $$
+  |H| = |g^m| = \frac{n}{\gcd(n, m)} = \frac{n}{m}
+  $$
+
+  记 $d = |H|$，则 $d \mid n$ 且 $m = n / d$（当 $H = \{e\}$ 时对应 $d = 1$，$H = \langle g^n \rangle = \langle e \rangle$）。
+  - **存在性**：对任意正因数 $d \mid n$，取 $H_d = \langle g^{n/d} \rangle$，其阶恰为 $|g^{n/d}| = \frac{n}{\gcd(n, n/d)} = d$。
+  - **唯一性**：若另有 $d$ 阶子群 $K = \langle g^m \rangle$（$m$ 为最小正指数），由上已证 $m \mid n$ 且 $d = n/m$，强制 $m = n/d$，故 $K = \langle g^{n/d} \rangle = H_d$。
+
+  **4. 生成元计数**：$g^k$ 生成 $G \iff |g^k| = n \iff \frac{n}{\gcd(n, k)} = n \iff \gcd(n, k) = 1$，在 $0 \le k < n$ 中恰有 $\varphi(n)$ 个。
+</Proof>
+
+<Callout type="intuition" title="🔎 例 3.2：用定理 3.2 列出 ℤ₁₂ 的全部子群">
+  $12$ 的正因数共有 $6$ 个：$1, 2, 3, 4, 6, 12$。因此 $\mathbb{Z}_{12}$ 恰好有 $6$ 个子群，逐一对应为：
+  - $12$ 阶：$\langle 1 \rangle = \mathbb{Z}_{12}$（生成元有 $\varphi(12) = 4$ 个：$\{1, 5, 7, 11\}$）；
+  - $6$ 阶：$\langle 2 \rangle = \{0, 2, 4, 6, 8, 10\}$；
+  - $4$ 阶：$\langle 3 \rangle = \{0, 3, 6, 9\}$；
+  - $3$ 阶：$\langle 4 \rangle = \{0, 4, 8\}$；
+  - $2$ 阶：$\langle 6 \rangle = \{0, 6\}$；
+  - $1$ 阶：$\langle 0 \rangle = \{0\}$。
+
+  并且包含关系与整除关系完全对应：$H_{d_1} \le H_{d_2} \iff d_1 \mid d_2$。例如 $\langle 4 \rangle$（3 阶）包含在 $\langle 2 \rangle$（6 阶）中，但与 $\langle 3 \rangle$（4 阶）互不包含。
+</Callout>
+
+在下面的交互实验室中切换模数 $n$ 与步长 $g$，直观观察轨道如何闭合、为什么 $\gcd(n, g) = 1$ 时走遍全盘，以及点击子群格的各个节点检验唯一性：
+
+<CyclicLatticeLab />
+
+## 3. 陪集划分与拉格朗日定理
+
+对循环群我们已经知道“子群阶必整除群阶”。那么对**任意有限群**（哪怕是非交换的 $D_n, S_n, Q_8, GL_2(\mathbb{F}_p)$），子群的阶是否也只能取群阶的因数？答案是肯定的——这就是有限群论最基础也最震撼的计数定理：**拉格朗日定理**。
+
+核心灵感来自我们熟悉不过的**整数模 $n$ 分桶**：固定子群 $H = 3\mathbb{Z} = \{\dots, -3, 0, 3, 6, \dots\} \le (\mathbb{Z}, +)$，把整个整数轴按“相差一个 $3$ 的倍数”平移切片，得到 3 个大小完全一致、彼此不交的切片：$0 + 3\mathbb{Z}$、$1 + 3\mathbb{Z}$、$2 + 3\mathbb{Z}$。在任意乘法群 $G$ 中，用子群 $H$ 做同样的“平移切片”，得到的每一片就叫**陪集（Coset）**。
+
+<Callout type="theorem" title="📐 定义 3.2（左陪集、右陪集与子群的指数）">
+  设 $H \le G$，对任意 $g \in G$：
+  - 称集合 $gH = \{ gh \mid h \in H \}$ 为 $H$ 在 $G$ 中由 $g$ 代表的**左陪集（Left Coset）**；
+  - 称集合 $Hg = \{ hg \mid h \in H \}$ 为 $H$ 在 $G$ 中由 $g$ 代表的**右陪集（Right Coset）**。
+
+  $H$ 在 $G$ 中所有互不相同的左陪集个数称为 $H$ 在 $G$ 中的**指数（Index）**，记作 $[G : H]$。（左右陪集总数始终相等，见引理 3.1 的证明末尾。）
+</Callout>
+
+先建立陪集的五条基本等价性质——它们确保所有左陪集组成对 $G$ 的一个**严格等大小划分**（就像把容量为 $|G|$ 的内存精确按固定页大小 $|H|$ 分页，没有任何碎片或重叠）：
+
+<Callout type="theorem" title="📜 引理 3.1（陪集的等价关系与等势性质）">
+  设 $H \le G$，对任意 $a, b \in G$：
+  1. $a \in aH$（特别地，$eH = H$）；
+  2. $aH = H \iff a \in H$；
+  3. $aH = bH \iff a^{-1}b \in H$（对右陪集：$Ha = Hb \iff ba^{-1} \in H$）；
+  4. **非交即合**：任意两个左陪集 $aH$ 与 $bH$ 要么完全相等，要么交集为空（$aH \cap bH = \emptyset$）；
+  5. **等势性**：所有左陪集与 $H$ 之间均存在双射，特别地当 $H$ 有限时 $|aH| = |H|$。
+</Callout>
+
+<Proof title="展开证明">
+  **思路导航**：在 $G$ 上定义关系 $a \sim_L b \iff a^{-1}b \in H$，只需验证它是一条等价关系，其等价类恰好就是左陪集 $aH$。于是“非交即合”由第 0 章定理 0.2（等价关系的划分性质）直接得到；最后用群的左平移 $h \mapsto ah$ 构造双射，即得每个陪集大小相同。
+
+  在 $G$ 上定义二元关系：$a \sim_L b \iff a^{-1}b \in H$。验证等价关系三条公理：
+  - **自反性**：$a^{-1}a = e \in H \implies a \sim_L a$；
+  - **对称性**：若 $a^{-1}b \in H$，则 $b^{-1}a = (a^{-1}b)^{-1} \in H \implies b \sim_L a$；
+  - **传递性**：若 $a^{-1}b \in H$ 且 $b^{-1}c \in H$，则 $a^{-1}c = (a^{-1}b)(b^{-1}c) \in H \implies a \sim_L c$。
+
+  考察元素 $a$ 的等价类 $[a]$：
+
+  $$
+  \begin{aligned}
+  b \in [a] &\iff a \sim_L b && \text{（等价类定义）} \\
+            &\iff a^{-1}b \in H && \text{（关系 } \sim_L \text{ 的定义）} \\
+            &\iff \exists h \in H,\; a^{-1}b = h \\
+            &\iff \exists h \in H,\; b = ah && \text{（左乘 } a \text{）} \\
+            &\iff b \in aH && \text{（左陪集定义）}
+  \end{aligned}
+  $$
+
+  因此 $[a] = aH$ 恰好就是左陪集。由第 0 章定理 0.2 直接得到性质 1、3、4（以及取 $b = e$ 时的性质 2）。
+
+  **5. 等势性**：对任意 $a \in G$，定义映射 $f : H \to aH,\; h \mapsto ah$。
+  - **满射**：由 $aH$ 定义，任意 $y \in aH$ 形如 $ah$，直接有 $f(h) = y$；
+  - **单射**：若 $ah_1 = ah_2$，由群的左消去律立得 $h_1 = h_2$。
+  因此 $f$ 为双射，$|aH| = |H|$。对右陪集同理可证 $|Ha| = |H|$；且映射 $aH \mapsto Ha^{-1}$ 是全部左陪集集合与全部右陪集集合之间的良定义双射（因 $aH = bH \iff a^{-1}b \in H \iff b^{-1}a \in H \iff Ha^{-1} = Hb^{-1}$），故左右陪集个数相等。
+</Proof>
+
+把上面这张“等大小分页划分”的块数与每块大小一乘，拉格朗日定理瞬间水到渠成：
+
+<Callout type="theorem" title="📜 定理 3.3（拉格朗日定理 / Lagrange's Theorem）">
+  设 $G$ 为有限群，$H$ 为 $G$ 的任意子群，则 $|H|$ 整除 $|G|$，且精确满足：
+  $$|G| = [G : H] \cdot |H|$$
+</Callout>
+
+<Proof title="展开证明" defaultOpen={true}>
+  设 $H$ 在 $G$ 中全部互不相同的左陪集为 $a_1 H, a_2 H, \dots, a_k H$（其中 $k = [G : H]$）。由引理 3.1，它们两两不相交且并集覆盖整个 $G$：
+
+  $$
+  G = a_1 H \sqcup a_2 H \sqcup \dots \sqcup a_k H
+  $$
+
+  两边同时计算元素个数，并代入每个陪集的基数 $|a_i H| = |H|$：
+
+  $$
+  |G| = \sum_{i=1}^{k} |a_i H| = \sum_{i=1}^{k} |H| = k \cdot |H| = [G : H] \cdot |H|
+  $$
+
+  因此 $|H| \mid |G|$。
+</Proof>
+
+在下面的交互浏览器中，可以在 $\mathbb{Z}_{12}$、$D_3$、$D_4$ 中切换不同子群 $H$，亲眼确认所有陪集块严格等大小，并重点观察在非交换群里**左陪集与右陪集何时重合、何时错位**（这正是第 4 章“正规子群”的直接伏笔）：
+
+<CosetExplorerLab />
+
+## 4. 拉格朗日定理的四条重磅推论与密码学落点
+
+拉格朗日定理短短三行证明，却像多米诺骨牌一样一口气推倒了群论与初等数论中的四座经典结论：
+
+<Callout type="theorem" title="📜 推论 3.1（元素阶整除、素数阶群分类、欧拉定理与费马小定理）">
+  设 $G$ 为有限群，阶为 $|G| = n$：
+  1. **元素阶整除群阶**：对任意 $g \in G$，$|g|$ 整除 $|G|$，从而恒有 $g^{|G|} = e$。
+  2. **素数阶群必为循环群**：若 $|G| = p$ 为素数，则 $G$ 仅有平凡子群 $\{e\}$ 与 $G$，且对任意非单位元 $g \neq e$ 均有 $G = \langle g \rangle \cong \mathbb{Z}_p$。（特别地，一切素数阶群在同构意义下唯一，且必为阿贝尔群！）
+  3. **欧拉定理（Euler's Theorem）**：对任意正整数 $m \ge 2$ 及满足 $\gcd(a, m) = 1$ 的整数 $a$，恒有
+     $$a^{\varphi(m)} \equiv 1 \pmod m$$
+  4. **费马小定理（Fermat's Little Theorem）**：对任意素数 $p$ 及任意整数 $a$，有 $a^p \equiv a \pmod p$；当 $p \nmid a$ 时有 $a^{p-1} \equiv 1 \pmod p$。
+</Callout>
+
+<Proof title="展开证明">
+  1. 取循环子群 $H = \langle g \rangle \le G$。由第 2 章命题 2.2，$|H| = |g|$。应用拉格朗日定理立即得 $|g| = |H| \mid |G|$。记 $|G| = |g| \cdot q$，则 $g^{|G|} = (g^{|g|})^q = e^q = e$。
+  2. 设 $|G| = p$ 为素数，任取 $g \in G \setminus \{e\}$。则 $|\langle g \rangle| \ge 2$ 且整除素数 $p$，因此只能 $|\langle g \rangle| = p = |G|$，故 $G = \langle g \rangle \cong \mathbb{Z}_p$。
+  3. 将第 1 条应用于模 $m$ 乘法群 $G = \mathbb{Z}_m^\times$。其阶为 $|\mathbb{Z}_m^\times| = \varphi(m)$，且 $\gcd(a, m) = 1$ 保证 $[a]_m \in \mathbb{Z}_m^\times$，于是 $[a]_m^{\varphi(m)} = [1]_m$，即 $a^{\varphi(m)} \equiv 1 \pmod m$。
+  4. 当 $p \nmid a$ 时，$\gcd(a, p) = 1$ 且 $\varphi(p) = p - 1$，由欧拉定理立得 $a^{p-1} \equiv 1 \pmod p$；两边同乘 $a$ 得 $a^p \equiv a \pmod p$（当 $p \mid a$ 时两边均模 $p$ 余 $0$，同样成立）。
+</Proof>
+
+<Callout type="code-map" title="💻 工程落点：为什么 RSA 加密解密与模素数求逆直接依赖推论 3.1？">
+  1. **RSA 加解密闭环**：取大素数 $p \neq q$、$N = pq$，公钥指数 $e$ 与私钥指数 $d$ 满足 $ed \equiv 1 \pmod{\varphi(N)}$（即 $ed = 1 + k\varphi(N)$）。对与 $N$ 互素的明文 $m$，解密计算 $m^{ed} = m \cdot (m^{\varphi(N)})^k \equiv m \cdot 1^k = m \pmod N$，核心步骤正是欧拉定理！（即便 $\gcd(m, N) > 1$，结合第 6 章中国剩余定理也能证明 $m^{ed} \equiv m \pmod N$ 依然成立。）
+  2. **无需扩展欧几里得的模素数求逆**：在竞赛与密码工程中，若模数 $p$ 为素数且 $p \nmid a$，由费马小定理 $a \cdot a^{p-2} \equiv 1 \pmod p$，直接用第 0 章的 `fastPower(a, p - 2, p)` 即可在 $O(\log p)$ 次乘法内算出 $a^{-1} \bmod p$！
+  3. **提前补完第 2 章遗留问题（为什么 $D_3$ 是最小非交换群）**：由推论 3.1(2)，阶为 $1, 2, 3, 5$ 的群全为阿贝尔群（$2, 3, 5$ 是素数）；由第 2 章习题 2.7，所有 $4$ 阶群也全为阿贝尔群。因此 6 阶的 $D_3 \cong S_3$ 确实是阶数最小的非交换群。
+</Callout>
+
+## 5. 拉格朗日定理的逆命题成立吗？经典反例 $A_4$
+
+回看定理 3.2(3)：在**循环群** $C_n$ 中，对 $n$ 的每一个正因数 $d$，都一定存在 $d$ 阶子群。于是初学者很自然会猜想：“拉格朗日定理的逆命题是不是也成立——只要 $d \mid |G|$，有限群 $G$ 就一定有 $d$ 阶子群？”
+
+**答案是否定的。** 一个经典反例就来自第 2 章的 **12 阶交错群 $A_4$**：$6 \mid 12$，但 $A_4$ 不含任何 6 阶子群（结合第 5 章的小阶群结构理论还可以验证，12 阶也是拉格朗日逆命题失效的最小阶数）。
+
+<Callout type="theorem" title="📜 命题 3.1（拉格朗日定理逆命题的反例：$A_4$ 不含 6 阶子群）">
+  交错群 $A_4$ 的阶为 $|A_4| = \frac{4!}{2} = 12$，但 $A_4$ 不存在任何 6 阶子群。
+</Callout>
+
+<Proof title="展开证明（元素轮换型计数 + 鸽巢矛盾法）">
+  **思路导航**：先盘点 $A_4$ 全部 12 个元素的轮换型——它们由 1 个单位元、3 个 2 阶元和 **8 个 3-轮换**组成。假设存在一个 6 阶子群 $H \le A_4$，则指数 $[A_4 : H] = 2$ 意味着左陪集总共只有 2 个；利用鸽巢原理可以证明 $A_4$ 中的全部 8 个 3-轮换必然都属于 $H$，从而导出 $|H| \ge 8 > 6$ 的矛盾。
+
+  **第一步：按不相交轮换型盘点 $A_4$ 全部 12 个元素**。在 $S_4$ 中，按各不相交轮换的长度分布共有五种轮换型，其中偶置换（各轮换长度减 1 之和为偶数）恰有三类：
+  - **恒等置换（1 个，1 阶）**：$e$（可写为 0 个对换，偶置换）；
+  - **两个不相交对换（3 个，2 阶）**：$(1\;2)(3\;4),\; (1\;3)(2\;4),\; (1\;4)(2\;3)$（各含 $1 + 1 = 2$ 个对换，偶置换）；
+  - **单个 3-轮换（8 个，3 阶）**：$(1\;2\;3),\; (1\;3\;2),\; (1\;2\;4),\; (1\;4\;2),\; (1\;3\;4),\; (1\;4\;3),\; (2\;3\;4),\; (2\;4\;3)$（每个 3-轮换可拆为 $3 - 1 = 2$ 个对换，偶置换）。
+
+  （其余两类——单个对换与单个 4-轮换——均为奇置换，不在 $A_4$ 中。）合计 $1 + 3 + 8 = 12$ 个，恰好穷尽 $A_4$。
+
+  **第二步：用陪集鸽巢法证明任意 3-轮换必属于假想的 6 阶子群 $H$**。
+  用反证法，假设存在 6 阶子群 $H \le A_4$，则指数 $[A_4 : H] = 12 / 6 = 2$，即 $H$ 在 $A_4$ 中**只有 2 个不同的左陪集**。
+
+  任取 $A_4$ 中的任意一个 3-轮换 $\sigma$（满足 $\sigma^3 = e$），考察三个左陪集：
+  $$H, \qquad \sigma H, \qquad \sigma^2 H$$
+  因为全部左陪集总共只有 2 个，由鸽巢原理这三个左陪集里必有两个相等：
+  - 若 $H = \sigma H$：由引理 3.1(2) 得 $\sigma \in H$；
+  - 若 $\sigma H = \sigma^2 H$：由引理 3.1(3) 得 $\sigma^{-1}\sigma^2 = \sigma \in H$；
+  - 若 $H = \sigma^2 H$：得 $\sigma^2 \in H$，再平方一次由子群封闭性得 $\sigma = \sigma^4 = (\sigma^2)^2 \in H$。
+
+  三种情形均推出 $\sigma \in H$。因为 $\sigma$ 是任意 3-轮换，所以全部 8 个 3-轮换均属于 $H$，导致 $|H| \ge 8 > 6$，矛盾。故 $A_4$ 不存在 6 阶子群。
+</Proof>
+
+*伏笔*：拉格朗日定理的逆命题虽然对一般因数 $d \mid |G|$ 失效，但当 $d = p^k$ 是**素数幂**时它却对所有有限群成立——这正是第 5 章**西罗第一定理（Sylow's First Theorem）** 将要证明的结果。
+
+<Quiz
+  question={<>🧪 快速检验：设有限群 <MathTex tex="G" /> 的阶为 <MathTex tex="35" />，<strong>仅依据本章的拉格朗日定理及其推论</strong>，可以直接推出下列哪一项？</>}
+  options={[
+    {
+      label: "A. G 中一定存在 5 阶子群和 7 阶子群",
+      explain: "仅凭拉格朗日定理只得到“子群阶必整除 35”这一必要条件，无法直接反推 5 阶或 7 阶子群存在（如 A₄ 不含 6 阶子群）。素数阶子群的存在性需要第 5 章的柯西定理或西罗定理才能证明。",
+    },
+    {
+      label: "B. G 中任意非单位元的阶只能是 5、7 或 35",
+      correct: true,
+      explain: "正确。由推论 3.1(1)，任意元素的阶必整除 |G| = 35。35 的正因数仅有 1, 5, 7, 35；排除唯一的 1 阶元 e 后，所有非单位元的阶必然落在 {5, 7, 35} 中。",
+    },
+    {
+      label: "C. G 一定是非交换群",
+      explain: "错误。循环群 ℤ₃₅ 就是 35 阶阿贝尔群（事实上第 5 章将进一步证明所有 35 阶群都同构于 ℤ₃₅）。",
+    },
+  ]}
+/>
+
+---
+
+## 本章习题
+
+<Exercise
+  num="3.1"
+  difficulty="基础"
+  title="两个子群的并集何时仍是子群？"
+  statement={<>设 <MathTex tex="H, K \le G" /> 为群 <MathTex tex="G" /> 的两个子群。证明：<MathTex tex="H \cup K" /> 是 <MathTex tex="G" /> 的子群，当且仅当 <MathTex tex="H \subseteq K" /> 或 <MathTex tex="K \subseteq H" />。</>}
+  hint="反证法：若 H ⊄ K 且 K ⊄ H，分别取 h ∈ H \ K 与 k ∈ K \ H，考察乘积 hk 落在哪里。"
+>
+  **$(\Leftarrow)$** 若 $H \subseteq K$，则 $H \cup K = K \le G$；若 $K \subseteq H$，则 $H \cup K = H \le G$。
+
+  **$(\Rightarrow)$** 用反证法。假设 $H \cup K \le G$，但 $H \not\subseteq K$ 且 $K \not\subseteq H$。则存在 $h \in H \setminus K$ 与 $k \in K \setminus H$。因 $h, k \in H \cup K$ 且 $H \cup K$ 为子群，其乘积 $hk \in H \cup K$，分两种情况：
+  - 若 $hk \in H$：因 $h^{-1} \in H$，左乘得 $k = h^{-1}(hk) \in H$，与 $k \notin H$ 矛盾；
+  - 若 $hk \in K$：因 $k^{-1} \in K$，右乘得 $h = (hk)k^{-1} \in K$，与 $h \notin K$ 矛盾。
+
+  两种情况皆矛盾，故必有 $H \subseteq K$ 或 $K \subseteq H$。（例如在 $V_4 = \{e, a, b, c\}$ 中，两个 2 阶子群 $\{e, a\}$ 与 $\{e, b\}$ 的并集 $\{e, a, b\}$ 阶为 3，不整除 4 且不含 $ab = c$。）
+</Exercise>
+
+<Exercise
+  num="3.2"
+  difficulty="基础"
+  title="循环群的欧拉函数恒等式：∑_{d|n} φ(d) = n"
+  statement={<>利用定理 3.2 对 <MathTex tex="n" /> 阶循环群 <MathTex tex="C_n" /> 的元素按“元素的阶”进行分类计数，严格证明高斯恒等式：
+  <MathTex tex="\sum_{d \mid n} \varphi(d) = n" display /></>}
+  hint="对 n 的每个正因数 d，C_n 中恰好存在唯一一个 d 阶子群 H_d；哪些元素在 C_n 中的阶恰好等于 d？正是 H_d 的全体生成元！"
+>
+  设 $C_n = \langle g \rangle$ 为 $n$ 阶循环群。由拉格朗日推论 3.1(1)，每个元素 $x \in C_n$ 的阶必为 $n$ 的某个正因数 $d \mid n$，故可按阶数将 $C_n$ 划分为两两不相交的集合：
+  $$C_n = \bigsqcup_{d \mid n} \{ x \in C_n \mid |x| = d \}$$
+
+  考察其中每个集合 $E_d = \{ x \in C_n \mid |x| = d \}$：
+  - 若 $|x| = d$，则 $\langle x \rangle$ 是 $C_n$ 的一个 $d$ 阶子群。由定理 3.2(3)，$C_n$ 中**唯一**的 $d$ 阶子群是 $H_d = \langle g^{n/d} \rangle$，因此 $x$ 必满足 $\langle x \rangle = H_d$（即 $x$ 是 $H_d$ 的生成元）。
+  - 反之，$H_d$ 的任意生成元 $x$ 必满足 $|x| = |H_d| = d$，即 $x \in E_d$。
+
+  由定理 3.2(4)，$d$ 阶循环群 $H_d$ 恰好有 $\varphi(d)$ 个生成元，故 $|E_d| = \varphi(d)$。对所有 $d \mid n$ 求和即得：
+
+  $$
+  n = |C_n| = \sum_{d \mid n} |E_d| = \sum_{d \mid n} \varphi(d)
+  $$
+</Exercise>
+
+<Exercise
+  num="3.3"
+  difficulty="基础"
+  title="计算实战：D₄ 的中心、中心化子与 ℤ₂₄ 的子群格"
+  statement={<>完成以下两项计算：<br />(1) 在 8 阶正方形对称群 <MathTex tex="D_4 = \langle r, s \mid r^4 = e,\; s^2 = e,\; rs = sr^{-1} \rangle" /> 中，分别求出中心 <MathTex tex="Z(D_4)" />、中心化子 <MathTex tex="C_{D_4}(r)" /> 与 <MathTex tex="C_{D_4}(s)" />，并核验它们各自的阶数整除 <MathTex tex="8" />；<br />(2) 列出 <MathTex tex="\mathbb{Z}_{24}" /> 的全部子群，并找出其中所有 8 阶元素的个数。</>}
+  hint="(1) 利用 r^k s = s r^{-k} 检验哪些元素与 r、s 交换；(2) 列出 24 的全部正因数，8 阶元素即唯一 8 阶子群的生成元。"
+>
+  **(1)** 在 $D_4$ 中，旋转之间互可交换；检验旋转 $r^k$（$0 \le k < 4$）何时与反射 $s$ 交换：
+
+  $$
+  \begin{aligned}
+  r^k s = s r^k &\iff s r^{-k} = s r^k && \text{（关系 } r^k s = s r^{-k} \text{）} \\
+                &\iff r^{-k} = r^k \iff r^{2k} = e && \text{（消去律）} \\
+                &\iff 4 \mid 2k \iff k \in \{0, 2\} && \text{（因 } |r| = 4 \text{）}
+  \end{aligned}
+  $$
+  - **$C_{D_4}(r)$**：所有旋转均与 $r$ 交换，而对反射 $sr^j$ 有 $(sr^j)r = sr^{j+1}$，但 $r(sr^j) = sr^{j-1} \neq sr^{j+1}$（因 $r^2 \neq e$）。故 $C_{D_4}(r) = \{e, r, r^2, r^3\} = \langle r \rangle$，阶为 $4 \mid 8$。
+  - **$C_{D_4}(s)$**：由上，$r^k \in C_{D_4}(s) \iff k \in \{0, 2\}$；对反射 $sr^j$，$(sr^j)s = r^{-j}$ 而 $s(sr^j) = r^j$，两者相等同样当且仅当 $j \in \{0, 2\}$。故 $C_{D_4}(s) = \{e, r^2, s, sr^2\}$，阶为 $4 \mid 8$。
+  - **$Z(D_4)$**：由于 $r, s$ 生成整个 $D_4$，元素落在中心当且仅当它同时与 $r$ 和 $s$ 交换，即 $Z(D_4) = C_{D_4}(r) \cap C_{D_4}(s) = \{e, r^2\}$，阶为 $2 \mid 8$。
+
+  **(2)** $24$ 的正因数有 $8$ 个：$1, 2, 3, 4, 6, 8, 12, 24$，对应 $8$ 个唯一子群：
+  $\langle 0 \rangle$（1 阶）、$\langle 12 \rangle$（2 阶）、$\langle 8 \rangle$（3 阶）、$\langle 6 \rangle$（4 阶）、$\langle 4 \rangle$（6 阶）、$\langle 3 \rangle$（8 阶）、$\langle 2 \rangle$（12 阶）、$\langle 1 \rangle$（24 阶）。
+
+  8 阶元素恰好是唯一 8 阶子群 $\langle 3 \rangle = \{0, 3, 6, 9, 12, 15, 18, 21\}$ 的生成元，共有 $\varphi(8) = 4$ 个，分别为 $3, 9, 15, 21$。
+</Exercise>
+
+<Exercise
+  num="3.4"
+  difficulty="进阶"
+  title="无真非平凡子群的群必为素数阶或平凡群"
+  statement={<>设 <MathTex tex="G" /> 为群（<strong>未预先假设 <MathTex tex="G" /> 有限</strong>），且 <MathTex tex="G" /> 没有任何真非平凡子群（即仅有的子群为 <MathTex tex="\{e\}" /> 和 <MathTex tex="G" />）。证明 <MathTex tex="G" /> 必为平凡群 <MathTex tex="\{e\}" /> 或素数阶循环群 <MathTex tex="\mathbb{Z}_p" />。</>}
+  hint="任取非单位元 g，则 ⟨g⟩ 必等于 G，于是 G 是循环群；再分 |g| = ∞ 与 |g| = n < ∞ 排除无限阶与合数阶。"
+>
+  若 $|G| = 1$，则 $G = \{e\}$ 为平凡群。
+  设 $|G| > 1$，任取非单位元 $g \in G \setminus \{e\}$。则循环子群 $\langle g \rangle \neq \{e\}$，因 $G$ 无真非平凡子群，必有 $G = \langle g \rangle$，故 $G$ 为循环群。
+  - **排除无限阶**：若 $|g| = \infty$，在同构 $k \mapsto g^k$ 下，$(\mathbb{Z}, +)$ 的子群 $2\mathbb{Z}$ 对应于 $\langle g^2 \rangle$；其中 $g^2 \neq e$ 且 $g \notin \langle g^2 \rangle$（否则存在整数 $k$ 使 $g = g^{2k} \implies g^{2k-1} = e$，与 $|g| = \infty$ 矛盾），因此 $\langle g^2 \rangle$ 是真非平凡子群，矛盾。
+  - **排除合数阶**：故 $|G| = n \ge 2$ 必有限。若 $n = ab$ 为合数（$1 < a, b < n$），由定理 3.2(3)，$\langle g^a \rangle$ 是 $b$ 阶真非平凡子群，矛盾。
+
+  因此 $n = p$ 必为素数，且 $G \cong \mathbb{Z}_p$。
+</Exercise>
+
+<Exercise
+  num="3.5"
+  difficulty="进阶"
+  title="子群乘积集 HK 的计数公式与成群条件"
+  statement={<>设 <MathTex tex="H, K" /> 为群 <MathTex tex="G" /> 的两个子群，定义乘积子集 <MathTex tex="HK = \{ hk \mid h \in H,\; k \in K \}" />。证明：<br />(1) 若 <MathTex tex="H, K" /> 有限，则 <MathTex tex="|HK| = \frac{|H| \cdot |K|}{|H \cap K|}" />（注意：此处<strong>不需要</strong> <MathTex tex="HK" /> 是子群）；<br />(2) <MathTex tex="HK \le G" /> 当且仅当 <MathTex tex="HK = KH" />。</>}
+  hint="(1) 把 HK 拆成左陪集之并，或分析映射 (h, k) ↦ hk 的每个原像集大小恰好等于 |H ∩ K|；(2) 用一步判定法验证封闭与逆元。"
+>
+  **(1)** 构造满射 $\Phi : H \times K \to HK,\; (h, k) \mapsto hk$。固定任意元素 $x = h_0 k_0 \in HK$，求 $\Phi^{-1}(x)$ 的大小：
+
+  $$
+  \begin{aligned}
+  hk = h_0 k_0 &\iff h_0^{-1} h = k_0 k^{-1}
+  \end{aligned}
+  $$
+
+  左边属于 $H$，右边属于 $K$，故该公共值 $t = h_0^{-1} h = k_0 k^{-1}$ 必属于交集 $H \cap K$。由此唯一解出 $h = h_0 t$、$k = t^{-1} k_0$。反之，对任意 $t \in H \cap K$，偶对 $(h_0 t, t^{-1} k_0) \in H \times K$ 均满足 $(h_0 t)(t^{-1} k_0) = h_0 k_0$，且不同 $t$ 给出不同偶对。
+
+  因此 $HK$ 中每个元素恰好有 $|H \cap K|$ 个原像，由计数原理得 $|H| \cdot |K| = |HK| \cdot |H \cap K|$，即
+  $$|HK| = \frac{|H| \cdot |K|}{|H \cap K|}$$
+
+  **(2)**
+  - **$ (\Rightarrow) $**：设 $HK \le G$。任取 $kh \in KH$，因 $h^{-1}k^{-1} \in HK$ 且子群对逆元封闭，得 $kh = (h^{-1}k^{-1})^{-1} \in HK$，故 $KH \subseteq HK$。反过来，任取 $x \in HK$，则 $x^{-1} \in HK$，写 $x^{-1} = h_1 k_1$，于是 $x = (x^{-1})^{-1} = k_1^{-1} h_1^{-1} \in KH$，故 $HK \subseteq KH$。两方向合得 $HK = KH$。
+  - **$ (\Leftarrow) $**：设 $HK = KH$。首先 $e = ee \in HK$ 非空。任取 $h_1 k_1, h_2 k_2 \in HK$：
+    - 乘积：因 $k_1 h_2 \in KH = HK$，存在 $h_3 \in H, k_3 \in K$ 使 $k_1 h_2 = h_3 k_3$，于是 $(h_1 k_1)(h_2 k_2) = (h_1 h_3)(k_3 k_2) \in HK$；
+    - 逆元：$(h_1 k_1)^{-1} = k_1^{-1} h_1^{-1} \in KH = HK$。
+    故 $HK \le G$。
+</Exercise>
+
+<Exercise
+  num="3.6"
+  difficulty="挑战"
+  title="有限指数子群的塔公式与交集指数上界"
+  statement={<>设 <MathTex tex="G" /> 为任意群（可无限）：<br />(1) <strong>指数塔公式</strong>：若 <MathTex tex="K \le H \le G" /> 且 <MathTex tex="[G : H]" /> 与 <MathTex tex="[H : K]" /> 有限，证明 <MathTex tex="[G : K] = [G : H] \cdot [H : K]" />；<br />(2) <strong>Poincaré 交集界</strong>：若 <MathTex tex="H, K \le G" /> 且 <MathTex tex="[G : H] = m" />、<MathTex tex="[G : K] = n" /> 均有限，证明 <MathTex tex="[G : H \cap K] \le mn" />；特别地，当 <MathTex tex="\gcd(m, n) = 1" /> 时等号必成立：<MathTex tex="[G : H \cap K] = mn" />。</>}
+  hint="(1) 把 G 按 H 的左陪集拆分，再把 H 按 K 的左陪集拆分并逐一拼合；(2) 构造左陪集集合之间的单射 g(H ∩ K) ↦ (gH, gK)，互素情形再利用 (1) 的整除性。"
+>
+  **(1)** 设 $\{g_i H\}_{i=1}^m$ 是 $H$ 在 $G$ 中全部互异左陪集，$\{h_j K\}_{j=1}^r$ 是 $K$ 在 $H$ 中全部互异左陪集。验证 $\{g_i h_j K\}_{1 \le i \le m,\; 1 \le j \le r}$ 恰好是 $K$ 在 $G$ 中的全部互异左陪集：
+  - **覆盖性**：对任意 $x \in G$，存在 $i$ 与 $h \in H$ 使 $x = g_i h$；再存在 $j$ 与 $k \in K$ 使 $h = h_j k$，故 $x = g_i h_j k \in g_i h_j K$。
+  - **互异性**：若 $g_i h_j K = g_{i'} h_{j'} K$，因 $K \le H$，两边扩充为 $H$-陪集得 $g_i H = g_i h_j H = g_{i'} h_{j'} H = g_{i'} H$，故 $i = i'$；消去 $g_i$ 后得 $h_j K = h_{j'} K$，故 $j = j'$。
+
+  因此共恰好 $mr$ 个互异左陪集，即 $[G : K] = [G : H] \cdot [H : K]$。
+
+  **(2)** 记 $G/H$ 表示 $H$ 的左陪集集合（暂不涉及商群结构），定义映射
+  $$\Psi : G/(H \cap K) \to (G/H) \times (G/K), \qquad g(H \cap K) \mapsto (gH,\; gK)$$
+
+  - **良定义且单射**（一步同时检验充要条件）：
+
+    $$
+    \begin{aligned}
+    g_1(H \cap K) = g_2(H \cap K) &\iff g_1^{-1} g_2 \in H \cap K \\
+      &\iff g_1^{-1} g_2 \in H \text{ 且 } g_1^{-1} g_2 \in K \\
+      &\iff g_1 H = g_2 H \text{ 且 } g_1 K = g_2 K \\
+      &\iff (g_1 H, g_1 K) = (g_2 H, g_2 K)
+    \end{aligned}
+    $$
+
+  由单射性立刻得 $[G : H \cap K] \le |G/H| \cdot |G/K| = mn$。
+
+  **互素情形**：因 $H \cap K \le H \le G$ 且 $H \cap K \le K \le G$，对两条链分别应用 (1) 的指数塔公式，得 $m \mid [G : H \cap K]$ 且 $n \mid [G : H \cap K]$。由 $\gcd(m, n) = 1$ 及第 0 章习题 0.6，必有 $mn \mid [G : H \cap K]$，从而 $[G : H \cap K] \ge mn$。结合上界 $[G : H \cap K] \le mn$，必得 $[G : H \cap K] = mn$。
+</Exercise>
