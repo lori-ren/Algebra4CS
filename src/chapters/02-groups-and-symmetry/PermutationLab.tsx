@@ -174,7 +174,7 @@ function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
 const PRESET_EXAMPLES = [
   { label: "例 1：(1 3 5)(2 3 4)(1 2)", n: 6, expr: "(1 3 5)(2 3 4)(1 2)" },
   { label: "例 2：轮换共轭 (1 2 3)(2 4 5)(1 3 2)", n: 6, expr: "(1 2 3)(2 4 5)(1 3 2)" },
-  { label: "例 3：非交换检验 (1 2)(2 3) 与 (2 3)(1 2)", n: 4, expr: "(1 2)(2 3)" },
+  { label: "例 3：非交换检验 (1 2)(2 3)（可手动对调对比）", n: 4, expr: "(1 2)(2 3)" },
   { label: "例 4：12 阶置换 (1 4 2 6)(3 7 5)", n: 7, expr: "(1 4 2 6)(3 7 5)" },
 ];
 

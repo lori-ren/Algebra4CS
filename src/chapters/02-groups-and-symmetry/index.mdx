@@ -20,8 +20,11 @@ import { PermutationLab } from "./PermutationLab";
 </Callout>
 
 <Callout type="code-map" title="💻 编程对照：Group 接口 = Monoid + 精确可逆（Ctrl+Z）">
-  写成 TypeScript 接口，群在幺半群的基础上仅追加了一个 <code>inverse(a: T): T</code> 方法。按位异或 <code>(uint32, ^, 0)</code> 是一次性密码本（One-Time Pad）加密的代数原型：加密 $c = m \oplus k$，解密时再次异或 $c \oplus k = (m \oplus k) \oplus k = m \oplus (k \oplus k) = m \oplus 0 = m$，完整用到了结合律、自逆元与单位元三条公理。
+  群在幺半群的基础上仅追加了一个 <code>inverse(a)</code> 方法。按位异或 <code>(uint32, ^, 0)</code> 是一次性密码本（One-Time Pad）加密的代数原型：加密 $c = m \oplus k$，解密时再次异或 $c \oplus k = (m \oplus k) \oplus k = m \oplus (k \oplus k) = m \oplus 0 = m$，完整用到了结合律、自逆元与单位元三条公理。下面对照三种语言如何表达“群接口”及其泛型幂运算（同时支持负整数指数 $a^{-n} = (a^{-1})^n$）：
 </Callout>
+
+<CodeTabs title="Group 抽象与支持负指数的泛型群幂（TypeScript / C++20 / Haskell）">
+  <CodeTab label="TypeScript" note="使用 Branded Type 锁定无符号 32 位整数域，体现封闭性；groupPower 直接利用 inverse 处理负指数。">
 
 ```typescript
 interface Group<T> {
@@ -30,7 +33,6 @@ interface Group<T> {
   inverse(a: T): T; // Law: op(a, inverse(a)) === op(inverse(a), a) === empty
 }
 
-// Branded carrier type restricting inputs to exact unsigned 32-bit integers [0, 2^32 - 1]
 type Uint32 = number & { readonly __brand: "Uint32" };
 
 function toUint32(n: number): Uint32 {
@@ -45,7 +47,98 @@ const XorGroup: Group<Uint32> = {
   op: (a, b) => ((a ^ b) >>> 0) as Uint32,
   inverse: (a) => a, // Every element is self-inverse under XOR
 };
+
+// Generic group power supporting negative exponents via G.inverse
+function groupPower<T>(G: Group<T>, base: T, exp: number): T {
+  if (!Number.isSafeInteger(exp)) {
+    throw new RangeError("Exponent must be a safe integer.");
+  }
+  let cur = exp < 0 ? G.inverse(base) : base;
+  let k = Math.abs(exp);
+  let res = G.empty;
+  while (k > 0) {
+    if (k % 2 === 1) res = G.op(res, cur);
+    k = Math.floor(k / 2);
+    if (k > 0) cur = G.op(cur, cur);
+  }
+  return res;
+}
 ```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="通过 concept 在 Monoid 约束基础上补充 inv(a)，泛型 group_power 一次支持任意正/零/负指数。">
+
+```cpp
+#include <concepts>
+#include <cstdint>
+
+template <typename G>
+concept Group = requires(typename G::value_type a, typename G::value_type b) {
+  typename G::value_type;
+  { G::empty() } -> std::same_as<typename G::value_type>;
+  { G::op(a, b) } -> std::same_as<typename G::value_type>;
+  { G::inv(a) } -> std::same_as<typename G::value_type>;
+};
+
+struct XorGroup {
+  using value_type = std::uint32_t;
+  static constexpr value_type empty() { return 0U; }
+  static constexpr value_type op(value_type a, value_type b) { return a ^ b; }
+  static constexpr value_type inv(value_type a) { return a; }
+};
+
+template <Group G>
+typename G::value_type group_power(typename G::value_type base, std::int64_t exp) {
+  // Use unsigned magnitude so even INT64_MIN cannot overflow negation
+  std::uint64_t k = exp < 0 ? static_cast<std::uint64_t>(-(exp + 1)) + 1ULL
+                            : static_cast<std::uint64_t>(exp);
+  auto cur = exp < 0 ? G::inv(base) : base;
+  auto res = G::empty();
+  while (k > 0) {
+    if (k & 1ULL) res = G::op(res, cur);
+    k >>= 1;
+    if (k > 0) cur = G::op(cur, cur);
+  }
+  return res;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="在 Monoid 类型类之上声明 Group 子类，并用 newtype 给 Word32 绑定专属 XOR 群实例。">
+
+```haskell
+import Data.Bits (xor)
+import Data.Word (Word32)
+
+class Monoid g => Group g where
+  invert :: g -> g  -- Law: x <> invert x == mempty == invert x <> x
+
+newtype Xor32 = Xor32 { getXor32 :: Word32 } deriving (Eq, Show)
+
+instance Semigroup Xor32 where
+  Xor32 a <> Xor32 b = Xor32 (xor a b)
+
+instance Monoid Xor32 where
+  mempty = Xor32 0
+
+instance Group Xor32 where
+  invert = id  -- Self-inverse: a `xor` a == 0
+
+-- Generic group power supporting negative exponents
+groupPower :: (Group g, Integral n) => g -> n -> g
+groupPower x n
+  | n < 0     = go mempty (invert x) (negate (toInteger n))
+  | otherwise = go mempty x (toInteger n)
+  where
+    go acc _   0 = acc
+    go acc cur k =
+      let acc' = if odd k then acc <> cur else acc
+          k'   = k `div` 2
+      in if k' == 0 then acc' else go acc' (cur <> cur) k'
+```
+
+  </CodeTab>
+</CodeTabs>
 
 在判定一个陌生半群 $(G, \cdot)$ 是否构成群时，不需要把左右单位元与左右逆元检验四遍——只要**同一侧**的单位元与逆元存在，另一侧必然自动成立：
 
@@ -144,6 +237,8 @@ $$
 
 <Callout type="theorem" title="📐 定义 2.2（元素的阶 / Order of an Element）">
   设 $g \in G$。若存在正整数 $n$ 使 $g^n = e$，称满足此式的**最小正整数 $n$** 为元素 $g$ 的**阶**，记作 $|g| = n$（或 $\operatorname{ord}(g) = n$）；若对一切正整数 $n$ 均有 $g^n \neq e$，称 $g$ 为**无限阶元素**，记作 $|g| = \infty$。
+
+  （**有限群推论**：若 $|G| = N < \infty$，则任意元素 $g \in G$ 必为**有限阶**且 $|g| \le N$——因 $N + 1$ 个幂次 $e, g, g^2, \dots, g^N$ 全落在 $N$ 元集 $G$ 中，由鸽巢原理必存在 $0 \le i < j \le N$ 使 $g^i = g^j$，消去 $g^i$ 立得 $g^{j-i} = e$ 且 $1 \le j - i \le N$。）
 </Callout>
 
 把元素 $g$ 想象成在容量为 $n$ 的**环形缓冲区（Ring Buffer）** 或 **$n$ 小时时钟表盘**上每次往前走 $1$ 格：走满整圈 $n$ 步回到起点 $0$。那么每次改走 $d$ 格（对应元素 $g^d$），需要走多少步 $m$ 才能首次回到起点？等价于走过的总格数 $dm$ 恰好是整圈 $n$ 的倍数，首次重合位置是 $\operatorname{lcm}(n, d)$，因此步数为 $\frac{\operatorname{lcm}(n, d)}{d} = \frac{n}{\gcd(n, d)}$。下面的命题严格确立了这一时钟规律：
@@ -151,7 +246,7 @@ $$
 <Callout type="theorem" title="📜 命题 2.2（元素阶的整除性质与幂的阶公式）">
   设 $g \in G$ 且 $|g| = n < \infty$，则：
   1. 对任意整数 $k \in \mathbb{Z}$，$g^k = e \iff n \mid k$；
-  2. 对任意整数 $i, j \in \mathbb{Z}$，$g^i = g^j \iff i \equiv j \pmod n$；特别地，$e, g, g^2, \dots, g^{n-1}$ 两两互异；
+  2. 对任意整数 $i, j \in \mathbb{Z}$，$g^i = g^j \iff i \equiv j \pmod n$；特别地，$e, g, g^2, \dots, g^{n-1}$ 两两互异（正因这 $n$ 个幂次恰好构成一个大小为 $n$ 的集合——下一章称为 $g$ 生成的循环子群——元素 $g$ 的阶 $|g|$ 与该子群的阶完全一致，两个“阶”的命名由此统一）；
   3. 对任意正整数 $d$，元素 $g^d$ 的阶为
 
      $$
@@ -195,6 +290,10 @@ $$
   由此立刻看到：在 $0 \le d < 12$ 的范围内，恰好当 $\gcd(d, 12) = 1$（即 $d \in \{1, 5, 7, 11\}$，共 $\varphi(12) = 4$ 个）时，$g^d$ 保持最高阶 $12$。这在下一章研究循环群生成元计数时会直接派上用场。
 </Callout>
 
+*概念小桥（供下文样本库与习题使用，将在第 3–4 章系统展开）*：
+- **子群**：群 $G$ 的非空子集 $H$ 若沿用 $G$ 的运算自身也构成群，称为 $G$ 的**子群**；
+- **群同构与保阶不变量**：承接第 1 章定义 1.2，群之间的**同构** $\varphi : G \to H$ 是保运算的双射（由消去律可自动推出 $\varphi(e_G) = e_H$ 与 $\varphi(g^k) = \varphi(g)^k$）。于是 $g^k = e_G \iff \varphi(g)^k = e_H$，即**群同构严格保持每个元素的阶**！因此只要两个同阶群的“各阶元素个数分布”不同，就能立刻断定它们**不同构**（$G \not\cong H$）。
+
 ## 3. 经典群家族样本库（Examples Zoo）
 
 学习抽象代数的一个核心习惯是：**每学一条新定理，立刻拿 5–6 个截然不同的具体群去试探它的边界**。下面建立全书最常用的六大经典群族，务必要对它们的元素形态与阶数了然于胸。
@@ -204,7 +303,7 @@ $$
 - **非零乘法群**：$(\mathbb{Q}^\times, \times)$、$(\mathbb{R}^\times, \times)$、$(\mathbb{C}^\times, \times)$（记号 $F^\times = F \setminus \{0\}$）。在 $\mathbb{R}^\times$ 中只有两个有限阶元素：$1$（1 阶）与 $-1$（2 阶）。
 - **复平面单位圆群 $S^1$ 与 $n$ 次单位根群 $\mu_n$**：
   $$S^1 = \{ z \in \mathbb{C} \mid |z| = 1 \} = \{ e^{i\theta} \mid \theta \in \mathbb{R} \}$$
-  对复数乘法构成阿贝尔群（几何上是绕原点的二维旋转）。它的有限子集 $\mu_n = \{ e^{2\pi i k / n} \mid k = 0, 1, \dots, n-1 \}$（方程 $z^n = 1$ 的全体复根）构成 $n$ 阶阿贝尔群。有趣的是，$S^1$ 本身是无限群，内部却同时包含任意正整数阶的有限阶元素（$\mu_n$）以及无限阶元素（如 $e^{i}$，因为 $1/(2\pi)$ 是无理数）。
+  对复数乘法构成阿贝尔群（几何上是绕原点的二维旋转）。它的有限子集 $\mu_n = \{ e^{2\pi i k / n} \mid k = 0, 1, \dots, n-1 \}$（方程 $z^n = 1$ 的全体复根）构成 $n$ 阶阿贝尔群。有趣的是，$S^1$ 本身是无限群，内部却同时包含任意正整数阶的有限阶元素（$\mu_n$）以及无限阶元素（如 $e^i$：若存在正整数 $n$ 使 $(e^i)^n = e^{in} = 1$，则必有非零整数 $k$ 满足 $n = 2\pi k$，与 $\pi$ 为无理数矛盾）。
 
 ### 3.2 模 $n$ 加法群 $\mathbb{Z}_n$ 与模 $n$ 乘法群 $\mathbb{Z}_n^\times$
 由第 0 章例 0.2 已证明模 $n$ 同余类的加法与乘法皆良定义：
@@ -217,11 +316,11 @@ $$
   - **$\mathbb{Z}_8^\times = \{1, 3, 5, 7\}$**：计算平方得 $3^2 = 9 \equiv 1$，$5^2 = 25 \equiv 1$，$7^2 = 49 \equiv 1 \pmod 8$！所有非单位元的阶**全是 $2$**（不存在 4 阶元素）。
   - **$\mathbb{Z}_{10}^\times = \{1, 3, 7, 9\}$**：计算 $3$ 的各次幂得 $3^1 = 3,\; 3^2 = 9,\; 3^3 = 27 \equiv 7,\; 3^4 \equiv 1 \pmod{10}$。元素 $3$（以及 $7$）的阶是 **$4$**，单个元素就遍历了整个群！
 
-  这直观展示了同阶群可以拥有截然不同的代数结构：$\mathbb{Z}_8^\times$ 同构于克莱因四元群 $V_4$，而 $\mathbb{Z}_{10}^\times$ 同构于循环群 $\mathbb{Z}_4$。
+  这直观展示了同阶群可以拥有截然不同的代数结构：像 $\mathbb{Z}_8^\times$ 这样 4 阶且非单位元全为 2 阶的群称为**克莱因四元群 $V_4$**（同构于按分量模 2 加法的直积 $\mathbb{Z}_2 \times \mathbb{Z}_2$）；而像 $\mathbb{Z}_{10}^\times$ 这样能由单个元素的幂生成整群的称为**循环群**（第 3 章详述，4 阶循环群记作 $C_4 \cong \mathbb{Z}_4$）。由同构保元素阶立知 $V_4 \not\cong C_4$。
 </Callout>
 
 ### 3.3 线性矩阵群家族：$GL_n, SL_n, O_n, SO_n$
-设 $F$ 为域（本节可取实数域 $\mathbb{R}$、复数域 $\mathbb{C}$ 或有限域 $\mathbb{F}_p = \mathbb{Z}_p$，其中 $p$ 为素数）：
+设 $F$ 为域（直观上即支持加减乘除且所有非零元皆有乘法逆元的数系，第 8 章严格定义；本节可取实数域 $\mathbb{R}$、复数域 $\mathbb{C}$ 或素数模数系 $\mathbb{F}_p = \mathbb{Z}_p$——在 $\mathbb{F}_p$ 中所有非零元均与素数 $p$ 互质故可逆，因此线性代数的高斯消元与线性无关性照常成立）：
 - **一般线性群 $GL_n(F) = \{ A \in M_n(F) \mid \det(A) \neq 0 \}$**：全体可逆 $n \times n$ 矩阵在矩阵乘法下成群。当 $n \ge 2$ 时为**非交换群**。
 - **特殊线性群 $SL_n(F) = \{ A \in GL_n(F) \mid \det(A) = 1 \}$**：由于 $\det(AB) = \det(A)\det(B)$ 且 $\det(A^{-1}) = \det(A)^{-1}$，行列式为 $1$ 的矩阵构成 $GL_n(F)$ 的子群。
 - **正交群 $O_n(\mathbb{R}) = \{ A \in GL_n(\mathbb{R}) \mid A^T A = I_n \}$** 与 **特殊正交群 $SO_n(\mathbb{R}) = \{ A \in O_n(\mathbb{R}) \mid \det(A) = 1 \}$**：分别对应 $n$ 维欧氏空间中的全部保距线性变换（旋转+反射）与纯旋转（3D 图形学与机器人姿态控制中的旋转矩阵群 $SO(3)$）。
@@ -231,18 +330,19 @@ $$
   - 第一列不能是零向量 $\binom{0}{0}$，有 $2^2 - 1 = 3$ 种选法；
   - 第二列不能是第一列的标量倍（即不能是零向量或等于第一列），有 $2^2 - 2 = 2$ 种选法。
 
-  因此 $|GL_2(\mathbb{F}_2)| = 3 \times 2 = 6$！它恰好也是一个 6 阶非交换群（事实上 $GL_2(\mathbb{F}_2) \cong S_3 \cong D_3$，因为它忠实置换着 $\mathbb{F}_2^2$ 中的 3 个非零向量）。用同样计数法立得 $|GL_2(\mathbb{F}_p)| = (p^2 - 1)(p^2 - p)$。
+  因此 $|GL_2(\mathbb{F}_2)| = 3 \times 2 = 6$！它恰好是一个 6 阶非交换群（事实上它同构于后文将见到的 6 阶二面体群 $D_3$ 与对称群 $S_3$——每个可逆矩阵都会把 $\mathbb{F}_2^2$ 中的 3 个非零向量一一重排，且不同矩阵给出的重排各不相同）。用同样计数法立得 $|GL_2(\mathbb{F}_p)| = (p^2 - 1)(p^2 - p)$。
 </Callout>
 
 ### 3.4 四元数群 $Q_8$（极具欺骗性的 8 阶非交换群）
 在群论反例库里，**四元数群 $Q_8$** 出镜率极高。为了确保结合律严格成立而不流于符号声明，我们在 $GL_2(\mathbb{C})$ 中直接构造它的生成矩阵（记复虚数单位为 $\sqrt{-1}$ 以与群元素 $i$ 区分）：
 
 **第一步：定义四个基矩阵**。
+
 $$
 \begin{aligned}
-E &= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, &
+E &= \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}, \\[6pt]
 I &= \begin{pmatrix} \sqrt{-1} & 0 \\ 0 & -\sqrt{-1} \end{pmatrix}, \\[6pt]
-J &= \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, &
+J &= \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}, \\[6pt]
 K &= IJ = \begin{pmatrix} 0 & \sqrt{-1} \\ \sqrt{-1} & 0 \end{pmatrix}
 \end{aligned}
 $$
@@ -277,18 +377,18 @@ $$
 - 2 阶元素：**仅有 $-1$ 这 1 个**；
 - 4 阶元素：$i, -i, j, -j, k, -k$（共 **6 个**，且它们的平方全都等于同一个 2 阶元 $-1$）。
 
-相比之下，后面讲到的正方形对称群 $D_4$ 也是 8 阶非交换群，但 $D_4$ 有 **5 个** 2 阶元素和仅 **2 个** 4 阶元素。仅凭元素阶数分布，便一眼确证 $Q_8 \not\cong D_4$！（顺带一提，3D 游戏引擎里避免万向节锁的单位四元数旋转，正是把 $Q_8$ 延拓到实系数单位四元数群 $S^3$。）
+相比之下，后面讲到的正方形对称群 $D_4$ 也是 8 阶非交换群，但 $D_4$ 有 **5 个** 2 阶元素和仅 **2 个** 4 阶元素。由上节“群同构保元素阶”，仅凭元素阶数分布便一眼确证 $Q_8 \not\cong D_4$！（$Q_8$ 之所以常出现在反例库中，正因为它虽非交换却仅有唯一的 2 阶元，且在第 4 章我们还会发现它的每一个子群都满足“正规性”。顺带一提，3D 游戏引擎里避免万向节锁的单位四元数旋转，正是把 $Q_8$ 延拓到实系数单位四元数群 $S^3$。）
 
 ## 4. 二面体群 $D_n$ 与凯莱表的拉丁方性质
 
-正 $n$ 边形（$n \ge 3$）保持轮廓重合的全部刚体对称变换在变换复合下构成**二面体群（Dihedral Group）$D_n$**。按顺时针（或逆时针）顺序将正 $n$ 边形的顶点依次编号为 $0, 1, \dots, n - 1$（模 $n$ 计算），指定两个基本对称变换：
-- **$r$**：绕多边形中心旋转 $\frac{2\pi}{n}$，将每个顶点 $k$ 映到 $k + 1 \pmod n$；
-- **$s$**：沿经过顶点 $0$ 与中心的对称轴翻转，将每个顶点 $k$ 映到 $-k \pmod n$。
+正 $n$ 边形（$n \ge 3$）保持轮廓重合的全部刚体对称变换在变换复合下构成**二面体群（Dihedral Group）$D_n$**。在平面上按顺时针（或逆时针）顺序标定正 $n$ 边形的 $n$ 个**固定空间槽位** $0, 1, \dots, n - 1$（模 $n$ 计算），指定两个相对于固定坐标系的刚体基本对称变换：
+- **$r$**：绕多边形中心旋转 $\frac{2\pi}{n}$，将位于槽位 $k$ 的顶点移至槽位 $k + 1 \pmod n$；
+- **$s$**：沿经过**固定 0 号槽位**与中心的对称轴翻转（该轴固定在平面上，不随多边形转动），将位于槽位 $k$ 的顶点移至槽位 $-k \pmod n$。
 
 下面确认为什么 $D_n$ 恰好有 $2n$ 个元素以及它们满足的关系：
-1. **上界 $|D_n| \le 2n$**：任意刚体对称变换把顶点 $0$ 映到 $n$ 个顶点之一；由于保持相邻关系，顶点 $1$ 只能映到顶点 $0$ 像点的两个相邻顶点之一（$2$ 种选择）。一旦相邻两顶点 $0, 1$ 的像确定，其余全部顶点的位置均随之唯一确定，因此至多只有 $2n$ 个刚体对称变换。
-2. **恰好 $2n$ 个互异变换**：$n$ 个旋转 $\{e, r, r^2, \dots, r^{n-1}\}$ 均保持顶点编号绕行方向不变且将顶点 $0$ 映到 $n$ 个不同位置；$n$ 个反射 $\{s, sr, sr^2, \dots, sr^{n-1}\}$ 均反转绕行方向且彼此互异（因为 $sr^i = sr^j \implies r^i = r^j$），且反射与旋转朝向相反，故这 $2n$ 个元素两两不同，穷尽整个 $D_n$。
-3. **验证生成关系**：直接追踪任意顶点 $k$ 模 $n$ 的像即可验证 $r^n = e$、$s^2 = e$，以及：
+1. **上界 $|D_n| \le 2n$**：任意刚体对称变换把原在 0 号槽位的顶点映到 $n$ 个槽位之一；由于保持相邻关系，原在 1 号槽位的顶点只能映到其两个相邻槽位之一（$2$ 种选择）。一旦相邻两顶点的像确定，其余全部顶点的位置均随之唯一确定，因此至多只有 $2n$ 个刚体对称变换。
+2. **恰好 $2n$ 个互异变换**：$n$ 个旋转 $\{e, r, r^2, \dots, r^{n-1}\}$ 均保持顶点编号绕行方向不变且将 0 号槽位映到 $n$ 个不同位置；$n$ 个反射 $\{s, sr, sr^2, \dots, sr^{n-1}\}$ 均反转绕行方向且彼此互异（因为 $sr^i = sr^j \implies r^i = r^j$），且反射与旋转朝向相反，故这 $2n$ 个元素两两不同，穷尽整个 $D_n$。
+3. **验证生成关系**：直接追踪位于任意槽位 $k$ 模 $n$ 的像即可验证 $r^n = e$、$s^2 = e$，以及：
 
    $$
    \begin{aligned}
@@ -297,7 +397,7 @@ $$
    \end{aligned}
    $$
 
-   因此 $rs = sr^{-1}$。群论中把“全部元素皆可由 $r, s$ 经有限次乘法表出，且一切乘积均可按以下三条等式化简为 $s^i r^j$ 标准型”简记为**生成元与关系表示**：
+   因此 $rs = sr^{-1}$。三条关系一方面保证一切乘积都能按重写规则化简为至多 $2n$ 种标准型 $s^i r^j$，另一方面上述几何刚体构造已证明恰好存在 $2n$ 个互异变换并满足这三条关系，上下界夹逼从而完全锁定整个群。群论中将其简记为**生成元与关系表示**：
 
 $$
 D_n = \langle r, s \mid r^n = e,\; s^2 = e,\; rs = sr^{-1} \rangle
@@ -305,7 +405,7 @@ $$
 
 ### 推导示例：利用重写规则化简 $D_n$ 中的任意乘积
 
-在 $D_n$ 中计算长表达式时，无需每次画多边形，只需反复利用核心交换规则 **$r s = s r^{-1}$**（等价于 $r^k s = s r^{-k}$：每当一个 $r$ 跨过 $s$，指数立刻取负！）把所有的 $s$ 统一挪到最左侧。
+在 $D_n$ 中计算长表达式时，无需每次画多边形，只需反复利用核心交换规则 **$r s = s r^{-1}$**（反复把 $r$ 逐个跨过 $s$ 共 $k$ 次，立得等价规则 $r^k s = s r^{-k}$：每当一个 $r$ 跨过 $s$，指数立刻取负！）把所有的 $s$ 统一挪到最左侧。
 
 **例 2.4**：在 $D_5$（正五边形，$r^5 = e$）中，化简 $w = r^3 s r^4 s r^2$ 并求 $w^{-1}$ 与 $|w|$。
 1. 将第一个 $r^3$ 跨过它右边的 $s$：$r^3 s = s r^{-3}$；
@@ -313,7 +413,9 @@ $$
 3. 将中间的 $r$ 跨过右边的 $s$：$r s = s r^{-1}$，于是 $w = s (s r^{-1}) r^2 = s^2 r = e \cdot r = r$；
 4. 立刻读出 $w = r$，故 $w^{-1} = r^{-1} = r^4$，$|w| = |r| = 5$。
 
-取 $n = 3$ 得到 6 阶非交换群 $D_3$（到第 3 章学完拉格朗日定理后，我们还能严格证明阶数小于 $6$ 的群皆为阿贝尔群，因此 $D_3$ 也是阶数最小的非交换群）。在下方几何沙盒与凯莱表中动手验证非交换关系 $rs = sr^2 \neq sr$：
+顺带检验一个常见规律：对任意反射元素 $s r^j \in D_n$，由 $r^j s = s r^{-j}$ 立得 $(s r^j)^2 = s(r^j s)r^j = s^2 r^{-j} r^j = e$，故 **$D_n$ 中全部 $n$ 个反射元素皆为 2 阶元**！特别地，当 $n = 4$ 时，$D_4$ 恰有 $4$ 个反射加上 $r^2$ 共 $5$ 个 2 阶元以及 $r, r^3$ 共 $2$ 个 4 阶元，正好印证了第 3.4 节与 $Q_8$ 的阶数对比。
+
+取 $n = 3$ 得到 6 阶非交换群 $D_3$（到第 3 章学完拉格朗日定理后，我们还能严格证明阶数小于 $6$ 的群皆为阿贝尔群，因此 $D_3$ 也是阶数最小的非交换群）。在下方几何沙盒（为与后文对称群 $S_3$ 统一，三个顶点标签写作 $1, 2, 3$，对应上述 $0, 1, 2$）与凯莱表中动手验证非交换关系 $rs = sr^2 \neq sr$：
 
 <D3Sandbox />
 
@@ -327,6 +429,8 @@ $$
 
 <Proof title="展开证明">
   固定 $a \in G$，定义左平移映射 $L_a : G \to G,\; x \mapsto ax$。由左消去律知 $L_a$ 是单射；由定理 2.2(4)，对任意 $y \in G$ 存在 $x = a^{-1}y$ 使 $L_a(x) = y$，故 $L_a$ 是满射。因此 $L_a$ 是 $G$ 上的双射，即第 $a$ 行是 $G$ 的一个全排列。对列考察右平移 $R_b(x) = xb$ 同理。
+
+  *提醒（逆命题不成立）*：存在单位元且满足拉丁方性质的有限运算表定义了**圈（Loop）**——它保证左右除法方程 $ax = b$ 与 $ya = b$ 均唯一可解，特别地每个元素的**左逆元与右逆元分别存在且唯一，但两者未必相同**，且**结合律并不自动成立**（$n \le 4$ 时巧合成立，但从 $n = 5$ 起便存在非结合的圈）。因此判定有限运算表成群不能仅靠 $O(n^2)$ 查拉丁方替代结合律验证。
 </Proof>
 
 ## 5. 对称群 $S_n$：轮换分解、共轭公式与奇偶性
@@ -335,7 +439,7 @@ $$
 
 ### 5.1 轮换记号、手工复合演练与不相交轮换分解
 
-将 $a_1 \mapsto a_2 \mapsto \dots \mapsto a_k \mapsto a_1$ 且保持其余元素不动的置换称为 **$k$-轮换（$k$-cycle）**，记作 $(a_1\; a_2\; \dots\; a_k)$；长度为 $2$ 的轮换 $(a\; b)$ 称为**对换（Transposition）**。没有公共元素的两个轮换称为**不相交（Disjoint）**，不相交轮换必然相互交换：$\alpha\beta = \beta\alpha$。
+直观表示一个置换 $\sigma \in S_n$ 可以把输入与输出排成**双行表示（Two-line Notation）** $\begin{pmatrix} 1 & 2 & \dots & n \\ \sigma(1) & \sigma(2) & \dots & \sigma(n) \end{pmatrix}$；但更紧凑、更能揭示结构的是轮换记号：将 $a_1 \mapsto a_2 \mapsto \dots \mapsto a_k \mapsto a_1$ 且保持其余元素不动的置换称为 **$k$-轮换（$k$-cycle）**，记作 $(a_1\; a_2\; \dots\; a_k)$；长度为 $2$ 的轮换 $(a\; b)$ 称为**对换（Transposition）**。没有公共元素的两个轮换称为**不相交（Disjoint）**，不相交轮换必然相互交换：$\alpha\beta = \beta\alpha$。
 
 <Callout type="intuition" title="🔎 例 2.5：手把手演示非不相交轮换的复合（从右向左追踪）">
   在 $S_6$ 中计算 $\sigma = (1\; 3\; 5)(2\; 3\; 4)(1\; 2)$ 的不相交轮换分解。牢记函数复合顺序为**从右向左**，每次从最小的未访问数字出发追踪其落点：
@@ -346,7 +450,7 @@ $$
   5. 追踪 $4$：$4 \xrightarrow{(1\,2)} 4 \xrightarrow{(2\,3\,4)} 2 \xrightarrow{(1\,3\,5)} 2$，回到起点 $2$！第二个闭环 $(2\; 3\; 4)$ 完成；
   6. 剩余数字 $6$ 不动，省略不写。
 
-  最终结果：$\sigma = (1\; 5)(2\; 3\; 4)$。马上读出 $|\sigma| = \operatorname{lcm}(2, 3) = 6$，且逆置换只需把每个轮换**倒序书写**：$\sigma^{-1} = (5\; 1)(4\; 3\; 2) = (1\; 5)(2\; 4\; 3)$。
+  最终结果（对照双行表示 $\begin{pmatrix} 1 & 2 & 3 & 4 & 5 & 6 \\ 5 & 3 & 4 & 2 & 1 & 6 \end{pmatrix}$）：$\sigma = (1\; 5)(2\; 3\; 4)$。马上读出 $|\sigma| = \operatorname{lcm}(2, 3) = 6$。由于不相交轮换彼此可交换，按反序逆元律求逆时无需调换各轮换顺序，只需将每个轮换内部**倒序书写**：$\sigma^{-1} = (5\; 1)(4\; 3\; 2) = (1\; 5)(2\; 4\; 3)$（注意：若是相交轮换的乘积则仍必须先整体反序，再逐个倒写）。
 </Callout>
 
 <Callout type="theorem" title="📜 定理 2.3（不相交轮换分解定理）">
@@ -359,7 +463,9 @@ $$
 
   在集合 $X = \{1, \dots, n\}$ 上定义关系：$i \sim j \iff \exists k \in \mathbb{Z},\; \sigma^k(i) = j$。容易验证 $\sim$ 满足自反（$k=0$）、对称（$-k$）与传递（$k_1+k_2$），故为等价关系。
 
-  由第 0 章定理 0.2，$X$ 被划分为若干互不相交的等价类（称为 $\sigma$ 的**轨道**）。对任一元素 $x \in X$，因 $X$ 有限，序列 $x, \sigma(x), \sigma^2(x), \dots$ 必出现首次重复。因 $\sigma$ 是双射，首次重复必落回起点 $x$（若 $\sigma^a(x) = \sigma^b(x)$ 且 $0 < a < b$，两边同时施加 $\sigma^{-a}$ 会得到 $\sigma^{b-a}(x) = x$，出现更早的重复），即存在最小正整数 $m \ge 1$ 使 $\sigma^m(x) = x$。于是 $x$ 所在轨道恰好对应一个 $m$-轮换 $(x\; \sigma(x)\; \dots\; \sigma^{m-1}(x))$。把所有长度 $\ge 2$ 的轨道轮换相乘即得 $\sigma$，且轨道划分的唯一性决定了分解唯一。
+  由第 0 章定理 0.2，$X$ 被划分为若干互不相交的等价类（称为 $\sigma$ 的**轨道**）。对任一元素 $x \in X$，因 $X$ 有限，序列 $x, \sigma(x), \sigma^2(x), \dots$ 必出现首次重复。因 $\sigma$ 是双射，首次重复必落回起点 $x$（若 $\sigma^a(x) = \sigma^b(x)$ 且 $0 < a < b$，两边同时施加 $\sigma^{-a}$ 会得到 $\sigma^{b-a}(x) = x$，出现更早的重复），即存在最小正整数 $m \ge 1$ 使 $\sigma^m(x) = x$。又因 $\sigma^{-1}(x) = \sigma^{m-1}(x)$，一切负整数幂同样落在 $\{x, \sigma(x), \dots, \sigma^{m-1}(x)\}$ 内。于是 $x$ 所在轨道恰好对应一个 $m$-轮换 $(x\; \sigma(x)\; \dots\; \sigma^{m-1}(x))$，把所有长度 $\ge 2$ 的轨道轮换相乘即得 $\sigma$。
+
+  **唯一性**：反过来，若 $\sigma = \rho_1 \cdots \rho_s$ 是任意不相交轮换分解（各长度 $\ge 2$），因不同轮换互不重叠，对 $\rho_j$ 中的任意元素 $x$ 其余轮换均使其不动，故 $\sigma^k(x) = \rho_j^k(x)$ 对一切 $k \in \mathbb{Z}$ 成立；这强制 $\rho_j$ 的元素集合与先后顺序必须与 $x$ 的 $\sigma$-轨道轮换完全一致，因此分解唯一。
 
   **阶的公式**：设 $\sigma = \tau_1 \cdots \tau_r$ 为不相交轮换分解。因不相交轮换两两交换，有 $\sigma^k = \tau_1^k \cdots \tau_r^k$。由于各 $\tau_i$ 作用在互不相交的子集上，$\sigma^k = e$ 当且仅当每个分量同时为恒等置换 $\tau_i^k = e$（好比多个不同齿数的独立齿轮同步转回初始刻度），由命题 2.2(1) 等价于对所有 $i$ 满足 $l_i \mid k$，即 $\operatorname{lcm}(l_1, \dots, l_r) \mid k$。故 $|\sigma| = \operatorname{lcm}(l_1, \dots, l_r)$。
 </Proof>
@@ -427,47 +533,186 @@ $$\Delta(x_1, x_2, x_3) = (x_1 - x_2)(x_1 - x_3)(x_2 - x_3)$$
 <Proof title="展开证明（范德蒙德多项式法 + 符号乘法性与 A_n 群结构）">
   **思路导航**：如果直接按组合定义去数“交换任意两个元素后逆序对数量改变多少”，需要繁琐的区间分类讨论；改用 $\Delta = \prod_{i < j} (x_i - x_j)$ 这根“探针”，每个序对 $(i, j)$ 的正序/逆序自动编码成了因子 $(x_i - x_j)$ 的正负号——只要证明任意单次对换都让 $\Delta$ 乘以 $-1$，那么不管 $\sigma$ 写成哪串对换，最终结果 $\sigma \cdot \Delta$ 必须唯一，从而 $(-1)^r = (-1)^s$ 立得。
 
-  **1. 奇偶性良定义**：引入 $n$ 元范德蒙德多项式
+  **1. 奇偶性良定义**：对任意 $n$ 元多项式 $f(x_1, \dots, x_n)$ 与置换 $\sigma \in S_n$，定义置换作用为按 $\sigma$ 重排变量下标：
+  $$(\sigma \cdot f)(x_1, \dots, x_n) := f(x_{\sigma(1)}, \dots, x_{\sigma(n)})$$
+  先验证两条立即可得的基本性质：
+  - **保负号**：显然 $(\sigma \cdot (-f))(x_1, \dots, x_n) = -f(x_{\sigma(1)}, \dots, x_{\sigma(n)}) = -(\sigma \cdot f)(x_1, \dots, x_n)$。
+  - **复合相容律**：对任意 $\alpha, \beta \in S_n$，记 $g = \beta \cdot f$ 并令 $y_k = x_{\alpha(k)}$（$1 \le k \le n$），逐步展开：
+
+    $$
+    \begin{aligned}
+    \bigl(\alpha \cdot (\beta \cdot f)\bigr)(x_1, \dots, x_n) &= (\alpha \cdot g)(x_1, \dots, x_n) \\
+      &= g(x_{\alpha(1)}, \dots, x_{\alpha(n)}) = g(y_1, \dots, y_n) && \text{（记 } y_k = x_{\alpha(k)} \text{）} \\
+      &= f(y_{\beta(1)}, \dots, y_{\beta(n)}) && \text{（代入 } g = \beta \cdot f \text{）} \\
+      &= f(x_{\alpha(\beta(1))}, \dots, x_{\alpha(\beta(n))}) && \text{（还原 } y_k \text{）} \\
+      &= \bigl((\alpha\beta) \cdot f\bigr)(x_1, \dots, x_n)
+    \end{aligned}
+    $$
+
+  现在引入 $n$ 元范德蒙德多项式
 
   $$
   \Delta(x_1, \dots, x_n) = \prod_{1 \le i < j \le n} (x_i - x_j)
   $$
 
-  定义置换作用 $(\sigma \cdot \Delta)(x_1, \dots, x_n) = \prod_{1 \le i < j \le n} (x_{\sigma(i)} - x_{\sigma(j)})$。考察任意单个对换 $\tau = (p\; q)$（设 $p < q$），把 $\Delta$ 中全部因子按与 $p, q$ 的位置关系分成四类：
+  考察任意单个对换 $\tau = (p\; q)$（设 $p < q$），把 $\Delta$ 中全部因子按与 $p, q$ 的位置关系分成四类：
   - 不含 $p, q$ 的因子 $(x_i - x_j)$ 完全不变；
   - 因子 $(x_p - x_q)$ 变为 $(x_q - x_p) = -(x_p - x_q)$，贡献 **1 个负号**；
   - 对每个夹在中间的 $k$（$p < k < q$），成对因子 $(x_p - x_k)(x_k - x_q)$ 变为 $(x_q - x_k)(x_k - x_p) = (-1)^2(x_p - x_k)(x_k - x_q)$，两负抵消，符号不变；
   - 对外侧的 $k < p$（或 $k > q$），成对因子 $(x_k - x_p)(x_k - x_q)$（或 $(x_p - x_k)(x_q - x_k)$）仅互换两因子位置，符号不变。
 
-  故任意对换满足 $\tau \cdot \Delta = -\Delta$。若 $\sigma = \tau_1 \cdots \tau_r = \tau'_1 \cdots \tau'_s$，由于对换复合满足 $(\alpha\beta) \cdot \Delta = \alpha \cdot (\beta \cdot \Delta)$，两侧逐个作用得 $(-1)^r \Delta = \sigma \cdot \Delta = (-1)^s \Delta$。因 $\Delta$ 是非零多项式，必有 $(-1)^r = (-1)^s$，即 $r \equiv s \pmod 2$。
+  故任意对换满足 $\tau \cdot \Delta = -\Delta$。若 $\sigma = \tau_1 \cdots \tau_r = \tau'_1 \cdots \tau'_s$，反复套用上述复合相容律与保负号性质得 $(-1)^r \Delta = \sigma \cdot \Delta = (-1)^s \Delta$。在两端代入具体点 $(x_1, \dots, x_n) = (1, 2, \dots, n)$，因 $\Delta(1, 2, \dots, n) = \prod_{1 \le i < j \le n}(i - j) \neq 0$，两边消去非零数立得 $(-1)^r = (-1)^s$，即 $r \equiv s \pmod 2$。
 
   **2. 符号乘法性与 $A_n$ 构成子群**：
   - **乘法保结构**：设 $\sigma$ 可写成 $r$ 个对换之积、$\tau$ 可写成 $s$ 个对换之积，直接连接两串对换得 $\sigma\tau$ 可写成 $r + s$ 个对换之积，故
     $$\operatorname{sgn}(\sigma\tau) = (-1)^{r+s} = (-1)^r (-1)^s = \operatorname{sgn}(\sigma)\operatorname{sgn}(\tau)$$
   - **$A_n$ 的群公理**：恒等置换 $e$ 为 $0$ 个对换之积（偶数），故 $e \in A_n$；若 $\sigma, \tau \in A_n$，则 $\operatorname{sgn}(\sigma\tau) = (+1)(+1) = +1$，故 $A_n$ 对乘法封闭；若 $\sigma = \tau_1 \cdots \tau_{2m} \in A_n$，由反序逆元律与对换自逆性得 $\sigma^{-1} = \tau_{2m} \cdots \tau_1$（仍含 $2m$ 个对换），故 $\sigma^{-1} \in A_n$。结合律继承自 $S_n$，因此 $A_n$ 构成 $S_n$ 的子群。
 
-  **3. 偶置换与奇置换数量相等（$|A_n| = n!/2$）**：当 $n \ge 2$ 时，固定对换 $\tau_0 = (1\; 2)$。令 $O_n = S_n \setminus A_n$ 为全体奇置换集合，定义映射 $f : A_n \to O_n,\; \sigma \mapsto \tau_0 \sigma$（相当于给每个置换翻转一次奇偶校验位）。偶置换左乘一个对换必变为奇置换，故值域落在 $O_n$ 中；又因 $\tau_0^2 = e$，逆映射同样是左乘 $\tau_0$，故 $f$ 是 $A_n$ 与 $O_n$ 之间的双射，立得 $|A_n| = |O_n| = \frac{|S_n|}{2} = \frac{n!}{2}$。
+  **3. 偶置换与奇置换数量相等（$|A_n| = n!/2$）**：当 $n \ge 2$ 时，固定对换 $\tau_0 = (1\; 2)$。令 $\operatorname{Odd}_n = S_n \setminus A_n$ 为全体奇置换集合，定义映射 $f : A_n \to \operatorname{Odd}_n,\; \sigma \mapsto \tau_0 \sigma$（相当于给每个置换翻转一次奇偶校验位）。偶置换左乘一个对换必变为奇置换，故值域落在 $\operatorname{Odd}_n$ 中；又因 $\tau_0^2 = e$，逆映射同样是左乘 $\tau_0$，故 $f$ 是 $A_n$ 与 $\operatorname{Odd}_n$ 之间的双射，立得 $|A_n| = |\operatorname{Odd}_n| = \frac{|S_n|}{2} = \frac{n!}{2}$。
 </Proof>
+
+从算法视角看，定理 2.3 的轨道划分与定理 2.4 的对换计数合在一起，就是一个非常实用的扫描模板——在数组原地重排、矩阵转置以及循环移位算法中随处可见：记 $\sigma \in S_n$ 的总轮换数（含 1-轮换不动点）为 $c$，则把 $\sigma$ 还原为恒等置换（或按 $\sigma$ 重排数组）所需的**最少两两交换次数恰好等于 $n - c = \sum (l_i - 1)$**，而该数值的奇偶性正是定理 2.4 的不变量 $\operatorname{sgn}(\sigma)$：
+- **上界（构造）**：每个长度为 $l_i$ 的轮换可分解为 $l_i - 1$ 个对换，跨全部轮换累加共 $\sum (l_i - 1) = n - c$ 次交换即可完成；
+- **下界（为何绝不可能更少）**：考虑给置换**右乘**一个对换 $(a\; b)$（左乘结论完全对称），按 $a, b$ 在原置换中的位置分两种情况检查轮换结构——若 $a, b$ 原在**同一轮换** $(a\; u_1 \dots u_p\; b\; v_1 \dots v_q)$ 中，右乘 $(a\; b)$ 恰将其**分裂**为两个轮换 $(a\; v_1 \dots v_q)(b\; u_1 \dots u_p)$（总轮换数 $+1$）；若 $a, b$ 原在**两个不同轮换**中，逆过程（再次右乘 $(a\; b)$）恰将其**合并**为一个轮换（总轮换数 $-1$）。因此每次右乘对换使总轮换数恰好改变 $1$。恒等置换 $e$ 拥有 $n$ 个 1-轮换，故从 $c$ 个轮换变为 $n$ 个轮换**至少需要 $n - c$ 次交换**（即使允许跨不同轮换操作也无法突破该下界）。
+
+<CodeTabs title="算法落点：不相交轮换分解、置换阶与奇偶性计算">
+  <CodeTab label="TypeScript" note="0-indexed 合法置换数组 p[i]；一次 O(n) 扫描提取全部轨道，同时用 BigInt 精确计算 lcm 阶、最少交换次数与奇偶性。">
+
+```typescript
+function gcd(a: bigint, b: bigint): bigint {
+  return b === 0n ? a : gcd(b, a % b);
+}
+
+// Analyzes a 0-indexed bijection p on 0..n-1 in O(n) cycle-tracing steps
+function analyzePermutation(p: readonly number[]) {
+  const visited = new Uint8Array(p.length);
+  const cycles: number[][] = [];
+  let order = 1n;
+  let swaps = 0;
+
+  for (let i = 0; i < p.length; i++) {
+    if (visited[i]) continue;
+    const cycle: number[] = [];
+    let cur = i;
+    while (!visited[cur]) {
+      visited[cur] = 1;
+      cycle.push(cur);
+      cur = p[cur];
+    }
+    if (cycle.length >= 2) {
+      cycles.push(cycle);
+      const len = BigInt(cycle.length);
+      order = (order / gcd(order, len)) * len;
+      swaps += cycle.length - 1;
+    }
+  }
+  return { cycles, order, minSwaps: swaps, isEven: swaps % 2 === 0 };
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="竞赛与系统代码常用 O(n) 写法：先用 std::gcd 做 64 位溢出检查再计算 lcm，杜绝 std::lcm 静默溢出 UB。">
+
+```cpp
+#include <cstdint>
+#include <limits>
+#include <numeric>
+#include <stdexcept>
+#include <utility>
+#include <vector>
+
+struct PermSummary {
+  std::vector<std::vector<int>> cycles;
+  std::int64_t order = 1;
+  int min_swaps = 0; // Equal to sum(l_i - 1) = n - (total cycles incl. fixed points)
+  bool is_even = true;
+};
+
+PermSummary analyze_permutation(const std::vector<int>& p) {
+  const int n = static_cast<int>(p.size());
+  std::vector<char> vis(n, 0);
+  PermSummary res;
+
+  for (int i = 0; i < n; ++i) {
+    if (vis[i]) continue;
+    std::vector<int> cyc;
+    for (int cur = i; !vis[cur]; cur = p[cur]) {
+      vis[cur] = 1;
+      cyc.push_back(cur);
+    }
+    if (cyc.size() >= 2) {
+      const auto len = static_cast<std::int64_t>(cyc.size());
+      const auto g = std::gcd(res.order, len);
+      const auto q = res.order / g;
+      if (q > std::numeric_limits<std::int64_t>::max() / len) {
+        throw std::overflow_error("Permutation order exceeds int64_t");
+      }
+      res.order = q * len;
+      res.min_swaps += static_cast<int>(cyc.size()) - 1;
+      res.cycles.push_back(std::move(cyc));
+    }
+  }
+  res.is_even = (res.min_swaps % 2 == 0);
+  return res;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="纯函数式版本（Data.Set 追踪访问为 O(n log n)，若需严格 O(n) 可换用 STUArray）；foldr (lcm . toInteger . length) 1 精确无溢出。">
+
+```haskell
+import Data.Array (Array, (!), bounds)
+import qualified Data.Set as S
+
+-- Extracts all disjoint cycles of length >= 2 from a bijection array
+disjointCycles :: Array Int Int -> [[Int]]
+disjointCycles p = go S.empty [lo..hi]
+  where
+    (lo, hi) = bounds p
+    go _ [] = []
+    go vis (x:xs)
+      | S.member x vis = go vis xs
+      | otherwise =
+          let cyc  = trace x []
+              vis' = foldr S.insert vis cyc
+          in (if length cyc >= 2 then (cyc :) else id) (go vis' xs)
+      where
+        trace cur acc
+          | cur == x && not (null acc) = reverse acc
+          | otherwise                  = trace (p ! cur) (cur : acc)
+
+permOrder :: Array Int Int -> Integer
+permOrder = foldr (lcm . toInteger . length) 1 . disjointCycles
+
+minSwaps :: Array Int Int -> Int
+minSwaps = sum . map (\c -> length c - 1) . disjointCycles
+
+isEvenPerm :: Array Int Int -> Bool
+isEvenPerm = even . minSwaps
+```
+
+  </CodeTab>
+</CodeTabs>
 
 使用下方的交互式 **$S_n$ 轮换复合与分解计算器**，亲手验证例 2.5、轮换共轭公式与奇偶性：
 
 <PermutationLab />
 
 <Quiz
-  question={<>🧪 快速检验：在对称群 <MathTex tex="S_7" /> 中，置换 <MathTex tex="\sigma = (1\; 4\; 2\; 6)(3\; 7\; 5)" /> 的阶与奇偶性分别是？</>}
+  question={<>🧪 快速检验：在对称群 <MathTex tex="S_8" /> 中，置换 <MathTex tex="\sigma = (1\; 3\; 5\; 7\; 2)(4\; 8\; 6)" /> 的阶与奇偶性分别是？</>}
   options={[
     {
-      label: "A. 阶为 7，偶置换",
-      explain: "两个不相交轮换的阶等于各长度的最小公倍数 lcm(4, 3) = 12（而非相加 4+3=7）；对换数之和为 (4-1)+(3-1) = 5（奇数）。",
+      label: "A. 阶为 8，偶置换",
+      explain: "两个不相交轮换的阶等于各长度的最小公倍数 lcm(5, 3) = 15（而非相加 5 + 3 = 8）。",
     },
     {
-      label: "B. 阶为 12，奇置换",
+      label: "B. 阶为 15，偶置换",
       correct: true,
-      explain: "正确。不相交轮换长度为 4 和 3，故阶为 lcm(4, 3) = 12；4-轮换需 3 个对换（奇），3-轮换需 2 个对换（偶），总计 5 个对换，故为奇置换。",
+      explain: "正确。不相交轮换长度为 5 和 3，故阶为 lcm(5, 3) = 15；5-轮换需 4 个对换（偶），3-轮换需 2 个对换（偶），总计 6 个对换，故为偶置换。",
     },
     {
-      label: "C. 阶为 12，偶置换",
-      explain: "阶确实是 lcm(4, 3) = 12，但注意 k-轮换的奇偶性与 k-1 相同：偶数长度的 4-轮换反而是奇置换。",
+      label: "C. 阶为 15，奇置换",
+      explain: "阶确实是 lcm(5, 3) = 15，但注意 k-轮换的奇偶性与 k - 1 相同：奇数长度的 5-轮换与 3-轮换都是偶置换，乘积仍为偶置换。",
     },
   ]}
 />
@@ -501,7 +746,7 @@ $$\Delta(x_1, x_2, x_3) = (x_1 - x_2)(x_1 - x_3)(x_2 - x_3)$$
   - $|1| = 1$；
   - $4^2 = 16 \equiv 1$，$11^2 = 121 \equiv 1$，$14^2 = (-1)^2 \equiv 1$，故 $|4| = |11| = |14| = 2$；
   - $2^2 = 4,\; 2^3 = 8,\; 2^4 = 16 \equiv 1$，故 $|2| = 4$；同理 $|8| = |2^3| = 4$；
-  - $7^2 = 49 \equiv 4,\; 7^4 \equiv 16 \equiv 1$，故 $|7| = 4$；同理 $|13| = |-2| = 4$。
+  - $7^2 = 49 \equiv 4,\; 7^4 \equiv 16 \equiv 1$，由命题 2.2(1) 知 $|7| \mid 4$ 且 $7^1, 7^2 \not\equiv 1$，故 $|7| = 4$；又 $7 \times 13 = 91 \equiv 1 \pmod{15}$（即 $13 = 7^{-1} = 7^3$），由命题 2.2(3) 立得 $|13| = |7^3| = 4 / \gcd(4, 3) = 4$。
   最大元素阶仅为 $4$，**不存在 8 阶元素**（这说明 $\mathbb{Z}_{15}^\times$ 不是循环群）。
 
   **(2)** 逐步将 $r$ 的幂跨过右侧的 $s$（注意指数模 $6$）：
@@ -547,7 +792,10 @@ $$\Delta(x_1, x_2, x_3) = (x_1 - x_2)(x_1 - x_3)(x_2 - x_3)$$
   对任意正整数 $n$ 均有 $(g \circ f)^n \neq \mathrm{id}$，故 $|g \circ f| = \infty$！若写成 $GL_2(\mathbb{R})$ 矩阵反例，可取：
 
   $$
-  A = \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}, \qquad B = \begin{pmatrix} -1 & 1 \\ 0 & 1 \end{pmatrix}
+  \begin{aligned}
+  A &= \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}, \\[6pt]
+  B &= \begin{pmatrix} -1 & 1 \\ 0 & 1 \end{pmatrix}
+  \end{aligned}
   $$
 
   它们满足 $A^2 = B^2 = I$，但乘积的 $n$ 次幂为：
@@ -573,7 +821,7 @@ $$\Delta(x_1, x_2, x_3) = (x_1 - x_2)(x_1 - x_3)(x_2 - x_3)$$
   num="2.6"
   difficulty="进阶"
   title="相邻对换生成 Sₙ，以及 3-轮换生成 Aₙ"
-  statement={<>证明对称群与交错群的两条经典生成定理：<br />(1) 对任意 <MathTex tex="n \ge 2" />，<strong>相邻对换</strong>集合 <MathTex tex="\{(1\;2), (2\;3), \dots, (n-1\;n)\}" /> 生成整个 <MathTex tex="S_n" />（提示：这就是冒泡排序能够排好任何数组的群论本质）；<br />(2) 对任意 <MathTex tex="n \ge 3" />，全体 <strong>3-轮换</strong>生成整个交错群 <MathTex tex="A_n" />。</>}
+  statement={<>证明对称群与交错群的两条经典生成定理（某子集“生成”群指群中每个元素均可写成该集合中元素及其逆元的有限乘积；注意此处对换自逆，3-轮换的逆仍为 3-轮换）：<br />(1) 对任意 <MathTex tex="n \ge 2" />，<strong>相邻对换</strong>集合 <MathTex tex="\{(1\;2), (2\;3), \dots, (n-1\;n)\}" /> 生成整个 <MathTex tex="S_n" />（提示：这就是冒泡排序能够排好任何数组的群论本质）；<br />(2) 对任意 <MathTex tex="n \ge 3" />，全体 <strong>3-轮换</strong>生成整个交错群 <MathTex tex="A_n" />。</>}
   hint="(1) 只需把任意对换 (i j) (i < j) 写成相邻对换的共轭链；(2) 把任意偶置换两两配对成“两个对换之积”，分有公共元和无公共元两种情形改写成 3-轮换之积。"
 >
   **(1)** 已知每个置换是对换之积，故只需证明任意对换 $(i\; j)$（$i < j$）可由相邻对换表出。对差值 $d = j - i$ 归纳：
@@ -601,6 +849,7 @@ $$\Delta(x_1, x_2, x_3) = (x_1 - x_2)(x_1 - x_3)(x_2 - x_3)$$
   设 $G = \{e, a, b, c\}$。
   - **确认元素阶的可能取值**：对任意 $g \in G$，五个幂 $e, g, g^2, g^3, g^4$ 全部落在 4 元集合 $G$ 中，由鸽巢原理必存在 $0 \le i < j \le 4$ 使 $g^i = g^j$，两边消去 $g^i$ 得 $g^{j-i} = e$（$1 \le j - i \le 4$）。因此每个元素的阶有限且属于 $\{1, 2, 3, 4\}$；其中非单位元阶不为 $1$，只能取 $2, 3$ 或 $4$。
   - **排除 3 阶元**：假设 $|a| = 3$，则 $e, a, a^2$ 互异，不妨令 $b = a^2$，剩余元素为 $c$。考察乘积 $ac$：由拉丁方性质，$ac \neq c$（否则 $a = e$），且第 $a$ 行中 $ae = a,\; aa = b,\; ab = a^3 = e$ 已占满 $\{a, b, e\}$，导致 $ac$ 无处可放（只能等于 $c$），矛盾！故 $G$ 中不可能有 3 阶元。
-  - **情形 1：存在 4 阶元（记作 $a$）**。此时 $G = \{e, a, a^2, a^3\}$，乘法规则由 $a^i a^j = a^{(i+j) \bmod 4}$ 完全锁定，与 $(\mathbb{Z}_4, +)$ 同构。
-  - **情形 2：不存在 4 阶元**。结合上述范围，全部非单位元的阶只能为 $2$，即 $a^2 = b^2 = c^2 = e$。由拉丁方性质，第 $a$ 行已有 $ae = a$ 与 $aa = e$，且 $ab \neq b$（否则 $a=e$），故必有 $ab = c$、$ac = b$；同理 $ba = c$、$bc = a$、$ca = b$、$cb = a$。整张凯莱表唯一确定，即克莱因四元群 $V_4$，且由习题 2.3 自动为阿贝尔群。
+  - **情形 1：存在 4 阶元（记作 $a$）**。此时 $G = \{e, a, a^2, a^3\}$，乘法规则由 $a^i a^j = a^{(i+j) \bmod 4}$ 完全锁定，映射 $a^k \mapsto [k]_4$ 给出同构 $G \cong (\mathbb{Z}_4, +)$。
+  - **情形 2：不存在 4 阶元**。结合上述范围，全部非单位元的阶只能为 $2$，即 $a^2 = b^2 = c^2 = e$。由拉丁方性质，第 $a$ 行已有 $ae = a$ 与 $aa = e$，且 $ab \neq b$（否则 $a=e$），故必有 $ab = c$、$ac = b$；同理 $ba = c$、$bc = a$、$ca = b$、$cb = a$。整张凯莱表唯一确定，且显式双射 $e \mapsto (0, 0),\; a \mapsto (1, 0),\; b \mapsto (0, 1),\; c \mapsto (1, 1)$ 保持全部乘积，给出 $G \cong \mathbb{Z}_2 \times \mathbb{Z}_2 = V_4$（借由已知成群的 $\mathbb{Z}_2 \times \mathbb{Z}_2$ 也同时确认了该凯莱表满足结合律、真实存在），且为阿贝尔群。
+  - **互不同构**：因群同构保持元素阶，$\mathbb{Z}_4$ 含 4 阶元而 $V_4$ 不含，故 $\mathbb{Z}_4 \not\cong V_4$。综上，4 阶群在同构意义下有且仅有这两种。
 </Exercise>
