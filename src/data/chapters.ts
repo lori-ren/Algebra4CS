@@ -115,7 +115,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "多项式环与唯一分解理论（ED ⊂ PID ⊂ UFD）",
     short: "多项式环与唯一分解",
     part: "Part III · 环论",
-    status: "planned",
+    status: "ready",
     summary:
       "整环的分式域、多项式环带余除法、不可约元与素元、ED/PID/UFD 层次、高斯引理、艾森斯坦判别法与多元多项式 Gröbner 基导引。",
     tags: ["ED / PID / UFD", "不可约判别", "Gröbner 基"],

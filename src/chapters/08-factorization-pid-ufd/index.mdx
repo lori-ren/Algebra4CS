@@ -1,19 +1,1012 @@
+import { PolyEuclidLab } from "./PolyEuclidLab";
+
 # 多项式环与唯一分解理论（ED ⊂ PID ⊂ UFD）
 
 <p className="lead">
-  本章处于大纲就绪状态，聚焦抽象环论最精华的算术主题：<strong>算数基本定理（唯一素因数分解）在一般整环中何时成立、何时失效？</strong>我们将沿着 $\text{域} \subset \text{ED} \subset \text{PID} \subset \text{UFD} \subset \text{整环}$ 的经典层级逐层推进。
+  在整数环 $\mathbb{Z}$ 中，每个大于 $1$ 的整数都能唯一分解为素数之积。本章将这一经典算术图景推广到一般整环：从任意整环构造<strong>分式域</strong>，辨析<strong>不可约元与素元</strong>在非唯一分解环（如 $\mathbb{Z}[\sqrt{-5}]$）中的分道扬镳，严格建立<strong>欧几里得整环（ED）$\subset$ 主理想整环（PID）$\subset$ 唯一分解整环（UFD）</strong>的三层经典塔，随后深入域上多项式环 $F[x]$、<strong>高斯引理</strong>与艾森斯坦不可约判别法，并把一元带余除法一路推进到多元多项式环上的<strong>希尔伯特基定理与 Gröbner 基</strong>导引。
 </p>
 
-<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
-  - **整环的分式域（Field of Fractions）**：将有理数 $\mathbb{Q}$ 由 $\mathbb{Z}$ 构造的过程推广到任意整环 $D$（通过等价类 $(a, b) \sim (c, d) \iff ad = bc$）。
-  - **不可约元与素元**：在一般整环中“素元必不可约”，但反例 $\mathbb{Z}[\sqrt{-5}]$ 中 $6 = 2 \cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5})$ 展示唯一分解的崩塌。
-  - **欧几里得整环（ED）$\subset$ 主理想整环（PID）$\subset$ 唯一分解整环（UFD）**：逐层严格证明包含关系，并给出典型分离反例（如 $\mathbb{Z}[x]$ 是 UFD 但不是 PID，$\mathbb{Z}[\frac{1+\sqrt{-19}}{2}]$ 是 PID 但不是 ED）。
-  - **域上多项式环 $F[x]$**：带余除法、欧几里得算法、最大公因式与 $F[x]$ 必为 ED 与 PID 的结论；多项式根的个数不超过次数。
-  - **高斯引理与不可约判别法**：若 $R$ 是 UFD 则 $R[x]$ 也是 UFD；有理根定理、模 $p$ 约简判别法与艾森斯坦（Eisenstein）判别法。
-  - **多元多项式环与 Gröbner 基导引**：简要引入诺特环（Noetherian Ring）与希尔伯特基定理（Hilbert Basis Theorem），将一元多项式带余除法自然推广到多元多项式理想的 **Gröbner 基（Buchberger 算法思路）**，揭示符号计算与多项式方程组消元的代数底座。
-  - **课后习题与解答**：涵盖利用高斯整数环 $\mathbb{Z}[i]$ 证明费马平方和定理（$p \equiv 1 \pmod 4$ 可表为两平方之和）的完整引导题。
-</Callout>
+## 1. 整环的分式域（Field of Fractions）
 
-<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
-  - **多项式欧几里得长除法步进器（$\mathbb{F}_p[x]$ 与 $\mathbb{Q}[x]$）**：输入两个多项式，逐步展示带余除法、扩展欧几里得求贝祖多项式与低次不可约性检验。
-</LabBox>
+第 7 章证明了**有限整环必为域**，而无限整环（例如 $\mathbb{Z}$、高斯整数环 $\mathbb{Z}[i]$、多项式环 $F[x]$）一般不是域。不过我们从小就知道：虽然整数环 $\mathbb{Z}$ 里 $2$ 没有逆元，却可以通过“分子/分母”形式分数把 $\mathbb{Z}$ 嵌进有理数域 $\mathbb{Q}$。这个构造依赖的唯一结构条件就是**无零因子（交换整环）**——在序章 <Ref id="ex-0-5" sub="(2)" /> 里我们已经对 $\mathbb{Z}$ 验过一次，现在把它一般化到任意整环 $D$。
+
+<Theorem id="field-of-fractions" title="整环的分式域构造与泛性质">
+  设 $D$ 为任意**整环**。令 $S = D \setminus \{0\}$，在笛卡尔积 $D \times S$ 上定义二元关系：
+
+  $$
+  (a, b) \sim (c, d) \iff ad = bc
+  $$
+
+  则：
+  1. $\sim$ 是 $D \times S$ 上的等价关系。记等价类 $[(a, b)]$ 为分式 $\frac{a}{b}$，商集记作 **$\operatorname{Frac}(D) = (D \times S)/\sim$**。
+  2. 在 $\operatorname{Frac}(D)$ 上定义加法与乘法：
+
+     $$
+     \frac{a}{b} + \frac{c}{d} := \frac{ad + bc}{bd}, \qquad \frac{a}{b} \cdot \frac{c}{d} := \frac{ac}{bd}
+     $$
+
+     两者均良定义，且 $\operatorname{Frac}(D)$ 构成一个**域**（零元为 $\frac{0}{1}$，乘法单位元为 $\frac{1}{1}$，非零元 $\frac{a}{b}$ 的逆元为 $\frac{b}{a}$），称为 $D$ 的**分式域（Field of Fractions）**。
+  3. **典范嵌入与泛性质**：映射 $\iota : D \to \operatorname{Frac}(D),\; a \mapsto \frac{a}{1}$ 是单含幺环同态。对任意域 $K$ 以及任意**单**含幺环同态 $\varphi : D \to K$，存在**唯一**的域同态 $\tilde{\varphi} : \operatorname{Frac}(D) \to K$ 满足 $\tilde{\varphi} \circ \iota = \varphi$（即 $\tilde{\varphi}(a/b) = \varphi(a)\varphi(b)^{-1}$）。因此 $\operatorname{Frac}(D)$ 在同构意义下是包含 $D$ 的**最小域**。
+</Theorem>
+
+<Proof title="利用无零因子验证传递性与良定义 + 唯一延拓">
+  **思路导航**：整套证明与 <Ref id="ex-0-5" sub="(2)" /> 如出一辙，唯一要看紧的地方是**整环无零因子**在何处发挥作用——它同时保证了乘积封闭（$b, d \neq 0 \implies bd \neq 0$）以及传递性中消去公共分母 $d$。泛性质则直接来自“任何延拓都必须把 $b^{-1}$ 映为 $\varphi(b)^{-1}$”的强制约束。
+
+  1. **等价关系**：自反性（$ab = ba$）与对称性（$ad = bc \implies cb = da$）直接由 $D$ 交换得出。对传递性，设 $(a, b) \sim (c, d)$ 且 $(c, d) \sim (e, f)$，即 $ad = bc$ 与 $cf = de$。将第一式同乘 $f$、第二式同乘 $b$ 得：
+
+     $$
+     adf = bcf = bde \implies d(af - be) = 0
+     $$
+
+     因 $d \in S = D \setminus \{0\}$ 且 $D$ 为整环（无零因子），迫使 $af - be = 0$，即 $(a, b) \sim (e, f)$。
+  2. **运算良定义与域公理**：因 $D$ 无零因子，$b, d \in S \implies bd \in S$，故分母永不为零。设 $(a, b) \sim (a', b')$ 且 $(c, d) \sim (c', d')$（即 $ab' = ba'$、$cd' = dc'$）：
+     - **加法良定义**：
+
+       $$
+       \begin{aligned}
+       (ad + bc)(b'd')
+       &= (ab')(dd') + (bb')(cd') \\
+       &= (ba')(dd') + (bb')(dc') \\
+       &= (bd)(a'd' + b'c')
+       \end{aligned}
+       $$
+
+       故 $\frac{ad+bc}{bd} = \frac{a'd'+b'c'}{b'd'}$。
+     - **乘法良定义**：$(ac)(b'd') = (ab')(cd') = (ba')(dc') = (bd)(a'c')$，故 $\frac{ac}{bd} = \frac{a'c'}{b'd'}$。
+     - **域公理**：加法结合律、交换律、零元 $\frac{0}{1}$、负元 $\frac{-a}{b}$ 与乘法结合律、交换律、单位元 $\frac{1}{1}$、分配律均由分子分母展开直验；若 $\frac{a}{b} \neq \frac{0}{1}$，则 $a \cdot 1 \neq b \cdot 0 = 0$，即 $a \in S$，从而 $\frac{b}{a} \in \operatorname{Frac}(D)$ 合法且满足 $\frac{a}{b} \cdot \frac{b}{a} = \frac{ab}{ab} = \frac{1}{1}$。
+  3. **嵌入与泛性质**：显然 $\iota(a) = \frac{a}{1}$ 是含幺环同态；若 $\frac{a}{1} = \frac{0}{1}$，则 $a = 0$，故 $\iota$ 单射。
+     设 $\varphi : D \to K$ 为单含幺环同态（$K$ 为域）。因 $\varphi$ 单射，对一切 $b \in S$ 有 $\varphi(b) \neq 0_K$，故 $\varphi(b)$ 在域 $K$ 中可逆。
+     - **唯一性**：任何满足 $\tilde{\varphi} \circ \iota = \varphi$ 的域同态必满足 $\tilde{\varphi}(a/b) = \tilde{\varphi}(\iota(a)\iota(b)^{-1}) = \varphi(a)\varphi(b)^{-1}$。
+     - **存在性**：按上述公式定义 $\tilde{\varphi}(a/b) := \varphi(a)\varphi(b)^{-1}$。先验良定义：若 $ad = bc$，则 $\varphi(a)\varphi(d) = \varphi(b)\varphi(c)$，两边同乘 $\varphi(b)^{-1}\varphi(d)^{-1}$ 得 $\varphi(a)\varphi(b)^{-1} = \varphi(c)\varphi(d)^{-1}$。再验保加保乘：
+
+       $$
+       \begin{aligned}
+       \tilde{\varphi}\!\left(\frac{a}{b} + \frac{c}{d}\right)
+       &= \bigl(\varphi(a)\varphi(d) + \varphi(b)\varphi(c)\bigr)\varphi(b)^{-1}\varphi(d)^{-1} \\
+       &= \varphi(a)\varphi(b)^{-1} + \varphi(c)\varphi(d)^{-1}
+       = \tilde{\varphi}\!\left(\frac{a}{b}\right) + \tilde{\varphi}\!\left(\frac{c}{d}\right)
+       \end{aligned}
+       $$
+
+       乘法同理，且 $\tilde{\varphi}(1/1) = 1_K$，故 $\tilde{\varphi}$ 是唯一的域同态。
+</Proof>
+
+**三个高频特例**：$\operatorname{Frac}(\mathbb{Z}) = \mathbb{Q}$；高斯整数环的分式域为高斯有理数域 $\operatorname{Frac}(\mathbb{Z}[i]) = \mathbb{Q}(i) = \{ r + si \mid r, s \in \mathbb{Q} \}$；域上多项式环的分式域为**有理函数域** $\operatorname{Frac}(F[x]) = F(x) = \{ f(x)/g(x) \mid f, g \in F[x],\; g \neq 0 \}$（与信号处理、控制理论中的传递函数域完全一致）。
+
+---
+
+## 2. 整除、相伴、不可约元与素元：唯一分解为何会崩塌？
+
+回到整数算术的核心概念“素数”。在正整数里，$p$ 是素数有两种等价说法：
+1. **不可再拆**：$p > 1$ 不能写成两个严格更小的正整数之积；
+2. **欧几里得引理性质**：若 $p \mid ab$，则必有 $p \mid a$ 或 $p \mid b$。
+
+在整数环 $\mathbb{Z}$ 里这两条恰好等价，让人误以为它们本来就是同一件事。把视角推广到一般整环 $D$ 时，必须先小心处理可逆元带来的“冗余改写”（例如在 $\mathbb{Z}$ 中 $6 = 2 \cdot 3 = (-2) \cdot (-3)$），然后再分别把上述两条性质抽象为**不可约元**与**素元**。
+
+<Definition id="divisibility-irreducible-prime" title="整除、相伴、不可约元与素元">
+  设 $D$ 为整环，$a, b \in D$：
+  1. **整除与相伴**：若存在 $c \in D$ 使 $b = ac$，称 $a$ **整除** $b$，记作 $a \mid b$（用理想语言表达：$a \mid b \iff (b) \subseteq (a)$）。若存在可逆元 $u \in D^\times$ 使 $b = ua$，称 $a$ 与 $b$ **相伴（Associates）**，记作 $a \sim b$（等价于 $a \mid b$ 且 $b \mid a$，亦等价于主理想相等 $(a) = (b)$；本章后续如无特别说明，$\sim$ 专指环元素的相伴关系）。
+  2. **不可约元（Irreducible Element）**：设 $p \in D$ 是**非零、非可逆元**。称 $p$ 为**不可约元**，若只要 $p = ab$（$a, b \in D$），则必有 $a \in D^\times$ 或 $b \in D^\times$（即任何分解都必有一个平凡可逆因子）。
+  3. **素元（Prime Element）**：设 $p \in D$ 是**非零、非可逆元**。称 $p$ 为**素元**，若对任意 $a, b \in D$：
+
+     $$
+     p \mid ab \implies p \mid a \text{ 或 } p \mid b
+     $$
+
+     （用第 7 章的语言直接翻译：**非零元 $p$ 是素元 $\iff$ 主理想 $(p)$ 是非零素理想！**）
+</Definition>
+
+先确认两个概念在任意整环里的单向关系，然后立刻看一个令 19 世纪数学界大吃一惊的分离反例：
+
+<Proposition id="prime-implies-irreducible" title="在任意整环中，素元必为不可约元">
+  设 $D$ 为整环。若 $p \in D$ 是**素元**，则 $p$ 必为**不可约元**。
+</Proposition>
+
+<Proof title="利用整环消去律">
+  设 $p$ 为素元（非零、非可逆），且 $p = ab$（$a, b \in D$）。显然 $p \mid ab$，由素元定义必有 $p \mid a$ 或 $p \mid b$。不妨设 $p \mid a$，写 $a = pc$（$c \in D$）。代回 $p = ab$ 得：
+
+  $$
+  p \cdot 1 = p = (pc)b = p(cb)
+  $$
+
+  因 $p \neq 0$ 且 $D$ 为整环，由乘法消去律（<Ref id="domain-cancel-finite-field" sub="(2)" />）得 $cb = 1$，故 $b \in D^\times$。因此 $p$ 是不可约元。
+</Proof>
+
+<Example id="z-sqrt-neg5-counterexample" title="经典崩塌反例：在 $\mathbb{Z}[\sqrt{-5}]$ 中，不可约元未必是素元，唯一分解彻底失效">
+  考察二次整数环 $D = \mathbb{Z}[\sqrt{-5}] = \{ a + b\sqrt{-5} \mid a, b \in \mathbb{Z} \} \subset \mathbb{C}$。作为 $\mathbb{C}$ 的含幺子环，它自动是整环。
+  定义**乘法范数（Norm）** $N(a + b\sqrt{-5}) = |a + b\sqrt{-5}|^2 = a^2 + 5b^2 \in \mathbb{Z}_{\ge 0}$。因复数模长平方保乘法，对任意 $\alpha, \beta \in D$ 恒有 **$N(\alpha\beta) = N(\alpha)N(\beta)$**。
+
+  立刻用范数扫描这个环的解剖特征：
+  - **可逆元**：若 $\alpha \beta = 1$，则 $N(\alpha)N(\beta) = 1 \implies a^2 + 5b^2 = 1 \implies b = 0, a = \pm 1$，故 **$D^\times = \{\pm 1\}$**；
+  - **范数禁区**：方程 $a^2 + 5b^2 = 2$ 与 $a^2 + 5b^2 = 3$ 均**无整数解**（因为若 $b \neq 0$ 则 $5b^2 \ge 5$，若 $b = 0$ 则 $a^2 \in \{0, 1, 4, 9, \dots\}$ 跳过 $2$ 和 $3$）。
+
+  现在看元素 **$6 \in \mathbb{Z}[\sqrt{-5}]$** 的两种分解：
+
+  $$
+  6 = 2 \cdot 3 = (1 + \sqrt{-5})(1 - \sqrt{-5})
+  $$
+
+  四个因子的范数分别为 $N(2) = 4$、$N(3) = 9$、$N(1 \pm \sqrt{-5}) = 1^2 + 5 \cdot 1^2 = 6$：
+  1. **四个因子全是不可约元**：若 $2 = \alpha \beta$（均非可逆元），则 $N(\alpha)N(\beta) = 4$ 且 $N(\alpha), N(\beta) > 1$，迫使 $N(\alpha) = 2$，撞上范数禁区，矛盾。同理，$3$ 若可约则需范数为 $3$ 的因子（无解）；$1 \pm \sqrt{-5}$ 若可约则需范数为 $2$ 与 $3$ 的因子（无解）。
+  2. **两种分解本质不同**：因可逆元仅为 $\pm 1$，相伴元必有相同范数；但 $\{4, 9\}$ 与 $\{6, 6\}$ 完全不重合，故 $2, 3$ 均不与 $1 \pm \sqrt{-5}$ 相伴。
+  3. **不可约元 $2$ 不是素元**：$2 \mid 6 = (1 + \sqrt{-5})(1 - \sqrt{-5})$，但 $2 \nmid (1 \pm \sqrt{-5})$（因 $N(2) = 4 \nmid 6 = N(1 \pm \sqrt{-5})$）。
+</Example>
+
+这则反例解释了整个环论唯一分解理论的**真正问题意识**：在哪些整环中，“不可约元 = 素元”重新成立，并且像算术基本定理一样的唯一分解定律得以恢复？
+
+---
+
+## 3. 经典整环三层塔：$\text{域} \subset \text{ED} \subset \text{PID} \subset \text{UFD} \subset \text{整环}$
+
+为了把不同整环的算术良性程度精准分级，数学家确立了三条环环相扣的公理阶梯：
+
+<Definition id="ed-pid-ufd" title="欧几里得整环（ED）、主理想整环（PID）与唯一分解整环（UFD）">
+  设 $D$ 为整环：
+  1. **欧几里得整环（Euclidean Domain, ED）**：存在一个**欧几里得范数（赋值）函数** $\nu : D \setminus \{0\} \to \mathbb{Z}_{\ge 0}$，使得对任意 $a \in D$ 与非零 $b \in D \setminus \{0\}$，存在 $q, r \in D$ 满足带余除法：
+
+     $$
+     a = qb + r, \qquad \text{其中 } r = 0 \text{ 或 } \nu(r) < \nu(b)
+     $$
+
+     （注：欧几里得赋值函数 $\nu$ 本身不要求像二次域范数那样保乘法，例如 $F[x]$ 中的次数满足 $\deg(fg) = \deg(f) + \deg(g)$。另外，部分教材额外要求单调性 $\nu(a) \le \nu(ab)$，其实若仅满足带余除法，令 $\tilde{\nu}(a) = \min \{ \nu(ac) \mid c \in D \setminus \{0\} \}$ 即可自动满足单调性且保持带余除法——验证带余除法：取使 $\tilde{\nu}(b) = \nu(bc)$ 的 $c \neq 0$，将 $a$ 除以 $bc$ 得 $a = q(bc) + r = (qc)b + r$，若 $r \neq 0$ 则 $\tilde{\nu}(r) \le \nu(r \cdot 1) < \nu(bc) = \tilde{\nu}(b)$。因此不额外要求单调性也不影响后续全部定理。）
+  2. **主理想整环（Principal Ideal Domain, PID）**：$D$ 中的**每一个理想都是主理想**（即对任意理想 $I \trianglelefteq D$，存在 $d \in D$ 使 $I = (d)$）。
+  3. **唯一分解整环（Unique Factorization Domain, UFD）**：满足以下两条公理：
+     - **（存在性）**：每个非零、非可逆元 $a \in D$ 均可写成有限个**不可约元**的乘积：$a = p_1 p_2 \cdots p_r$；
+     - **（唯一性）**：若 $a = p_1 \cdots p_r = q_1 \cdots q_s$ 是两种不可约分解，则 $r = s$，且经适当重排后对每个 $i$ 都有 $p_i$ 与 $q_i$ **相伴**（$p_i \sim q_i$）。
+</Definition>
+
+下面逐层证明核心包含链 **$\text{ED} \subsetneq \text{PID} \subsetneq \text{UFD}$**。每一层的证明都有清晰的几何或公理动机，值得一步步完整跟下来。
+
+### 3.1 第一级跃升：$\text{ED} \implies \text{PID}$
+
+<Theorem id="ed-implies-pid" title="每个欧几里得整环都是主理想整环（ED ⊂ PID）">
+  设 $D$ 为欧几里得整环（配范数 $\nu$）。则 $D$ 必为主理想整环（PID）；并且对任意不全为零的元素 $a, b \in D$，存在最大公因数 $d = \gcd(a, b)$，满足**贝祖等式** $d = ua + vb$（$u, v \in D$）且 $(a, b) = (d)$。
+</Theorem>
+
+<Proof title="良序原理选取最小范数非零元">
+  **思路导航**：这个证明几乎逐字复刻了序章 <Ref id="division-bezout" /> 证明整数贝祖等式的手法——把理想 $I$ 中所有非零元素的范数值放进非负整数集 $\mathbb{N}$，用**良序原理**抓出范数最小的那个非零元 $d \in I$，再用带余除法迫使一切余数 $r$ 只能为 $0$。
+
+  设 $I \trianglelefteq D$ 为任意理想。若 $I = \{0\}$，则 $I = (0)$ 已为主理想。
+  否则 $I \setminus \{0\} \neq \emptyset$，集合 $\{ \nu(x) \mid x \in I \setminus \{0\} \} \subseteq \mathbb{Z}_{\ge 0}$ 非空；由自然数的良序原理（<Ref id="choice-zorn-well-ordering" />），存在 $d \in I \setminus \{0\}$ 使 $\nu(d)$ 取到**最小值**。
+
+  声称 $I = (d)$：
+  - 因 $d \in I$ 且 $I$ 吸收乘法，显然 $(d) \subseteq I$；
+  - 反之，任取 $a \in I$，对 $a$ 与 $d$ 做带余除法得 $a = qd + r$，其中 $r = 0$ 或 $\nu(r) < \nu(d)$。注意 $r = a - qd \in I$（因 $a, d \in I$）。若 $r \neq 0$，则 $r \in I \setminus \{0\}$ 且 $\nu(r) < \nu(d)$，与 $\nu(d)$ 的最小性矛盾。故必有 $r = 0$，即 $a = qd \in (d)$。
+
+  因此 $I = (d)$，$D$ 是 PID。对于任意不全为零的 $a, b \in D$，考虑生成理想 $I = (a, b)$：既然 $D$ 是 PID，必存在 $d \in D$ 使 $(a, b) = (d)$。一方面 $d \in (a, b)$ 立刻给出 $d = ua + vb$（贝祖等式）；另一方面 $a, b \in (d) \implies d \mid a$ 且 $d \mid b$，且若任意 $c$ 同时整除 $a$ 与 $b$，则 $c \mid (ua + vb) = d$，故 $d$ 恰为 $a$ 与 $b$ 的最大公因数（在相伴意义下唯一）。
+</Proof>
+
+<Example id="classic-eds" title="三个核心欧几里得整环：$\mathbb{Z}$、$F[x]$ 与高斯整数环 $\mathbb{Z}[i]$">
+  1. **整数环 $\mathbb{Z}$**：取 $\nu(a) = |a|$，由 <Ref id="division-bezout" /> 即为 ED。
+  2. **域上多项式环 $F[x]$**：取 $\nu(f) = \deg(f)$（下文第 4 节严格证明带余除法），立知对任意域 $F$，$F[x]$ 均为 ED、从而为 PID 与 UFD。
+  3. **高斯整数环 $\mathbb{Z}[i]$**：取范数 $\nu(a + bi) = a^2 + b^2 = |a + bi|^2$。为何 $\mathbb{Z}[i]$ 支持带余除法？用极直观的复平面格点几何一眼看穿：
+     对任意 $\alpha \in \mathbb{Z}[i]$ 与非零 $\beta \in \mathbb{Z}[i]$，先在复数域 $\mathbb{C}$ 中算出精确商 $\frac{\alpha}{\beta} = x + yi \in \mathbb{Q}(i)$（其中 $x, y \in \mathbb{Q}$）。分别取离 $x, y$ 最近的整数 $m, n \in \mathbb{Z}$，使得 $|x - m| \le \frac{1}{2}$ 且 $|y - n| \le \frac{1}{2}$。令商 $q = m + ni \in \mathbb{Z}[i]$、余数 $r = \alpha - q\beta \in \mathbb{Z}[i]$，立刻估算出余数范数：
+
+     $$
+     \begin{aligned}
+     \nu(r) = |\alpha - q\beta|^2
+     &= \left|\frac{\alpha}{\beta} - q\right|^2 \cdot |\beta|^2 \\
+     &= \bigl((x - m)^2 + (y - n)^2\bigr) \nu(\beta) \\
+     &\le \left(\frac{1}{4} + \frac{1}{4}\right)\nu(\beta) = \frac{1}{2}\nu(\beta) < \nu(\beta)
+     \end{aligned}
+     $$
+
+     因此 **$\mathbb{Z}[i]$ 是欧几里得整环**（进而为 PID 与 UFD）——这正是本章挑战习题 <Ref id="ex-8-6" /> 证明费马两平方和定理的发动机。
+</Example>
+
+### 3.2 第二级跃升：$\text{PID} \implies \text{UFD}$
+
+证明每个 PID 都是 UFD 需要攻克两道关口：
+1. **唯一性关口**：在 PID 中，“不可约元 = 素元”是否成立？（一旦不可约元全是素元，唯一性便像算术基本定理一样通过归纳消去直接成立。）
+2. **存在性关口**：既然 PID 没有像 $\nu(a) \in \mathbb{Z}_{\ge 0}$ 那样的现成整数度量，我们如何保证对一个元素反复拆解不会**无限拆分下去、永不终止**？答案是证明 PID 满足**主理想升链条件（ACCP / 诺特环性质）**：任何上升理想链 $I_1 \subseteq I_2 \subseteq I_3 \subseteq \dots$ 必在有限步后稳定。
+
+<Lemma id="pid-key-lemmas" title="PID 的两条核心引理：不可约元必素 + 理想升链条件（ACC）">
+  设 $D$ 为主理想整环（PID）：
+  1. **不可约 $\iff$ 素元 $\iff$ 极大理想**：对非零非可逆元 $p \in D$，以下三条等价：
+     - (a) $p$ 是不可约元；
+     - (b) 主理想 $(p)$ 是 $D$ 的极大理想；
+     - (c) $p$ 是素元（即 $(p)$ 是非零素理想）。
+     （由此立知：在 PID 中，**一切非零素理想都是极大理想**。）
+  2. **理想升链条件（Ascending Chain Condition, ACC）**：对 $D$ 中任意上升理想链
+
+     $$
+     I_1 \subseteq I_2 \subseteq I_3 \subseteq \cdots
+     $$
+
+     必存在正整数 $N$ 使得 $I_N = I_{N+1} = I_{N+2} = \cdots$（链在有限步后终止）。
+</Lemma>
+
+<Proof title="主理想包含翻转整除 + 链并集生成元锁定有限步">
+  **思路导航**：第 1 条的关键是把“$a \mid b \iff (b) \subseteq (a)$”当作词典，把“$p$ 不可拆”直接翻成“$(p)$ 上面插不进更大的真主理想”；第 2 条非常简洁——把整条上升链取并集 $I = \bigcup_{k=1}^\infty I_k$，因 $D$ 是 PID，这个并集理想只需**单个生成元 $d$**，而 $d$ 必然早已被某一个有限下标 $I_N$ 收入囊中，于是后面的所有理想都被 $I_N$ 锁死了。
+
+  **1. 证明 $(a) \implies (b) \implies (c) \implies (a)$**：
+  - **$(a) \implies (b)$**：设 $p$ 不可约。因 $p$ 非可逆，$(p) \subsetneq D$ 是真理想。设 $J$ 为满足 $(p) \subseteq J \subseteq D$ 的任意理想。因 $D$ 是 PID，存在 $d \in D$ 使 $J = (d)$。由 $(p) \subseteq (d)$ 得 $d \mid p$，写 $p = cd$（$c \in D$）。因 $p$ 不可约，必有 $c \in D^\times$ 或 $d \in D^\times$：
+    - 若 $d \in D^\times$，则 $J = (d) = D$；
+    - 若 $c \in D^\times$，则 $d = c^{-1} p \in (p)$，故 $J = (d) = (p)$。
+    因此 $(p)$ 是极大理想。
+  - **$(b) \implies (c)$**：由 <Ref id="prime-maximal-quotient" sub="(3)" />，极大理想必为素理想；故 $(p)$ 为非零素理想，即 $p$ 为素元。
+  - **$(c) \implies (a)$**：已由 <Ref id="prime-implies-irreducible" /> 证毕。
+
+  **2. 证明 ACC**：
+  令 $I = \bigcup_{k=1}^\infty I_k$。与克鲁尔定理（<Ref id="krull-theorem" />）证明中完全相同，因链全序（任意 $x \in I_m,\; y \in I_n$ 同时属于 $I_{\max(m, n)}$），易验 $I$ 是 $D$ 的理想。
+  因为 $D$ 是 PID，存在单个元素 $d \in D$ 使得 $I = (d)$。由并集定义，必存在某个正整数 $N$ 使 $d \in I_N$。于是对一切 $k \ge N$ 有：
+
+  $$
+  I = (d) \subseteq I_N \subseteq I_k \subseteq I
+  $$
+
+  迫使 $I_k = I_N$，升链在第 $N$ 步稳定。
+</Proof>
+
+现在把两条引理合龙，一举证毕 **$\text{PID} \implies \text{UFD}$**：
+
+<Theorem id="pid-implies-ufd" title="每个主理想整环都是唯一分解整环（PID ⊂ UFD）">
+  任意主理想整环 $D$ 必为唯一分解整环（UFD）。特别地，结合 <Ref id="ed-implies-pid" />，**任意欧几里得整环必为 UFD**。
+</Theorem>
+
+<Proof title="ACC 排除无限可约分解 + 素元消去归纳唯一性">
+  **思路导航**：存在性采用反证法——如果存在一个无法分解为有限个不可约元之积的非零非可逆元 $a_0$，它就必然本身可约（拆成两个真因子），且其中至少一个因子仍然无法分解，顺着它一路拆下去就会造出一条严格递增、永不终止的主理想链 $(a_0) \subsetneq (a_1) \subsetneq (a_2) \subsetneq \cdots$，直接与 ACC 撞车。唯一性则靠“PID 中不可约元全是素元”对因子个数做数学归纳。
+
+  **第一步：分解存在性**。
+  先证一个小事实：**每个非零非可逆元 $a \in D$ 至少有一个不可约因子**。反设 $a_0 = a$ 没有不可约因子：则 $a_0$ 本身不可约不成立（否则 $a_0$ 就是自己的不可约因子），故可拆为 $a_0 = b_1 c_1$（$b_1, c_1$ 均非零非可逆）。注意 $b_1$ 也不能有不可约因子（否则也是 $a_0$ 的不可约因子），令 $a_1 = b_1$。因 $c_1 \notin D^\times$，有 $(a_0) \subsetneq (a_1)$（若 $(a_0) = (a_1)$，则 $a_1 \sim a_0 = a_1 c_1$，消去 $a_1$ 得 $c_1 \in D^\times$，矛盾）。递归重复该步骤，造出一条**严格递增的无限主理想链**：
+
+  $$
+  (a_0) \subsetneq (a_1) \subsetneq (a_2) \subsetneq \cdots
+  $$
+
+  这与 <Ref id="pid-key-lemmas" sub="(2)" />（ACC）直接矛盾。故任何非零非可逆元必含至少一个不可约因子。
+
+  接着对任意非零非可逆元 $a$ 反复剥离不可约因子：取不可约因子 $p_1 \mid a$ 写 $a = p_1 x_1$；若 $x_1 \in D^\times$ 则 $a = (p_1 x_1)$ 本身已是不可约元，终止；否则对 $x_1$ 再剥一个不可约因子 $p_2$ 写 $x_1 = p_2 x_2$，依此类推。每次剥离因 $p_k \notin D^\times$ 皆导致严格真包含：
+
+  $$
+  (a) \subsetneq (x_1) \subsetneq (x_2) \subsetneq \cdots
+  $$
+
+  再由 ACC，该过程必在有限步 $r$ 后终止（即 $x_r \in D^\times$），于是 $a = p_1 p_2 \cdots (p_r x_r)$ 为有限个不可约元之积（注意不可约元乘可逆元仍不可约）。
+
+  **第二步：分解唯一性（在重排与相伴意义下）**。
+  设 $a = p_1 p_2 \cdots p_r = q_1 q_2 \cdots q_s$，其中 $p_i, q_j$ 均为不可约元。对左侧因子个数 $r$ 施数学归纳：
+  - **$r = 1$**：$p_1 = q_1 \cdots q_s$。因 $p_1$ 不可约且所有 $q_j \notin D^\times$，必有 $s = 1$ 且 $p_1 = q_1$。
+  - **归纳步**：设结论对 $r - 1$ 成立。由 <Ref id="pid-key-lemmas" sub="(1)" />，不可约元 $p_1$ 在 PID 中必为**素元**。既然 $p_1 \mid q_1 q_2 \cdots q_s$，反复用素元定义知存在某个 $j$ 使 $p_1 \mid q_j$。重排 $q$ 使 $j = 1$，写 $q_1 = u p_1$。因 $q_1$ 不可约且 $p_1 \notin D^\times$，迫使 $u \in D^\times$，即 **$p_1 \sim q_1$**。代入原式并在整环 $D$ 中两边消去非零元 $p_1$：
+
+    $$
+    p_2 \cdots p_r = (u q_2) q_3 \cdots q_s
+    $$
+
+    （注：若 $s = 1$ 则左侧 $p_2 \cdots p_r = u \in D^\times$，与 $p_2 \notin D^\times$ 矛盾，故必 $s \ge 2$，且 $u q_2$ 仍与 $q_2$ 相伴、为不可约元。）由归纳假设得 $r - 1 = s - 1$（即 $r = s$），且其余因子经重排后两两相伴。证毕。
+</Proof>
+
+**同时记住这三层塔的严格真包含分离反例（说明每一步箭头都不可逆）**：
+- **$\text{UFD} \not\implies \text{PID}$**：整系数多项式环 **$\mathbb{Z}[x]$** 是 UFD（下节高斯引理证明），但在第 7 章 <Ref id="ex-7-3" /> 中已严格证过理想 $(2, x)$ 不是主理想，故 $\mathbb{Z}[x]$ 不是 PID。
+- **$\text{PID} \not\implies \text{ED}$**：二次整数环 $D = \mathbb{Z}\!\left[\frac{1 + \sqrt{-19}}{2}\right]$ 是著名的“非欧几里得的主理想整环”（其严格证明属代数数论扩展阅读，不依赖本章前置知识：一方面可用 Motzkin 的通用侧除数判据排除任何合法欧氏范数的存在，另一方面在代数数论中该环的理想类群阶数——即衡量理想偏离主理想程度的“类数”——等于 $1$，从而所有理想皆为主理想）。
+- **$\text{整环} \not\implies \text{UFD}$**：前面已彻底解剖过的 **$\mathbb{Z}[\sqrt{-5}]$**。
+
+另外，从上述唯一性证明中立刻可读出两条 UFD 的通用刻画：
+1. **在任意 UFD 中，不可约元与素元完全等价**：正向由 <Ref id="prime-implies-irreducible" /> 成立；反向若 $p$ 不可约且 $p \mid ab$，把 $a, b$ 各自唯一分解为不可约元之积，由分解唯一性 $p$ 必与 $a$ 或 $b$ 中的某个不可约因子相伴，故 $p \mid a$ 或 $p \mid b$。（反过来，上面的唯一性证明本身只用到了“分解存在 + 不可约元必素 + 整环消去律”，并未直接依赖 PID，因此这一步可在下节高斯定理中直接复用。）
+2. **UFD 中有限个不全为零元素的最大公因数必然存在（在相伴意义下唯一）**：将不全为零的 $a_0, \dots, a_n \in D$ 中的所有非零元在有限个互不相伴不可约元 $\{p_1, \dots, p_t\}$ 上统一写成 $a_k = u_k \prod_{i=1}^t p_i^{e_{k, i}}$（$e_{k, i} \ge 0$），取每个素因子的最小指数 $d = \prod_{i=1}^t p_i^{\min_k e_{k, i}}$ 即构成 $\gcd(a_0, \dots, a_n)$；且提出 $d$ 后，商 $a_k / d$ 对每个 $p_i$ 至少有一项的剩余指数降为 $0$，故商组的最大公因数必与 $1$ 相伴。（不过在非 PID 的 UFD 如 $\mathbb{Z}[x]$ 中，$\gcd(2, x) = 1$ 却**不存在**整数多项式满足贝祖等式 $2u(x) + xv(x) = 1$，因为左侧常数项恒为偶数。）
+
+---
+
+## 4. 域上多项式环 $F[x]$：带余除法、根的重数与欧几里得算法
+
+在第 7 章里，我们为了快速构造 $\mathbb{C} \cong \mathbb{R}[x]/(x^2+1)$、$\mathbb{F}_4$ 与拉格朗日插值，曾预告“第 8 章严格证明 $F[x]$ 的带余除法”。回忆非零多项式次数约定：非零常数的次数为 $0$，零多项式不赋予非负次数（在程序实现中常约定为 $-1$ 或 $-\infty$ 以便比较）。现在正式建立 $F[x]$ 的带余除法与根数上界。
+
+<Theorem id="poly-division-ed" title="域上多项式环 $F[x]$ 的带余除法与根数上界">
+  设 $F$ 为域。
+  1. **带余除法存在唯一性**：对任意 $f(x), g(x) \in F[x]$ 且 $g(x) \neq 0$，存在**唯一**的一对多项式 $q(x), r(x) \in F[x]$ 使得：
+
+     $$
+     f(x) = q(x)g(x) + r(x), \qquad \text{其中 } r(x) = 0 \text{ 或 } \deg(r) < \deg(g)
+     $$
+
+     特别地，以 $\nu(f) = \deg(f)$ 作为欧几里得范数，**$F[x]$ 是欧几里得整环（ED）**，从而必为 **PID 与 UFD**；每个非零理想 $I \trianglelefteq F[x]$ 都可由唯一一个**首一多项式**生成。
+  2. **因式定理、根的重数与根数上界**：对任意 $\alpha \in F$，$\alpha$ 是 $f(x)$ 的根（$f(\alpha) = 0$）当且仅当 $(x - \alpha) \mid f(x)$。对非零多项式 $f \in F[x]$，称满足 $(x - \alpha)^m \mid f(x)$ 且 $(x - \alpha)^{m+1} \nmid f(x)$ 的正整数 $m$ 为根 $\alpha$ 的**重数（Multiplicity）**。任意非零 $n$ 次多项式 $f(x) \in F[x]$（$n \ge 0$）在域 $F$ 中**按重数计至多有 $n$ 个根**（即所有不同根的重数之和 $\le n$）。
+     **推论**：对任意域 $F$，次数为 $2$ 或 $3$ 的多项式在 $F[x]$ 中不可约，当且仅当它在 $F$ 中无根（因为任意非平凡分解必含一次因式；对次数 $\ge 4$ 不再成立，如 $(x^2+1)^2 \in \mathbb{Q}[x]$ 无实根却可约）。
+</Theorem>
+
+<Proof title="对次数施强归纳 + 次数可加性锁定唯一性与根数">
+  **思路导航**：存在性把我们在中学熟悉的“长除法每次消去最高次项”写成对 $\deg(f)$ 的强归纳——唯有在这里用到了 $F$ 是**域**（必须求除式首项系数 $b_m$ 的逆元 $b_m^{-1}$）；唯一性用两式相减比较次数；根数上界对 $n = \deg(f)$ 归纳，每次抽掉一个线性因式 $(x - \alpha)$ 使次数严格降 $1$。
+
+  **1. 带余除法存在性**：固定非零 $g(x) = b_m x^m + \dots + b_0$（$b_m \neq 0,\; m = \deg(g) \ge 0$）。若 $f = 0$ 或 $\deg(f) < m$，取 $q = 0,\; r = f$ 即可。现设 $n = \deg(f) \ge m$，写 $f(x) = a_n x^n + \dots + a_0$（$a_n \neq 0$），并对 $n$ 施强归纳。
+  因 $F$ 为域且 $b_m \neq 0$，系数 $c = a_n b_m^{-1} \in F$ 存在。构造一次消元后的新多项式：
+
+  $$
+  f_1(x) = f(x) - c x^{n - m} g(x)
+  $$
+
+  其 $x^n$ 项系数为 $a_n - (a_n b_m^{-1}) b_m = 0$，故 $f_1 = 0$ 或 $\deg(f_1) < n$。由归纳假设，存在 $q_1, r \in F[x]$ 使 $f_1(x) = q_1(x)g(x) + r(x)$（$r = 0$ 或 $\deg(r) < m$）。代回即得：
+
+  $$
+  f(x) = \bigl(c x^{n-m} + q_1(x)\bigr)g(x) + r(x)
+  $$
+
+  **唯一性**：若另有 $f = q_1 g + r_1 = q_2 g + r_2$（$r_i = 0$ 或 $\deg(r_i) < m$），移项得 $(q_1 - q_2)g = r_2 - r_1$。若 $q_1 \neq q_2$，因 $F$ 为整环，左侧次数为 $\deg(q_1 - q_2) + \deg(g) \ge m$，而右侧为 $0$ 或次数严格小于 $m$，矛盾。故 $q_1 = q_2$，继而 $r_1 = r_2$。
+
+  由 <Ref id="ed-implies-pid" /> 与 <Ref id="pid-implies-ufd" />，$F[x]$ 为 ED、PID 与 UFD。若非零理想 $I = (h)$，乘以首项系数的逆元即得首一生成元；若有两首一生成元 $h_1, h_2$，则两者相伴 $h_1 = u h_2$（$u \in F^\times$），比较首项系数得 $u = 1$，故唯一。
+
+  **2. 因式定理与根数上界**：
+  - 对 $f(x)$ 除以 $x - \alpha$ 得 $f(x) = q(x)(x - \alpha) + r$，其中 $r \in F$ 为常数；代入 $x = \alpha$ 得 $r = f(\alpha)$，故 $f(\alpha) = 0 \iff (x - \alpha) \mid f(x)$。
+  - **根数上界（按重数计）**：对 $n = \deg(f)$ 施数学归纳。当 $n = 0$ 时 $f$ 为非零常数，有 $0$ 个根，成立。设结论对 $n - 1$ 次多项式成立，考察 $n$ 次多项式 $f$：若 $f$ 在 $F$ 中无根则 $0 \le n$ 成立；若存在根 $\alpha \in F$，由因式定理写 $f(x) = (x - \alpha)q(x)$，其中 $\deg(q) = n - 1$。在 UFD $F[x]$ 中，一次多项式 $x - \alpha$ 与 $x - \beta$（$\beta \neq \alpha$）是不相伴的素元，因此 $\alpha$ 在 $f$ 中的重数恰好比它在 $q$ 中的重数多 $1$（若 $\alpha$ 不是 $q$ 的根则多出 $1$），而其余任意根 $\beta \neq \alpha$ 在 $f$ 与 $q$ 中的重数完全相同。由归纳假设，$q$ 的全部根重数之和 $\le n - 1$，故 $f$ 的全部根重数之和 $\le (n - 1) + 1 = n$。
+</Proof>
+
+（重要反例提醒：**“根数不超过次数”强烈依赖系数环是整环**。例如在非整环 $\mathbb{Z}_8$ 上，二次多项式 $x^2 - 1$ 竟有 $4$ 个根：$1, 3, 5, 7$；在四元数除环 $\mathbb{H}$ 中，$x^2 + 1 = 0$ 甚至有无穷多个根——三维单位球面上所有纯虚单位四元数 $bi + cj + dk$ 均满足平方为 $-1$。）
+
+在下面的交互工作台中切换 $\mathbb{F}_2[x], \mathbb{F}_3[x], \mathbb{F}_5[x], \mathbb{F}_7[x]$ 与精确有理数多项式环 $\mathbb{Q}[x]$，逐行追踪带余除法每一步消去首项的过程与扩展欧几里得辗转相除轨迹，观察商环乘法逆元的计算过程，并在小素域上即时检验低次多项式的不可约性：
+
+<PolyEuclidLab />
+
+---
+
+## 5. 高斯引理与不可约多项式判别法
+
+上面的定理解决了**域**上的多项式环 $F[x]$，但现实计算和数论里我们更常面对**整系数多项式 $\mathbb{Z}[x]$**（甚至一般 UFD $R$ 上的多项式环 $R[x]$，进而递归覆盖任意多变元多项式环 $F[x_1, \dots, x_n]$）。虽然 $\mathbb{Z}[x]$ 不是 PID，高斯却证明了一个穿透整环与分式域的漂亮定理：**只要 $R$ 是 UFD，$R[x]$ 就依然是 UFD**，而且判断整系数多项式在 $\mathbb{Q}[x]$ 中是否可约，等价于只在整数系数范围内寻找分解——永远不必担心分数系数“凑出”意想不到的分解。
+
+<Definition id="content-primitive" title="本原多项式与内容（Content）">
+  设 $R$ 为 UFD，非零多项式 $f(x) = a_n x^n + \dots + a_0 \in R[x]$：
+  - 定义 $f$ 的**内容（Content）** $c(f) = \gcd(a_0, a_1, \dots, a_n) \in R$（在相伴意义下唯一；在 $\mathbb{Z}[x]$ 中通常约定取正整数）；
+  - 若 $c(f) \sim 1$（即所有系数的最大公因数为可逆元；在 $\mathbb{Z}[x]$ 中即 $\gcd(a_0, \dots, a_n) = 1$），称 $f(x)$ 为**本原多项式（Primitive Polynomial）**。
+
+  显然，任意非零 $f \in R[x]$ 均可写成 $f(x) = c(f) \cdot f_0(x)$，其中 $f_0 \in R[x]$ 为本原多项式（在相伴意义下唯一）。
+</Definition>
+
+<Lemma id="gauss-lemma" title="高斯引理（Gauss's Lemma）">
+  设 $R$ 为 UFD，$K = \operatorname{Frac}(R)$ 为其分式域。
+  1. **本原乘积仍本原**：若 $f, g \in R[x]$ 都是本原多项式，则它们的乘积 $fg \in R[x]$ 仍是本原多项式（等价地，对任意非零 $f, g \in R[x]$ 有 $c(fg) \sim c(f)c(g)$）。
+  2. **分数分解可整化**：若 $f(x) \in R[x]$ 在 $K[x]$ 中可分解为两个非常数多项式之积 $f(x) = G(x)H(x)$（$G, H \in K[x]$），则存在 $g, h \in R[x]$ 分别与 $G, H$ 在 $K[x]$ 中仅差非零标量倍（故同次数），使得 **$f(x) = g(x)h(x)$ 在 $R[x]$ 中成立**。特别地，一个本原多项式在 $R[x]$ 中不可约，当且仅当它在 $K[x]$ 中不可约。
+</Lemma>
+
+<Proof title="模素元约简法 + 通分消去分母">
+  **思路导航**：第 1 条的证明极为精巧——假如 $fg$ 不是本原的，就必有某个素元 $p \in R$ 整除 $fg$ 的**全部系数**；把整个多项式放进商环 $(R/(p))[x]$ 中看待，因为 $(p)$ 是素理想，$R/(p)$ 是整环，于是 $(R/(p))[x]$ 也是整环——$\bar{f}\bar{g} = 0$ 必迫使 $\bar{f} = 0$ 或 $\bar{g} = 0$，即 $p$ 整除 $f$ 或 $g$ 的全部系数，与本原性矛盾。
+
+  1. **本原乘积仍本原**：反设 $fg$ 不是本原多项式，则 $c(fg)$ 非可逆。因 $R$ 是 UFD，存在不可约元（亦即素元）$p \in R$ 整除 $c(fg)$，即 $p$ 整除 $fg$ 的每一个系数。
+     考察系数逐项模 $(p)$ 的环同态 $\pi : R[x] \to (R/(p))[x]$。因 $p$ 为素元，$(p)$ 是素理想，由 <Ref id="prime-maximal-quotient" sub="(1)" /> 知 $R/(p)$ 是整环，进而在第 7 章已证其多项式环 $(R/(p))[x]$ 也是整环（无零因子）。
+     然而 $\pi(f)\pi(g) = \pi(fg) = 0$，迫使 $\pi(f) = 0$ 或 $\pi(g) = 0$，即 $p$ 整除 $f$ 的全部系数或 $g$ 的全部系数——这与 $f, g$ 皆本原矛盾。
+     对一般非零多项式写 $f = c(f)f_0,\; g = c(g)g_0$（$f_0, g_0$ 本原），则 $fg = c(f)c(g)(f_0 g_0)$，因 $f_0 g_0$ 本原，立得 $c(fg) \sim c(f)c(g)$。
+  2. **分数分解可整化**：设 $f(x) = G(x)H(x)$（$G, H \in K[x]$ 非常数）。通分消去 $G, H$ 全部系数的分母，再把分子中各自系数的最大公因数提出来，可将 $G, H$ 写成：
+
+     $$
+     G(x) = \frac{a_1}{b_1} g_0(x), \qquad H(x) = \frac{a_2}{b_2} h_0(x)
+     $$
+
+     其中 $a_i, b_i \in R \setminus \{0\}$ 且 $g_0, h_0 \in R[x]$ 为与 $G, H$ 同次数的**本原多项式**。代入 $f = GH$ 并两边同乘 $b_1 b_2$：
+
+     $$
+     (b_1 b_2) f(x) = (a_1 a_2)\, g_0(x) h_0(x)
+     $$
+
+     取两边多项式的内容，利用第 1 条知 $g_0 h_0$ 本原（内容相伴于 $1$），故：
+
+     $$
+     b_1 b_2 \cdot c(f) \sim a_1 a_2
+     $$
+
+     因此存在可逆元 $u \in R^\times$ 使得 $a_1 a_2 = u \cdot b_1 b_2 \cdot c(f)$。代回 $(b_1 b_2) f(x) = (a_1 a_2)\, g_0(x) h_0(x)$ 得到：
+
+     $$
+     (b_1 b_2) f(x) = (b_1 b_2)\, u\, c(f)\, g_0(x) h_0(x)
+     $$
+
+     在整环 $R[x]$ 中消去非零常数 $b_1 b_2$，记 $g(x) = u\, c(f)\, g_0(x) \in R[x]$ 与 $h(x) = h_0(x) \in R[x]$，两者次数分别与 $G, H$ 相同且在 $R[x]$ 中满足 $f(x) = g(x) h(x)$。
+     特别地，若 $f$ 本原，它在 $R[x]$ 中不存在非平凡常数因子，故在 $R[x]$ 中可约 $\iff$ 可拆成两非常数多项式之积 $\iff$ 在 $K[x]$ 中可约。
+</Proof>
+
+<Theorem id="ufd-poly-is-ufd" title="高斯定理：UFD 上的多项式环仍是 UFD">
+  若 $R$ 是唯一分解整环（UFD），则多项式环 $R[x]$ 也是唯一分解整环（UFD）。特别地，对任意域 $F$ 与任意 $n \ge 1$，**$\mathbb{Z}[x_1, \dots, x_n]$ 与 $F[x_1, \dots, x_n]$ 全都是 UFD**。
+</Theorem>
+
+<Proof title="拆成“常数内容 + 本原部分”双线唯一分解">
+  **思路导航**：$R[x]$ 的不可约元恰好分成两类——(1) $R$ 中的不可约常数元；(2) $R[x]$ 中次数 $\ge 1$ 的不可约**本原**多项式。任何非零非可逆 $f \in R[x]$ 先提出内容 $f = c(f)f_0$，常数 $c(f)$ 在 UFD $R$ 里唯一分解，本原部分 $f_0$ 送到域上多项式环 $K[x]$（已是 UFD）里唯一分解后再用高斯引理拉回本原多项式，两路拼接即成。
+
+  1. **分解存在性**：任取非零非可逆 $f \in R[x]$，写 $f = c(f) f_0$（$f_0$ 本原）。
+     - 若 $c(f) \notin R^\times$，因 $R$ 是 UFD，$c(f)$ 可分解为 $R$ 中有限个不可约元之积（它们在 $R[x]$ 中次数为 $0$，仍不可约）。
+     - 若 $\deg(f_0) \ge 1$，将 $f_0$ 放入分式域多项式环 $K[x]$（由 <Ref id="poly-division-ed" /> 已知是 UFD），分解为 $K[x]$ 中有限个不可约多项式之积 $f_0 = P_1 \cdots P_m$。与 <Ref id="gauss-lemma" /> 证明相同，将每个 $P_i$ 缩放到本原多项式 $p_i \in R[x]$，合并所有标量因子写成 $f_0 = \frac{a}{b} p_1 \cdots p_m$（$a, b \in R \setminus \{0\}$），两边同乘 $b$ 化入 $R[x]$ 得 $b f_0 = a p_1 \cdots p_m$。由高斯引理第 1 条对因子个数归纳知 $p_1 \cdots p_m$ 本原，对等式两边取内容得 $b \sim a$，即存在 $u \in R^\times$ 使 $a = u b$。代回并消去 $b$ 得 $f_0 = (u p_1) p_2 \cdots p_m$；由高斯引理第 2 条每个 $p_i$（连同相伴元 $u p_1$）在 $R[x]$ 中皆不可约，从而 $f_0$ 与 $f$ 均可分解为有限个不可约元之积。
+  2. **分解唯一性**：只需证 **$R[x]$ 中每个不可约元都是素元**（如前文第 3.2 节所述，<Ref id="pid-implies-ufd" /> 第二步的唯一性归纳仅依赖“不可约必素”与整环消去律，直接适用）：
+     - 若 $p \in R$ 为 $0$ 次不可约元（即 $R$ 中素元），若 $p \mid gh$，取内容得 $p \mid c(gh) \sim c(g)c(h)$；因 $p$ 在 $R$ 中为素元，必有 $p \mid c(g)$ 或 $p \mid c(h)$，即 $p \mid g$ 或 $p \mid h$。
+     - 若 $p(x) \in R[x]$ 为次数 $\ge 1$ 的不可约元，则 $p$ 必本原（否则 $p = c(p)p_0$ 为非平凡分解）；由高斯引理第 2 条，$p$ 在 $K[x]$ 中也不可约、从而在 PID $K[x]$ 中为素元。若 $p \mid gh$ 在 $R[x]$ 中成立，则在 $K[x]$ 中亦成立，不妨设在 $K[x]$ 中 $p \mid g$，写 $g(x) = p(x) Q(x)$（$Q \in K[x]$）。将 $Q(x)$ 写成 $Q(x) = \frac{a}{b} q_0(x)$（$q_0 \in R[x]$ 本原，$a, b \in R \setminus \{0\}$），两边同乘 $b$ 化入 $R[x]$ 得 $b g = a p q_0$；两边取内容得 $b c(g) \sim a$（因 $p q_0$ 本原），于是存在 $u \in R^\times$ 使 $a = u b c(g)$。代回 $Q(x) = \frac{a}{b} q_0(x) = u c(g) q_0(x) \in R[x]$，从而在 $R[x]$ 中就有 $p \mid g$。
+
+  综上，$R[x]$ 为 UFD。对变元个数 $n$ 施数学归纳（$R[x_1, \dots, x_n] = (R[x_1, \dots, x_{n-1}])[x_n]$）即得多元情形。
+</Proof>
+
+有了高斯引理做后盾，我们立刻收获三把实战中极锋利的**不可约多项式判别工具**：
+
+<Theorem id="irreducibility-criteria" title="三大不可约判别法：有理根定理、模 $p$ 约简与艾森斯坦判别法">
+  设 $f(x) = a_n x^n + a_{n-1} x^{n-1} + \dots + a_1 x + a_0 \in \mathbb{Z}[x]$（$n \ge 1,\; a_n \neq 0$）：
+  1. **有理根定理**：若最简分数 $\frac{r}{s} \in \mathbb{Q}$（$\gcd(r, s) = 1,\; s > 0$）满足 $f(r/s) = 0$，则必有 **$r \mid a_0$ 且 $s \mid a_n$**。（对 $2$ 次或 $3$ 次多项式而言，在 $\mathbb{Q}[x]$ 中可约等价于存在有理根。）
+  2. **模 $p$ 约简判别法**：若存在素数 $p$ 满足 **$p \nmid a_n$**（保证约简后次数不降），且约简后的多项式 $\bar{f}(x) \in \mathbb{F}_p[x]$ 在 $\mathbb{F}_p[x]$ 中**不可约**，则 $f(x)$ 在 $\mathbb{Q}[x]$ 中必**不可约**。
+  3. **艾森斯坦判别法（Eisenstein's Criterion）**：若存在素数 $p$ 同时满足三条：
+     - (i) $p \nmid a_n$（不整除首项系数）；
+     - (ii) $p \mid a_i$ 对一切 $0 \le i \le n - 1$（整除其余全部系数）；
+     - (iii) $p^2 \nmid a_0$（$p^2$ 不整除常数项）；
+
+     则 $f(x)$ 在 $\mathbb{Q}[x]$ 中必**不可约**（若 $f$ 本原，则在 $\mathbb{Z}[x]$ 中亦不可约；反之非本原多项式如 $2x^2 + 6 = 2(x^2 + 3)$ 对 $p = 3$ 满足艾森斯坦三条，在 $\mathbb{Q}[x]$ 中不可约，但在 $\mathbb{Z}[x]$ 中可提取非可逆常数因子 $2$ 而可约）。
+</Theorem>
+
+<Proof title="高斯引理整化 + 模 $p$ 同态次数与常数项约束">
+  **思路导航**：第 2 条与第 3 条都遵循“高斯引理整化 + 模 $p$ 约简”的同一路线：先用高斯引理假设 $f(x) = g(x)h(x)$ 在 $\mathbb{Z}[x]$ 中可约，再将系数模素数 $p$ 投射到 $\mathbb{F}_p[x]$ 中——第 3 条的关键在于条件 (i)(ii) 将 $\bar{f}(x)$ 约简为单项式 $\bar{a}_n x^n$，在 UFD $\mathbb{F}_p[x]$ 中单项式只能拆成两个单项式，从而迫使 $g, h$ 的常数项都被 $p$ 整除，与条件 (iii) 的 $p^2 \nmid a_0$ 矛盾。
+
+  1. **有理根定理**：把 $x = r/s$ 代入 $f(x) = 0$ 并两边同乘 $s^n$：
+
+     $$
+     a_n r^n + a_{n-1} r^{n-1} s + \dots + a_1 r s^{n-1} + a_0 s^n = 0
+     $$
+
+     移项可见 $r \mid a_0 s^n$ 且 $s \mid a_n r^n$；因 $\gcd(r, s) = 1$，由欧几里得引理（<Ref id="euclid-lemma" />）立得 $r \mid a_0$ 且 $s \mid a_n$。
+  2. **模 $p$ 约简判别法**：反设 $f$ 在 $\mathbb{Q}[x]$ 中可约。由高斯引理（<Ref id="gauss-lemma" sub="(2)" />），存在非常数多项式 $g, h \in \mathbb{Z}[x]$ 使 $f(x) = g(x)h(x)$（$\deg(g) \ge 1,\; \deg(h) \ge 1$）。记系数模 $p$ 投射为 $\bar{\cdot} : \mathbb{Z}[x] \to \mathbb{F}_p[x]$，得 $\bar{f} = \bar{g}\bar{h}$。
+     因为 $p \nmid a_n$，有 $\deg(\bar{f}) = n = \deg(g) + \deg(h)$；同时 $\deg(\bar{g}) \le \deg(g)$ 且 $\deg(\bar{h}) \le \deg(h)$，迫使 $\deg(\bar{g}) = \deg(g) \ge 1$ 且 $\deg(\bar{h}) = \deg(h) \ge 1$。这说明 $\bar{f}$ 在 $\mathbb{F}_p[x]$ 中可约，矛盾。
+  3. **艾森斯坦判别法**：同样反设 $f(x) = g(x)h(x)$ 在 $\mathbb{Z}[x]$ 中分解（$\deg(g) = r \ge 1,\; \deg(h) = s \ge 1$），记 $g(x) = b_r x^r + \dots + b_0$、$h(x) = c_s x^s + \dots + c_0$。
+     将 $f = gh$ 逐项模 $p$ 投射到 $\mathbb{F}_p[x]$：由条件 (i)(ii) 得 $\bar{f}(x) = \bar{a}_n x^n$（$\bar{a}_n \neq 0$），故在 UFD $\mathbb{F}_p[x]$ 中有：
+
+     $$
+     \bar{g}(x)\bar{h}(x) = \bar{a}_n x^n
+     $$
+
+     因 $x$ 是 $\mathbb{F}_p[x]$ 中的不可约元且 $\deg(\bar{g}) = r \ge 1,\; \deg(\bar{h}) = s \ge 1$（同上由 $p \nmid a_n = b_r c_s$ 保证首项不消），由唯一分解必有 $\bar{g}(x) = \bar{b}_r x^r$ 且 $\bar{h}(x) = \bar{c}_s x^s$。特别地，$\bar{b}_0 = 0$ 且 $\bar{c}_0 = 0$，即 $p \mid b_0$ 且 $p \mid c_0$。于是 $p^2 \mid b_0 c_0 = a_0$，与条件 (iii) 矛盾。
+</Proof>
+
+<Example id="eisenstein-cyclotomic" title="艾森斯坦判别法的典型应用：证明 $p$ 次分圆多项式 $\Phi_p(x)$ 不可约">
+  1. **直接判别**：$x^5 - 6x + 3$（第 10 章无法用根式求解的典型五次方程）取 $p = 3$：$3 \nmid 1$、$3 \mid (-6)$、$3 \mid 3$ 且 $9 \nmid 3$，由艾森斯坦判别法立得它在 $\mathbb{Q}[x]$ 中不可约。
+  2. **平移变元技巧——分圆多项式 $\Phi_p(x) = x^{p-1} + x^{p-2} + \dots + x + 1$（$p$ 为素数）**：
+     直接看 $\Phi_p(x)$ 的系数全是 $1$，似乎任何素数都无法整除它们。但注意到 **$f(x)$ 不可约当且仅当平移后的 $f(x + 1)$ 不可约**（因为 $x \mapsto x + 1$ 是 $\mathbb{Q}[x]$ 的环自同构）。计算：
+
+     $$
+     \begin{aligned}
+     \Phi_p(x + 1)
+     &= \frac{(x + 1)^p - 1}{(x + 1) - 1} \\
+     &= \frac{1}{x} \sum_{j=1}^{p} \binom{p}{j} x^j
+     = x^{p-1} + \binom{p}{p-1} x^{p-2} + \dots + \binom{p}{2} x + p
+     \end{aligned}
+     $$
+
+     首项系数为 $1$（$p \nmid 1$），中间所有二项式系数 $\binom{p}{j}$（$1 \le j \le p - 1$）皆被 $p$ 整除（第 7 章 <Ref id="char-domain-frobenius" /> 已证），常数项为 $p$（$p^2 \nmid p$）。艾森斯坦判别法立即证毕 **$\Phi_p(x)$ 在 $\mathbb{Q}[x]$ 上不可约**（第 9、10 章计算分圆扩张次数 $[\mathbb{Q}(\zeta_p):\mathbb{Q}] = p - 1$ 的关键一环）。
+</Example>
+
+下面的三语言代码实现了域上多项式环 $F[x]$（以素域 $\mathbb{F}_p[x]$ 为例）的**多项式扩展欧几里得算法（`polyExtGcd`）与商环求逆**——注意上方交互实验台的输入框为贴近手写习惯采用降幂输入，而工程代码通常采用**升幂数组 `[c_0, c_1, ..., c_d]`** 以便下标 `i` 直接对齐次数 $x^i$。该子程序既是本章 ED 理论的算法化身，也是第 9 章构造有限域 $\mathbb{F}_{p^n}$ 及第 14 章 AES / Reed–Solomon 编解码的核心组件：
+
+<CodeTabs title="算法落点：素域多项式环 $\mathbb{F}_p[x]$ 的带余除法与扩展欧几里得算法">
+  <CodeTab label="TypeScript" note="采用 `bigint` 精确算术（避免大素数下 `number` 乘积溢出），多项式以升幂数组 `[c_0, c_1, ..., c_d]` 表示（约定零多项式为空数组 `[]`）；`polyExtGcd` 返回首一最大公因式及贝祖多项式 $u, v$ 满足 $uf + vg = \gcd(f, g)$。">
+
+```typescript
+// Polynomial over F_p represented as ascending bigint coefficients [c_0, ..., c_d], trimmed
+type PolyFp = bigint[];
+
+function modP(a: bigint, p: bigint): bigint {
+  if (p < 2n) throw new RangeError("Modulus p must be a prime >= 2");
+  return ((a % p) + p) % p;
+}
+
+function modInvP(a: bigint, p: bigint): bigint {
+  let oldR = modP(a, p), r = p;
+  let oldS = 1n, s = 0n;
+  while (r !== 0n) {
+    const q = oldR / r;
+    [oldR, r] = [r, oldR - q * r];
+    [oldS, s] = [s, oldS - q * s];
+  }
+  if (oldR !== 1n) throw new RangeError("Coefficient not invertible mod p");
+  return modP(oldS, p);
+}
+
+function trimPoly(a: PolyFp, p: bigint): PolyFp {
+  const out = a.map((c) => modP(c, p));
+  while (out.length > 0 && out[out.length - 1] === 0n) out.pop();
+  return out;
+}
+
+function polySub(a: PolyFp, b: PolyFp, p: bigint): PolyFp {
+  const pa = trimPoly(a, p), pb = trimPoly(b, p);
+  const len = Math.max(pa.length, pb.length);
+  const res: bigint[] = [];
+  for (let i = 0; i < len; i++) res.push(modP((pa[i] ?? 0n) - (pb[i] ?? 0n), p));
+  return trimPoly(res, p);
+}
+
+function polyMul(a: PolyFp, b: PolyFp, p: bigint): PolyFp {
+  const pa = trimPoly(a, p), pb = trimPoly(b, p);
+  if (pa.length === 0 || pb.length === 0) return [];
+  const res = new Array<bigint>(pa.length + pb.length - 1).fill(0n);
+  for (let i = 0; i < pa.length; i++) {
+    for (let j = 0; j < pb.length; j++) {
+      res[i + j] = (res[i + j] + pa[i] * pb[j]) % p;
+    }
+  }
+  return trimPoly(res, p);
+}
+
+function polyDivMod(a: PolyFp, b: PolyFp, p: bigint): { q: PolyFp; r: PolyFp } {
+  const divisor = trimPoly(b, p);
+  if (divisor.length === 0) throw new RangeError("Division by zero polynomial");
+  const rem = trimPoly(a, p);
+  const degB = divisor.length - 1;
+  const invLcB = modInvP(divisor[degB], p);
+  const quot = new Array<bigint>(Math.max(0, rem.length - degB)).fill(0n);
+
+  while (rem.length > 0 && rem.length - 1 >= degB) {
+    const shift = rem.length - 1 - degB;
+    const coef = (rem[rem.length - 1] * invLcB) % p;
+    quot[shift] = coef;
+    for (let i = 0; i <= degB; i++) {
+      rem[shift + i] = modP(rem[shift + i] - coef * divisor[i], p);
+    }
+    while (rem.length > 0 && rem[rem.length - 1] === 0n) rem.pop();
+  }
+  return { q: trimPoly(quot, p), r: rem };
+}
+
+function polyExtGcd(
+  a: PolyFp,
+  b: PolyFp,
+  p: bigint
+): { gcd: PolyFp; u: PolyFp; v: PolyFp } {
+  let oldR = trimPoly(a, p), r = trimPoly(b, p);
+  let oldS: PolyFp = [1n], s: PolyFp = [];
+  let oldT: PolyFp = [], t: PolyFp = [1n];
+  while (r.length > 0) {
+    const { q, r: nextR } = polyDivMod(oldR, r, p);
+    const nextS = polySub(oldS, polyMul(q, s, p), p);
+    const nextT = polySub(oldT, polyMul(q, t, p), p);
+    oldR = r; r = nextR;
+    oldS = s; s = nextS;
+    oldT = t; t = nextT;
+  }
+  if (oldR.length === 0) return { gcd: [], u: [], v: [] };
+  const invLc = modInvP(oldR[oldR.length - 1], p);
+  const scale = (poly: PolyFp) => trimPoly(poly.map((c) => (c * invLc) % p), p);
+  return { gcd: scale(oldR), u: scale(oldS), v: scale(oldT) };
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="使用 `std::vector<int64_t>` 存储升幂系数，约定素数 $p \le 10^9$（故两项系数乘积不超出 `int64_t`），清晰映射 $\mathbb{F}_p[x]$ 欧几里得算法。">
+
+```cpp
+#include <algorithm>
+#include <cstdint>
+#include <stdexcept>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+using PolyFp = std::vector<int64_t>;
+
+int64_t mod_p(int64_t a, int64_t p) {
+  int64_t r = a % p;
+  return r < 0 ? r + p : r;
+}
+
+int64_t mod_inv_p(int64_t a, int64_t p) {
+  int64_t old_r = mod_p(a, p), r = p, old_s = 1, s = 0;
+  while (r != 0) {
+    int64_t q = old_r / r;
+    std::tie(old_r, r) = std::pair{r, old_r - q * r};
+    std::tie(old_s, s) = std::pair{s, old_s - q * s};
+  }
+  if (old_r != 1) throw std::domain_error("Not invertible mod p");
+  return mod_p(old_s, p);
+}
+
+void trim_poly(PolyFp& a, int64_t p) {
+  for (auto& c : a) c = mod_p(c, p);
+  while (!a.empty() && a.back() == 0) a.pop_back();
+}
+
+PolyFp poly_sub(const PolyFp& a, const PolyFp& b, int64_t p) {
+  PolyFp res(std::max(a.size(), b.size()), 0);
+  for (size_t i = 0; i < res.size(); ++i) {
+    int64_t ca = i < a.size() ? a[i] : 0;
+    int64_t cb = i < b.size() ? b[i] : 0;
+    res[i] = mod_p(ca - cb, p);
+  }
+  trim_poly(res, p);
+  return res;
+}
+
+PolyFp poly_mul(const PolyFp& a, const PolyFp& b, int64_t p) {
+  if (a.empty() || b.empty()) return {};
+  PolyFp res(a.size() + b.size() - 1, 0);
+  for (size_t i = 0; i < a.size(); ++i)
+    for (size_t j = 0; j < b.size(); ++j)
+      res[i + j] = (res[i + j] + a[i] * b[j]) % p;
+  trim_poly(res, p);
+  return res;
+}
+
+std::pair<PolyFp, PolyFp> poly_div_mod(PolyFp a, PolyFp b, int64_t p) {
+  trim_poly(a, p);
+  trim_poly(b, p);
+  if (b.empty()) throw std::domain_error("Division by zero polynomial");
+  const size_t deg_b = b.size() - 1;
+  const int64_t inv_lc = mod_inv_p(b[deg_b], p);
+  PolyFp quot(a.size() > deg_b ? a.size() - deg_b : 0, 0);
+  while (!a.empty() && a.size() - 1 >= deg_b) {
+    size_t shift = a.size() - 1 - deg_b;
+    int64_t coef = (a.back() * inv_lc) % p;
+    quot[shift] = coef;
+    for (size_t i = 0; i <= deg_b; ++i)
+      a[shift + i] = mod_p(a[shift + i] - coef * b[i], p);
+    while (!a.empty() && a.back() == 0) a.pop_back();
+  }
+  trim_poly(quot, p);
+  return {quot, a};
+}
+
+std::tuple<PolyFp, PolyFp, PolyFp> poly_ext_gcd(PolyFp a, PolyFp b, int64_t p) {
+  trim_poly(a, p); trim_poly(b, p);
+  PolyFp old_s = {1}, s = {}, old_t = {}, t = {1};
+  while (!b.empty()) {
+    auto [q, next_r] = poly_div_mod(a, b, p);
+    PolyFp next_s = poly_sub(old_s, poly_mul(q, s, p), p);
+    PolyFp next_t = poly_sub(old_t, poly_mul(q, t, p), p);
+    a = std::move(b); b = std::move(next_r);
+    old_s = std::move(s); s = std::move(next_s);
+    old_t = std::move(t); t = std::move(next_t);
+  }
+  if (a.empty()) return {{}, {}, {}};
+  int64_t inv_lc = mod_inv_p(a.back(), p);
+  auto scale = [&](PolyFp v) {
+    for (auto& c : v) c = (c * inv_lc) % p;
+    trim_poly(v, p);
+    return v;
+  };
+  return {scale(std::move(a)), scale(std::move(old_s)), scale(std::move(old_t))};
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="利用 `Fractional` 类型类参数化任意域系数（可直接实例化为 `Data.Ratio.Rational` 或有限域类型），展示抽象代数接口在函数式代码中的零样板复写。">
+
+```haskell
+-- Polynomial over any Field (Eq + Fractional) in ascending degree order, trimmed
+type Poly a = [a]
+
+trimPoly :: (Eq a, Num a) => Poly a -> Poly a
+trimPoly = reverse . dropWhile (== 0) . reverse
+
+polySub :: (Eq a, Num a) => Poly a -> Poly a -> Poly a
+polySub xs ys = trimPoly (go xs ys)
+  where
+    go [] bs         = map negate bs
+    go as []         = as
+    go (a:as) (b:bs) = (a - b) : go as bs
+
+polyMul :: (Eq a, Num a) => Poly a -> Poly a -> Poly a
+polyMul [] _      = []
+polyMul (a:as) bs = trimPoly $ addPoly (map (a *) bs) (0 : polyMul as bs)
+  where
+    addPoly [] ys         = ys
+    addPoly xs []         = xs
+    addPoly (x:xs) (y:ys) = (x + y) : addPoly xs ys
+
+polyDivMod :: (Eq a, Fractional a) => Poly a -> Poly a -> (Poly a, Poly a)
+polyDivMod a b =
+  case trimPoly b of
+    [] -> error "Division by zero polynomial"
+    b' -> go (trimPoly a) b'
+  where
+    go r d
+      | length r < length d = ([], r)
+      | otherwise =
+          let shift  = length r - length d
+              coef   = last r / last d
+              term   = replicate shift 0 ++ [coef]
+              r'     = polySub r (polyMul term d)
+              (q, f) = go r' d
+          in (polySub q (map negate term), f)
+
+polyExtGcd :: (Eq a, Fractional a) => Poly a -> Poly a -> (Poly a, Poly a, Poly a)
+polyExtGcd a b = normalize $ loop (trimPoly a) (trimPoly b) [1] [] [] [1]
+  where
+    loop r [] s _ t _ = (r, s, t)
+    loop r r' s s' t t' =
+      let (q, rem') = polyDivMod r r'
+      in loop r' rem' s' (polySub s (polyMul q s')) t' (polySub t (polyMul q t'))
+    normalize ([], _, _) = ([], [], [])
+    normalize (g, u, v)  =
+      let invLc = recip (last g)
+          sc    = trimPoly . map (* invLc)
+      in (sc g, sc u, sc v)
+```
+
+  </CodeTab>
+</CodeTabs>
+
+---
+
+## 6. 走向多元多项式环：诺特环、希尔伯特基定理与 Gröbner 基导引
+
+在一元多项式环 $F[x]$ 中，一切理想都是主理想（由单个生成元张成），欧几里得带余除法一步解决“理想成员判定问题（$f \in I$ 吗？）”和“方程组消元”。然而到了**多元多项式环 $F[x_1, \dots, x_n]$（$n \ge 2$）**——比如计算机图形学曲面求交、机器人逆运动学、SMT/代数证明器与密码分析里每天都在面对的多元非线性方程组——世界立刻变了样：
+- $F[x, y]$ 不再是 PID（例如理想 $I = (x, y)$ 与 $\mathbb{Z}[x]$ 中的 $(2, x)$ 同理，无法由单个多项式生成）；
+- 即使给定一组生成元 $I = (g_1, \dots, g_s)$，由于多元单项式之间没有天然的唯一“次数大小”，拿普通顺序做多项式相除时，余数甚至会随除式排列顺序而变。
+
+现代计算代数用两座高峰彻底回答了多元理想的“有限性”与“可计算性”问题：**希尔伯特基定理**保证每个理想总能用有限个生成元写出来，而 **Gröbner 基**把一元欧几里得算法与线性代数的高斯消元法合二为一。
+
+<Definition id="noetherian-ring" title="诺特环（Noetherian Ring）的等价刻画">
+  称交换含幺环 $R$ 为**诺特环（Noetherian Ring）**，若它满足以下三条等价条件之一：
+  1. **升链条件（ACC）**：$R$ 中任意上升理想链 $I_1 \subseteq I_2 \subseteq \cdots$ 必在有限步后稳定；
+  2. **有限生成条件**：$R$ 的**每一个理想都是有限生成的**（存在 $a_1, \dots, a_m \in I$ 使 $I = (a_1, \dots, a_m)$）；
+  3. **极大元条件**：$R$ 的任意非空理想族必含关于集合包含 $\subseteq$ 的极大元。
+</Definition>
+
+（快速核对三条等价：$(2) \implies (1)$ 对升链取并集 $I = \bigcup I_k = (a_1, \dots, a_m)$，必有某 $N$ 使全部 $a_i \in I_N$，故 $I = I_N$；$(1) \implies (3)$ 反设某非空理想族 $\mathcal{F}$ 无极大元，任取 $I_1 \in \mathcal{F}$ 并递归挑选严格更大的 $I_{k+1} \supsetneq I_k$ 会造出永不稳定的升链，与 ACC 矛盾；$(3) \implies (2)$ 若存在理想 $I$ 非有限生成，令 $\mathcal{F}$ 为 $I$ 中全部有限生成子理想之族，取极大元 $M = (a_1, \dots, a_m) \subsetneq I$ 后任取 $b \in I \setminus M$，则 $M \subsetneq M + (b) \in \mathcal{F}$，矛盾。典型的**非诺特环**是无穷多变元多项式环 $F[x_1, x_2, x_3, \dots]$，其中 $(x_1) \subsetneq (x_1, x_2) \subsetneq \cdots$ 永不终止。）
+
+显然，所有域、所有 PID（如 $\mathbb{Z}, F[x]$）都是诺特环。下面这条奠基性定理把诺特性传递给了任意有限变元的多项式环：
+
+<Theorem id="hilbert-basis-theorem" title="希尔伯特基定理（Hilbert's Basis Theorem）">
+  若 $R$ 是诺特环，则一元多项式环 $R[x]$ 也是诺特环。通过归纳法立得：对任意域 $F$（或任意诺特环 $R$）与任意正整数 $n \ge 1$，多元多项式环 **$F[x_1, \dots, x_n]$ 与 $\mathbb{Z}[x_1, \dots, x_n]$ 都是诺特环**——其中的每一个理想都只需**有限个多项式**即可生成。
+</Theorem>
+
+<Proof title="反证最小次数多项式序列 + 首项系数升链稳定">
+  **思路导航**：假设 $R[x]$ 存在一个无法有限生成的理想 $I$。用贪心策略挑出一串“在尚未被覆盖的部分中**次数最小**”的多项式 $f_1, f_2, \dots \in I$；把它们的首项系数 $a_1, a_2, \dots$ 逐个加进基环 $R$ 的上升理想链 $(a_1) \subseteq (a_1, a_2) \subseteq \cdots$。因 $R$ 是诺特环，该升链必在某步 $m$ 稳定，于是 $a_{m+1}$ 可写成前 $m$ 个首项系数 $a_1, \dots, a_m$ 的 $R$-线性组合——用对应乘积去消掉 $f_{m+1}$ 的首项，便造出一个仍在 $I \setminus (f_1, \dots, f_m)$ 中但次数严格更小的多项式，与最小次数挑法矛盾。
+
+  反设 $I \trianglelefteq R[x]$ 不是有限生成的。归纳构造序列 $f_1, f_2, \dots \in I$：
+  - 取 $f_1 \in I \setminus \{0\}$ 为 $I$ 中次数最小的非零多项式；
+  - 若已选出 $f_1, \dots, f_k \in I$，因 $I$ 非有限生成，必有 $I \setminus (f_1, \dots, f_k) \neq \emptyset$，在其中任取一个**次数最小**的多项式记作 $f_{k+1}$。
+
+  记 $d_k = \deg(f_k)$（显然 $d_1 \le d_2 \le d_3 \le \cdots$），$a_k \in R \setminus \{0\}$ 为 $f_k$ 的首项系数。在基环 $R$ 中构造上升理想链：
+
+  $$
+  (a_1) \subseteq (a_1, a_2) \subseteq (a_1, a_2, a_3) \subseteq \cdots
+  $$
+
+  因为 $R$ 是诺特环，由升链条件（ACC）必存在正整数 $m$ 使得 $(a_1, \dots, a_m) = (a_1, \dots, a_m, a_{m+1})$。特别地，$a_{m+1} \in (a_1, \dots, a_m)$，于是存在 $r_1, \dots, r_m \in R$ 使得：
+
+  $$
+  a_{m+1} = \sum_{i=1}^m r_i a_i
+  $$
+
+  由于对每个 $1 \le i \le m$ 都有 $d_i \le d_{m+1}$，下面的组合多项式合法地落在 $R[x]$ 中：
+
+  $$
+  g(x) = f_{m+1}(x) - \sum_{i=1}^m r_i x^{d_{m+1} - d_i} f_i(x)
+  $$
+
+  检查 $g(x)$ 的两条性质：
+  - 一方面，$g(x) \in I$；若 $g(x) \in (f_1, \dots, f_m)$，则 $f_{m+1} = g + \sum r_i x^{d_{m+1}-d_i} f_i \in (f_1, \dots, f_m)$，矛盾。故 $g \in I \setminus (f_1, \dots, f_m)$（从而 $g \neq 0$）。
+  - 另一方面，$g(x)$ 的 $x^{d_{m+1}}$ 项系数恰好是 $a_{m+1} - \sum_{i=1}^m r_i a_i = 0$，故 $\deg(g) < d_{m+1}$。
+
+  这与 $f_{m+1}$ 是 $I \setminus (f_1, \dots, f_m)$ 中次数最小多项式的选法直接矛盾。故 $R[x]$ 中所有理想皆有限生成，$R[x]$ 为诺特环。
+</Proof>
+
+<Aside kind="case" title="符号计算的引擎：Gröbner 基与 Buchberger 算法思路">
+  希尔伯特基定理告诉我们多元理想 $I \trianglelefteq F[x_1, \dots, x_n]$ 总有有限生成集，但并不是任意一组生成元都适合做算法消元。1965 年，**Bruno Buchberger** 在其博士论文中（以其导师 Wolfgang Gröbner 命名）提出了一套把**一元欧几里得算法**与**线性方程组高斯消元法**大统一的算法框架：
+
+  1. **单项式序与三组首部记号**：先给多元单项式 $x^\alpha = x_1^{\alpha_1}\cdots x_n^{\alpha_n}$ 选定一个与乘法相容的良序（如字典序 `lex`：$x > y > z$，或分次逆字典序 `grevlex`）。对任意非零多项式 $f$，其最大单项式称为**首单项式 $\operatorname{LM}(f)$**（不含系数），对应的非零系数称为**首系数 $\operatorname{LC}(f)$**，两者乘积 $\operatorname{LT}(f) = \operatorname{LC}(f)\cdot\operatorname{LM}(f)$ 称为**首项**。
+  2. **Gröbner 基与约化基**：理想 $I$ 的有限生成集 $G = \{g_1, \dots, g_t\}$ 称为一个 **Gröbner 基**，若 $I$ 中所有非零多项式的首项所生成的理想 $\langle \operatorname{LT}(I) \rangle$ 恰好等于 $\langle \operatorname{LT}(g_1), \dots, \operatorname{LT}(g_t) \rangle$（即理想里任何元素的首项都能被基里某个 $g_i$ 的首项整除）。若进一步满足每个 $g_i$ 首系数为 $1$ 且 $g_i$ 中没有任何一项能被其他 $g_j$（$j \neq i$）的首项整除，则称为**约化 Gröbner 基**——在固定单项式序下，非零理想的约化 Gröbner 基**唯一存在**。
+  3. **S-多项式、手算小例与终止性**：为何普通生成集 $\{g_1, g_2\}$ 未必是 Gröbner 基？考察 $F[x, y]$（字典序 $x > y$）中 $g_1 = x^2 - y$ 与 $g_2 = xy - 1$，首单项式分别为 $x^2$ 与 $xy$，最小公倍单项式 $L = x^2 y$。构造 **S-多项式**（专用于对消两者的首项）：
+
+     $$
+     \begin{aligned}
+     S(g_1, g_2) &= \frac{L}{\operatorname{LT}(g_1)} g_1 - \frac{L}{\operatorname{LT}(g_2)} g_2 \\
+     &= y(x^2 - y) - x(xy - 1) \\
+     &= x - y^2
+     \end{aligned}
+     $$
+
+     显然 $S(g_1, g_2) = x - y^2 \in I = (g_1, g_2)$，因此其首项 $x \in \langle \operatorname{LT}(I) \rangle$，却既不能被 $x^2$ 也不能被 $xy$ 整除（即 $x \notin \langle \operatorname{LT}(g_1), \operatorname{LT}(g_2) \rangle$）——这说明 $\{g_1, g_2\}$ 遗漏了理想 $I$ 的首项信息。Buchberger 算法不断对成对 S-多项式关于当前基 $G$ 做多元长除：每当非零余式 $r$ 加入 $G$，其首项 $\operatorname{LT}(r)$ 不能被已有首项整除，因此**首项理想 $\langle \operatorname{LT}(G) \rangle$ 严格增大**；由**希尔伯特基定理（ACC）**，严格递增的理想链必在有限步后终止，当所有 S-多项式余式皆为 $0$ 时算法停止并输出 Gröbner 基。
+  4. **三大特例大统一**：
+     - 当 $n = 1$（一元多项式）时，约化 Gröbner 基就是唯一的**首一最大公因式 $\gcd(g_1, \dots, g_t)$**，Buchberger 算法退化为欧几里得算法；
+     - 当全部 $g_i$ 为齐次一次线性多项式（或构成相容的仿射线性方程组）时，字典序约化 Gröbner 基恰好一一对应于方程组（增广矩阵）**简化行阶梯形（RREF）**中的非零行，Buchberger 算法退化为高斯-约旦消元；而当仿射线性方程组不相容时，其生成单位理想 $(1)$，约化 Gröbner 基退化为 $\{1\}$；
+     - 当 $g_i$ 为高次多元非线性方程组时，字典序 $x_1 > \dots > x_n$ 下的 Gröbner 基满足**消元定理**：$G \cap F[x_k, \dots, x_n]$ 恰好生成第 $k - 1$ 个消元理想 $I \cap F[x_k, \dots, x_n]$。对于适当的零维（有限解集）方程组，消元理想 $I \cap F[x_n]$ 非零且由单一的一元多项式生成，由此可先求 $x_n$ 的根，再结合基中其余方程逐层回代（同时处理多根分支与相容性检验）；这套机制驱动着 SymPy、Mathematica、SageMath 与代数密码分析（如 MQ 多元公钥体制分析）的核心符号引擎。
+</Aside>
+
+<Quiz question="关于整环的分层结构（ED ⊂ PID ⊂ UFD）与多项式不可约性，下列哪项判断**完全正确**？">
+  <QuizOption label="A. 整系数多项式环 $\mathbb{Z}[x]$ 是主理想整环（PID），因为 $\mathbb{Z}$ 是欧几里得整环">
+    错误：ED 与 PID 性质**不会**一般性地从 $R$ 传递给 $R[x]$。只有当基环 $R$ 是**域**时，$R[x]$ 才是 ED/PID；当 $R = \mathbb{Z}$ 时，$\mathbb{Z}[x]$ 中的理想 $(2, x)$ 不是主理想（<Ref id="ex-7-3" />），但由高斯定理 <Ref id="ufd-poly-is-ufd" />，$\mathbb{Z}[x]$ 仍是 **UFD**。
+  </QuizOption>
+  <QuizOption label="B. 在唯一分解整环（UFD）中不可约元与素元完全等价；而在非 UFD 整环 $\mathbb{Z}[\sqrt{-5}]$ 中，$2$ 是不可约元但不是素元" correct>
+    正确：在任意整环中素元必为不可约元，而在 UFD 中由唯一分解可反推不可约元必为素元；在 $\mathbb{Z}[\sqrt{-5}]$ 中已验证 $N(2) = 4$ 无范数 $2$ 因子故 $2$ 不可约，但 $2 \mid (1+\sqrt{-5})(1-\sqrt{-5}) = 6$ 却不整除任一因子，故 $2$ 不是素元。
+  </QuizOption>
+  <QuizOption label="C. 只要整系数多项式 $f(x) \in \mathbb{Z}[x]$ 在 $\mathbb{Q}$ 中没有有理根，它就必然在 $\mathbb{Q}[x]$ 中不可约">
+    错误：该结论仅对**次数为 $2$ 或 $3$** 的多项式成立（因为任何非平凡分解必含一次因式）。对 $4$ 次及以上多项式不成立，典型反例是 $f(x) = (x^2 + 1)(x^2 + 2) = x^4 + 3x^2 + 2$：它无实根从而无有理根，但在 $\mathbb{Q}[x]$ 中可分解为两个不可约二次多项式之积。
+  </QuizOption>
+</Quiz>
+
+---
+
+## 本章习题
+
+<Exercise id="ex-8-1" difficulty="基础" title="不可约多项式判别实战（$\mathbb{Q}[x]$ 与 $\mathbb{F}_2[x]$）">
+  <ExercisePart>
+    <ExercisePrompt>
+      判定以下三个整系数多项式在 $\mathbb{Q}[x]$ 中是否不可约，并给出严格依据：
+      1. $f_1(x) = x^4 + 1$；
+      2. $f_2(x) = x^3 + 6x^2 + 11x + 5$；
+      3. $f_3(x) = 2x^4 + 15x^3 - 30x + 45$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      $f_1(x)$ 做平移 $x \mapsto x + 1$ 后套用艾森斯坦判别法；$f_2(x)$ 可在 $\mathbb{F}_2[x]$ 上做模 $2$ 约简；$f_3(x)$ 直接选合适素数套用艾森斯坦判别法。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      1. **$f_1(x) = x^4 + 1$ 不可约**：作环自同构平移 $x \mapsto x + 1$：
+
+         $$
+         f_1(x + 1) = (x + 1)^4 + 1 = x^4 + 4x^3 + 6x^2 + 4x + 2
+         $$
+
+         取素数 $p = 2$：$2 \nmid 1$，$2 \mid 4, 6, 4, 2$，且 $2^2 = 4 \nmid 2$。由艾森斯坦判别法（<Ref id="irreducibility-criteria" sub="(3)" />），$f_1(x + 1)$ 在 $\mathbb{Q}[x]$ 中不可约，故 $f_1(x)$ 不可约。
+      2. **$f_2(x) = x^3 + 6x^2 + 11x + 5$ 不可约**：取素数 $p = 2$ 作模 $2$ 约简得 $\bar{f}_2(x) = x^3 + x + 1 \in \mathbb{F}_2[x]$。因次数为 $3$，在 $\mathbb{F}_2[x]$ 中可约当且仅当有 $\mathbb{F}_2$ 中的根；验算 $\bar{f}_2(0) = 1 \neq 0$、$\bar{f}_2(1) = 1 + 1 + 1 = 1 \neq 0$，无根故 $\bar{f}_2$ 在 $\mathbb{F}_2[x]$ 中不可约。由模 $p$ 约简判别法（<Ref id="irreducibility-criteria" sub="(2)" />），$f_2(x)$ 在 $\mathbb{Q}[x]$ 中不可约。
+      3. **$f_3(x) = 2x^4 + 15x^3 - 30x + 45$ 不可约**：取素数 $p = 5$（注意不能取 $p = 3$，因为 $3^2 = 9 \mid 45$）：$5 \nmid 2$，$5 \mid 15, 0, -30, 45$，且 $5^2 = 25 \nmid 45$。由艾森斯坦判别法，$f_3(x)$ 在 $\mathbb{Q}[x]$ 中不可约。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      列出有限域多项式环 $\mathbb{F}_2[x]$ 中**全部次数为 $2$ 和 $3$ 的不可约多项式**。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      在 $\mathbb{F}_2[x]$ 中，非零首一多项式只要有常数项 $0$ 就能被 $x$ 整除；$2$ 次或 $3$ 次多项式不可约当且仅当它以 $0$ 和 $1$ 代入都不为 $0$（即常数项为 $1$ 且非零项总数为奇数）。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      在 $\mathbb{F}_2[x]$ 中，次数为 $2$ 或 $3$ 的多项式 $f$ 不可约等价于 $f(0) \neq 0$ 且 $f(1) \neq 0$：
+      - $f(0) = 1$ 要求常数项为 $1$；
+      - $f(1) = 1$ 要求系数之和在模 $2$ 下为 $1$（即非零项个数为奇数）。
+
+      逐次枚举：
+      - **2 次不可约多项式（仅 $1$ 个）**：形如 $x^2 + ax + 1$，需 $1 + a + 1 \equiv 1 \pmod 2 \implies a = 1$，唯一解为 **$x^2 + x + 1$**。
+      - **3 次不可约多项式（共 $2$ 个）**：形如 $x^3 + ax^2 + bx + 1$，需 $1 + a + b + 1 \equiv 1 \pmod 2 \implies a + b \equiv 1 \pmod 2$，得 $(a, b) \in \{(1, 0), (0, 1)\}$，即 **$x^3 + x^2 + 1$** 与 **$x^3 + x + 1$**。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-8-2" difficulty="基础" title="在 $\mathbb{F}_3[x]$ 中用扩展欧几里得算法求最大公因式与模逆元">
+  <ExercisePrompt>
+    在 $\mathbb{F}_3[x]$ 中（系数模 $3$ 运算），给定 $f(x) = x^3 + 2x + 1$ 与 $g(x) = x^2 + 1$：
+    1. 用辗转相除法求出首一最大公因式 $\gcd(f, g)$ 与贝祖多项式 $u(x), v(x) \in \mathbb{F}_3[x]$ 使 $u(x)f(x) + v(x)g(x) = \gcd(f, g)$；
+    2. 说明 $f(x)$ 在 $\mathbb{F}_3[x]$ 中不可约，并据此写出商环 $\mathbb{F}_3[x]/(f(x))$ 中元素 $\overline{g(x)} = x^2 + 1 + (f)$ 的乘法逆元（可用上方交互实验台核对）。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    记住在 $\mathbb{F}_3$ 中 $-1 = 2$、$2^{-1} = 2$；先做两次带余除法直到余式为非零常数，再自底向上回代并乘以该常数的逆元归一。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    **1. 辗转相除与回代（所有系数模 $3$）**：
+    - 第 1 步：$f(x) = x(x^2 + 1) + (x + 1)$，即 $r_1(x) = x + 1$（验证：$x^3 + x + x + 1 = x^3 + 2x + 1$）；
+    - 第 2 步：$g(x) = x^2 + 1 = (x + 2)(x + 1) + 2$，即 $r_2(x) = 2$（验证：$(x + 2)(x + 1) + 2 = x^2 + 3x + 4 \equiv x^2 + 1 \pmod 3$）。
+
+    由于余式 $2 \in \mathbb{F}_3^\times$ 为非零常数，首一最大公因式为 **$\gcd(f, g) = 1$**。自底向上回代写出 $2$ 的线性组合：
+
+    $$
+    \begin{aligned}
+    2 &= g - (x + 2) r_1 \\
+      &= g - (x + 2)(f - xg) \\
+      &= -(x + 2) f + \bigl(1 + x(x + 2)\bigr) g \\
+      &= (2x + 1) f + (x^2 + 2x + 1) g
+    \end{aligned}
+    $$
+
+    在 $\mathbb{F}_3$ 中 $2^{-1} = 2$，两边同乘 $2$ 化为首一等式：
+
+    $$
+    \underbrace{(x + 2)}_{u(x)} f(x) + \underbrace{(2x^2 + x + 2)}_{v(x)} g(x) = 1
+    $$
+
+    **2. 不可约性与商环逆元**：
+    因 $\deg(f) = 3$，只需检验 $f$ 在 $\mathbb{F}_3$ 中无根：$f(0) = 1,\; f(1) = 1 + 2 + 1 = 1,\; f(2) = 8 + 4 + 1 = 13 \equiv 1 \pmod 3$，均非零，故 $f$ 在 $\mathbb{F}_3[x]$ 中不可约（因而 $(f)$ 为极大理想，商环 $\mathbb{F}_3[x]/(f)$ 为 $27$ 元有限域 $\mathbb{F}_{27}$）。
+    将贝祖等式两边模 $(f(x))$ 即得 $(2x^2 + x + 2)(x^2 + 1) \equiv 1 \pmod{f(x)}$，故 $\overline{g(x)}^{-1} = \overline{2x^2 + x + 2}$。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-8-3" difficulty="进阶" title="何时 $R[x]$ 是主理想整环？证明 $R[x]$ 为 PID $\iff R$ 为域">
+  <ExercisePrompt>
+    设 $R$ 为交换含幺环（非零）。证明：多项式环 $R[x]$ 是主理想整环（PID），当且仅当 $R$ 是一个**域**。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    $(\Leftarrow)$ 已由 <Ref id="poly-division-ed" /> 证明。对 $(\Rightarrow)$：先由 $R[x]$ 为整环得出 $R$ 为整环；再结合 <Ref id="pid-key-lemmas" sub="(1)" />——在 PID 中每个非零素理想都是极大理想，考察主理想 $(x) \trianglelefteq R[x]$ 及其商环 $R[x]/(x) \cong R$！
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    - **$ (\Leftarrow) $**：若 $R$ 是域，由 <Ref id="poly-division-ed" /> 知 $R[x]$ 是欧几里得整环，从而必为 PID。
+    - **$ (\Rightarrow) $**：设 $R[x]$ 是 PID。首先 $R[x]$ 是整环，故其含幺子环 $R$ 必是整环。
+      考虑求值满同态 $\operatorname{ev}_0 : R[x] \to R,\; f(x) \mapsto f(0)$，其核为主理想 $(x) \neq (0)$，由第一同构定理得：
+
+      $$
+      R[x] / (x) \cong R
+      $$
+
+      因为 $R$ 是整环，由 <Ref id="prime-maximal-quotient" sub="(1)" /> 知 $(x)$ 是 $R[x]$ 中的**非零素理想**。
+      又因 $R[x]$ 是 PID，由 <Ref id="pid-key-lemmas" sub="(1)" />，PID 中每个非零素理想必为**极大理想**（因为若 $(x) = (p)$ 为非零素理想，则 $p$ 是素元从而不可约，故 $(p)$ 极大）。
+      既然 $(x)$ 是极大理想，再由 <Ref id="prime-maximal-quotient" sub="(2)" /> 知商环 $R \cong R[x]/(x)$ 必为**域**。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-8-4" difficulty="进阶" title="用范数分解另一座非 UFD 环：$\mathbb{Z}[\sqrt{-6}]$ 中的双重不可约分解">
+  <ExercisePrompt>
+    考察整环 $D = \mathbb{Z}[\sqrt{-6}] = \{ a + b\sqrt{-6} \mid a, b \in \mathbb{Z} \} \subset \mathbb{C}$，配有乘法范数 $N(a + b\sqrt{-6}) = a^2 + 6b^2$。
+    1. 求出可逆元群 $D^\times$；
+    2. 证明在 $D$ 中存在两种本质不同的不可约分解 $6 = 2 \cdot 3 = (-\sqrt{-6})(\sqrt{-6})$（或比较 $10 = 2 \cdot 5 = (2 + \sqrt{-6})(2 - \sqrt{-6})$），并据此说明 $D$ **不是 UFD**（亦非 PID、非 ED）。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    检查方程 $a^2 + 6b^2 = 2, 3, 5$ 在整数中是否有解；利用范数乘积 $N(\alpha\beta) = N(\alpha)N(\beta)$ 瞬间锁定 $2, 3, 5, \sqrt{-6}, 2 \pm \sqrt{-6}$ 全为不可约元！
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    1. **可逆元群**：$\alpha = a + b\sqrt{-6} \in D^\times \iff N(\alpha) = a^2 + 6b^2 = 1 \iff b = 0,\; a = \pm 1$，故 $D^\times = \{\pm 1\}$。
+    2. **范数禁区检验**：对任意 $a, b \in \mathbb{Z}$，若 $b \neq 0$ 则 $a^2 + 6b^2 \ge 6$；若 $b = 0$ 则 $a^2 \in \{0, 1, 4, 9, \dots\}$。因此 **$N(\alpha) \in \{2, 3, 5\}$ 均无整数解**。
+       考察 $6 = 2 \cdot 3 = (-\sqrt{-6}) \cdot \sqrt{-6}$：
+       - $N(2) = 4$：若 $2 = \alpha\beta$ 非平凡分解，则 $N(\alpha) = N(\beta) = 2$（无解），故 $2$ 不可约；
+       - $N(3) = 9$：若 $3$ 可约，则需范数 $3$ 的因子（无解），故 $3$ 不可约；
+       - $N(\pm\sqrt{-6}) = 6$：若 $\sqrt{-6}$ 可约，则需范数为 $2$ 与 $3$ 的因子（均无解），故 $\pm\sqrt{-6}$ 不可约。
+       - 因为 $D^\times = \{\pm 1\}$，相伴元范数相同，但 $N(2) = 4,\; N(3) = 9$ 均不等于 $N(\pm\sqrt{-6}) = 6$，故两种不可约分解互不相伴（同理 $10 = 2 \cdot 5 = (2 + \sqrt{-6})(2 - \sqrt{-6})$ 中四个因子范数为 $4, 25, 10, 10$，亦全不可约且互不相伴）。
+
+       因此 $\mathbb{Z}[\sqrt{-6}]$ 不是 UFD，结合 $\text{ED} \subset \text{PID} \subset \text{UFD}$ 它自然也不是 PID 或 ED。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-8-5" difficulty="进阶" title="用 $F[x]$ 根数上界证明域乘法群的有限子群必循环">
+  <ExercisePrompt>
+    设 $F$ 为任意域，$G \le F^\times$ 是其乘法群 $F^\times$ 的任意**有限子群**（阶为 $n$）。利用 <Ref id="poly-division-ed" sub="(2)" /> 与第 6 章有限阿贝尔群基本定理（<Ref id="ftfag" />）证明：**$G$ 必为循环群**。（特别地，当 $F = \mathbb{F}_p$ 时，立即推出第 6 章曾预告的经典数论定理：对任意素数 $p$，$\mathbb{Z}_p^\times$ 必为循环群，即模 $p$ 原根必然存在！）
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    记 $e = \exp(G)$ 为有限阿贝尔群 $G$ 的指数（满足 $e \mid n$ 且对一切 $g \in G$ 有 $g^e = 1$）。于是 $G$ 中全部 $n$ 个元素全都是多项式 $x^e - 1 \in F[x]$ 的根！对比根数上界立刻锁死 $e = n$！
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    因为域乘法交换，$G$ 是阶为 $n$ 的有限阿贝尔群。
+    记 $e = \exp(G)$ 为群 $G$ 的指数（由 <Ref id="ftfag" /> 或 <Ref id="ex-6-2" />，$e$ 是 $G$ 的最大不变因子，同时等于 $G$ 中所有元素阶的最大值，满足 $e \le n$，且当且仅当 $e = n$ 时 $G$ 为循环群）。
+
+    按指数定义，对**所有** $g \in G$ 均满足 $g^e = 1$，这意味着 $G$ 中全部 $n$ 个互异元素都是 $e$ 次多项式 $f(x) = x^e - 1 \in F[x]$ 在域 $F$ 中的根。
+    由 <Ref id="poly-division-ed" sub="(2)" />，域 $F$ 上非零 $e$ 次多项式至多有 $e$ 个根，因此：
+
+    $$
+    n \le e
+    $$
+
+    结合 $e \le n$，迫使 **$e = n$**。再由 <Ref id="ex-6-2" />，有限阿贝尔群中存在阶恰好等于指数 $e = n$ 的元素，该元素即生成整个 $G$，故 $G$ 必为循环群。
+    （这短短五行证明既是数论“模素数原根存在性”的最优雅证明，也是第 9 章有限域 $\mathbb{F}_q^\times$ 循环性的完整证明。）
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-8-6" difficulty="挑战" title="高斯整数环 $\mathbb{Z}[i]$ 的黄金应用：费马两平方和定理">
+  <ExercisePrompt>
+    利用 <Ref id="classic-eds" sub="(3)" /> 已证结论“$\mathbb{Z}[i]$ 是欧几里得整环（从而是 UFD，且不可约元 = 素元）”完成**费马两平方和定理**的完整证明：设 $p$ 为奇素数，证明
+
+    $$
+    p \equiv 1 \pmod 4 \iff \exists a, b \in \mathbb{Z},\; p = a^2 + b^2
+    $$
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    $(\Leftarrow)$ 直接把 $a^2 + b^2$ 模 $4$ 检查平方余数 $\{0, 1\}$ 即可；
+    $(\Rightarrow)$ 按三步推进：(1) 由 <Ref id="ex-8-5" /> 知 $\mathbb{Z}_p^\times \cong \mathbb{Z}_{p-1}$ 循环且 $4 \mid (p-1)$，取 $4$ 阶元 $c$ 使 $c^2 \equiv -1 \pmod p$；(2) 在 $\mathbb{Z}[i]$ 中得 $p \mid (c^2 + 1) = (c + i)(c - i)$，检验 $p$ 不整除 $c \pm i$，故 $p$ 在 $\mathbb{Z}[i]$ 中**不是素元**，从而**可约**；(3) 把 $p = \alpha \beta$（均非可逆元）两边取范数 $N$ 即得 $p = a^2 + b^2$！
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    **必要性（$\Leftarrow$）**：对任意整数 $x$，$x^2 \equiv 0 \text{ 或 } 1 \pmod 4$，故 $a^2 + b^2 \pmod 4 \in \{0, 1, 2\}$。因 $p$ 是奇素数（不可能模 $4$ 余 $0$ 或 $2$），若 $p = a^2 + b^2$，必有 $p \equiv 1 \pmod 4$。
+
+    **充分性（$\Rightarrow$）**：设奇素数 $p \equiv 1 \pmod 4$，分三步在 UFD $\mathbb{Z}[i]$ 中构造 $a, b$：
+
+    1. **寻找模 $p$ 下的“$-1$ 平方根”**：由 <Ref id="ex-8-5" />，有限域 $\mathbb{F}_p$ 的乘法群 $\mathbb{F}_p^\times$ 是阶为 $p - 1$ 的循环群。因 $4 \mid (p - 1)$，循环群 $\mathbb{F}_p^\times$ 必含 $4$ 阶元素 $[c]_p$（即 $c^4 \equiv 1 \pmod p$ 且 $c^2 \not\equiv 1 \pmod p$）。在域 $\mathbb{F}_p$ 中 $(c^2 - 1)(c^2 + 1) \equiv 0 \pmod p$ 且 $c^2 - 1 \not\equiv 0$，迫使：
+
+       $$
+       c^2 + 1 \equiv 0 \pmod p
+       $$
+
+    2. **说明 $p$ 在 $\mathbb{Z}[i]$ 中不是素元**：由 $p \mid (c^2 + 1)$，在 $\mathbb{Z}[i]$ 中有：
+
+       $$
+       p \mid (c + i)(c - i)
+       $$
+
+       然而 $p$ 在 $\mathbb{Z}[i]$ 中既不整除 $c + i$ 也不整除 $c - i$：若 $c \pm i = p(u + vi) = pu + (pv)i$（$u, v \in \mathbb{Z}$），比较虚部得 $\pm 1 = pv$，与 $p \ge 5$ 矛盾。因此 $p$ 在 $\mathbb{Z}[i]$ 中**不是素元**。
+    3. **取范数收获两平方和**：因 $\mathbb{Z}[i]$ 是 ED 从而是 PID 与 UFD，不可约元与素元完全等价；既然 $p$ 非素元，则 $p$ 必**可约**。写 $p = \alpha \beta$，其中 $\alpha = a + bi,\; \beta \in \mathbb{Z}[i]$ 均非可逆元（故 $N(\alpha) > 1,\; N(\beta) > 1$）。两边取乘法范数：
+
+       $$
+       p^2 = N(p) = N(\alpha) N(\beta)
+       $$
+
+       因 $p$ 为素数且 $N(\alpha), N(\beta) > 1$ 为整数，唯一可能是 $N(\alpha) = N(\beta) = p$，即：
+
+       $$
+       p = N(a + bi) = a^2 + b^2
+       $$
+
+       证毕。（进一步由 $\mathbb{Z}[i]$ 是 UFD 可见：$p = (a + bi)(a - bi)$ 拆成了两个共轭高斯素元之积，该因子分解在重排与相伴意义下唯一——注意高斯整数的可逆元群为 $\mathbb{Z}[i]^\times = \{\pm 1, \pm i\}$，例如 $5 = (2 + i)(2 - i) = (1 + 2i)(1 - 2i)$ 中 $1 + 2i = i(2 - i)$ 与 $2 - i$ 相伴；反映回整数两平方和表示 $p = a^2 + b^2$，则是在交换 $a, b$ 以及独立改变 $a, b$ 符号的意义下唯一。）
+  </ExerciseSolution>
+</Exercise>
