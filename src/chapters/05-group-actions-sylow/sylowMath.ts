@@ -221,9 +221,9 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
     };
   }
 
-  // Case 4: Element-counting bound (exact for prime-order Sylow subgroups where distinct P_p intersect trivially)
-  // If every Sylow p-subgroup has prime order p (exp === 1), assuming no normal Sylow subgroup means
-  // each p contributes at least minNonOne(n_p) * (p - 1) elements of order p, mutually disjoint across primes.
+  // Case 4: Prime-order element counting bound (exact for exp === 1 Sylow subgroups whose distinct copies intersect trivially)
+  // Assuming every exp === 1 Sylow subgroup has n_p > 1, they contribute at least
+  // M = sum_{exp=1} min(n_p > 1) * (p - 1) mutually disjoint non-identity elements of prime orders.
   const primeExpConstraints = constraints.filter((c) => c.exp === 1);
   const nonTrivialMinElements = primeExpConstraints.reduce((acc, c) => {
     const minGt1 = c.candidates.find((d) => d > 1) ?? 1;
@@ -247,15 +247,102 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
     };
   }
 
+  // Case 5: Remaining-slot squeeze for a higher prime-power Sylow q-subgroup (exp >= 2).
+  // Elements of a Sylow q-subgroup have order dividing q^exp, so they are completely disjoint
+  // from all prime-order elements counted in M (for primes p != q with exp === 1).
+  // Thus if n - M <= q^exp, the remaining slots can hold at most ONE Sylow q-subgroup (forcing n_q = 1).
+  if (nonTrivialMinElements > 0) {
+    const remainingSlots = n - nonTrivialMinElements;
+    const squeezedPower = constraints.find((c) => c.exp >= 2 && remainingSlots <= c.pPower);
+    if (squeezedPower) {
+      const breakdown = primeExpConstraints
+        .map((c) => {
+          const minGt1 = c.candidates.find((d) => d > 1) ?? 1;
+          return `${minGt1}×(${c.p}−1)=${minGt1 * (c.p - 1)} 个 ${c.p} 阶元`;
+        })
+        .join(" + ");
+      const squeezeConclusion =
+        remainingSlots < squeezedPower.pPower
+          ? `连 1 个 ${squeezedPower.pPower} 阶子群都无法容纳，直接导出矛盾！故必至少有一个素数阶 Sylow 子群唯一正规（n_p = 1）。`
+          : `至多只够容纳 1 个 ${squeezedPower.pPower} 阶子群，强制 n_${squeezedPower.p} = 1！`;
+      return {
+        n,
+        factors,
+        constraints,
+        isGuaranteedNonSimple: true,
+        verdictTitle:
+          remainingSlots < squeezedPower.pPower
+            ? `剩余空间不足导出矛盾：不存在 ${n} 阶单群`
+            : `剩余空间挤压推出唯一正规 Sylow 子群：不存在 ${n} 阶单群`,
+        verdictDetail: `若各素数阶 Sylow 子群均不正规（n_p > 1），仅这些素数阶元素就已占去至少 ${breakdown} = ${nonTrivialMinElements} 个位置；而 Sylow ${squeezedPower.p}-子群（阶 ${squeezedPower.pPower}）的元素阶均为 ${squeezedPower.p} 的幂，与前者完全不交，只能落入剩余的 ${n} − ${nonTrivialMinElements} = ${remainingSlots} 个元素中——${squeezeConclusion}`,
+      };
+    }
+  }
+
+  // Case 6: Small-index embedding criterion (Exercise 5.5):
+  // If G is simple, any proper subgroup of index k > 1 forces G to embed into S_k, so |G| | k!.
+  // We only evaluate exact divisibility for k <= 12; any candidate with k > 12 is conservatively
+  // kept unruled-out rather than claiming it passes divisibility.
+  const smallIndexFailure = constraints
+    .map((c) => {
+      const nonOneCandidates = c.candidates.filter((d) => d > 1);
+      const unruledOutCandidates = nonOneCandidates.filter((k) => {
+        if (k > 12) return true; // Only test k <= 12; conservatively keep larger candidates unruled-out
+        let fact = 1n;
+        for (let i = 2; i <= k; i++) fact *= BigInt(i);
+        return fact % BigInt(n) === 0n;
+      });
+      return { c, nonOneCandidates, unruledOutCandidates };
+    })
+    .find(
+      ({ nonOneCandidates, unruledOutCandidates }) =>
+        nonOneCandidates.length > 0 && unruledOutCandidates.length === 0
+    );
+
+  if (smallIndexFailure) {
+    const { c, nonOneCandidates } = smallIndexFailure;
+    const maxK = nonOneCandidates[nonOneCandidates.length - 1];
+    let fact = 1n;
+    for (let i = 2; i <= maxK; i++) fact *= BigInt(i);
+    return {
+      n,
+      factors,
+      constraints,
+      isGuaranteedNonSimple: true,
+      verdictTitle: `对称群嵌入判据排除单群（习题 5.5）：不存在 ${n} 阶单群`,
+      verdictDetail: `若 n_${c.p} > 1，则其所有大于 1 的候选值 {${nonOneCandidates.join(", ")}} 均不满足 ${n} | n_${c.p}!（例如最大候选 k = ${maxK} 仅有 ${maxK}! = ${fact.toString()}，不被 ${n} 整除）。由 G 共轭作用于 Syl_${c.p}(G) 诱导的同态 G → S_k（因 n_${c.p} > 1 且共轭作用传递，故该同态非平凡，若 G 为单群则核必为 {e} 即必单射），矛盾！故必存在真非平凡正规子群。`,
+    };
+  }
+
+  const sylowIndexFailure = constraints.find((c) => {
+    if (c.m <= 1 || c.m > 12) return false;
+    let fact = 1n;
+    for (let i = 2; i <= c.m; i++) fact *= BigInt(i);
+    return fact % BigInt(n) !== 0n;
+  });
+
+  if (sylowIndexFailure) {
+    let fact = 1n;
+    for (let i = 2; i <= sylowIndexFailure.m; i++) fact *= BigInt(i);
+    return {
+      n,
+      factors,
+      constraints,
+      isGuaranteedNonSimple: true,
+      verdictTitle: `小指数子群嵌入判据排除单群（习题 5.5）：不存在 ${n} 阶单群`,
+      verdictDetail: `Sylow ${sylowIndexFailure.p}-子群 P（阶 ${sylowIndexFailure.pPower}）在 G 中的指数为 k = [G : P] = ${sylowIndexFailure.m}。由 G 左平移作用于陪集空间 G/P 诱导的同态 G → S_${sylowIndexFailure.m}，若 G 为单群则必单射，要求 ${n} | ${sylowIndexFailure.m}! = ${fact.toString()}，矛盾！故必存在真非平凡正规子群。`,
+    };
+  }
+
   return {
     n,
     factors,
     constraints,
     isGuaranteedNonSimple: false,
-    verdictTitle: `仅凭基本 n_p 约束与素数阶计数尚不能直接排除 ${n} 阶单群`,
+    verdictTitle: `仅凭基本 n_p 约束、素数阶计数与小指数嵌入尚不能直接排除 ${n} 阶单群`,
     verdictDetail:
       n === 60
-        ? "60 = 2²·3·5 正是最小非交换单群 A₅ 的阶数（在 A₅ 中 n₂ = 5, n₃ = 10, n₅ = 6，没有任何 n_p = 1）。"
-        : "需结合更精细的群作用（如向 S_{n_p} 的共轭同态、交集分析或 Burnside pᵃqᵇ 定理）进一步判断。",
+        ? "60 = 2²·3·5 正是最小非交换单群 A₅ 的阶数（在 A₅ 中 n₂ = 5, n₃ = 10, n₅ = 6，没有任何 n_p = 1，详见习题 5.6）。"
+        : "需结合更精细的交集分析、正规化子计数或更深入的有限群结构定理进一步判断。",
   };
 }
