@@ -1,0 +1,19 @@
+# 范畴、泛性质与代数数据类型
+
+<p className="lead">
+  本章处于大纲就绪状态，正式开启 <strong>Part V · 范畴论与现代函数式编程</strong>。在前十章系统学习了集合、幺半群、群、环、域与伽罗瓦理论之后，我们不再盯着具体集合内部的元素，而是把视线抬高一层：只通过对象之间的<strong>态射（Morphism）与复合</strong>来刻画结构，用<strong>泛性质（Universal Property）</strong>统一全书所有核心构造，并揭示现代类型系统中<strong>代数数据类型（ADT）与高阶函数柯里化</strong>的严格范畴本质。
+</p>
+
+<Callout type="intuition" title="📋 本章核心数学大纲">
+  - **范畴（Category）与态射**：对象、态射、复合结合律与恒等态射公理；核心实例库直接对接前十章——$\mathbf{Set}$、$\mathbf{Mon}$、$\mathbf{Grp}$、$\mathbf{Ab}$、$\mathbf{Ring}$、$\mathbf{Field}$、单对象范畴（幺半群）、单对象群胚（群）与偏序范畴（Poset）；辨析编程语言理想化类型范畴（如 $\mathbf{Hask}$）与停机性/`⊥` 的边界差异。
+  - **同构、单态射与满态射**：用纯箭头取消律重新定义同构、单态射（Monomorphism）与满态射（Epimorphism），并给出“既是单态射又是满态射却非同构”的经典反例（如 $\mathbf{Mon}$ 中的包含映射 $(\mathbb{N}, +) \hookrightarrow (\mathbb{Z}, +)$ 或 $\mathbf{Ring}$ 中的 $\mathbb{Z} \hookrightarrow \mathbb{Q}$）。
+  - **对偶原理与始对象 / 终对象**：反范畴 $\mathcal{C}^{\mathrm{op}}$；始对象（Initial Object，对应空类型 `never` / `Void`）与终对象（Terminal Object，对应单元类型 `void` / `()`）在同构意义下的唯一性证明。
+  - **积（Product）、余积（Coproduct）与代数数据类型（ADT）**：通过交换图严格定义 $A \times B$ 与 $A + B$，在 $\mathbf{Set}$、$\mathbf{Grp}$、$\mathbf{Ab}$（双积）与类型系统中对照：结构体/元组是积类型，带标签联合（TypeScript Discriminated Union / Rust `enum` / Haskell `Either`）是和类型；严格讨论类型同构算术（如 $A \times (B + C) \cong A \times B + A \times C$ 与零、一吸收律）。
+  - **指数对象与笛卡尔闭范畴（CCC）**：用赋值态射 $\operatorname{eval} : B^A \times A \to B$ 的泛性质定义函数空间 $B^A$，从交换图唯一性严格导出**柯里化同构** $\operatorname{Hom}(C \times A, B) \cong \operatorname{Hom}(C, B^A)$。
+  - **全书泛性质大统一**：用同一套“唯一因子分解”交换图回望前十章的构造——第 1 章自由幺半群、第 4 章商群与第一同构定理、第 7 章商环、第 8 章分式域 $D \hookrightarrow \operatorname{Frac}(D)$ 与多项式环 $R[x]$。
+  - **课后习题与解答**：涵盖证明积/余积的唯一性（同构意义下）、$\mathbf{Grp}$ 中直积与自由积的差异、验证类型同构 $(C^B)^A \cong C^{A \times B}$ 与 `Either` 消除规则等分级题。
+</Callout>
+
+<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
+  - **泛性质交换图与 ADT 算术推演台**：在积（`Tuple`）、余积（`Either`）、指数（函数箭头）间切换，交互验证任意给定态射对 $(f, g)$ 如何唯一诱导中介态射，并可视化有限类型基数算术 $|A + B| = |A| + |B|$、$|A \times B| = |A| \cdot |B|$、$|B^A| = |B|^{|A|}$。
+</LabBox>
