@@ -1,0 +1,275 @@
+import { useMemo, useState } from "react";
+import { LabBox } from "@/components/LabBox";
+import "./D3Labs.scss";
+
+interface ParsedCycleResult {
+  error?: string;
+  perm: number[];
+  cycles: number[][];
+  order: number;
+  transpositions: [number, number][];
+  isEven: boolean;
+  inverseCycles: number[][];
+  steps: string[];
+}
+
+function gcd(a: number, b: number): number {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x || 1;
+}
+
+function lcm(a: number, b: number): number {
+  return (a / gcd(a, b)) * b;
+}
+
+function toDisjointCycles(perm: number[]): number[][] {
+  const n = perm.length;
+  const visited = new Array<boolean>(n).fill(false);
+  const cycles: number[][] = [];
+  for (let i = 0; i < n; i++) {
+    if (visited[i]) continue;
+    const cyc: number[] = [];
+    let cur = i;
+    while (!visited[cur]) {
+      visited[cur] = true;
+      cyc.push(cur + 1);
+      cur = perm[cur];
+    }
+    if (cyc.length > 1) cycles.push(cyc);
+  }
+  return cycles;
+}
+
+function formatCycles(cycles: number[][]): string {
+  if (cycles.length === 0) return "e (恒等置换)";
+  return cycles.map((c) => `(${c.join(" ")})`).join("");
+}
+
+function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
+  const trimmed = input.trim();
+  const identity = Array.from({ length: n }, (_, i) => i);
+
+  if (!trimmed || trimmed === "e" || trimmed === "()") {
+    return {
+      perm: identity,
+      cycles: [],
+      order: 1,
+      transpositions: [],
+      isEven: true,
+      inverseCycles: [],
+      steps: ["输入为空或单位元 e，所有元素保持不动。"],
+    };
+  }
+
+  // Extract parenthesized cycles like (1 3 5)(2 4)
+  const rawMatches = [...trimmed.matchAll(/\(([^()]*)\)/g)];
+  const remainder = trimmed.replace(/\([^()]*\)/g, "").trim();
+  if (rawMatches.length === 0 || remainder.length > 0) {
+    return {
+      error: "格式错误：请使用圆括号输入轮换，例如 (1 3 5)(2 3 4)(1 2)",
+      perm: identity,
+      cycles: [],
+      order: 1,
+      transpositions: [],
+      isEven: true,
+      inverseCycles: [],
+      steps: [],
+    };
+  }
+
+  const parsedCycles: number[][] = [];
+  for (const m of rawMatches) {
+    const nums = m[1]
+      .trim()
+      .split(/[\s,]+/)
+      .filter(Boolean)
+      .map((s) => Number(s));
+
+    if (nums.some((x) => !Number.isInteger(x) || x < 1 || x > n)) {
+      return {
+        error: `轮换 (${m[1]}) 中包含超出范围 1..${n} 的非法数字`,
+        perm: identity,
+        cycles: [],
+        order: 1,
+        transpositions: [],
+        isEven: true,
+        inverseCycles: [],
+        steps: [],
+      };
+    }
+    if (new Set(nums).size !== nums.length) {
+      return {
+        error: `单个轮换 (${m[1]}) 内不可包含重复数字`,
+        perm: identity,
+        cycles: [],
+        order: 1,
+        transpositions: [],
+        isEven: true,
+        inverseCycles: [],
+        steps: [],
+      };
+    }
+    if (nums.length > 1) parsedCycles.push(nums);
+  }
+
+  // Apply cycles from right to left (standard function composition)
+  const applyCycle = (x: number, cyc: number[]): number => {
+    const idx = cyc.indexOf(x);
+    if (idx === -1) return x;
+    return cyc[(idx + 1) % cyc.length];
+  };
+
+  const perm: number[] = [];
+  const steps: string[] = [];
+
+  for (let start = 1; start <= n; start++) {
+    let cur = start;
+    const trace: number[] = [start];
+    for (let cIdx = parsedCycles.length - 1; cIdx >= 0; cIdx--) {
+      const next = applyCycle(cur, parsedCycles[cIdx]);
+      if (next !== cur) {
+        trace.push(next);
+        cur = next;
+      }
+    }
+    perm.push(cur - 1);
+    steps.push(
+      trace.length > 1
+        ? `${start} ↦ ${trace.slice(1).join(" → ")}（最终映到 ${cur}）`
+        : `${start} ↦ ${start}（不动点）`
+    );
+  }
+
+  const cycles = toDisjointCycles(perm);
+  const order = cycles.reduce((acc, c) => lcm(acc, c.length), 1);
+
+  const transpositions: [number, number][] = [];
+  for (const c of cycles) {
+    for (let i = c.length - 1; i >= 1; i--) {
+      transpositions.push([c[0], c[i]]);
+    }
+  }
+
+  const invPerm = new Array<number>(n);
+  for (let i = 0; i < n; i++) invPerm[perm[i]] = i;
+  const inverseCycles = toDisjointCycles(invPerm);
+
+  return {
+    perm,
+    cycles,
+    order,
+    transpositions,
+    isEven: transpositions.length % 2 === 0,
+    inverseCycles,
+    steps,
+  };
+}
+
+const PRESET_EXAMPLES = [
+  { label: "例 1：(1 3 5)(2 3 4)(1 2)", n: 6, expr: "(1 3 5)(2 3 4)(1 2)" },
+  { label: "例 2：轮换共轭 (1 2 3)(2 4 5)(1 3 2)", n: 6, expr: "(1 2 3)(2 4 5)(1 3 2)" },
+  { label: "例 3：非交换检验 (1 2)(2 3) vs (2 3)(1 2)", n: 4, expr: "(1 2)(2 3)" },
+  { label: "例 4：12 阶置换 (1 4 2 6)(3 7 5)", n: 7, expr: "(1 4 2 6)(3 7 5)" },
+];
+
+export function PermutationLab() {
+  const [n, setN] = useState<number>(6);
+  const [expr, setExpr] = useState<string>("(1 3 5)(2 3 4)(1 2)");
+
+  const result = useMemo(() => parseAndEvaluate(expr, n), [expr, n]);
+
+  return (
+    <LabBox title="🔀 交互实验：对称群 Sₙ 轮换复合与分解计算器" tag="从右向左复合">
+      <div className="lab-controls lab-controls--tight">
+        {PRESET_EXAMPLES.map((ex) => (
+          <button
+            key={ex.label}
+            type="button"
+            className="btn btn-sm"
+            onClick={() => {
+              setN(ex.n);
+              setExpr(ex.expr);
+            }}
+          >
+            {ex.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="lab-controls">
+        <label>
+          阶数 n (Sₙ)：{" "}
+          <select value={n} onChange={(e) => setN(Number(e.target.value))}>
+            {[3, 4, 5, 6, 7, 8].map((k) => (
+              <option key={k} value={k}>
+                S_{k} ({k}! 阶)
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="perm-input-wrap">
+          轮换表达式：{" "}
+          <input
+            type="text"
+            className="perm-input"
+            value={expr}
+            onChange={(e) => setExpr(e.target.value)}
+            placeholder="例如 (1 3 5)(2 3 4)(1 2)"
+          />
+        </label>
+      </div>
+
+      <div className="lab-output">
+        {result.error ? (
+          <div className="badge-bad">{result.error}</div>
+        ) : (
+          <>
+            <div className="lab-output-heading">不相交轮换分解：{formatCycles(result.cycles)}</div>
+            <div>
+              <strong>双行表示：</strong>
+              <code>
+                [{Array.from({ length: n }, (_, i) => i + 1).join(" ")}] ↦ [
+                {result.perm.map((v) => v + 1).join(" ")}]
+              </code>
+            </div>
+            <div className="lab-item-gap">
+              <strong>元素的阶 |σ|：</strong>
+              <span className="text-accent text-strong">{result.order}</span>
+              {result.cycles.length > 0 &&
+                ` = lcm(${result.cycles.map((c) => c.length).join(", ")})`}
+            </div>
+            <div className="lab-item-gap">
+              <strong>逆置换 σ⁻¹：</strong>
+              <code>{formatCycles(result.inverseCycles)}</code>
+            </div>
+            <div className="lab-item-gap">
+              <strong>对换分解与奇偶性：</strong>
+              {result.transpositions.length > 0
+                ? result.transpositions.map(([a, b]) => `(${a} ${b})`).join("")
+                : "0 个对换"}
+              {" — "}
+              <span className={result.isEven ? "badge-ok" : "text-amber text-strong"}>
+                共 {result.transpositions.length} 个对换（
+                {result.isEven ? "偶置换 ∈ Aₙ，sgn = +1" : "奇置换 ∉ Aₙ，sgn = -1"}）
+              </span>
+            </div>
+            <div className="lab-section-gap">
+              <strong>从右向左逐点追踪轨迹：</strong>
+              <div className="lab-trace">
+                {result.steps.map((s, idx) => (
+                  <div key={idx}>{s}</div>
+                ))}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </LabBox>
+  );
+}
