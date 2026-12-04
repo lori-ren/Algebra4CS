@@ -59,7 +59,7 @@ export function Exercise({
         {solutionDetails.hasOpened && (
           <div className="exercise-toggle-body">
             {children}
-            <div className="qed">∎</div>
+            <div className="qed">∎ Q.E.D.</div>
           </div>
         )}
       </details>

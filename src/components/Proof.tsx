@@ -19,7 +19,10 @@ export function Proof({ id, title = "展开证明", defaultOpen = false, childre
       open={defaultOpen}
       onToggle={onToggle}
     >
-      <summary>{title}</summary>
+      <summary>
+        <span className="proof-badge">证明</span>
+        <span className="proof-title">{title}</span>
+      </summary>
       {hasOpened && (
         <div className="proof-body">
           {children}

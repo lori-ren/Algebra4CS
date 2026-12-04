@@ -1,3 +1,5 @@
+@use "@/styles/tokens" as *;
+
 .callout {
   scroll-margin-top: 24px;
   border-radius: var(--radius);
@@ -6,6 +8,8 @@
   border: 1px solid var(--border);
   border-left-width: 4px;
   background: var(--bg-elevated);
+  font-size: $text-body;
+  line-height: $leading-block;
 
   p:last-child,
   ul:last-child,
@@ -42,7 +46,8 @@
 
 .callout-title {
   font-weight: 700;
-  font-size: 15px;
+  font-size: $text-block-title;
+  line-height: 1.45;
   margin-bottom: 8px;
   display: flex;
   align-items: center;

@@ -45,8 +45,8 @@ body {
   font-family: var(--font-sans);
   background: var(--bg);
   color: var(--text);
-  line-height: 1.78;
-  font-size: 16px;
+  line-height: $leading-body;
+  font-size: $text-body;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -85,10 +85,10 @@ h1 {
 }
 
 .lead {
-  font-size: 17.5px;
+  font-size: $text-lead;
   color: var(--text-muted);
   margin: 0 0 30px;
-  line-height: 1.72;
+  line-height: $leading-block;
 
   &--flush {
     margin-bottom: 0;
@@ -137,7 +137,8 @@ table {
   width: 100%;
   border-collapse: collapse;
   margin: 20px 0 26px;
-  font-size: 14.5px;
+  font-size: $text-disclosure-summary;
+  line-height: 1.6;
   background: var(--bg-elevated);
   border-radius: var(--radius);
   overflow: hidden;
@@ -251,13 +252,22 @@ input[type="number"] {
   color: var(--text);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  padding: 7px 10px;
-  font-size: 13.5px;
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 13px;
   font-family: var(--font-mono);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: var(--accent);
+  }
 
   &:focus {
-    outline: 2px solid var(--accent-border);
+    outline: none;
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
   }
 }
 
@@ -311,8 +321,9 @@ input[type="number"] {
 .qed {
   text-align: right;
   font-family: var(--font-mono);
+  font-size: $text-caption;
   color: var(--text-faint);
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .loading-state {
