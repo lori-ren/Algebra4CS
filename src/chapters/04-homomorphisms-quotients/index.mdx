@@ -134,6 +134,186 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   *实战判正规选型优先级*：能一眼构造出同态使 $N = \ker(\varphi)$ 的（如 $\det, \operatorname{sgn}$）最快；已知指数为 2 时直接应用指数为 2 的判据（习题 4.1）；一般抽象证明首选共轭封闭（条件 3：$gng^{-1} \in N$），只需验证单向包含即可。
 </Callout>
 
+把上述命题 4.2（共轭封闭判正规）与定理 4.1（商群与自然投射 $\pi : G \to G/N$）落成一段可复用的有限群计算工具：给定任意以合法 $n \times n$ 凯莱表表示的有限群 $G$（元素编号 `0..n-1`），先检测子集 $N$ 是否满足子群一步判定法（非空即自动包含 $e = aa^{-1}$）与共轭封闭性 $ghg^{-1} \in N$，一旦确认 $N \trianglelefteq G$，便按代表元折叠出商群 $G/N$ 的陪集映射与凯莱表：
+
+<CodeTabs title="算法落点：有限群的正规子群检测与商群 G / N 构造">
+  <CodeTab label="TypeScript" note="基于合法群的凯莱表 mul[a][b] = a * b，依次校验子群一步判定法与共轭封闭性，再由正规性直接按代表元构造商群乘法表。">
+
+```typescript
+interface FiniteGroup {
+  n: number;
+  mul: readonly (readonly number[])[]; // mul[a][b] = a * b (valid n x n Cayley table)
+  inv: readonly number[];              // inv[a] = a^(-1)
+}
+
+function isNormalSubgroup(G: FiniteGroup, subset: readonly number[]): boolean {
+  if (subset.length === 0) return false;
+  const inN = new Set<number>();
+  for (const x of subset) {
+    if (!Number.isInteger(x) || x < 0 || x >= G.n) return false;
+    inN.add(x);
+  }
+  // One-step subgroup test: a * b^(-1) in N (non-emptiness guarantees e = a * a^(-1) in N)
+  for (const a of inN) {
+    for (const b of inN) {
+      if (!inN.has(G.mul[a][G.inv[b]])) return false;
+    }
+  }
+  // Conjugation closure: g * h * g^(-1) in N for all g in G, h in N
+  for (let g = 0; g < G.n; g++) {
+    for (const h of inN) {
+      const conj = G.mul[G.mul[g][h]][G.inv[g]];
+      if (!inN.has(conj)) return false;
+    }
+  }
+  return true;
+}
+
+// Builds coset quotient G / N and its Cayley table (returns null if N is not normal)
+function buildQuotientGroup(G: FiniteGroup, normalSubgroup: readonly number[]) {
+  if (!isNormalSubgroup(G, normalSubgroup)) return null;
+  const uniqueN = [...new Set(normalSubgroup)];
+  const cosetId = new Int32Array(G.n).fill(-1);
+  const reps: number[] = [];
+
+  for (let g = 0; g < G.n; g++) {
+    if (cosetId[g] !== -1) continue;
+    const id = reps.length;
+    reps.push(g);
+    for (const h of uniqueN) {
+      cosetId[G.mul[g][h]] = id;
+    }
+  }
+
+  // Normality guarantees well-defined quotient multiplication: (aN)(bN) = (ab)N
+  const qMul = reps.map((a) => reps.map((b) => cosetId[G.mul[a][b]]));
+  return { cosetId, reps, qMul };
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="以 std::vector 存储合法群的凯莱表与陪集映射，std::optional 明确表达非正规子群无法构造商群。">
+
+```cpp
+#include <optional>
+#include <vector>
+
+struct FiniteGroup {
+  int n;
+  std::vector<std::vector<int>> mul; // Valid n x n Cayley table: mul[a][b] = a * b
+  std::vector<int> inv;              // inv[a] = a^(-1)
+};
+
+struct QuotientGroup {
+  std::vector<int> coset_id;          // Canonical projection pi: G -> G/N
+  std::vector<int> reps;              // One representative per coset
+  std::vector<std::vector<int>> qmul; // Quotient Cayley table
+};
+
+bool is_normal_subgroup(const FiniteGroup& G, const std::vector<int>& subset) {
+  if (subset.empty()) return false;
+  std::vector<char> in_n(G.n, 0);
+  std::vector<int> unique_n;
+  for (int x : subset) {
+    if (x < 0 || x >= G.n) return false;
+    if (!in_n[x]) {
+      in_n[x] = 1;
+      unique_n.push_back(x);
+    }
+  }
+  for (int a : unique_n) {
+    for (int b : unique_n) {
+      if (!in_n[G.mul[a][G.inv[b]]]) return false;
+    }
+  }
+  for (int g = 0; g < G.n; ++g) {
+    for (int h : unique_n) {
+      if (!in_n[G.mul[G.mul[g][h]][G.inv[g]]]) return false;
+    }
+  }
+  return true;
+}
+
+std::optional<QuotientGroup> build_quotient(
+    const FiniteGroup& G, const std::vector<int>& normal_sub) {
+  if (!is_normal_subgroup(G, normal_sub)) return std::nullopt;
+  std::vector<char> seen_h(G.n, 0);
+  std::vector<int> unique_n;
+  for (int h : normal_sub) {
+    if (!seen_h[h]) {
+      seen_h[h] = 1;
+      unique_n.push_back(h);
+    }
+  }
+
+  QuotientGroup Q{std::vector<int>(G.n, -1), {}, {}};
+  for (int g = 0; g < G.n; ++g) {
+    if (Q.coset_id[g] != -1) continue;
+    int id = static_cast<int>(Q.reps.size());
+    Q.reps.push_back(g);
+    for (int h : unique_n) Q.coset_id[G.mul[g][h]] = id;
+  }
+
+  const int m = static_cast<int>(Q.reps.size());
+  Q.qmul.assign(m, std::vector<int>(m, 0));
+  for (int i = 0; i < m; ++i) {
+    for (int j = 0; j < m; ++j) {
+      Q.qmul[i][j] = Q.coset_id[G.mul[Q.reps[i]][Q.reps[j]]];
+    }
+  }
+  return Q;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="先对输入去重并校验值域，用高阶列表推导直译命题 4.2 全称量词，再以 O(n) 的 Data.Array.array 构造自然投射与商群表。">
+
+```haskell
+import Data.Array (Array, (!), array)
+import qualified Data.IntSet as IS
+
+data FiniteGroup = FiniteGroup
+  { grpOrder :: Int
+  , grpMul   :: Array (Int, Int) Int
+  , grpInv   :: Array Int Int
+  }
+
+isNormalSubgroup :: FiniteGroup -> [Int] -> Bool
+isNormalSubgroup (FiniteGroup n mul inv) xs =
+  not (IS.null sub) && inBounds && closedSub && conjClosed
+  where
+    sub        = IS.fromList xs
+    uniqueXs   = IS.toList sub
+    inBounds   = all (\x -> x >= 0 && x < n) uniqueXs
+    elems      = [0 .. n - 1]
+    closedSub  = and [ IS.member (mul ! (a, inv ! b)) sub | a <- uniqueXs, b <- uniqueXs ]
+    conjClosed = and [ IS.member (mul ! (mul ! (g, h), inv ! g)) sub
+                     | g <- elems, h <- uniqueXs ]
+
+-- Returns Nothing if xs is not normal; otherwise (canonical projection pi, reps, quotient table)
+buildQuotient :: FiniteGroup -> [Int] -> Maybe (Array Int Int, [Int], [[Int]])
+buildQuotient grp@(FiniteGroup n mul _) xs
+  | not (isNormalSubgroup grp uniqueXs) = Nothing
+  | otherwise =
+      let (reps, pairs) = collect 0 0 IS.empty [] []
+          proj = array (0, n - 1) pairs
+          qmul = [ [ proj ! (mul ! (a, b)) | b <- reps ] | a <- reps ]
+      in Just (proj, reps, qmul)
+  where
+    uniqueXs = IS.toList (IS.fromList xs)
+    collect g cid seen reps acc
+      | g == n           = (reverse reps, acc)
+      | IS.member g seen = collect (g + 1) cid seen reps acc
+      | otherwise =
+          let coset = [ mul ! (g, h) | h <- uniqueXs ]
+              seen' = foldr IS.insert seen coset
+              acc'  = [ (x, cid) | x <- coset ] ++ acc
+          in collect (g + 1) (cid + 1) seen' (g : reps) acc'
+```
+
+  </CodeTab>
+</CodeTabs>
+
 ## 3. 群论四大同构定理
 
 如果说群论中有一条定理的出镜率高到“几乎每章都要调用一次”，那就是**第一同构定理**。在程序员眼里，它讲述的是一条极为朴素的数据压缩原理：
@@ -169,7 +349,17 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
 
      向右推（$\Rightarrow$）说明代表元替换不改变像，即 $\bar{\varphi}$ **良定义**；向左推（$\Leftarrow$）说明像相同则陪集必相同，即 $\bar{\varphi}$ **单射**。
   2. **满射性**：对任意 $y \in \operatorname{Im}(\varphi)$，存在 $g \in G$ 使 $\varphi(g) = y$，于是 $\bar{\varphi}(gK) = \varphi(g) = y$。
-  3. **保运算（同态）**：$\bar{\varphi}((aK)(bK)) = \bar{\varphi}((ab)K) = \varphi(ab) = \varphi(a)\varphi(b) = \bar{\varphi}(aK)\bar{\varphi}(bK)$。
+  3. **保运算（同态）**：对任意 $aK, bK \in G/K$ 逐步展开：
+
+     $$
+     \begin{aligned}
+     \bar{\varphi}\bigl((aK)(bK)\bigr)
+       &= \bar{\varphi}\bigl((ab)K\bigr) && \text{（商群陪集乘法定义）} \\
+       &= \varphi(ab) && \text{（}\bar{\varphi}\text{ 的定义）} \\
+       &= \varphi(a)\varphi(b) && \text{（}\varphi\text{ 为群同态）} \\
+       &= \bar{\varphi}(aK)\bar{\varphi}(bK)
+     \end{aligned}
+     $$
 
   综上，$\bar{\varphi}$ 为群同构，$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$。
 </Proof>
@@ -324,11 +514,137 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   *工程视角评注*：直接用凯莱定理把 8 阶群 $D_4$ 塞进 $8! = 40320$ 阶的 $S_8$ 确实“空间很浪费”（实际上 $D_4$ 作为正方形顶点置换早已住在 24 阶的 $S_4$ 里）。凯莱定理的威力在于**通用表示定理**——它保证抽象群公理不会造出超越置换之外的怪物；而第 5 章学完“群作用”后，左平移将推广到更小的陪集空间 $G/H$ 上，给出同态 $G \to S_{[G:H]}$（其核为 $\bigcap_{g \in G} gHg^{-1}$）；只要所选子群 $H$ 满足该交集为 $\{e\}$（忠实作用，见第 5 章习题 5.5），即可将群压缩嵌入到次数更低的对称群 $S_{[G:H]}$ 中。
 </Callout>
 
+把凯莱定理的左正则表示写成一段泛型代码，在数组表示下（0-indexed，即上述 $V_4$ 编号 $1..4$ 减 1 对应 `0..3`）它就是**把群的凯莱表按行切片**——元素 `g` 对应的置换恰好是乘法表第 `g` 行 `mul[g]`；在函数式语言里它甚至直接退化为二元运算的**柯里化** `g -> (x -> g * x)`：
+
+<CodeTabs title="凯莱左正则表示：将任意有限群嵌入对称群 Sₙ">
+  <CodeTab label="TypeScript" note="假定 mul 为 0-indexed 的 n×n 凯莱表；完整校验每行落入 S_n（双射）、各行互异（单射嵌入）以及同态律 L_{gh} = L_g ∘ L_h。">
+
+```typescript
+type Perm = readonly number[];
+
+// Function composition (p ∘ q)(x) = p[q[x]] (right-to-left)
+const composePerm = (p: Perm, q: Perm): number[] => q.map((qx) => p[qx]);
+
+// Cayley's left regular representation: element g |-> permutation L_g(x) = mul[g][x]
+// Example for V4 (0=e, 1=a, 2=b, 3=c): [[0,1,2,3], [1,0,3,2], [2,3,0,1], [3,2,1,0]]
+function cayleyEmbedding(mul: readonly (readonly number[])[]): number[][] {
+  return mul.map((row) => [...row]);
+}
+
+// Verifies that g |-> L_g is an injective homomorphism into S_n (rejects non-bijective semigroups)
+function verifyCayleyEmbedding(mul: readonly (readonly number[])[]): boolean {
+  const n = mul.length;
+  if (n === 0 || mul.some((row) => row.length !== n)) return false;
+  const emb = cayleyEmbedding(mul);
+
+  // 1) Each row must be a bijection on 0..n-1 (L_g in S_n), and all rows must be distinct (injective)
+  const rowKeys = new Set<string>();
+  for (const row of emb) {
+    const seen = new Uint8Array(n);
+    for (const v of row) {
+      if (!Number.isInteger(v) || v < 0 || v >= n || seen[v]) return false;
+      seen[v] = 1;
+    }
+    rowKeys.add(row.join(","));
+  }
+  if (rowKeys.size !== n) return false;
+
+  // 2) Homomorphism law: L_{g*h} === L_g ∘ L_h (associativity on a valid group table)
+  for (let g = 0; g < n; g++) {
+    for (let h = 0; h < n; h++) {
+      const lhs = emb[mul[g][h]];
+      const rhs = composePerm(emb[g], emb[h]);
+      if (lhs.some((val, idx) => val !== rhs[idx])) return false;
+    }
+  }
+  return true;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="显式检验每行双射、行互异与右到左置换复合，避免把常零半群误判为嵌入 S_n。">
+
+```cpp
+#include <cstddef>
+#include <set>
+#include <vector>
+
+using Perm = std::vector<int>;
+
+// Standard right-to-left permutation composition: (p ∘ q)[x] = p[q[x]]
+Perm compose_perm(const Perm& p, const Perm& q) {
+  Perm out(q.size());
+  for (std::size_t x = 0; x < q.size(); ++x) {
+    out[x] = p[q[x]];
+  }
+  return out;
+}
+
+// Left regular representation: g |-> L_g, where L_g(x) = g * x = mul[g][x]
+// For V4 (0=e, 1=a, 2=b, 3=c): row 1 is {1, 0, 3, 2}, matching (1 2)(3 4) in 1-based notation
+std::vector<Perm> cayley_embedding(const std::vector<std::vector<int>>& mul) {
+  return mul; // Row g of the Cayley table is literally the bijection L_g
+}
+
+bool verify_cayley_embedding(const std::vector<std::vector<int>>& mul) {
+  const int n = static_cast<int>(mul.size());
+  if (n == 0) return false;
+  const auto emb = cayley_embedding(mul);
+
+  std::set<Perm> distinct_rows;
+  for (const auto& row : emb) {
+    if (static_cast<int>(row.size()) != n) return false;
+    std::vector<char> seen(n, 0);
+    for (int v : row) {
+      if (v < 0 || v >= n || seen[v]) return false;
+      seen[v] = 1;
+    }
+    distinct_rows.insert(row);
+  }
+  if (static_cast<int>(distinct_rows.size()) != n) return false;
+
+  for (int g = 0; g < n; ++g) {
+    for (int h = 0; h < n; ++h) {
+      if (emb[mul[g][h]] != compose_perm(emb[g], emb[h])) return false;
+    }
+  }
+  return true;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="函数箭头右结合使 (g -> g -> g) 与 g -> (g -> g) 完全同型：柯里化本身就是凯莱左正则表示（无需把群编码成 0..n-1）。">
+
+```haskell
+-- Because (->) is right-associative, (g -> g -> g) IS g -> (g -> g):
+-- Cayley's left regular representation is literally currying (structurally id)!
+cayleyRep :: (g -> g -> g) -> g -> (g -> g)
+cayleyRep mul g = \x -> mul g x
+
+-- Given a valid finite group's distinct element list and mul,
+-- verifies bijectivity of each L_g, injectivity of g |-> L_g, and L_{gh} == L_g . L_h
+verifyCayleyEmbedding :: Eq g => [g] -> (g -> g -> g) -> Bool
+verifyCayleyEmbedding elems mul =
+  all isBijection images && allDistinct images && isHomomorphism
+  where
+    phi    = cayleyRep mul
+    images = [ [ phi g x | x <- elems ] | g <- elems ]
+    isBijection ys = all (`elem` ys) elems
+    allDistinct []     = True
+    allDistinct (y:ys) = not (y `elem` ys) && allDistinct ys
+    isHomomorphism =
+      and [ phi (mul g h) x == (phi g . phi h) x
+          | g <- elems, h <- elems, x <- elems ]
+```
+
+  </CodeTab>
+</CodeTabs>
+
 ### 4.2 自同构群与内自同构（简览）
 
 如果把群 $G$ 看作一张写满乘法规则的凯莱表，那么一个**自同构 $\sigma \in \operatorname{Aut}(G)$** 就是一种“给所有元素重新贴标签、却完全不破坏凯莱表结构”的内部对称变换——就像图的自同构一样，度量这个群自身有多少种结构对称性。
 
-其中最常见的一类自同构直接来自群自身的**共轭变换**：固定任意 $g \in G$，映射 $\iota_g(x) = g x g^{-1}$ 自动保运算且可逆（逆为 $\iota_{g^{-1}}$），称为**内自同构（Inner Automorphism）**。全体内自同构构成 $\operatorname{Aut}(G)$ 的正规子群 $\operatorname{Inn}(G)$，并且恰有 $\operatorname{Inn}(G) \cong G / Z(G)$——也就是说，一个群“内部非交换的程度”精确等价于它的内自同构群大小！对自同构群的具体计算与上述定理的完整证明，留待本章习题 4.3（$\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$）与习题 4.5 动手完成。
+其中最常见的一类自同构直接来自群自身的**共轭变换**：固定任意 $g \in G$，映射 $\iota_g(x) = g x g^{-1}$ 自动保运算且可逆（逆为 $\iota_{g^{-1}}$），称为**内自同构（Inner Automorphism）**。全体内自同构构成 $\operatorname{Aut}(G)$ 的正规子群 $\operatorname{Inn}(G)$，并且恰有 $\operatorname{Inn}(G) \cong G / Z(G)$——因为两个元素 $a, b \in G$ 诱导相同的内自同构（$\iota_a = \iota_b$）当且仅当 $a^{-1}b \in Z(G)$（即它们属于同一个中心陪集），因此商群 $G / Z(G)$ 精确刻画了群内所有不同的内共轭变换及其复合结构。对自同构群的具体计算与上述定理的完整证明，留待本章习题 4.3（$\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$）与习题 4.5 动手完成。
 
 ### 4.3 外直积与内直积：如何把大群拆解成独立组件？
 
