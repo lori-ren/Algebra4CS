@@ -101,24 +101,23 @@ export function AxiomCheckerLab() {
       }
     }
 
-    let identity = -1;
+    const leftIdentities: number[] = [];
+    const rightIdentities: number[] = [];
     for (let e = 0; e < 3; e++) {
-      let ok = true;
+      let isLeft = true;
+      let isRight = true;
       for (let a = 0; a < 3; a++) {
-        if (op(e, a) !== a || op(a, e) !== a) {
-          ok = false;
-          break;
-        }
+        if (op(e, a) !== a) isLeft = false;
+        if (op(a, e) !== a) isRight = false;
       }
-      if (ok) {
-        identity = e;
-        break;
-      }
+      if (isLeft) leftIdentities.push(e);
+      if (isRight) rightIdentities.push(e);
     }
+    const identity = leftIdentities.find((e) => rightIdentities.includes(e)) ?? -1;
 
     let hasAllInv = false;
     let invMissing = -1;
-    if (identity !== -1) {
+    if (!assocFail && identity !== -1) {
       hasAllInv = true;
       for (let a = 0; a < 3; a++) {
         let found = false;
@@ -142,12 +141,21 @@ export function AxiomCheckerLab() {
       if (identity !== -1) {
         verdict = "幺半群 (Monoid)";
         if (hasAllInv) {
-          verdict = commFail ? "群 (Group)" : "阿贝尔群 (Abelian Group)";
+          verdict = commFail ? "群 (Group)" : "交换群 / 阿贝尔群 (Abelian Group)";
         }
       }
     }
 
-    return { assocFail, commFail, identity, hasAllInv, invMissing, verdict };
+    return {
+      assocFail,
+      commFail,
+      identity,
+      leftIdentities,
+      rightIdentities,
+      hasAllInv,
+      invMissing,
+      verdict,
+    };
   }, [table]);
 
   const n = (i: number) => names[i];
@@ -214,15 +222,25 @@ export function AxiomCheckerLab() {
           <div className="axiom-row">
             <span>3. 单位元</span>
             {report.identity !== -1 ? (
-              <span className="badge-ok">✓ 存在，e = {n(report.identity)}</span>
+              <span className="badge-ok">✓ 存在双边单位元，e = {n(report.identity)}</span>
+            ) : report.leftIdentities.length > 0 ? (
+              <span className="badge-bad">
+                ✗ 无双边单位元（仅有左单位元：{report.leftIdentities.map(n).join(", ")}）
+              </span>
+            ) : report.rightIdentities.length > 0 ? (
+              <span className="badge-bad">
+                ✗ 无双边单位元（仅有右单位元：{report.rightIdentities.map(n).join(", ")}）
+              </span>
             ) : (
               <span className="badge-bad">✗ 不存在</span>
             )}
           </div>
           <div className="axiom-row">
             <span>4. 逆元 (下章核心：群)</span>
-            {report.identity === -1 ? (
-              <span className="text-faint">— 无单位元，逆元无定义</span>
+            {report.assocFail ? (
+              <span className="text-faint">— 结合律未通过，未进入幺半群/群层级</span>
+            ) : report.identity === -1 ? (
+              <span className="text-faint">— 无双边单位元，逆元无定义</span>
             ) : report.hasAllInv ? (
               <span className="badge-ok">✓ 全员可逆</span>
             ) : (

@@ -10,10 +10,18 @@ const NUM_SAMPLES = [
   [7, 3, 9, 1],
 ];
 
+const BIGINT_SAMPLES: bigint[][] = NUM_SAMPLES.map((row) => row.map((x) => BigInt(x)));
+
 const STR_SAMPLES = [
   ["Al", "ge", "br", "a!"],
   ["Ma", "pR", "ed", "uce"],
   ["Mo", "no", "id", "s!"],
+];
+
+const FLOAT_SAMPLES = [
+  [1e16, 1, -1e16, 1],
+  [1e17, 5, -1e17, 5],
+  [1e18, 50, -1e18, 50],
 ];
 
 interface EvalResult {
@@ -72,26 +80,27 @@ export function MapReduceLab() {
 
   const res = useMemo<EvalResult>(() => {
     const nums = NUM_SAMPLES[sampleIdx % NUM_SAMPLES.length];
+    const bigNums = BIGINT_SAMPLES[sampleIdx % BIGINT_SAMPLES.length];
     const strs = STR_SAMPLES[sampleIdx % STR_SAMPLES.length];
 
     switch (mode) {
       case "sum":
         return evaluate(
-          nums,
+          bigNums,
           (a, b) => a + b,
           String,
           (a, b) => a === b,
           true,
-          "数学结论：整数加法全局满足结合律，任意括号划分与分片拓扑均产出完全一致的结果。"
+          "数学结论：任意精度整数加法（此处以 BigInt 精确计算）全局满足结合律，任意括号划分与分片拓扑均产出完全一致的结果。"
         );
       case "mul":
         return evaluate(
-          nums,
+          bigNums,
           (a, b) => a * b,
           String,
           (a, b) => a === b,
           true,
-          "数学结论：整数乘法全局满足结合律，平衡树并行归约与顺序扫描严格等价。"
+          "数学结论：任意精度整数乘法（此处以 BigInt 精确计算）全局满足结合律，平衡树并行归约与顺序扫描严格等价。"
         );
       case "str":
         return evaluate(
@@ -104,7 +113,7 @@ export function MapReduceLab() {
         );
       case "sub":
         return evaluate(
-          nums,
+          bigNums,
           (a, b) => a - b,
           String,
           (a, b) => a === b,
@@ -122,26 +131,26 @@ export function MapReduceLab() {
         );
       case "avg_fix":
         return evaluate(
-          nums.map((x) => ({ sum: x, count: 1 })),
+          bigNums.map((x) => ({ sum: x, count: 1n })),
           (a, b) => ({ sum: a.sum + b.sum, count: a.count + b.count }),
-          (x) => `(${x.sum}, n=${x.count}) ⇒ avg=${(x.sum / x.count).toFixed(2)}`,
+          (x) => `(${x.sum}, n=${x.count}) ⇒ avg=${(Number(x.sum) / Number(x.count)).toFixed(2)}`,
           (a, b) => a.sum === b.sum && a.count === b.count,
           true,
-          "数学结论：直积状态 (sum, count) 全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态。"
+          "数学结论：精确整数直积状态 (sum, count)（此处以 BigInt 精确聚合，仅在展示均值时做除法）全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态（注：若底层求和改回浮点数，舍入破坏结合律的问题仍会保留）。"
         );
-      case "float":
-        // In IEEE-754 binary64:
-        // Left-fold:  (((1e16 + 1) + -1e16) + 1) = (1e16 + -1e16) + 1 = 1
-        // Balanced:   (1e16 + 1) + (-1e16 + 1)   = 1e16 + (-1e16)     = 0
-        // Right-fold: 1e16 + (1 + (-1e16 + 1))   = 1e16 + (-1e16)     = 0
+      case "float": {
+        // In IEEE-754 binary64, adding a small value to +/- 10^k (k >= 16) rounds away the low bits,
+        // so left-fold produces the small value while balanced and right-fold cancel the large terms to 0.
+        const floats = FLOAT_SAMPLES[sampleIdx % FLOAT_SAMPLES.length];
         return evaluate(
-          [1e16, 1, -1e16, 1],
+          floats,
           (a, b) => a + b,
           String,
           (a, b) => a === b,
           false,
-          "数学结论：IEEE-754 binary64 浮点数加法受限于 53 位有效尾数精度（1e16 + 1 === 1e16、-1e16 + 1 === -1e16），全局不满足结合律。左折叠得 1，平衡树与右折叠均得 0。"
+          "数学结论：IEEE-754 binary64 浮点数加法受限于 53 位有效尾数精度，大数吃掉小数尾数导致全局不满足结合律：不同加括号方式产出不同结果。"
         );
+      }
     }
   }, [mode, sampleIdx]);
 
@@ -154,7 +163,7 @@ export function MapReduceLab() {
             <option value="sum">加法 (ℤ, +, 0) — 合法 Monoid</option>
             <option value="mul">乘法 (ℤ, ×, 1) — 合法 Monoid</option>
             <option value="str">字符串拼接 (String, +, &quot;&quot;) — 非交换合法 Monoid</option>
-            <option value="sub">减法 (ℤ, -, 0) — 违反结合律</option>
+            <option value="sub">减法 (ℤ, -) — 违反结合律（且无双边单位元）</option>
             <option value="avg">直接平均 avg(a, b) = (a+b)/2 — 违反结合律</option>
             <option value="avg_fix">升维修复平均：二元组 (sum, count) — 合法 Monoid</option>
             <option value="float">IEEE 754 binary64 浮点加法 — 舍入破坏结合律</option>
@@ -198,8 +207,8 @@ export function MapReduceLab() {
           </div>
           <div className={`lab-item-gap ${res.globallyAssociative ? "badge-ok" : "badge-bad"}`}>
             {res.globallyAssociative
-              ? "全局性质：结合律成立，支持安全并行归约。"
-              : "全局性质：结合律不成立，禁止直接并行归约。"}
+              ? "全局性质：结合律成立，可按任意括号树安全并行归约。"
+              : "全局性质：结合律不成立，任意重分组无法保证与原括号结构结果一致（必须保留预先约定的求值树）。"}
           </div>
           <div className="lab-note">{res.explain}</div>
         </div>
