@@ -18,19 +18,26 @@ export interface HomomorphismPreset {
   summary: string;
 }
 
-// Helper for D_4 multiplication in standard form e, r, r2, r3, s, sr, sr2, sr3
+// Helper for D_4 multiplication in standard superscript form: e, r, r², r³, s, sr, sr², sr³
 function mulD4(x: string, y: string): string {
+  const parseExp = (s: string): number => {
+    if (s === "") return 1;
+    if (s === "²" || s === "2") return 2;
+    if (s === "³" || s === "3") return 3;
+    return Number(s);
+  };
   const parse = (el: string): { flip: 0 | 1; rot: number } => {
     if (el === "e") return { flip: 0, rot: 0 };
     if (el === "s") return { flip: 1, rot: 0 };
-    if (el.startsWith("sr")) return { flip: 1, rot: el.length === 2 ? 1 : Number(el.slice(2)) };
-    if (el.startsWith("r")) return { flip: 0, rot: el.length === 1 ? 1 : Number(el.slice(1)) };
+    if (el.startsWith("sr")) return { flip: 1, rot: parseExp(el.slice(2)) };
+    if (el.startsWith("r")) return { flip: 0, rot: parseExp(el.slice(1)) };
     throw new Error(`Invalid D4 element: ${el}`);
   };
   const fmt = (flip: 0 | 1, rot: number): string => {
     const k = ((rot % 4) + 4) % 4;
-    if (flip === 0) return k === 0 ? "e" : k === 1 ? "r" : `r${k}`;
-    return k === 0 ? "s" : k === 1 ? "sr" : `sr${k}`;
+    const sup = k === 1 ? "" : k === 2 ? "²" : k === 3 ? "³" : "";
+    if (flip === 0) return k === 0 ? "e" : `r${sup}`;
+    return k === 0 ? "s" : `sr${sup}`;
   };
   const px = parse(x);
   const py = parse(y);
@@ -101,7 +108,7 @@ export const HOMOMORPHISM_PRESETS: HomomorphismPreset[] = [
     identityCodomain: "+1",
     map: (x) => (x === "e" || x === "(1 2 3)" || x === "(1 3 2)" ? "+1" : "-1"),
     summary:
-      "非交换群 S₃ 模去正规子群 ker(sgn) = A₃ 后塌缩成 2 阶交换群 {+1, -1}，完整呈现“忽略内部细节、提取奇偶校验位”。",
+      "非交换群 S₃ 模去正规子群 ker(sgn) = A₃ 后塌缩成 2 阶交换群 {+1, -1}，完整呈现“忽略内部细节、提取奇偶校验位”（注：S₃ 置换复合按函数复合从右向左执行）。",
   },
   {
     id: "d4-v4",
@@ -111,20 +118,20 @@ export const HOMOMORPHISM_PRESETS: HomomorphismPreset[] = [
     codomainName: "V₄",
     domainOpSymbol: "·",
     codomainOpSymbol: "⊕",
-    domainElements: ["e", "r", "r2", "r3", "s", "sr", "sr2", "sr3"],
+    domainElements: ["e", "r", "r²", "r³", "s", "sr", "sr²", "sr³"],
     codomainElements: ["(0,0)", "(0,1)", "(1,0)", "(1,1)"],
     domainMul: mulD4,
     codomainMul: mulV4,
     identityDomain: "e",
     identityCodomain: "(0,0)",
     map: (x) => {
-      if (x === "e" || x === "r2") return "(0,0)";
-      if (x === "r" || x === "r3") return "(0,1)";
-      if (x === "s" || x === "sr2") return "(1,0)";
+      if (x === "e" || x === "r²") return "(0,0)";
+      if (x === "r" || x === "r³") return "(0,1)";
+      if (x === "s" || x === "sr²") return "(1,0)";
       return "(1,1)";
     },
     summary:
-      "8 阶非交换群 D₄ 模去 2 阶中心 Z(D₄) = {e, r²} 后同构于 4 阶克莱因四元群 V₄（说明非交换群的商群可以是阿贝尔群）。",
+      "8 阶非交换群 D₄ 模去 2 阶中心 Z(D₄) = {e, r²} 后同构于 4 阶克莱因四元群 V₄（虽然 D₄ 非交换满足 rs = sr⁻¹，但在模 2 下 −1 ≡ +1，故指数奇偶性严格保运算！）。",
   },
   {
     id: "z8-double",

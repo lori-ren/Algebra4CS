@@ -33,6 +33,7 @@ export function QuotientFoldingLab() {
 
   const isAdditive = preset.domainOpSymbol === "+";
   const formatCoset = (rep: string) => (isAdditive ? `${rep} + K` : `${rep}·K`);
+  const repByImage = new Map(analysis.fibers.map((f) => [f.image, f.representative]));
 
   // Pick alternative representatives from the same cosets to directly verify coset-operation well-definedness
   const altA = cosetA?.members.find((m) => m !== safeA) ?? safeA;
@@ -111,9 +112,68 @@ export function QuotientFoldingLab() {
         })}
       </div>
 
+      <div className="hom-cayley-pair">
+        <div className="hom-cayley-panel">
+          <div className="hom-cayley-head">商群 {preset.domainName} / K 凯莱表</div>
+          <div className="scroll-x">
+            <table className="hom-cayley-table">
+              <thead>
+                <tr>
+                  <th>{preset.domainOpSymbol}</th>
+                  {analysis.fibers.map((col) => (
+                    <th key={col.image}>{formatCoset(col.representative)}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {analysis.fibers.map((row) => (
+                  <tr key={row.image}>
+                    <th>{formatCoset(row.representative)}</th>
+                    {analysis.fibers.map((col) => {
+                      const prodImgCell = preset.map(
+                        preset.domainMul(row.representative, col.representative)
+                      );
+                      const cellRep = repByImage.get(prodImgCell) ?? prodImgCell;
+                      return <td key={col.image}>{formatCoset(cellRep)}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div className="hom-cayley-panel">
+          <div className="hom-cayley-head">像集 Im(φ) 凯莱表（逐格同构对应）</div>
+          <div className="scroll-x">
+            <table className="hom-cayley-table">
+              <thead>
+                <tr>
+                  <th>{preset.codomainOpSymbol}</th>
+                  {analysis.fibers.map((col) => (
+                    <th key={col.image}>{col.image}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {analysis.fibers.map((row) => (
+                  <tr key={row.image}>
+                    <th>{row.image}</th>
+                    {analysis.fibers.map((col) => (
+                      <td key={col.image}>{preset.codomainMul(row.image, col.image)}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div className="hom-verify-box">
         <div className="hom-verify-title">
-          同态运算相容性与商群代表元无关性实时验证（任选 a, b ∈ {preset.domainName}）：
+          同态运算相容性与商群代表元无关性实时验证（任选 a, b ∈ {preset.domainName}
+          {preset.id === "s3-sgn" ? "，复合从右向左执行" : ""}）：
         </div>
         <div className="lab-controls lab-controls--compact">
           <label>

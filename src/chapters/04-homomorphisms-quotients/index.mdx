@@ -14,11 +14,13 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   设 $(G, \cdot)$ 与 $(H, \star)$ 为两个群。映射 $\varphi : G \to H$ 称为**群同态（Group Homomorphism）**，若对任意 $a, b \in G$ 满足：
   $$\varphi(a \cdot b) = \varphi(a) \star \varphi(b)$$
   - 若 $\varphi$ 是双射，则称为**群同构（Isomorphism）**，记作 $G \cong H$；
-  - 从 $G$ 到自身的同构称为**自同构（Automorphism）**，全体自同构在函数复合下构成**自同构群 $\operatorname{Aut}(G)$**（验证：恒等映射 $\mathrm{id}_G$ 为自同构；两个自同构的复合仍是双射且保运算；若 $\sigma$ 是自同构，对任意 $u, v \in G$ 记 $u = \sigma(x), v = \sigma(y)$，则 $\sigma^{-1}(uv) = \sigma^{-1}(\sigma(x)\sigma(y)) = \sigma^{-1}(\sigma(xy)) = xy = \sigma^{-1}(u)\sigma^{-1}(v)$，故 $\sigma^{-1}$ 也是自同构；结合律继承自函数复合）。
+  - 从 $G$ 到自身的同构称为**自同构（Automorphism）**，全体自同构在函数复合下构成**自同构群 $\operatorname{Aut}(G)$**（第 4.2 节将进一步介绍它的几何直觉与内自同构子群）。
 
   定义 $\varphi$ 的**核（Kernel）** 与**像（Image）** 如下：
   $$\ker(\varphi) = \{ g \in G \mid \varphi(g) = e_H \}, \qquad \operatorname{Im}(\varphi) = \{ \varphi(g) \mid g \in G \}$$
 </Callout>
+
+（简注：$\operatorname{Aut}(G)$ 成群可直接验证——恒等映射 $\mathrm{id}_G$ 为自同构，两自同构复合仍为双射且保运算；若 $\sigma$ 是自同构，对任意 $u = \sigma(x),\; v = \sigma(y) \in G$ 有 $\sigma^{-1}(uv) = \sigma^{-1}(\sigma(xy)) = xy = \sigma^{-1}(u)\sigma^{-1}(v)$，故 $\sigma^{-1} \in \operatorname{Aut}(G)$。）
 
 回忆第 1 章定义 1.2：幺半群同态必须**额外手动要求**“保单位元”，否则常零映射 $\varphi(n) = 0$ 会钻空子。到了群同态，由于群拥有消去律，**保单位元、保逆元与保阶整除全部自动成立**：
 
@@ -27,7 +29,7 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   1. **自动保单位元**：$\varphi(e_G) = e_H$；
   2. **自动保逆元与整数幂**：$\forall g \in G,\; \varphi(g^{-1}) = \varphi(g)^{-1}$，且 $\forall k \in \mathbb{Z},\; \varphi(g^k) = \varphi(g)^k$；
   3. **保阶整除**：若 $g \in G$ 的阶有限，则 $|\varphi(g)|$ 整除 $|g|$；
-  4. **核与像皆为子群**：$\ker(\varphi) \le G$ 且 $\operatorname{Im}(\varphi) \le H$；
+  4. **保持子群结构**：$\ker(\varphi) \le G$ 且 $\operatorname{Im}(\varphi) \le H$；更一般地，对任意子群 $A \le G$ 与 $B \le H$，像 $\varphi(A) \le H$ 且原像 $\varphi^{-1}(B) = \{ g \in G \mid \varphi(g) \in B \} \le G$；
   5. **单射判据**：$\varphi$ 是单射，当且仅当 $\ker(\varphi) = \{e_G\}$。
 </Callout>
 
@@ -37,8 +39,9 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   1. 由 $e_G = e_G e_G$ 与保运算得 $\varphi(e_G) \star e_H = \varphi(e_G) = \varphi(e_G e_G) = \varphi(e_G) \star \varphi(e_G)$。在 $H$ 中左消去 $\varphi(e_G)$ 立得 $\varphi(e_G) = e_H$。
   2. 由 $\varphi(g) \star \varphi(g^{-1}) = \varphi(g g^{-1}) = \varphi(e_G) = e_H$（右侧同理），结合逆元唯一性得 $\varphi(g^{-1}) = \varphi(g)^{-1}$。整数幂性质对 $k \ge 0$ 归纳、对负指数结合保逆元立得。
   3. 设 $|g| = n$，则 $\varphi(g)^n = \varphi(g^n) = \varphi(e_G) = e_H$。由第 2 章命题 2.2(1)，必有 $|\varphi(g)| \mid n$。
-  4. **核是子群**：$e_G \in \ker(\varphi)$ 非空；对任意 $a, b \in \ker(\varphi)$，$\varphi(ab^{-1}) = \varphi(a)\varphi(b)^{-1} = e_H e_H^{-1} = e_H$，由一步判定法得 $\ker(\varphi) \le G$。
-     **像是子群**：$e_H = \varphi(e_G) \in \operatorname{Im}(\varphi)$ 非空；对任意 $\varphi(a), \varphi(b) \in \operatorname{Im}(\varphi)$，$\varphi(a)\varphi(b)^{-1} = \varphi(ab^{-1}) \in \operatorname{Im}(\varphi)$，故 $\operatorname{Im}(\varphi) \le H$。
+  4. **保持子群结构**：
+     - **像为子群**：对任意子群 $A \le G$，$e_H = \varphi(e_G) \in \varphi(A)$ 非空；对任意 $\varphi(a_1), \varphi(a_2) \in \varphi(A)$，因 $a_1 a_2^{-1} \in A$，有 $\varphi(a_1)\varphi(a_2)^{-1} = \varphi(a_1 a_2^{-1}) \in \varphi(A)$，由一步判定法得 $\varphi(A) \le H$（特别地，取 $A = G$ 即得 $\operatorname{Im}(\varphi) \le H$）。
+     - **原像为子群**：对任意子群 $B \le H$，$\varphi(e_G) = e_H \in B$ 故 $e_G \in \varphi^{-1}(B)$ 非空；对任意 $x, y \in \varphi^{-1}(B)$，有 $\varphi(xy^{-1}) = \varphi(x)\varphi(y)^{-1} \in B$，故 $xy^{-1} \in \varphi^{-1}(B)$，得 $\varphi^{-1}(B) \le G$（特别地，取 $B = \{e_H\}$ 即得 $\ker(\varphi) \le G$）。
   5. **单射判据**：
      - **$ (\Rightarrow) $**：若 $\varphi$ 单射，且 $g \in \ker(\varphi)$，则 $\varphi(g) = e_H = \varphi(e_G)$，故 $g = e_G$，即 $\ker(\varphi) = \{e_G\}$。
      - **$ (\Leftarrow) $**：设 $\ker(\varphi) = \{e_G\}$。若 $\varphi(a) = \varphi(b)$，两边左乘 $\varphi(a)^{-1}$：
@@ -52,6 +55,8 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
 
        故 $a^{-1}b \in \ker(\varphi) = \{e_G\}$，即 $a^{-1}b = e_G$，从而 $a = b$。
 </Proof>
+
+*实用技巧（如何构造循环群的同态）*：若定义域是有限循环群 $\mathbb{Z}_m$，任意群同态 $\varphi : \mathbb{Z}_m \to H$ 完全由生成元像 $y = \varphi([1]_m)$ 决定（即 $\varphi([k]_m) = y^k$）。并且这一公式**良定义**（$[k]_m = [k+m]_m \implies y^k = y^{k+m}$），当且仅当 **$y^m = e_H$**（等价于 $|y| \mid m$）——这既是命题 4.1(3) 的直接呼应，也是构造/枚举循环群同态（如文末 Quiz 与习题 4.3）的充要判据。
 
 ## 2. 正规子群与商群的良定义构造
 
@@ -68,15 +73,19 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
 
 <Callout type="theorem" title="📐 定义 4.2 与命题 4.2（正规子群的等价刻画）">
   设 $N \le G$。若满足以下五条**相互等价**的条件之一，称 $N$ 为 $G$ 的**正规子群（Normal Subgroup）**，记作 $N \trianglelefteq G$：
-  1. **左右陪集逐点重合**：$\forall g \in G,\; gN = Ng$；
+  1. **左右陪集集合相等**：$\forall g \in G,\; gN = Ng$；
   2. **共轭不变性**：$\forall g \in G,\; gNg^{-1} = N$；
   3. **共轭封闭性（最常用判定法）**：$\forall g \in G,\; \forall n \in N,\; gng^{-1} \in N$；
   4. **陪集乘法良定义**：商集 $G/N$ 上的运算 $(aN)(bN) := (ab)N$ 良定义；
   5. **同态核刻画**：存在某个群 $H$ 及群同态 $\varphi : G \to H$ 使 $N = \ker(\varphi)$。
 </Callout>
 
+<Callout type="warning" title="⚠️ 避坑提醒：gN = Ng 是集合整体相等，切勿混同为逐点交换 gn = ng">
+  条件 1 中的 $gN = Ng$ 只要求“对每个 $n \in N$，存在某个 $n' \in N$ 使得 $gn = n'g$”，$n'$ 可以与 $n$ 不同！例如在 $D_3$ 中取旋转子群 $N = \langle r \rangle = \{e, r, r^2\}$：反射 $s$ 与 $r$ 并不交换（$sr = r^2 s \neq rs$），但作为**集合整体**，$sN = \{s, sr, sr^2\}$ 与 $Ns = \{s, rs, r^2 s\} = \{s, sr^2, sr\}$ 完全一致——共轭 $s(\cdot)s^{-1}$ 只是把 $N$ 内部的 $r$ 和 $r^2$ 互换了位置，没有把任何元素踢出 $N$。要求逐点交换 $gn = ng$ 的那是严苛得多的“中心 $Z(G)$”！
+</Callout>
+
 <Proof title="展开证明（证明 1 ⇔ 2 ⇔ 3 ⇔ 4，并在定理 4.1 补全 4 ⇔ 5）">
-  **思路导航**：条件 4 要求换代表元 $a' = an_1,\; b' = bn_2$ 时乘积 $(an_1)(bn_2)$ 仍留在 $(ab)N$ 中——关键一步是把夹在中间的 $n_1$ 跨过 $b$ 挪到右边去，写成 $a b (b^{-1} n_1 b) n_2$。只要 $b^{-1} n_1 b$ 落回 $N$，两个 $N$ 中的元素合并后就乖乖留在 $(ab)N$ 里，这正是条件 3 的共轭封闭性！
+  **思路导航**：条件 4 要求换代表元 $a' = an_1,\; b' = bn_2$ 时乘积 $(an_1)(bn_2)$ 仍留在 $(ab)N$ 中——关键一步是把夹在中间的 $n_1$ 跨过 $b$ 挪到右边去，写成 $a b (b^{-1} n_1 b) n_2$。只要 $b^{-1} n_1 b$ 落回 $N$，两个 $N$ 中的元素合并后就仍落在该陪集 $(ab)N$ 里，这正是条件 3 的共轭封闭性！
 
   - **$1 \iff 2$**：右乘 $g^{-1}$ 即得 $gN = Ng \iff gNg^{-1} = N$。
   - **$2 \implies 3$**：显然，因 $gNg^{-1} = N$ 蕴含对每个 $n \in N$ 有 $gng^{-1} \in N$。
@@ -91,10 +100,13 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
     $$
 
     由条件 3（取 $g = b^{-1}$），$n_1' := b^{-1} n_1 b \in N$，从而 $a'b' = (ab)(n_1' n_2) \in (ab)N$，即 $(a'b')N = (ab)N$，乘法良定义。
-  - **$4 \implies 3$**：设陪集乘法良定义。任取 $g \in G$ 与 $n \in N$，注意到 $gN = gN$ 且 $nN = eN = N$。由良定义性，$(gN)(nN) = (gN)(eN)$，即 $(gn)N = gN$。两边左乘 $g^{-1}$ 并在右边用引理 3.1(3) 得 $g^{-1}(gn) \in N$ 只能给出 $n \in N$，所以换个顺序使用 $nN = eN$ 与 $g^{-1}N = g^{-1}N$：
-    - 一方面 $(gN)(nN)(g^{-1}N) = (gng^{-1})N$；
-    - 另一方面把 $nN$ 换为同陪集代表 $eN$ 得 $(gN)(eN)(g^{-1}N) = (gg^{-1})N = eN = N$。
-    - 两式相等得 $(gng^{-1})N = N$，由第 3 章引理 3.1(2) 立得 $gng^{-1} \in N$。
+  - **$4 \implies 3$**：设陪集乘法良定义。任取 $g \in G$ 与 $n \in N$。注意到 $nN = eN$ 且 $g^{-1}N = g^{-1}N$，由良定义性将第一个因子的代表元从 $n$ 换为 $e$ 得：
+
+    $$
+    (ng^{-1})N = (nN)(g^{-1}N) = (eN)(g^{-1}N) = (eg^{-1})N = g^{-1}N
+    $$
+
+    由第 3 章引理 3.1(3)（左陪集相等判据 $aN = bN \iff b^{-1}a \in N$）立得 $(g^{-1})^{-1}(ng^{-1}) = gng^{-1} \in N$。
 </Proof>
 
 <Callout type="theorem" title="📜 定理 4.1（商群与自然投射同态）">
@@ -118,6 +130,8 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   3. **同态的核自动正规**：例如 $\det : GL_n(F) \to F^\times$ 的核 $SL_n(F) \trianglelefteq GL_n(F)$；$\operatorname{sgn} : S_n \to \{\pm 1\}$ 的核 $A_n \trianglelefteq S_n$。
   4. **指数为 2 的子群必正规**（见习题 4.1）：只要 $[G : H] = 2$，无论 $G$ 是否交换，必有 $H \trianglelefteq G$（如 $D_n$ 中的旋转子群 $\langle r \rangle$）。
   5. **单群（Simple Group）**：若非平凡群 $G$ 仅有平凡正规子群 $\{e\}$ 与 $G$（类似不能再被真因数分解的“素数”），称 $G$ 为**单群**。素数阶循环群 $\mathbb{Z}_p$ 都是交换单群；而在第 5 章我们将证明 60 阶交错群 $A_5$ 是最小的非交换单群。
+
+  *实战判正规选型优先级*：能一眼构造出同态使 $N = \ker(\varphi)$ 的（如 $\det, \operatorname{sgn}$）最快；已知指数为 2 时直接应用指数为 2 的判据（习题 4.1）；一般抽象证明首选共轭封闭（条件 3：$gng^{-1} \in N$），只需验证单向包含即可。
 </Callout>
 
 ## 3. 群论四大同构定理
@@ -131,7 +145,12 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   $$\bar{\varphi} : G / K \to \operatorname{Im}(\varphi), \qquad gK \mapsto \varphi(g)$$
   是一个**群同构**，即：
   $$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$$
-  且满足交换图分解 $\varphi = \iota \circ \bar{\varphi} \circ \pi$（其中 $\pi : G \to G/K$ 为自然投射，$\iota : \operatorname{Im}(\varphi) \hookrightarrow H$ 为包含映射）。
+  且满足**交换图分解** $\varphi = \iota \circ \bar{\varphi} \circ \pi$（其中 $\pi : G \to G/K$ 为自然投射，$\iota : \operatorname{Im}(\varphi) \hookrightarrow H$ 为包含映射）。所谓“交换图”，意指沿直接路径 $\varphi$ 与沿三段流水线走结果完全一致：
+
+  ```text
+  G ──(π: 按核折叠去重)──▶ G / K ──(φ̄: 无损重命名/同构)──▶ Im(φ) ──(ι: 包含嵌入)──▶ H
+  └────────────────────────── 直接执行同态 φ ──────────────────────────────────────────┘
+  ```
 </Callout>
 
 <Proof title="展开证明" defaultOpen={true}>
@@ -155,18 +174,27 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   综上，$\bar{\varphi}$ 为群同构，$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$。
 </Proof>
 
-在下面的交互工作台中切换 4 组经典群同态（含非交换群 $S_3 \to \{\pm 1\}$、$D_4 \to V_4$ 以及非满射同态 $\mathbb{Z}_8 \to \mathbb{Z}_8$），观察整个群如何按 $\ker(\varphi)$ 折叠成陪集并实时验证交换图：
+在下面的交互工作台中切换 4 组经典群同态（含非交换群 $S_3 \to \{\pm 1\}$、$D_4 \to V_4$ 以及非满射同态 $\mathbb{Z}_8 \to \mathbb{Z}_8$），观察整个群如何按 $\ker(\varphi)$ 折叠成陪集，并实时验证同态相容性 $\varphi(ab) = \varphi(a)\varphi(b)$、陪集代表元无关性以及商群 $G/K$ 与像集 $\operatorname{Im}(\varphi)$ 的凯莱表一一对应：
 
 <QuotientFoldingLab />
 
-<Callout type="intuition" title="🔎 例 4.2：第一同构定理的三次降维打击">
+<Callout type="intuition" title="🔎 例 4.2：第一同构定理的三个典型应用">
   1. **行列式映射**：$\det : GL_n(\mathbb{R}) \to \mathbb{R}^\times$ 是满同态（对任意非零实数 $c$，对角矩阵 $\operatorname{diag}(c, 1, \dots, 1)$ 的行列式为 $c$），核为 $SL_n(\mathbb{R})$，瞬间得到 $GL_n(\mathbb{R}) / SL_n(\mathbb{R}) \cong \mathbb{R}^\times$。
   2. **指数映射卷曲实数轴**：$\varphi : (\mathbb{R}, +) \to (S^1, \times),\; \theta \mapsto e^{2\pi i \theta}$ 是满同态，核为 $\ker(\varphi) = \mathbb{Z}$，立得 $\mathbb{R} / \mathbb{Z} \cong S^1$（把无限实直线按周期 $1$ 卷成单位圆）。
   3. **奇偶符号映射**：当 $n \ge 2$ 时，$\operatorname{sgn} : S_n \to \{\pm 1\}$ 是满同态，核为 $A_n$，立得 $S_n / A_n \cong \mathbb{Z}_2$。
 </Callout>
 
 基于第一同构定理，我们可以顺理成章地推导其余三条结构定理。在阅读正式陈述前，先用一句直觉把握它们各自解决什么问题：
-- **第二同构定理（钻石定理）**：把子群 $H$ 投影到模去 $N$ 的世界里，结果落进 $HN/N$，而 $H$ 内部恰好与 $N$ 重叠的那块 $H \cap N$ 被压成了单位元，因此 $HN/N \cong H/(H \cap N)$；
+- **第二同构定理（钻石定理）**：把子群 $H$ 投影到模去 $N$ 的世界里，结果落进 $HN/N$，而 $H$ 内部恰好与 $N$ 重叠的那块 $H \cap N$ 被压成了单位元，因此 $HN/N \cong H/(H \cap N)$。把四个子群按包含关系画成菱形（“钻石”），两条平行对边对应的商群恰好同构：
+
+  ```text
+           HN
+         /    \
+        H      N       左斜边 H / (H ∩ N)  ≅  右斜边 HN / N
+         \    /
+          H ∩ N
+  ```
+
 - **第三同构定理（约分定理）**：先模去小正规子群 $K$，再对商群模去 $H/K$，相当于分两步丢弃信息，与一次性直接模去大正规子群 $H$ 结果完全相同（好比分数约分 $\frac{G/K}{H/K} \cong G/H$）；
 - **第四同构定理（格对应定理）**：既然商群 $G/N$ 把 $N$ 整个压成单位元，它的每个子群在拉回 $G$ 时必然自动吞并整个 $N$，因此 $G/N$ 的子群格与 $G$ 中“位于 $N$ 上方”的子群格保序一一对应。
 
@@ -184,7 +212,17 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   **思路导航**：证明商群同构时，通常优先构造一个便于求核的满同态，再把收尾交给第一同构定理（如第二同构定理直接从 $H$ 出发避免先检验良定义；第三同构定理自然使用商群间映射 $gK \mapsto gH$，需先检查良定义再套第一同构定理）。
 
   **1. 第二同构定理**：
-  先确认 $HN \le G$：因 $N \trianglelefteq G$，对任意 $h \in H$ 有 $hN = Nh$，故 $HN = NH$，由第 3 章习题 3.5(2) 知 $HN \le G$；又 $N \trianglelefteq G$ 且 $N \subseteq HN$，显然 $N \trianglelefteq HN$。
+  先用一步判定法直接确认 $HN \le G$：$e = ee \in HN$ 非空；对任意 $h_1 n_1,\; h_2 n_2 \in HN$，分步整理：
+
+  $$
+  \begin{aligned}
+  (h_1 n_1)(h_2 n_2)^{-1} &= h_1 n_1 n_2^{-1} h_2^{-1} && \text{（穿脱袜子逆元律）} \\
+                          &= (h_1 h_2^{-1}) \cdot \bigl(h_2 (n_1 n_2^{-1}) h_2^{-1}\bigr) && \text{（插入 } h_2^{-1} h_2 = e \text{）} \\
+                          &\in HN && \text{（由 } N \trianglelefteq G \text{ 知共轭项落入 } N \text{）}
+  \end{aligned}
+  $$
+
+  （另见第 3 章习题 3.5(2) 的一般 $HK = KH$ 判据。）又 $N \trianglelefteq G$ 且 $N \subseteq HN$，显然 $N \trianglelefteq HN$。
 
   构造复合映射 $\psi : H \to HN / N,\; h \mapsto hN$（即自然投射 $\pi : HN \to HN/N$ 限制在 $H$ 上）：
   - **同态**：$\psi(h_1 h_2) = (h_1 h_2)N = (h_1 N)(h_2 N) = \psi(h_1)\psi(h_2)$；
@@ -206,18 +244,20 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   - $f : \mathcal{A} \to \mathcal{B},\; H \mapsto \pi(H) = H/N$；
   - $g : \mathcal{B} \to \mathcal{A},\; \bar{H} \mapsto \pi^{-1}(\bar{H}) = \{ x \in G \mid xN \in \bar{H} \}$。
 
-  先验证值域合法：同态下子群的像与原像皆为子群，且 $N = \pi^{-1}(\{e_{G/N}\}) \subseteq \pi^{-1}(\bar{H})$，故 $g(\bar{H}) \in \mathcal{A}$。再验证互逆：
+  先验证值域合法：由命题 4.1(4)，同态 $\pi$ 下子群的像与原像皆为子群，且 $N = \pi^{-1}(\{e_{G/N}\}) \subseteq \pi^{-1}(\bar{H})$，故 $g(\bar{H}) \in \mathcal{A}$。再验证互逆：
   - 对任意 $\bar{H} \in \mathcal{B}$，因 $\pi$ 满射，有 $\pi(\pi^{-1}(\bar{H})) = \bar{H}$，即 $f(g(\bar{H})) = \bar{H}$；
   - 对任意 $H \in \mathcal{A}$，显然 $H \subseteq \pi^{-1}(\pi(H))$；反之若 $x \in \pi^{-1}(\pi(H))$，则 $xN = hN$ 对某个 $h \in H$ 成立，于是 $h^{-1}x \in N \le H$，得 $x \in H$，即 $g(f(H)) = H$。
 
-  因此 $f, g$ 为互逆双射，且两者均保持包含关系（$H_1 \le H_2 \iff f(H_1) \le f(H_2)$）。由此直接推得以下三项性质：
-  - **保持交与生成子群**：在偏序格中，两个子群的交 $H_1 \cap H_2$ 是它们的最大下界，生成子群 $\langle H_1, H_2 \rangle$ 是它们的最小上界；互逆保序双射必保持最大下界与最小上界，故 $(H_1 \cap H_2)/N = (H_1/N) \cap (H_2/N)$ 且 $\langle H_1, H_2 \rangle / N = \langle H_1/N,\; H_2/N \rangle$。
-  - **保持正规性**：
+  因此 $f, g$ 为互逆双射，且两者均保持包含关系（$H_1 \le H_2 \iff f(H_1) \le f(H_2)$）。记 $\langle H_1, H_2 \rangle := \langle H_1 \cup H_2 \rangle$ 表示同时包含 $H_1$ 与 $H_2$ 的最小子群，由此直接推得以下三项性质：
+  - **保持交与生成子群**：
+    - 对交集：一个子群 $K \in \mathcal{A}$ 同时被包含于 $H_1, H_2$ 当且仅当 $K \le H_1 \cap H_2$；由保序双射，$f(K)$ 同时被包含于 $f(H_1), f(H_2)$ 当且仅当 $f(K) \le f(H_1 \cap H_2)$，因此 $f(H_1 \cap H_2)$ 是同时包含在 $f(H_1), f(H_2)$ 中的最大子群，即 $(H_1 \cap H_2)/N = (H_1/N) \cap (H_2/N)$。
+    - 对生成子群：同理，任何包含 $f(H_1), f(H_2)$ 的子群 $f(K) \in \mathcal{B}$ 对应于包含 $H_1, H_2$ 的子群 $K \in \mathcal{A}$，从而必含最小子群 $\langle H_1, H_2 \rangle$，即 $f(\langle H_1, H_2 \rangle) \le f(K)$，因此 $\langle H_1, H_2 \rangle / N = \langle H_1/N,\; H_2/N \rangle$。
+  - **保持正规性**：对任意 $H \in \mathcal{A}$ 与 $g \in G$，因 $N \trianglelefteq G$ 且 $N \le H$，有 $N = gNg^{-1} \le gHg^{-1}$，故 $gHg^{-1}$ 也属于集合 $\mathcal{A}$；又由 $\pi$ 是同态可得 $\pi(gHg^{-1}) = \pi(g)\pi(H)\pi(g)^{-1} = (gN)(H/N)(gN)^{-1}$。于是：
 
     $$
     \begin{aligned}
     H \trianglelefteq G &\iff \forall g \in G,\; gHg^{-1} = H \\
-      &\iff \forall g \in G,\; \pi(gHg^{-1}) = \pi(H) && \text{（} f \text{ 为双射，且 } N \le gHg^{-1} \text{）} \\
+      &\iff \forall g \in G,\; \pi(gHg^{-1}) = \pi(H) && \text{（} f \text{ 是 } \mathcal{A} \to \mathcal{B} \text{ 的双射）} \\
       &\iff \forall gN \in G/N,\; (gN)(H/N)(gN)^{-1} = H/N \\
       &\iff H/N \trianglelefteq G/N
     \end{aligned}
@@ -239,8 +279,8 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
 
 <Callout type="intuition" title="🔎 例 4.3：用小群把第二、第三、第四同构定理算一遍">
   1. **第二同构定理（在 $\mathbb{Z}$ 与 $D_4$ 中）**：
-     - 在整数群 $(\mathbb{Z}, +)$ 中取 $H = 4\mathbb{Z}$、$N = 6\mathbb{Z}$。两子群之和 $H + N = 2\mathbb{Z}$（因 $\gcd(4, 6) = 2$），交集 $H \cap N = 12\mathbb{Z}$（因 $\operatorname{lcm}(4, 6) = 12$），于是 $2\mathbb{Z} / 6\mathbb{Z} \cong 4\mathbb{Z} / 12\mathbb{Z} \cong \mathbb{Z}_3$。
-     - 在非交换群 $D_4$ 中取 $H = \{e, s\}$ 与正规子群 $N = \{e, r^2, sr, sr^3\}$（指数 2）。乘积 $HN = D_4$，交集 $H \cap N = \{e\}$，故 $D_4 / N \cong H / \{e\} \cong \mathbb{Z}_2$。
+     - 在加法群 $(\mathbb{Z}, +)$ 中，乘法子集 $HN$ 写作子群之和 $H + N = \{h + n \mid h \in H,\; n \in N\}$。取 $H = 4\mathbb{Z}$、$N = 6\mathbb{Z}$，由贝祖等式知 $H + N = \gcd(4, 6)\mathbb{Z} = 2\mathbb{Z}$，交集 $H \cap N = \operatorname{lcm}(4, 6)\mathbb{Z} = 12\mathbb{Z}$（四者正拼成上方的钻石图），于是 $2\mathbb{Z} / 6\mathbb{Z} \cong 4\mathbb{Z} / 12\mathbb{Z} \cong \mathbb{Z}_3$。
+     - 在非交换群 $D_4$ 中取 $H = \{e, s\}$ 与第 3 章已熟知的 4 阶旋转正规子群 $N = \langle r \rangle = \{e, r, r^2, r^3\}$（指数 2）。乘积 $HN = D_4$，交集 $H \cap N = \{e\}$，故 $D_4 / \langle r \rangle \cong H / \{e\} \cong \mathbb{Z}_2$。
   2. **第三同构定理（在 $\mathbb{Z}$ 中二次取模）**：取 $K = 12\mathbb{Z} \le H = 4\mathbb{Z} \le G = \mathbb{Z}$。商群 $G/K = \mathbb{Z}_{12}$，其中对应子群 $H/K = \{0, 4, 8\} \le \mathbb{Z}_{12}$；二次取商 $\mathbb{Z}_{12} / \{0, 4, 8\}$ 恰好同构于直接模 4 的 $\mathbb{Z} / 4\mathbb{Z} = \mathbb{Z}_4$。
   3. **第四同构定理（枚举 $D_4 / Z(D_4)$ 的全部子群）**：取 $G = D_4$、$N = Z(D_4) = \{e, r^2\}$，已知商群 $D_4 / N \cong V_4$ 共有 5 个子群（1 个 1 阶、3 个 2 阶、1 个 4 阶）。由对应定理，$D_4$ 中**包含 $\{e, r^2\}$ 的子群也恰好有 5 个**：
      - 对应 1 阶平凡子群：$\{e, r^2\}$（2 阶）；
@@ -248,11 +288,11 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
      - 对应 4 阶整群：$D_4$（8 阶）。
 </Callout>
 
-## 4. 凯莱定理与群的直积分解
+## 4. 凯莱定理、自同构群与群的直积分解
 
 ### 4.1 凯莱定理：每个群都藏在对称群里
 
-在学习群论初期，对称群 $S_n$ 只是无数具体群里的一个。但下面这条惊人的定理说明：**对称群实际上是所有群的“通用汇编指令集”**——任何抽象群（无论它是矩阵、函数还是神秘公理构造的有限群）都同构于某个对称群的子群！
+在学习群论初期，对称群 $S_n$ 只是无数具体群里的一个。对任意集合 $X$（有限或无限），记 $S_X = \{ f : X \to X \mid f \text{ 为双射} \}$ 为 $X$ 上全体双射在函数复合下构成的对称群。下面这条惊人的定理说明：**对称群实际上是所有群的“通用汇编指令集”**——任何抽象群（无论它是矩阵、函数还是神秘公理构造的群）都同构于某个对称群的子群！
 
 <Callout type="theorem" title="📜 定理 4.4（凯莱定理 / Cayley's Theorem）">
   任意群 $G$ 都同构于自身集合上的对称群 $S_G$ 的一个子群。特别地，任意 $n$ 阶有限群 $G$ 都同构于对称群 $S_n$ 的一个 $n$ 阶子群。
@@ -272,7 +312,25 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   由第一同构定理，$G \cong G / \{e\} \cong \operatorname{Im}(\Phi) \le S_G$。当 $|G| = n$ 时，$S_G \cong S_n$，证毕。
 </Proof>
 
-### 4.2 外直积与内直积：如何把大群拆解成独立组件？
+<Callout type="intuition" title="🔎 具象示范：把克莱因四元群 V₄ 塞进 S₄">
+  给 $V_4 = \{e, a, b, c\}$（满足 $a^2 = b^2 = c^2 = e,\; ab = c$）依次编号为 $1, 2, 3, 4$，逐行读出凯莱表左乘后的重排（下用方括号表示元素列表的重排结果，圆括号表示 $S_4$ 中的轮换）：
+  - $L_e : [e, a, b, c] \mapsto [e, a, b, c]$，即 $\mathrm{id}$；
+  - $L_a : [e, a, b, c] \mapsto [a, e, c, b]$，对应双对换 $(1\;2)(3\;4)$；
+  - $L_b : [e, a, b, c] \mapsto [b, c, e, a]$，对应双对换 $(1\;3)(2\;4)$；
+  - $L_c : [e, a, b, c] \mapsto [c, b, a, e]$，对应双对换 $(1\;4)(2\;3)$。
+
+  不难验证 $(1\;2)(3\;4) \circ (1\;3)(2\;4) = (1\;4)(2\;3)$，与 $ab = c$ 严丝合缝！
+
+  *工程视角评注*：直接用凯莱定理把 8 阶群 $D_4$ 塞进 $8! = 40320$ 阶的 $S_8$ 确实“空间很浪费”（实际上 $D_4$ 作为正方形顶点置换早已住在 24 阶的 $S_4$ 里）。凯莱定理的威力在于**通用表示定理**——它保证抽象群公理不会造出超越置换之外的怪物；而第 5 章学完“群作用”后，左平移将推广到更小的陪集空间 $G/H$ 上，给出同态 $G \to S_{[G:H]}$（其核为 $\bigcap_{g \in G} gHg^{-1}$）；只要所选子群 $H$ 满足该交集为 $\{e\}$（忠实作用，见第 5 章习题 5.5），即可将群压缩嵌入到次数更低的对称群 $S_{[G:H]}$ 中。
+</Callout>
+
+### 4.2 自同构群与内自同构（简览）
+
+如果把群 $G$ 看作一张写满乘法规则的凯莱表，那么一个**自同构 $\sigma \in \operatorname{Aut}(G)$** 就是一种“给所有元素重新贴标签、却完全不破坏凯莱表结构”的内部对称变换——就像图的自同构一样，度量这个群自身有多少种结构对称性。
+
+其中最常见的一类自同构直接来自群自身的**共轭变换**：固定任意 $g \in G$，映射 $\iota_g(x) = g x g^{-1}$ 自动保运算且可逆（逆为 $\iota_{g^{-1}}$），称为**内自同构（Inner Automorphism）**。全体内自同构构成 $\operatorname{Aut}(G)$ 的正规子群 $\operatorname{Inn}(G)$，并且恰有 $\operatorname{Inn}(G) \cong G / Z(G)$——也就是说，一个群“内部非交换的程度”精确等价于它的内自同构群大小！对自同构群的具体计算与上述定理的完整证明，留待本章习题 4.3（$\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$）与习题 4.5 动手完成。
+
+### 4.3 外直积与内直积：如何把大群拆解成独立组件？
 
 在工程架构里，我们喜欢把互相解耦的两个模块拼成元组 `(M1, M2)` 并行运行；反过来，也希望能识别出一个看起来庞大的系统，其实不过是两个互相独立、互不干扰的子系统拼在一起的产物。在群论中，这两种视角分别对应**外直积**与**内直积**。
 
@@ -287,7 +345,7 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
 </Callout>
 
 <Proof title="展开证明">
-  **思路导航**：想证明映射 $(h, k) \mapsto hk$ 是同态，唯一缺的拼图是“为什么 $h$ 和 $k$ 可以互换位置”（因为 $(h_1 k_1)(h_2 k_2) = (h_1 h_2)(k_1 k_2)$ 需要交换 $k_1$ 和 $h_2$）。诀窍是考察**换位子** $hkh^{-1}k^{-1}$——用两种加括号方式分别把 $H, K$ 的正规性套上去，迫使它同时落在 $H$ 和 $K$ 里，只能等于交集中的唯一元素 $e$！
+  **思路导航**：想证明映射 $(h, k) \mapsto hk$ 是同态，唯一缺的拼图是“为什么 $h$ 和 $k$ 可以互换位置”（因为 $(h_1 k_1)(h_2 k_2) = (h_1 h_2)(k_1 k_2)$ 需要交换 $k_1$ 和 $h_2$）。诀窍是考察**换位子** $hkh^{-1}k^{-1} = (hk)(kh)^{-1}$（它等于 $e$ 当且仅当 $hk = kh$，可直观理解为“先做 $k$ 再做 $h$”与“先做 $h$ 再做 $k$”之间的非交换误差项；习题 4.6 将进一步研究它生成的换位子群）——用两种加括号方式分别把 $H, K$ 的正规性套上去，迫使它同时落在 $H$ 和 $K$ 里，只能等于交集中的唯一元素 $e$！
 
   1. **先证 $H$ 与 $K$ 逐元素交换**：任取 $h \in H,\; k \in K$，考察换位子 $c = h k h^{-1} k^{-1}$：
      - 按 $(h k h^{-1}) k^{-1}$ 分组：因 $K \trianglelefteq G$，有 $h k h^{-1} \in K$，再右乘 $k^{-1} \in K$ 得 $c \in K$；
@@ -301,10 +359,15 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   综上，$\varphi$ 为群同构，$G \cong H \times K$。
 </Proof>
 
-<Callout type="intuition" title="🔎 例 4.4：什么时候 ℤₘ × ℤₙ 同构于循环群 ℤₘₙ？">
+<Callout type="intuition" title="🔎 例 4.4：外直积判循环（ℤₘ × ℤₙ）与内直积拆解正反例">
+  **1. 什么时候 $\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$？**
   在直积群 $\mathbb{Z}_m \times \mathbb{Z}_n$ 中，元素 $(1, 1)$ 的阶恰好是 $\operatorname{lcm}(m, n)$（因为 $k(1, 1) = (0, 0) \iff m \mid k$ 且 $n \mid k$）。
   - 当 **$\gcd(m, n) = 1$** 时，$| (1, 1) | = \operatorname{lcm}(m, n) = mn = |\mathbb{Z}_m \times \mathbb{Z}_n|$，故 **$\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$**（这正是群论版的中国剩余定理！例如 $\mathbb{Z}_2 \times \mathbb{Z}_3 \cong \mathbb{Z}_6$）；
   - 当 **$\gcd(m, n) > 1$** 时，任意 $(a, b) \in \mathbb{Z}_m \times \mathbb{Z}_n$ 的阶都整除 $\operatorname{lcm}(m, n) < mn$，不存在 $mn$ 阶元素，因此 **$\mathbb{Z}_m \times \mathbb{Z}_n \not\cong \mathbb{Z}_{mn}$**（例如 $\mathbb{Z}_2 \times \mathbb{Z}_2 \cong V_4 \not\cong \mathbb{Z}_4$）。
+
+  **2. 内直积拆解的正反对比（为什么“两者皆正规”缺一不可）**：
+  - **正例（$\mathbb{Z}_6$）**：在 $\mathbb{Z}_6$ 中取 $H = \{0, 3\} \cong \mathbb{Z}_2$ 与 $K = \{0, 2, 4\} \cong \mathbb{Z}_3$。两者皆正规、交为 $\{0\}$、和为 $\mathbb{Z}_6$，故内直积拆解得 $\mathbb{Z}_6 \cong \mathbb{Z}_2 \times \mathbb{Z}_3$。
+  - **反例（$D_3$）**：在 $D_3$ 中取旋转子群 $H = \langle r \rangle \trianglelefteq D_3$ 与反射子群 $K = \langle s \rangle$。虽然同样满足 $H \cap K = \{e\}$ 且 $HK = D_3$，但由于 **$K$ 不正规**，定理 4.5 失效——$D_3$ 拆不成直积 $\mathbb{Z}_3 \times \mathbb{Z}_2 \cong \mathbb{Z}_6$（$K$ 通过共轭作用于 $H$ 拧出了非交换乘法，这种单边正规构造称为“半直积”）。
 </Callout>
 
 <Quiz
@@ -412,7 +475,7 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   \end{aligned}
   $$
 
-  故 $G$ 是阿贝尔群（因此 $Z(G) = G$，$G/Z(G)$ 必为 1 阶平凡群）。这一结论有一个立竿见影的推论：如果 $G$ 是非交换群，则 $G/Z(G)$ 绝不可能是素数阶循环群（例如 8 阶非交换群 $D_4$ 与 $Q_8$ 的中心只能是 2 阶，商去中心后都是 4 阶非循环群 $V_4$）。
+  故 $G$ 是阿贝尔群（因此 $Z(G) = G$，$G/Z(G)$ 必为 1 阶平凡群）。这一结论有一个立竿见影的推论：如果 $G$ 是非交换群，则 $G/Z(G)$ 绝不可能是素数阶循环群——例如任何 8 阶非交换群（如 $D_4$ 与 $Q_8$）的中心绝不可能是 4 阶（否则商群为 2 阶循环群，矛盾）；结合第 3 章已算出的 $|Z(D_4)| = |Z(Q_8)| = 2$，立即免计算推出 $D_4/Z(D_4) \cong Q_8/Z(Q_8) \cong V_4$（绝不可能同构于循环群 $\mathbb{Z}_4$）。
 </Exercise>
 
 <Exercise
@@ -487,5 +550,5 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   \end{aligned}
   $$
 
-  这表明 $G/G'$ 是 $G$ 的“最保真阿贝尔投影”（称为 $G$ 的**阿贝尔化**）：任何把 $G$ 压缩成阿贝尔群的同态，都必然先经过 $G/G'$。（例如当 $n \ge 2$ 时，$S_n' = A_n$，其阿贝尔化为 $S_n / A_n \cong \mathbb{Z}_2$。）
+  这表明 $G/G'$ 是 $G$ 的“最保真阿贝尔投影”（称为 $G$ 的**阿贝尔化**）：任何把 $G$ 压缩成阿贝尔群的同态，都必然先经过 $G/G'$。例如对 $n \ge 2$ 有 $S_n' = A_n$，其阿贝尔化为 $S_n / A_n \cong \mathbb{Z}_2$：一方面 $S_n / A_n \cong \mathbb{Z}_2$ 阿贝尔直接给出 $S_n' \le A_n$（$n = 2$ 时 $A_2 = \{e\}$，立即相等）；另一方面当 $n \ge 3$ 时，按从右向左复合，任意 3-轮换 $(a\;b\;c)$ 均可写成两个对换的换位子 $[(b\;c),\; (a\;b)] = (b\;c)(a\;b)(b\;c)(a\;b) = (a\;b\;c) \in S_n'$，而 $A_n$ 中任意偶置换为偶数个对换之积，相邻两对换满足 $(a\;b)(a\;c) = (a\;c\;b)$ 与 $(a\;b)(c\;d) = (a\;b\;c)(b\;c\;d)$，故全部 3-轮换生成 $A_n$，从而 $A_n \le S_n'$，得 $S_n' = A_n$。
 </Exercise>
