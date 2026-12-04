@@ -1,16 +1,21 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./MonoidLabs.scss";
 
 interface Preset {
-  label: string;
+  label: ReactNode;
   names: [string, string, string];
   table: number[][];
 }
 
 const PRESETS: Record<string, Preset> = {
   add3: {
-    label: "模 3 加法 (a+b)%3",
+    label: (
+      <>
+        模 3 加法 <MathTex tex="(a + b) \bmod 3" />
+      </>
+    ),
     names: ["0", "1", "2"],
     table: [
       [0, 1, 2],
@@ -19,7 +24,11 @@ const PRESETS: Record<string, Preset> = {
     ],
   },
   mul3: {
-    label: "模 3 乘法 (a×b)%3",
+    label: (
+      <>
+        模 3 乘法 <MathTex tex="(a \times b) \bmod 3" />
+      </>
+    ),
     names: ["0", "1", "2"],
     table: [
       [0, 0, 0],
@@ -28,7 +37,11 @@ const PRESETS: Record<string, Preset> = {
     ],
   },
   max: {
-    label: "取最大值 max(a,b)",
+    label: (
+      <>
+        取最大值 <MathTex tex="\max(a, b)" />
+      </>
+    ),
     names: ["0", "1", "2"],
     table: [
       [0, 1, 2],
@@ -37,7 +50,11 @@ const PRESETS: Record<string, Preset> = {
     ],
   },
   left: {
-    label: "左投影 (a,b)↦a",
+    label: (
+      <>
+        左投影 <MathTex tex="(a, b) \mapsto a" />
+      </>
+    ),
     names: ["0", "1", "2"],
     table: [
       [0, 0, 0],
@@ -174,7 +191,9 @@ export function AxiomCheckerLab() {
         <table className="checker-table">
           <thead>
             <tr>
-              <th>∘</th>
+              <th>
+                <MathTex tex="\circ" />
+              </th>
               {names.map((label, j) => (
                 <th key={j}>{label}</th>
               ))}
@@ -204,25 +223,32 @@ export function AxiomCheckerLab() {
         <div className="lab-output checker-report">
           <div className="lab-output-heading">判定结果：{report.verdict}</div>
           <div className="axiom-row">
-            <span>1. 封闭性 (输出落回 S 内)</span>
+            <span>
+              1. 封闭性（输出落回 <MathTex tex="S" /> 内）
+            </span>
             <span className="badge-ok">✓ 成立</span>
           </div>
           <div className="axiom-row">
-            <span>2. 结合律 (穷举 27 组三元组)</span>
+            <span>2. 结合律（穷举 27 组三元组）</span>
             {!report.assocFail ? (
               <span className="badge-ok">✓ 全部通过</span>
             ) : (
               <span className="badge-bad">
-                ✗ ({n(report.assocFail.a)}∘{n(report.assocFail.b)})∘{n(report.assocFail.c)}=
-                {n(report.assocFail.lhs)} ≠ {n(report.assocFail.a)}∘({n(report.assocFail.b)}∘
-                {n(report.assocFail.c)})={n(report.assocFail.rhs)}
+                ✗ ({n(report.assocFail.a)} <MathTex tex="\circ" /> {n(report.assocFail.b)}){" "}
+                <MathTex tex="\circ" /> {n(report.assocFail.c)} = {n(report.assocFail.lhs)}{" "}
+                <MathTex tex="\neq" /> {n(report.assocFail.a)} <MathTex tex="\circ" /> (
+                {n(report.assocFail.b)} <MathTex tex="\circ" /> {n(report.assocFail.c)}) ={" "}
+                {n(report.assocFail.rhs)}
               </span>
             )}
           </div>
           <div className="axiom-row">
             <span>3. 单位元</span>
             {report.identity !== -1 ? (
-              <span className="badge-ok">✓ 存在双边单位元，e = {n(report.identity)}</span>
+              <span className="badge-ok">
+                ✓ 存在双边单位元，
+                <MathTex tex="e =" /> {n(report.identity)}
+              </span>
             ) : report.leftIdentities.length > 0 ? (
               <span className="badge-bad">
                 ✗ 无双边单位元（仅有左单位元：{report.leftIdentities.map(n).join(", ")}）
@@ -236,7 +262,7 @@ export function AxiomCheckerLab() {
             )}
           </div>
           <div className="axiom-row">
-            <span>4. 逆元 (下章核心：群)</span>
+            <span>4. 逆元（下章核心：群）</span>
             {report.assocFail ? (
               <span className="text-faint">— 结合律未通过，未进入幺半群/群层级</span>
             ) : report.identity === -1 ? (
@@ -253,8 +279,9 @@ export function AxiomCheckerLab() {
               <span className="badge-ok">✓ 成立</span>
             ) : (
               <span className="text-amber">
-                ✗ {n(report.commFail.a)}∘{n(report.commFail.b)}={n(report.commFail.ab)} ≠{" "}
-                {n(report.commFail.b)}∘{n(report.commFail.a)}={n(report.commFail.ba)}
+                ✗ {n(report.commFail.a)} <MathTex tex="\circ" /> {n(report.commFail.b)} ={" "}
+                {n(report.commFail.ab)} <MathTex tex="\neq" /> {n(report.commFail.b)}{" "}
+                <MathTex tex="\circ" /> {n(report.commFail.a)} = {n(report.commFail.ba)}
               </span>
             )}
           </div>

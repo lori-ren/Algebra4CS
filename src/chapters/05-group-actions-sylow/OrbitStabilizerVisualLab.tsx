@@ -1,12 +1,14 @@
 import { useMemo, useState } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./ActionSylowLabs.scss";
 
 type SquareColoring = [0 | 1, 0 | 1, 0 | 1, 0 | 1]; // vertices 0(TL), 1(TR), 2(BR), 3(BL)
 
 interface D4Element {
   id: string;
-  label: string;
+  tex: string;
+  suffix: string;
   desc: string;
   apply: (c: SquareColoring) => SquareColoring;
   cycles: number[][]; // 0-indexed vertex cycles
@@ -17,21 +19,24 @@ interface D4Element {
 const D4_ELEMENTS: D4Element[] = [
   {
     id: "e",
-    label: "e (0°)",
+    tex: "e",
+    suffix: " (0°)",
     desc: "恒等变换：4 个 1-轮换，所有 16 种染色均不动",
     apply: ([a, b, c, d]) => [a, b, c, d],
     cycles: [[0], [1], [2], [3]],
   },
   {
     id: "r",
-    label: "r (90°)",
+    tex: "r",
+    suffix: " (90°)",
     desc: "顺时针转 90°：1 个 4-轮换 (0 1 2 3)，仅全白/全黑不动",
     apply: ([a, b, c, d]) => [d, a, b, c],
     cycles: [[0, 1, 2, 3]],
   },
   {
     id: "r2",
-    label: "r² (180°)",
+    tex: "r^2",
+    suffix: " (180°)",
     desc: "旋转 180°：2 个 2-轮换 (0 2)(1 3)，对角同色即不动",
     apply: ([a, b, c, d]) => [c, d, a, b],
     cycles: [
@@ -41,14 +46,16 @@ const D4_ELEMENTS: D4Element[] = [
   },
   {
     id: "r3",
-    label: "r³ (270°)",
+    tex: "r^3",
+    suffix: " (270°)",
     desc: "顺时针转 270°：1 个 4-轮换 (0 3 2 1)，仅全白/全黑不动",
     apply: ([a, b, c, d]) => [b, c, d, a],
     cycles: [[0, 3, 2, 1]],
   },
   {
     id: "sv",
-    label: "s_v（竖轴翻转）",
+    tex: "s_v",
+    suffix: "（竖轴翻转）",
     desc: "左右翻转：2 个 2-轮换 (0 1)(3 2)",
     apply: ([a, b, c, d]) => [b, a, d, c],
     cycles: [
@@ -58,7 +65,8 @@ const D4_ELEMENTS: D4Element[] = [
   },
   {
     id: "sh",
-    label: "s_h（横轴翻转）",
+    tex: "s_h",
+    suffix: "（横轴翻转）",
     desc: "上下翻转：2 个 2-轮换 (0 3)(1 2)",
     apply: ([a, b, c, d]) => [d, c, b, a],
     cycles: [
@@ -68,14 +76,16 @@ const D4_ELEMENTS: D4Element[] = [
   },
   {
     id: "sd1",
-    label: "s_d1（主对角翻转）",
+    tex: "s_{d1}",
+    suffix: "（主对角翻转）",
     desc: "过 0-2 对角线翻转：2 个 1-轮换 + 1 个 2-轮换 (0)(2)(1 3)",
     apply: ([a, b, c, d]) => [a, d, c, b],
     cycles: [[0], [2], [1, 3]],
   },
   {
     id: "sd2",
-    label: "s_d2（副对角翻转）",
+    tex: "s_{d2}",
+    suffix: "（副对角翻转）",
     desc: "过 1-3 对角线翻转：2 个 1-轮换 + 1 个 2-轮换 (1)(3)(0 2)",
     apply: ([a, b, c, d]) => [c, b, a, d],
     cycles: [[1], [3], [0, 2]],
@@ -157,12 +167,18 @@ export function OrbitStabilizerVisualLab() {
   return (
     <LabBox
       tag="证明图解"
-      title="D₄ 作用在正方形染色上的轨道-稳定子守恒与 Burnside 双向计数"
+      title={
+        <>
+          <MathTex tex="D_4" /> 作用在正方形染色上的轨道-稳定子守恒与 Burnside 双向计数
+        </>
+      }
       note="染色实验"
     >
       <div className="os-grid">
         <div className="os-card">
-          <div className="os-card-title">① 点击正方形 4 个顶点自由涂色（状态 x ∈ X）</div>
+          <div className="os-card-title">
+            ① 点击正方形 4 个顶点自由涂色（状态 <MathTex tex="x \in X" />）
+          </div>
           <div className="os-main-svg-wrap">
             <svg
               className="os-main-svg"
@@ -232,20 +248,24 @@ export function OrbitStabilizerVisualLab() {
           <div className="lab-output">
             <div>
               <strong>轨道-稳定子守恒核验：</strong>
-              |D₄| = 8 = |D₄·x| × |(D₄)_x| ={" "}
-              <span className="text-accent text-strong">{analysis.orbit.length}</span> ×{" "}
-              <span className="text-accent text-strong">{analysis.stabilizer.length}</span>
+              <MathTex
+                tex={`|D_4| = 8 = |D_4 \\cdot x| \\times |(D_4)_x| = ${analysis.orbit.length} \\times ${analysis.stabilizer.length}`}
+              />
             </div>
             <div className="lab-item-gap">
-              <strong>稳定子 (D₄)_x（保持当前涂色不变的对称操作）：</strong>
-              <code>{analysis.stabilizer.map((g) => g.id).join(", ")}</code>
+              <strong>
+                稳定子 <MathTex tex="(D_4)_x" />
+                （保持当前涂色不变的对称操作）：
+              </strong>
+              <MathTex tex={`\\{${analysis.stabilizer.map((g) => g.tex).join(", ")}\\}`} />
             </div>
           </div>
         </div>
 
         <div className="os-card">
           <div className="os-card-title">
-            ② 当前状态的整条轨道 D₄·x（共 {analysis.orbit.length} 种等价涂色）
+            ② 当前状态的整条轨道 <MathTex tex="D_4 \cdot x" />
+            （共 {analysis.orbit.length} 种等价涂色）
           </div>
           <div className="os-mini-row">
             {analysis.orbit.map((c) => (
@@ -256,7 +276,8 @@ export function OrbitStabilizerVisualLab() {
           </div>
 
           <div className="os-card-title os-card-title--spaced">
-            ③ Burnside 双向计数：固定群元素 g，查看不动点集 X^g
+            ③ Burnside 双向计数：固定群元素 <MathTex tex="g" />
+            ，查看不动点集 <MathTex tex="X^g" />
           </div>
           <div className="lab-controls lab-controls--tight">
             {D4_ELEMENTS.map((g) => (
@@ -266,13 +287,19 @@ export function OrbitStabilizerVisualLab() {
                 className={`btn btn-sm ${g.id === selectedG.id ? "active" : ""}`}
                 onClick={() => setSelectedGId(g.id)}
               >
-                {g.id}
+                <MathTex tex={g.tex} />
               </button>
             ))}
           </div>
           <div className="lab-note">
-            <strong>{selectedG.label}</strong>：{selectedG.desc} → |X^{selectedG.id}| = 2^
-            {selectedG.cycles.length} = <strong>{analysis.fixedBySelectedG.length}</strong>
+            <strong>
+              <MathTex tex={selectedG.tex} />
+              {selectedG.suffix}
+            </strong>
+            ：{selectedG.desc} <MathTex tex="\implies" />{" "}
+            <MathTex
+              tex={`|X^{${selectedG.tex}}| = 2^{${selectedG.cycles.length}} = ${analysis.fixedBySelectedG.length}`}
+            />
           </div>
           <div className="os-mini-row">
             {analysis.fixedBySelectedG.map((c) => (

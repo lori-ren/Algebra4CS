@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import { D3_BY_KEY, D3_ELEMENTS, mulD3, type D3Key } from "./d3Math";
 import "./D3Labs.scss";
 
@@ -11,21 +12,35 @@ export function CayleyTableLab() {
   const commutes = ab !== null && ab === ba;
 
   return (
-    <LabBox tag="交互实验" title="D₃ 凯莱表（乘法表）" note="点击或键盘选择单元格">
+    <LabBox
+      tag="交互实验"
+      title={
+        <>
+          <MathTex tex="D_3" /> 凯莱表（乘法表）
+        </>
+      }
+      note="点击或键盘选择单元格"
+    >
       <div className="scroll-x">
         <table className="cayley-table">
           <thead>
             <tr>
-              <th>a · b</th>
+              <th>
+                <MathTex tex="a \cdot b" />
+              </th>
               {D3_ELEMENTS.map((col) => (
-                <th key={col.key}>{col.label}</th>
+                <th key={col.key}>
+                  <MathTex tex={col.tex} />
+                </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {D3_ELEMENTS.map((row) => (
               <tr key={row.key}>
-                <th>{row.label}</th>
+                <th>
+                  <MathTex tex={row.tex} />
+                </th>
                 {D3_ELEMENTS.map((col) => {
                   const prodKey = mulD3(row.key, col.key);
                   const prodEl = D3_BY_KEY[prodKey];
@@ -48,7 +63,7 @@ export function CayleyTableLab() {
                         title={`${row.label} · ${col.label} = ${prodEl.label}`}
                         onClick={() => setSelected({ a: row.key, b: col.key })}
                       >
-                        {prodEl.label}
+                        <MathTex tex={prodEl.tex} />
                       </button>
                     </td>
                   );
@@ -64,18 +79,17 @@ export function CayleyTableLab() {
           <>
             <div>
               <strong>正向复合：</strong>
-              <code>
-                {D3_BY_KEY[selected.a].label} · {D3_BY_KEY[selected.b].label} ={" "}
-                {D3_BY_KEY[ab].label}
-              </code>
-              （先做 {D3_BY_KEY[selected.b].label}，再做 {D3_BY_KEY[selected.a].label}）
+              <MathTex
+                tex={`${D3_BY_KEY[selected.a].tex} \\cdot ${D3_BY_KEY[selected.b].tex} = ${D3_BY_KEY[ab].tex}`}
+              />
+              （先做 <MathTex tex={D3_BY_KEY[selected.b].tex} />
+              ，再做 <MathTex tex={D3_BY_KEY[selected.a].tex} />）
             </div>
             <div>
               <strong>交换对照：</strong>
-              <code>
-                {D3_BY_KEY[selected.b].label} · {D3_BY_KEY[selected.a].label} ={" "}
-                {D3_BY_KEY[ba].label}
-              </code>
+              <MathTex
+                tex={`${D3_BY_KEY[selected.b].tex} \\cdot ${D3_BY_KEY[selected.a].tex} = ${D3_BY_KEY[ba].tex}`}
+              />
             </div>
             <div className={commutes ? "lab-note--success" : "lab-note--danger"}>
               {commutes
@@ -84,13 +98,18 @@ export function CayleyTableLab() {
             </div>
             {ab === "e" && (
               <div className="lab-note--accent">
-                ★ 乘积为单位元 e，说明 {D3_BY_KEY[selected.a].label} 与{" "}
-                {D3_BY_KEY[selected.b].label} 互为逆元。
+                ★ 乘积为单位元 <MathTex tex="e" />
+                ，说明 <MathTex tex={D3_BY_KEY[selected.a].tex} /> 与{" "}
+                <MathTex tex={D3_BY_KEY[selected.b].tex} /> 互为逆元。
               </div>
             )}
           </>
         ) : (
-          "点击或使用键盘选择表格内任意格子，系统将高亮 a · b 与其对称位置 b · a，并校验该对元素是否可交换。"
+          <>
+            点击或使用键盘选择表格内任意格子，系统将高亮 <MathTex tex="a \cdot b" /> 与其对称位置{" "}
+            <MathTex tex="b \cdot a" />
+            ，并校验该对元素是否可交换。
+          </>
         )}
       </div>
     </LabBox>

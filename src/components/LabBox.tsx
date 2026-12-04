@@ -4,7 +4,7 @@ import "./LabBox.scss";
 interface LabBoxProps {
   tag?: string;
   title: ReactNode;
-  note?: string;
+  note?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 }
@@ -19,7 +19,7 @@ export function LabBox({ tag = "交互实验", title, note, action, children }: 
         </div>
         {(note || action) && (
           <div className="lab-header-right">
-            {note && <span className="lab-note">{note}</span>}
+            {note && <span className="lab-header-note">{note}</span>}
             {action}
           </div>
         )}

@@ -2,12 +2,14 @@
 
 export interface HomomorphismPreset {
   id: "z12-mod4" | "s3-sgn" | "d4-v4" | "z8-double";
-  title: string;
-  formula: string;
-  domainName: string;
-  codomainName: string;
-  domainOpSymbol: string;
-  codomainOpSymbol: string;
+  titlePrefix: string;
+  titleTex: string;
+  titleSuffix?: string;
+  formulaTex: string;
+  domainTex: string;
+  codomainTex: string;
+  domainOpTex: string;
+  codomainOpTex: string;
   domainElements: string[];
   codomainElements: string[];
   domainMul: (a: string, b: string) => string;
@@ -16,6 +18,13 @@ export interface HomomorphismPreset {
   identityCodomain: string;
   map: (x: string) => string;
   summary: string;
+}
+
+export function homElementToTex(el: string): string {
+  if (el.includes("²")) return el.replace("²", "^2");
+  if (el.includes("³")) return el.replace("³", "^3");
+  if (el.startsWith("(") && el.includes(" ")) return el.replace(/ /g, "\\;");
+  return el;
 }
 
 // Helper for D_4 multiplication in standard superscript form: e, r, r², r³, s, sr, sr², sr³
@@ -76,12 +85,13 @@ function mulV4(a: string, b: string): string {
 export const HOMOMORPHISM_PRESETS: HomomorphismPreset[] = [
   {
     id: "z12-mod4",
-    title: "模约简：ℤ₁₂ → ℤ₄",
-    formula: "φ([x]₁₂) = [x]₄",
-    domainName: "ℤ₁₂",
-    codomainName: "ℤ₄",
-    domainOpSymbol: "+",
-    codomainOpSymbol: "+",
+    titlePrefix: "模约简：",
+    titleTex: "\\mathbb{Z}_{12} \\to \\mathbb{Z}_4",
+    formulaTex: "\\varphi([x]_{12}) = [x]_4",
+    domainTex: "\\mathbb{Z}_{12}",
+    codomainTex: "\\mathbb{Z}_4",
+    domainOpTex: "+",
+    codomainOpTex: "+",
     domainElements: Array.from({ length: 12 }, (_, i) => String(i)),
     codomainElements: ["0", "1", "2", "3"],
     domainMul: (a, b) => String((Number(a) + Number(b)) % 12),
@@ -90,16 +100,17 @@ export const HOMOMORPHISM_PRESETS: HomomorphismPreset[] = [
     identityCodomain: "0",
     map: (x) => String(Number(x) % 4),
     summary:
-      "核 ker(φ) = {0, 4, 8}，商群 ℤ₁₂ / ⟨4⟩ 恰好把每 3 个相差 4 的元素折叠成 ℤ₄ 中的同一个余数。",
+      "核 $\\ker(\\varphi) = \\{0, 4, 8\\}$，商群 $\\mathbb{Z}_{12} / \\langle 4 \\rangle$ 恰好把每 3 个相差 4 的元素折叠成 $\\mathbb{Z}_4$ 中的同一个余数。",
   },
   {
     id: "s3-sgn",
-    title: "奇偶符号同态：S₃ → {+1, -1}",
-    formula: "sgn(σ) ∈ {+1, -1}",
-    domainName: "S₃",
-    codomainName: "{+1, -1}",
-    domainOpSymbol: "∘",
-    codomainOpSymbol: "·",
+    titlePrefix: "奇偶符号同态：",
+    titleTex: "S_3 \\to \\{+1, -1\\}",
+    formulaTex: "\\operatorname{sgn}(\\sigma) \\in \\{+1, -1\\}",
+    domainTex: "S_3",
+    codomainTex: "\\{+1, -1\\}",
+    domainOpTex: "\\circ",
+    codomainOpTex: "\\cdot",
     domainElements: ["e", "(1 2 3)", "(1 3 2)", "(1 2)", "(1 3)", "(2 3)"],
     codomainElements: ["+1", "-1"],
     domainMul: mulS3,
@@ -108,16 +119,17 @@ export const HOMOMORPHISM_PRESETS: HomomorphismPreset[] = [
     identityCodomain: "+1",
     map: (x) => (x === "e" || x === "(1 2 3)" || x === "(1 3 2)" ? "+1" : "-1"),
     summary:
-      "非交换群 S₃ 模去正规子群 ker(sgn) = A₃ 后塌缩成 2 阶交换群 {+1, -1}，完整呈现“忽略内部细节、提取奇偶校验位”（注：S₃ 置换复合按函数复合从右向左执行）。",
+      "非交换群 $S_3$ 模去正规子群 $\\ker(\\operatorname{sgn}) = A_3$ 后塌缩成 2 阶交换群 $\\{+1, -1\\}$，完整呈现“忽略内部细节、提取奇偶校验位”（注：$S_3$ 置换复合按函数复合从右向左执行）。",
   },
   {
     id: "d4-v4",
-    title: "模去中心：D₄ → V₄",
-    formula: "φ(sᵃrᵇ) = (a mod 2, b mod 2)",
-    domainName: "D₄",
-    codomainName: "V₄",
-    domainOpSymbol: "·",
-    codomainOpSymbol: "⊕",
+    titlePrefix: "模去中心：",
+    titleTex: "D_4 \\to V_4",
+    formulaTex: "\\varphi(s^a r^b) = (a \\bmod 2,\\; b \\bmod 2)",
+    domainTex: "D_4",
+    codomainTex: "V_4",
+    domainOpTex: "\\cdot",
+    codomainOpTex: "\\oplus",
     domainElements: ["e", "r", "r²", "r³", "s", "sr", "sr²", "sr³"],
     codomainElements: ["(0,0)", "(0,1)", "(1,0)", "(1,1)"],
     domainMul: mulD4,
@@ -131,16 +143,18 @@ export const HOMOMORPHISM_PRESETS: HomomorphismPreset[] = [
       return "(1,1)";
     },
     summary:
-      "8 阶非交换群 D₄ 模去 2 阶中心 Z(D₄) = {e, r²} 后同构于 4 阶克莱因四元群 V₄（虽然 D₄ 非交换满足 rs = sr⁻¹，但在模 2 下 −1 ≡ +1，故指数奇偶性严格保运算！）。",
+      "8 阶非交换群 $D_4$ 模去 2 阶中心 $Z(D_4) = \\{e, r^2\\}$ 后同构于 4 阶克莱因四元群 $V_4$（虽然 $D_4$ 非交换满足 $rs = sr^{-1}$，但在模 2 下 $-1 \\equiv +1$，故指数奇偶性严格保运算！）。",
   },
   {
     id: "z8-double",
-    title: "非满射同态：ℤ₈ → ℤ₈（乘 2）",
-    formula: "φ([x]₈) = [2x]₈",
-    domainName: "ℤ₈",
-    codomainName: "ℤ₈",
-    domainOpSymbol: "+",
-    codomainOpSymbol: "+",
+    titlePrefix: "非满射同态：",
+    titleTex: "\\mathbb{Z}_8 \\to \\mathbb{Z}_8",
+    titleSuffix: "（乘 2）",
+    formulaTex: "\\varphi([x]_8) = [2x]_8",
+    domainTex: "\\mathbb{Z}_8",
+    codomainTex: "\\mathbb{Z}_8",
+    domainOpTex: "+",
+    codomainOpTex: "+",
     domainElements: Array.from({ length: 8 }, (_, i) => String(i)),
     codomainElements: Array.from({ length: 8 }, (_, i) => String(i)),
     domainMul: (a, b) => String((Number(a) + Number(b)) % 8),
@@ -149,7 +163,7 @@ export const HOMOMORPHISM_PRESETS: HomomorphismPreset[] = [
     identityCodomain: "0",
     map: (x) => String((2 * Number(x)) % 8),
     summary:
-      "该同态既非单射也非满射：ker(φ) = {0, 4}，像集 Im(φ) = {0, 2, 4, 6} 是真子群，清晰展示第一同构定理同构的是 Im(φ) 而非整个陪域。",
+      "该同态既非单射也非满射：$\\ker(\\varphi) = \\{0, 4\\}$，像集 $\\operatorname{Im}(\\varphi) = \\{0, 2, 4, 6\\}$ 是真子群，清晰展示第一同构定理同构的是 $\\operatorname{Im}(\\varphi)$ 而非整个陪域。",
   },
 ];
 

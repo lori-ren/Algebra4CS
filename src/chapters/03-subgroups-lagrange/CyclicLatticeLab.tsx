@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import {
   gcd,
   getCyclicGenerators,
@@ -90,24 +91,50 @@ export function CyclicLatticeLab() {
   };
 
   return (
-    <LabBox tag="交互实验" title="循环群 ℤₙ 生成轨道与子群格浏览器" note="子群 ↔ 正因数">
+    <LabBox
+      tag="交互实验"
+      title={
+        <>
+          循环群 <MathTex tex="\mathbb{Z}_n" /> 生成轨道与子群格浏览器
+        </>
+      }
+      note="子群 ↔ 正因数"
+    >
       <div className="lab-controls">
         <span className="lab-field">
-          <span>模数 n（群 ℤₙ）：</span>
+          <span>
+            模数 <MathTex tex="n" />
+            （群 <MathTex tex="\mathbb{Z}_n" />
+            ）：
+          </span>
           <CustomSelect
             value={n}
-            options={MODULUS_OPTIONS.map((m) => ({ value: m, label: `ℤ_${m}（${m} 阶）` }))}
+            options={MODULUS_OPTIONS.map((m) => ({
+              value: m,
+              label: (
+                <>
+                  <MathTex tex={`\\mathbb{Z}_{${m}}`} />（{m} 阶）
+                </>
+              ),
+            }))}
             onChange={handleModulusChange}
             ariaLabel="选择循环群模数 n"
           />
         </span>
         <span className="lab-field">
-          <span>选取元素 g（0..{n - 1}）：</span>
+          <span>
+            选取元素 <MathTex tex={`g \\in \\{0, \\dots, ${n - 1}\\}`} />：
+          </span>
           <CustomSelect
             value={safeStep}
             options={Array.from({ length: n }, (_, k) => ({
               value: k,
-              label: `g = ${k}（阶 ${n / gcd(n, k)}）`,
+              label: (
+                <>
+                  <MathTex tex={`g = ${k}`} />
+                  （阶 {n / gcd(n, k)}）
+                </>
+              ),
             }))}
             onChange={setStep}
             ariaLabel="选择循环群元素 g"
@@ -177,16 +204,18 @@ export function CyclicLatticeLab() {
             })}
           </svg>
           <div className="cyclic-svg-caption">
-            轨道 ⟨{safeStep}⟩（绿点为当前选取元素 g = {safeStep}）
+            轨道 <MathTex tex={`\\langle ${safeStep} \\rangle`} />
+            （绿点为当前选取元素 <MathTex tex={`g = ${safeStep}`} />）
           </div>
         </div>
 
         <div>
           <div className="lattice-box">
             <div className="lattice-title">
-              ℤ_{n} 的全部子群格（按子群阶 d 的素因子数计重数分层，例如 12 = 2²×3 的素因子数计重数为
-              3，对应子群位于第 3 层，连同第 0 层平凡子群共 4 层；点击节点切换至对应唯一 d
-              阶子群）：
+              <MathTex tex={`\\mathbb{Z}_{${n}}`} /> 的全部子群格（按子群阶 <MathTex tex="d" />{" "}
+              的素因子数计重数分层，例如 <MathTex tex="12 = 2^2 \times 3" /> 的素因子数计重数为
+              3，对应子群位于第 3 层，连同第 0 层平凡子群共 4 层；点击节点切换至对应唯一{" "}
+              <MathTex tex="d" /> 阶子群）：
             </div>
             <div className="lattice-levels">
               {data.levels.map((lvl) => (
@@ -203,7 +232,7 @@ export function CyclicLatticeLab() {
                         aria-pressed={active}
                         onClick={() => setStep(canon)}
                       >
-                        ⟨{canon}⟩（{d} 阶）
+                        <MathTex tex={`\\langle ${canon} \\rangle`} />（{d} 阶）
                       </button>
                     );
                   })}
@@ -214,34 +243,54 @@ export function CyclicLatticeLab() {
 
           <div className="lab-output lab-output--spaced">
             <div className="lab-output-heading">
-              生成子群 ⟨{safeStep}⟩ = ⟨{data.canonicalGen}⟩
+              生成子群{" "}
+              <MathTex
+                tex={`\\langle ${safeStep} \\rangle = \\langle ${data.canonicalGen} \\rangle`}
+              />
             </div>
             <div>
               <strong>轨迹顺序：</strong>
-              <code>{data.sequence.join(" → ")} → 0</code>
+              <MathTex tex={`${data.sequence.join(" \\to ")} \\to 0`} />
             </div>
             <div className="lab-item-gap">
               <strong>子群阶与整群倍率：</strong>
-              |⟨{safeStep}⟩| = <span className="text-accent text-strong">{data.subgroupOrder}</span>
-              （= {n} / gcd({n}, {safeStep})），整群阶与子群阶之比 |ℤ_{n}| / |⟨{safeStep}⟩| ={" "}
-              <strong>{n / data.subgroupOrder}</strong>（第 3 节称为指数 [ℤ_{n} : ⟨{safeStep}⟩]）
+              <MathTex
+                tex={`|\\langle ${safeStep} \\rangle| = ${data.subgroupOrder} = \\frac{${n}}{\\gcd(${n}, ${safeStep})}`}
+              />
+              ，整群阶与子群阶之比{" "}
+              <MathTex
+                tex={`\\frac{|\\mathbb{Z}_{${n}}|}{|\\langle ${safeStep} \\rangle|} = ${n / data.subgroupOrder}`}
+              />
+              （第 3 节称为指数{" "}
+              <MathTex tex={`[\\mathbb{Z}_{${n}} : \\langle ${safeStep} \\rangle]`} />）
             </div>
             <div className="lab-item-gap">
               <strong>格中紧邻关系：</strong>
               直接父子群（商为素数）：
               {data.directCovers.length > 0
-                ? data.directCovers.map((d) => `⟨${(n / d) % n}⟩(${d}阶)`).join("，")
+                ? data.directCovers.map((d, idx) => (
+                    <span key={d}>
+                      {idx > 0 && "，"}
+                      <MathTex tex={`\\langle ${(n / d) % n} \\rangle`} />（{d} 阶）
+                    </span>
+                  ))
                 : "无（已是整群）"}
               ；直接子子群：
               {data.directCovered.length > 0
-                ? data.directCovered.map((d) => `⟨${(n / d) % n}⟩(${d}阶)`).join("，")
+                ? data.directCovered.map((d, idx) => (
+                    <span key={d}>
+                      {idx > 0 && "，"}
+                      <MathTex tex={`\\langle ${(n / d) % n} \\rangle`} />（{d} 阶）
+                    </span>
+                  ))
                 : "无（已是平凡子群）"}
             </div>
             <div className="lab-item-gap">
               <strong>
-                整群 ℤ_{n} 的全体生成元（共 φ({n}) = {data.generators.length} 个）：
+                整群 <MathTex tex={`\\mathbb{Z}_{${n}}`} /> 的全体生成元（共{" "}
+                <MathTex tex={`\\varphi(${n}) = ${data.generators.length}`} /> 个）：
               </strong>
-              <code>{`{${data.generators.join(", ")}}`}</code>
+              <MathTex tex={`\\{${data.generators.join(", ")}\\}`} />
             </div>
           </div>
         </div>

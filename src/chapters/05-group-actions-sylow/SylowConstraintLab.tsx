@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex, MathText } from "@/components/MathTex";
 import { analyzeSylowOrder } from "./sylowMath";
 import "./ActionSylowLabs.scss";
 
@@ -20,7 +21,7 @@ export function SylowConstraintLab() {
     <LabBox
       tag="交互实验"
       title="西罗（Sylow）子群个数约束与非单群判别器"
-      note="n_p ≡ 1 (mod p), n_p | m"
+      note={<MathTex tex="n_p \equiv 1 \pmod p,\; n_p \mid m" />}
     >
       <div className="lab-controls lab-controls--tight">
         {PRESET_ORDERS.map((ord) => (
@@ -30,14 +31,15 @@ export function SylowConstraintLab() {
             className={`btn btn-sm ${validOrder === ord ? "active" : ""}`}
             onClick={() => setRawOrder(String(ord))}
           >
-            |G| = {ord}
+            <MathTex tex={`|G| = ${ord}`} />
           </button>
         ))}
       </div>
 
       <div className="lab-controls">
         <label>
-          自定义有限群阶数 n（2..10000）：{" "}
+          自定义有限群阶数 <MathTex tex="n" />
+          （2..10000）：{" "}
           <input
             type="number"
             className="lab-input-sm"
@@ -57,17 +59,20 @@ export function SylowConstraintLab() {
         <>
           <div className="lab-output">
             <div className="lab-output-heading">
-              |G| = {analysis.n} ={" "}
-              {analysis.factors
-                .map((f) => (f.exp === 1 ? `${f.p}` : `${f.p}^${f.exp}`))
-                .join(" · ")}
+              <MathTex
+                tex={`|G| = ${analysis.n} = ${analysis.factors
+                  .map((f) => (f.exp === 1 ? `${f.p}` : `${f.p}^{${f.exp}}`))
+                  .join(" \\cdot ")}`}
+              />
             </div>
             <div
               className={analysis.isGuaranteedNonSimple ? "lab-note--success" : "lab-note--accent"}
             >
-              {analysis.verdictTitle}
+              <MathText text={analysis.verdictTitle} />
             </div>
-            <div className="lab-note">{analysis.verdictDetail}</div>
+            <div className="lab-note">
+              <MathText text={analysis.verdictDetail} />
+            </div>
           </div>
 
           <div className="sylow-grid">
@@ -75,17 +80,21 @@ export function SylowConstraintLab() {
               <div key={c.p} className={`sylow-card ${c.forcedNormal ? "sylow-card--forced" : ""}`}>
                 <div className="sylow-card-head">
                   <span>
-                    Sylow {c.p}-子群（阶 {c.pPower}）
+                    Sylow <MathTex tex={String(c.p)} />
+                    -子群（阶 <MathTex tex={String(c.pPower)} />）
                   </span>
                   <span className={`sylow-pill ${c.forcedNormal ? "sylow-pill--ok" : ""}`}>
                     {c.forcedNormal ? "必正规" : "待定"}
                   </span>
                 </div>
                 <div>
-                  约束：n_{c.p} ≡ 1 (mod {c.p}) 且 n_{c.p} | {c.m}
+                  约束：
+                  <MathTex tex={`n_{${c.p}} \\equiv 1 \\pmod{${c.p}}`} /> 且{" "}
+                  <MathTex tex={`n_{${c.p}} \\mid ${c.m}`} />
                 </div>
                 <div className="sylow-candidates">
-                  合法候选：n_{c.p} ∈ {`{${c.candidates.join(", ")}}`}
+                  合法候选：
+                  <MathTex tex={`n_{${c.p}} \\in \\{${c.candidates.join(", ")}\\}`} />
                 </div>
               </div>
             ))}

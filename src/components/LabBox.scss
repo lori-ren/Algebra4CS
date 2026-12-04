@@ -47,7 +47,7 @@
   gap: 10px;
 }
 
-.lab-note {
+.lab-header-note {
   @include status-pill(var(--accent), var(--accent-soft));
   font-family: var(--font-mono);
   font-weight: 600;

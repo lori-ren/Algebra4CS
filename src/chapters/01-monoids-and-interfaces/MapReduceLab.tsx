@@ -1,17 +1,60 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CustomSelect, type SelectOption } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./MonoidLabs.scss";
 
 type OpMode = "sum" | "mul" | "str" | "sub" | "avg" | "avg_fix" | "float";
 
 const OP_MODE_OPTIONS: SelectOption<OpMode>[] = [
-  { value: "sum", label: "加法 (ℤ, +, 0) — 合法 Monoid" },
-  { value: "mul", label: "乘法 (ℤ, ×, 1) — 合法 Monoid" },
-  { value: "str", label: '字符串拼接 (String, +, "") — 非交换合法 Monoid' },
-  { value: "sub", label: "减法 (ℤ, -) — 违反结合律（且无双边单位元）" },
-  { value: "avg", label: "直接平均 avg(a, b) = (a+b)/2 — 违反结合律" },
-  { value: "avg_fix", label: "升维修复平均：二元组 (sum, count) — 合法 Monoid" },
+  {
+    value: "sum",
+    label: (
+      <>
+        加法 <MathTex tex="(\mathbb{Z}, +, 0)" /> — 合法 Monoid
+      </>
+    ),
+  },
+  {
+    value: "mul",
+    label: (
+      <>
+        乘法 <MathTex tex="(\mathbb{Z}, \times, 1)" /> — 合法 Monoid
+      </>
+    ),
+  },
+  {
+    value: "str",
+    label: (
+      <>
+        字符串拼接 <code>(String, +, &quot;&quot;)</code> — 非交换合法 Monoid
+      </>
+    ),
+  },
+  {
+    value: "sub",
+    label: (
+      <>
+        减法 <MathTex tex="(\mathbb{Z}, -)" /> — 违反结合律（且无双边单位元）
+      </>
+    ),
+  },
+  {
+    value: "avg",
+    label: (
+      <>
+        直接平均 <MathTex tex="\mathrm{avg}(a, b) = (a + b) / 2" /> — 违反结合律
+      </>
+    ),
+  },
+  {
+    value: "avg_fix",
+    label: (
+      <>
+        升维修复平均：二元组 <MathTex tex="(\mathrm{sum}, \mathrm{count})" /> — 合法 Monoid
+      </>
+    ),
+  },
   { value: "float", label: "IEEE 754 binary64 浮点加法 — 舍入破坏结合律" },
 ];
 
@@ -46,7 +89,7 @@ interface EvalResult {
   rightRes: string;
   sampleMatch: boolean;
   globallyAssociative: boolean;
-  explain: string;
+  explain: ReactNode;
 }
 
 function evaluate<T>(
@@ -55,7 +98,7 @@ function evaluate<T>(
   fmt: (x: T) => string,
   eq: (a: T, b: T) => boolean,
   globallyAssociative: boolean,
-  explain: string
+  explain: ReactNode
 ): EvalResult {
   const [a, b, c, d] = items;
   const l1 = op(a, b);
@@ -129,7 +172,12 @@ export function MapReduceLab() {
           String,
           (a, b) => a === b,
           false,
-          "数学结论：减法不满足结合律：((a-b)-c)-d = a-b-c-d，而 (a-b)-(c-d) = a-b-c+d，符号发生翻转。"
+          <>
+            数学结论：减法不满足结合律：
+            <MathTex tex="((a - b) - c) - d = a - b - c - d" />
+            ，而 <MathTex tex="(a - b) - (c - d) = a - b - c + d" />
+            ，符号发生翻转。
+          </>
         );
       case "avg":
         return evaluate(
@@ -138,7 +186,12 @@ export function MapReduceLab() {
           (x) => Number(x.toFixed(4)).toString(),
           (a, b) => Math.abs(a - b) < 1e-9,
           false,
-          "数学结论：标量平均不满足结合律：左折叠隐式分配了权重 (1/8, 1/8, 1/4, 1/2)，平衡树分配了均等权重 (1/4, 1/4, 1/4, 1/4)。"
+          <>
+            数学结论：标量平均不满足结合律：左折叠隐式分配了权重{" "}
+            <MathTex tex="(\tfrac{1}{8}, \tfrac{1}{8}, \tfrac{1}{4}, \tfrac{1}{2})" />
+            ，平衡树分配了均等权重{" "}
+            <MathTex tex="(\tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4}, \tfrac{1}{4})" />。
+          </>
         );
       case "avg_fix":
         return evaluate(
@@ -150,7 +203,16 @@ export function MapReduceLab() {
               : `(${x.sum}, n=${x.count}) ⇒ avg=${(Number(x.sum) / Number(x.count)).toFixed(2)}`,
           (a, b) => a.sum === b.sum && a.count === b.count,
           true,
-          "数学结论：载体为 ℤ × ℕ 的直积幺半群 (sum, count)（此处用 BigInt 精确聚合），单位元为空分片状态 e = (0, 0)（与任意分片 (s, n) 合并均满足 (0, 0) + (s, n) = (s, n) + (0, 0) = (s, n)，均值仅在最终 count > 0 时计算；若 count = 0 则均值未定义）。该直积运算全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态（注：若底层求和改回浮点数，舍入破坏结合律的问题仍会保留）。"
+          <>
+            数学结论：载体为 <MathTex tex="\mathbb{Z} \times \mathbb{N}" /> 的直积幺半群{" "}
+            <MathTex tex="(\mathrm{sum}, \mathrm{count})" />
+            （此处用 <code>BigInt</code> 精确聚合），单位元为空分片状态 <MathTex tex="e = (0, 0)" />
+            （与任意分片 <MathTex tex="(s, n)" /> 合并均满足{" "}
+            <MathTex tex="(0, 0) + (s, n) = (s, n) + (0, 0) = (s, n)" />
+            ，均值仅在最终 <MathTex tex="\mathrm{count} > 0" /> 时计算；若{" "}
+            <MathTex tex="\mathrm{count} = 0" />{" "}
+            则均值未定义）。该直积运算全局满足结合律，任意并行拆分与顺序折叠产出完全一致的聚合状态（注：若底层求和改回浮点数，舍入破坏结合律的问题仍会保留）。
+          </>
         );
       case "float": {
         // In IEEE-754 binary64, adding a small value to +/- 10^k (k >= 16) rounds away the low bits,
@@ -191,17 +253,31 @@ export function MapReduceLab() {
         </div>
         <div className="mr-tree-grid">
           <div className="mr-tree-card">
-            <h4>策略 A：单机左折叠 (((a ∘ b) ∘ c) ∘ d)</h4>
-            <div>1. a ∘ b = {res.l1}</div>
-            <div>2. (a ∘ b) ∘ c = {res.l2}</div>
+            <h4>
+              策略 A：单机左折叠 <MathTex tex="(((a \circ b) \circ c) \circ d)" />
+            </h4>
+            <div>
+              1. <MathTex tex="a \circ b =" /> {res.l1}
+            </div>
+            <div>
+              2. <MathTex tex="(a \circ b) \circ c =" /> {res.l2}
+            </div>
             <div>
               3. 最终结果 = <strong>{res.leftRes}</strong>
             </div>
           </div>
           <div className="mr-tree-card">
-            <h4>策略 B：双机并行 MapReduce (a ∘ b) ∘ (c ∘ d)</h4>
-            <div>工作节点 1：a ∘ b = {res.p1}</div>
-            <div>工作节点 2：c ∘ d = {res.p2}</div>
+            <h4>
+              策略 B：双机并行 MapReduce <MathTex tex="(a \circ b) \circ (c \circ d)" />
+            </h4>
+            <div>
+              工作节点 1：
+              <MathTex tex="a \circ b =" /> {res.p1}
+            </div>
+            <div>
+              工作节点 2：
+              <MathTex tex="c \circ d =" /> {res.p2}
+            </div>
             <div>
               Reduce 汇总 = <strong>{res.parRes}</strong>
             </div>
@@ -209,7 +285,8 @@ export function MapReduceLab() {
         </div>
         <div className="lab-section-gap">
           <div>
-            附加校验：右折叠 a ∘ (b ∘ (c ∘ d)) = <strong>{res.rightRes}</strong>
+            附加校验：右折叠 <MathTex tex="a \circ (b \circ (c \circ d)) =" />{" "}
+            <strong>{res.rightRes}</strong>
           </div>
           <div className={`lab-item-gap ${res.sampleMatch ? "badge-ok" : "badge-bad"}`}>
             {res.sampleMatch

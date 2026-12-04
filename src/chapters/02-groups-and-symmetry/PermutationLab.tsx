@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
+import { MathTex, MathText } from "@/components/MathTex";
 import "./D3Labs.scss";
 
 interface ParsedCycleResult {
@@ -47,9 +48,9 @@ function toDisjointCycles(perm: number[]): number[][] {
   return cycles;
 }
 
-function formatCycles(cycles: number[][]): string {
-  if (cycles.length === 0) return "e (恒等置换)";
-  return cycles.map((c) => `(${c.join(" ")})`).join("");
+function formatCyclesTex(cycles: number[][]): string {
+  if (cycles.length === 0) return "e";
+  return cycles.map((c) => `(${c.join("\\;")})`).join("");
 }
 
 function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
@@ -64,7 +65,7 @@ function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
       transpositions: [],
       isEven: true,
       inverseCycles: [],
-      steps: ["输入为空或单位元 e，所有元素保持不动。"],
+      steps: ["输入为空或单位元 $e$，所有元素保持不动。"],
     };
   }
 
@@ -142,8 +143,8 @@ function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
     perm.push(cur - 1);
     steps.push(
       trace.length > 1
-        ? `${start} ↦ ${trace.slice(1).join(" → ")}（最终映到 ${cur}）`
-        : `${start} ↦ ${start}（不动点）`
+        ? `$${start} \\mapsto ${trace.slice(1).join(" \\to ")}$ （最终映到 $${cur}$）`
+        : `$${start} \\mapsto ${start}$ （不动点）`
     );
   }
 
@@ -172,11 +173,49 @@ function parseAndEvaluate(input: string, n: number): ParsedCycleResult {
   };
 }
 
-const PRESET_EXAMPLES = [
-  { label: "例 1：(1 3 5)(2 3 4)(1 2)", n: 6, expr: "(1 3 5)(2 3 4)(1 2)" },
-  { label: "例 2：轮换共轭 (1 2 3)(2 4 5)(1 3 2)", n: 6, expr: "(1 2 3)(2 4 5)(1 3 2)" },
-  { label: "例 3：非交换检验 (1 2)(2 3)（可手动对调对比）", n: 4, expr: "(1 2)(2 3)" },
-  { label: "例 4：12 阶置换 (1 4 2 6)(3 7 5)", n: 7, expr: "(1 4 2 6)(3 7 5)" },
+const PRESET_EXAMPLES: Array<{ id: string; label: ReactNode; n: number; expr: string }> = [
+  {
+    id: "ex1",
+    label: (
+      <>
+        例 1：
+        <MathTex tex="(1\;3\;5)(2\;3\;4)(1\;2)" />
+      </>
+    ),
+    n: 6,
+    expr: "(1 3 5)(2 3 4)(1 2)",
+  },
+  {
+    id: "ex2",
+    label: (
+      <>
+        例 2：轮换共轭 <MathTex tex="(1\;2\;3)(2\;4\;5)(1\;3\;2)" />
+      </>
+    ),
+    n: 6,
+    expr: "(1 2 3)(2 4 5)(1 3 2)",
+  },
+  {
+    id: "ex3",
+    label: (
+      <>
+        例 3：非交换检验 <MathTex tex="(1\;2)(2\;3)" />
+        （可手动对调对比）
+      </>
+    ),
+    n: 4,
+    expr: "(1 2)(2 3)",
+  },
+  {
+    id: "ex4",
+    label: (
+      <>
+        例 4：12 阶置换 <MathTex tex="(1\;4\;2\;6)(3\;7\;5)" />
+      </>
+    ),
+    n: 7,
+    expr: "(1 4 2 6)(3 7 5)",
+  },
 ];
 
 export function PermutationLab() {
@@ -186,11 +225,19 @@ export function PermutationLab() {
   const result = useMemo(() => parseAndEvaluate(expr, n), [expr, n]);
 
   return (
-    <LabBox tag="交互实验" title="对称群 Sₙ 轮换复合、有向环图与奇偶分解" note="环图与计算">
+    <LabBox
+      tag="交互实验"
+      title={
+        <>
+          对称群 <MathTex tex="S_n" /> 轮换复合、有向环图与奇偶分解
+        </>
+      }
+      note="环图与计算"
+    >
       <div className="lab-controls lab-controls--tight">
         {PRESET_EXAMPLES.map((ex) => (
           <button
-            key={ex.label}
+            key={ex.id}
             type="button"
             className="btn btn-sm"
             onClick={() => {
@@ -205,10 +252,21 @@ export function PermutationLab() {
 
       <div className="lab-controls">
         <span className="lab-field">
-          <span>点数 n（对称群 Sₙ）：</span>
+          <span>
+            点数 <MathTex tex="n" />
+            （对称群 <MathTex tex="S_n" />
+            ）：
+          </span>
           <CustomSelect
             value={n}
-            options={[3, 4, 5, 6, 7, 8].map((k) => ({ value: k, label: `S_${k}（${k}! 阶）` }))}
+            options={[3, 4, 5, 6, 7, 8].map((k) => ({
+              value: k,
+              label: (
+                <>
+                  <MathTex tex={`S_${k}`} />（<MathTex tex={`${k}!`} /> 阶）
+                </>
+              ),
+            }))}
             onChange={setN}
             ariaLabel="选择对称群点数 n"
           />
@@ -230,33 +288,58 @@ export function PermutationLab() {
           <div className="badge-bad">{result.error}</div>
         ) : (
           <>
-            <div className="lab-output-heading">不相交轮换分解：{formatCycles(result.cycles)}</div>
+            <div className="lab-output-heading">
+              不相交轮换分解：
+              <MathTex tex={formatCyclesTex(result.cycles)} />
+              {result.cycles.length === 0 && "（恒等置换）"}
+            </div>
             <div>
               <strong>双行表示：</strong>
-              <code>
-                [{Array.from({ length: n }, (_, i) => i + 1).join(" ")}] ↦ [
-                {result.perm.map((v) => v + 1).join(" ")}]
-              </code>
+              <MathTex
+                tex={`\\begin{pmatrix} ${Array.from({ length: n }, (_, i) => i + 1).join(" & ")} \\\\ ${result.perm.map((v) => v + 1).join(" & ")} \\end{pmatrix}`}
+              />
             </div>
             <div className="lab-item-gap">
-              <strong>元素的阶 |σ|：</strong>
+              <strong>
+                元素的阶 <MathTex tex="|\sigma|" />：
+              </strong>
               <span className="text-accent text-strong">{result.order}</span>
-              {result.cycles.length > 0 &&
-                ` = lcm(${result.cycles.map((c) => c.length).join(", ")})`}
+              {result.cycles.length > 0 && (
+                <>
+                  {" "}
+                  <MathTex
+                    tex={`= \\operatorname{lcm}(${result.cycles.map((c) => c.length).join(", ")})`}
+                  />
+                </>
+              )}
             </div>
             <div className="lab-item-gap">
-              <strong>逆置换 σ⁻¹：</strong>
-              <code>{formatCycles(result.inverseCycles)}</code>
+              <strong>
+                逆置换 <MathTex tex="\sigma^{-1}" />：
+              </strong>
+              <MathTex tex={formatCyclesTex(result.inverseCycles)} />
+              {result.inverseCycles.length === 0 && "（恒等置换）"}
             </div>
             <div className="lab-item-gap">
               <strong>对换分解与奇偶性：</strong>
-              {result.transpositions.length > 0
-                ? result.transpositions.map(([a, b]) => `(${a} ${b})`).join("")
-                : "0 个对换"}
+              {result.transpositions.length > 0 ? (
+                <MathTex tex={result.transpositions.map(([a, b]) => `(${a}\\;${b})`).join("")} />
+              ) : (
+                "0 个对换"
+              )}
               {" — "}
               <span className={result.isEven ? "badge-ok" : "text-amber text-strong"}>
                 共 {result.transpositions.length} 个对换（
-                {result.isEven ? "偶置换 ∈ Aₙ，sgn = +1" : "奇置换 ∉ Aₙ，sgn = -1"}）
+                {result.isEven ? (
+                  <>
+                    偶置换 <MathTex tex="\in A_n,\; \operatorname{sgn} = +1" />
+                  </>
+                ) : (
+                  <>
+                    奇置换 <MathTex tex="\notin A_n,\; \operatorname{sgn} = -1" />
+                  </>
+                )}
+                ）
               </span>
             </div>
             <div className="lab-section-gap">
@@ -365,7 +448,9 @@ export function PermutationLab() {
               <strong>从右向左逐点追踪轨迹：</strong>
               <div className="lab-trace">
                 {result.steps.map((s, idx) => (
-                  <div key={idx}>{s}</div>
+                  <div key={idx}>
+                    <MathText text={s} />
+                  </div>
                 ))}
               </div>
             </div>

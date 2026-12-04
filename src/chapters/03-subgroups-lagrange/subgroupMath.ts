@@ -91,19 +91,27 @@ export function getSubgroupLatticeEdges(divisors: number[]): HasseEdge[] {
 // Finite group model for the coset partition explorer
 export interface SubgroupOption {
   id: string;
-  label: string;
+  labelTex: string;
+  labelSuffix: string;
   elements: string[];
   note: string;
 }
 
 export interface FiniteGroupSpec {
   id: "Z12" | "D3" | "D4";
-  name: string;
+  nameTex: string;
+  nameSuffix: string;
   order: number;
   isAbelian: boolean;
   elements: string[];
   mul: (a: string, b: string) => string;
   subgroups: SubgroupOption[];
+}
+
+export function groupElementToTex(el: string): string {
+  const m = el.match(/^(sr|r)(\d+)$/);
+  if (m) return `${m[1]}^${m[2]}`;
+  return el;
 }
 
 // Dihedral group D_n helper: elements encoded as "e", "r", "r2", ..., "s", "sr", "sr2", ...
@@ -147,7 +155,8 @@ function makeDihedralMul(n: number) {
 export const COSET_GROUPS: FiniteGroupSpec[] = [
   {
     id: "Z12",
-    name: "ℤ₁₂（12 阶循环加法群）",
+    nameTex: "\\mathbb{Z}_{12}",
+    nameSuffix: "（12 阶循环加法群）",
     order: 12,
     isAbelian: true,
     elements: Array.from({ length: 12 }, (_, i) => String(i)),
@@ -155,19 +164,22 @@ export const COSET_GROUPS: FiniteGroupSpec[] = [
     subgroups: [
       {
         id: "z12-4",
-        label: "⟨3⟩ = {0, 3, 6, 9}（4 阶）",
+        labelTex: "\\langle 3 \\rangle = \\{0, 3, 6, 9\\}",
+        labelSuffix: "（4 阶）",
         elements: ["0", "3", "6", "9"],
-        note: "阿贝尔群中左右陪集必然重合，商集大小 [ℤ₁₂ : ⟨3⟩] = 3。",
+        note: "阿贝尔群中左右陪集必然重合，商集大小 $[\\mathbb{Z}_{12} : \\langle 3 \\rangle] = 3$。",
       },
       {
         id: "z12-3",
-        label: "⟨4⟩ = {0, 4, 8}（3 阶）",
+        labelTex: "\\langle 4 \\rangle = \\{0, 4, 8\\}",
+        labelSuffix: "（3 阶）",
         elements: ["0", "4", "8"],
-        note: "将 ℤ₁₂ 均匀切分为 4 个长度为 3 的同余类。",
+        note: "将 $\\mathbb{Z}_{12}$ 均匀切分为 4 个长度为 3 的同余类。",
       },
       {
         id: "z12-6",
-        label: "⟨2⟩ = {0, 2, 4, 6, 8, 10}（6 阶）",
+        labelTex: "\\langle 2 \\rangle = \\{0, 2, 4, 6, 8, 10\\}",
+        labelSuffix: "（6 阶）",
         elements: ["0", "2", "4", "6", "8", "10"],
         note: "偶数子群，指数为 2（划分为偶数类与奇数类）。",
       },
@@ -175,7 +187,8 @@ export const COSET_GROUPS: FiniteGroupSpec[] = [
   },
   {
     id: "D3",
-    name: "D₃（6 阶正三角形对称群）",
+    nameTex: "D_3",
+    nameSuffix: "（6 阶正三角形对称群）",
     order: 6,
     isAbelian: false,
     elements: ["e", "r", "r2", "s", "sr", "sr2"],
@@ -183,21 +196,24 @@ export const COSET_GROUPS: FiniteGroupSpec[] = [
     subgroups: [
       {
         id: "d3-rot",
-        label: "⟨r⟩ = {e, r, r2}（3 阶旋转子群）",
+        labelTex: "\\langle r \\rangle = \\{e, r, r^2\\}",
+        labelSuffix: "（3 阶旋转子群）",
         elements: ["e", "r", "r2"],
-        note: "指数为 2 的子群：尽管 D₃ 非交换，左右陪集仍完全重合（正规子群）。",
+        note: "指数为 2 的子群：尽管 $D_3$ 非交换，左右陪集仍完全重合（正规子群）。",
       },
       {
         id: "d3-ref",
-        label: "⟨s⟩ = {e, s}（2 阶翻转子群）",
+        labelTex: "\\langle s \\rangle = \\{e, s\\}",
+        labelSuffix: "（2 阶翻转子群）",
         elements: ["e", "s"],
-        note: "典型反例：r⟨s⟩ = {r, sr2} 而 ⟨s⟩r = {r, sr}，左右陪集划分不重合！",
+        note: "典型反例：$r\\langle s \\rangle = \\{r, sr^2\\}$ 而 $\\langle s \\rangle r = \\{r, sr\\}$，左右陪集划分不重合！",
       },
     ],
   },
   {
     id: "D4",
-    name: "D₄（8 阶正方形对称群）",
+    nameTex: "D_4",
+    nameSuffix: "（8 阶正方形对称群）",
     order: 8,
     isAbelian: false,
     elements: ["e", "r", "r2", "r3", "s", "sr", "sr2", "sr3"],
@@ -205,25 +221,29 @@ export const COSET_GROUPS: FiniteGroupSpec[] = [
     subgroups: [
       {
         id: "d4-rot",
-        label: "⟨r⟩ = {e, r, r2, r3}（4 阶旋转子群）",
+        labelTex: "\\langle r \\rangle = \\{e, r, r^2, r^3\\}",
+        labelSuffix: "（4 阶旋转子群）",
         elements: ["e", "r", "r2", "r3"],
         note: "指数为 2，左右陪集完全重合。",
       },
       {
         id: "d4-center",
-        label: "Z(D₄) = {e, r2}（2 阶中心）",
+        labelTex: "Z(D_4) = \\{e, r^2\\}",
+        labelSuffix: "（2 阶中心）",
         elements: ["e", "r2"],
-        note: "180° 旋转 r² 与所有元素交换，因此任意 g 都有 gH = Hg。",
+        note: "$180^\\circ$ 旋转 $r^2$ 与所有元素交换，因此任意 $g$ 都有 $gH = Hg$。",
       },
       {
         id: "d4-ref",
-        label: "⟨s⟩ = {e, s}（2 阶反射子群）",
+        labelTex: "\\langle s \\rangle = \\{e, s\\}",
+        labelSuffix: "（2 阶反射子群）",
         elements: ["e", "s"],
-        note: "非正规子群：r⟨s⟩ = {r, sr3} ≠ {r, sr} = ⟨s⟩r，左右陪集切分方式不同。",
+        note: "非正规子群：$r\\langle s \\rangle = \\{r, sr^3\\} \\neq \\{r, sr\\} = \\langle s \\rangle r$，左右陪集切分方式不同。",
       },
       {
         id: "d4-v4",
-        label: "{e, r2, s, sr2}（4 阶子群 ≅ V₄）",
+        labelTex: "\\{e, r^2, s, sr^2\\}",
+        labelSuffix: "（4 阶子群 $\\cong V_4$）",
         elements: ["e", "r2", "s", "sr2"],
         note: "指数为 2 的非循环子群，左右陪集完全重合。",
       },

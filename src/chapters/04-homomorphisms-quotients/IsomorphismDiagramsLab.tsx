@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./HomomorphismLabs.scss";
 
 type DiagramTab = "first" | "diamond" | "correspondence";
@@ -11,31 +12,92 @@ export function IsomorphismDiagramsLab() {
 
   const correspInfo: Record<
     "z12" | "2z" | "3z" | "6z",
-    { upLabel: string; downLabel: string; index: number; desc: string }
+    { upLabel: ReactNode; downLabel: ReactNode; index: number; desc: ReactNode }
   > = {
     z12: {
-      upLabel: "ℤ₁₂（12 阶）",
-      downLabel: "ℤ₁₂ / ⟨6⟩ ≅ ℤ₆（6 阶）",
+      upLabel: (
+        <>
+          <MathTex tex="\mathbb{Z}_{12}" />
+          （12 阶）
+        </>
+      ),
+      downLabel: (
+        <>
+          <MathTex tex="\mathbb{Z}_{12} / \langle 6 \rangle \cong \mathbb{Z}_6" />
+          （6 阶）
+        </>
+      ),
       index: 1,
-      desc: "整群对应商群自身，指数 [G : G] = 1。",
+      desc: (
+        <>
+          整群对应商群自身，指数 <MathTex tex="[G : G] = 1" />。
+        </>
+      ),
     },
     "2z": {
-      upLabel: "⟨2⟩ = {0,2,4,6,8,10}（6 阶）",
-      downLabel: "⟨2⟩ / ⟨6⟩ = {0, 2, 4} mod 6（3 阶）",
+      upLabel: (
+        <>
+          <MathTex tex="\langle 2 \rangle = \{0, 2, 4, 6, 8, 10\}" />
+          （6 阶）
+        </>
+      ),
+      downLabel: (
+        <>
+          <MathTex tex="\langle 2 \rangle / \langle 6 \rangle = \{0, 2, 4\} \pmod 6" />
+          （3 阶）
+        </>
+      ),
       index: 2,
-      desc: "包含 N = ⟨6⟩ 的 6 阶子群，压扁 N（2 阶）后精确变成商群 ℤ₆ 中唯一的 3 阶子群，指数保持 2 不变！",
+      desc: (
+        <>
+          包含 <MathTex tex="N = \langle 6 \rangle" /> 的 6 阶子群，压扁 <MathTex tex="N" />
+          （2 阶）后精确变成商群 <MathTex tex="\mathbb{Z}_6" /> 中唯一的 3 阶子群，指数保持 2 不变！
+        </>
+      ),
     },
     "3z": {
-      upLabel: "⟨3⟩ = {0,3,6,9}（4 阶）",
-      downLabel: "⟨3⟩ / ⟨6⟩ = {0, 3} mod 6（2 阶）",
+      upLabel: (
+        <>
+          <MathTex tex="\langle 3 \rangle = \{0, 3, 6, 9\}" />
+          （4 阶）
+        </>
+      ),
+      downLabel: (
+        <>
+          <MathTex tex="\langle 3 \rangle / \langle 6 \rangle = \{0, 3\} \pmod 6" />
+          （2 阶）
+        </>
+      ),
       index: 3,
-      desc: "包含 N = ⟨6⟩ 的 4 阶子群，压扁 N 后对应 ℤ₆ 中唯一的 2 阶子群，指数保持 3 不变。",
+      desc: (
+        <>
+          包含 <MathTex tex="N = \langle 6 \rangle" /> 的 4 阶子群，压扁 <MathTex tex="N" /> 后对应{" "}
+          <MathTex tex="\mathbb{Z}_6" /> 中唯一的 2 阶子群，指数保持 3 不变。
+        </>
+      ),
     },
     "6z": {
-      upLabel: "N = ⟨6⟩ = {0, 6}（2 阶正规核）",
-      downLabel: "N / N = {[0]₆}（1 阶平凡子群）",
+      upLabel: (
+        <>
+          <MathTex tex="N = \langle 6 \rangle = \{0, 6\}" />
+          （2 阶正规核）
+        </>
+      ),
+      downLabel: (
+        <>
+          <MathTex tex="N / N = \{[0]_6\}" />
+          （1 阶平凡子群）
+        </>
+      ),
       index: 6,
-      desc: "核 N 本身被压成商群里的单位元 {e}；任何不包含 N 的子群（如 ⟨4⟩ = {0,4,8}）不参与此对应。",
+      desc: (
+        <>
+          核 <MathTex tex="N" /> 本身被压成商群里的单位元 <MathTex tex="\{e\}" />
+          ；任何不包含 <MathTex tex="N" /> 的子群（如{" "}
+          <MathTex tex="\langle 4 \rangle = \{0, 4, 8\}" />
+          ）不参与此对应。
+        </>
+      ),
     },
   };
 
@@ -47,21 +109,23 @@ export function IsomorphismDiagramsLab() {
           className={`btn btn-sm ${tab === "first" ? "active" : ""}`}
           onClick={() => setTab("first")}
         >
-          第一同构定理：交换三角形 φ = ι ∘ φ̄ ∘ π
+          第一同构定理：交换三角形 <MathTex tex="\varphi = \iota \circ \bar{\varphi} \circ \pi" />
         </button>
         <button
           type="button"
           className={`btn btn-sm ${tab === "diamond" ? "active" : ""}`}
           onClick={() => setTab("diamond")}
         >
-          第二同构定理：钻石子群格（D₄ 实景）
+          第二同构定理：钻石子群格（
+          <MathTex tex="D_4" /> 实景）
         </button>
         <button
           type="button"
           className={`btn btn-sm ${tab === "correspondence" ? "active" : ""}`}
           onClick={() => setTab("correspondence")}
         >
-          第四同构定理：ℤ₁₂ → ℤ₁₂/⟨6⟩ 格对应
+          第四同构定理：
+          <MathTex tex="\mathbb{Z}_{12} \to \mathbb{Z}_{12} / \langle 6 \rangle" /> 格对应
         </button>
       </div>
 
@@ -181,9 +245,13 @@ export function IsomorphismDiagramsLab() {
             </text>
           </svg>
           <div className="lab-note">
-            任意群同态 φ 均可标准拆解为三阶段流水线：先由 π 按核折叠等价元（满射），再经 φ̄
-            做无损结构重命名（双射同构），最后由包含映射 ι 嵌入陪域 H（单射；当 φ 满射时 Im(φ) =
-            H）。
+            任意群同态 <MathTex tex="\varphi" /> 均可标准拆解为三阶段流水线：先由{" "}
+            <MathTex tex="\pi" /> 按核折叠等价元（满射），再经 <MathTex tex="\bar{\varphi}" />{" "}
+            做无损结构重命名（双射同构），最后由包含映射 <MathTex tex="\iota" /> 嵌入陪域{" "}
+            <MathTex tex="H" />
+            （单射；当 <MathTex tex="\varphi" /> 满射时{" "}
+            <MathTex tex="\operatorname{Im}(\varphi) = H" />
+            ）。
           </div>
         </div>
       )}
@@ -244,9 +312,15 @@ export function IsomorphismDiagramsLab() {
             </text>
           </svg>
           <div className="lab-note">
-            实景示例（G = D₄）：取子群 H = {"{e, r², s, sr²}"} 与正规旋转子群 N = ⟨r⟩，两者交出 H ∩
-            N = {"{e, r²}"}（2 阶），并生成 HN = D₄（8 阶）。两条绿色对边分别对应 D₄/⟨r⟩ ≅ ℤ₂ 与
-            H/⟨r²⟩ ≅ ℤ₂！
+            实景示例（
+            <MathTex tex="G = D_4" />
+            ）：取子群 <MathTex tex="H = \{e, r^2, s, sr^2\}" /> 与正规旋转子群{" "}
+            <MathTex tex="N = \langle r \rangle" />
+            ，两者交出 <MathTex tex="H \cap N = \{e, r^2\}" />
+            （2 阶），并生成 <MathTex tex="HN = D_4" />
+            （8 阶）。两条绿色对边分别对应{" "}
+            <MathTex tex="D_4 / \langle r \rangle \cong \mathbb{Z}_2" /> 与{" "}
+            <MathTex tex="H / \langle r^2 \rangle \cong \mathbb{Z}_2" />！
           </div>
         </div>
       )}
@@ -255,7 +329,8 @@ export function IsomorphismDiagramsLab() {
         <div className="iso-diagram-wrap">
           <div className="lab-controls lab-controls--tight">
             <span className="lab-note">
-              点击上方格中任意包含 N = ⟨6⟩ 的子群，高亮它在商群 ℤ₁₂/⟨6⟩ ≅ ℤ₆ 中的像：
+              点击上方格中任意包含 <MathTex tex="N = \langle 6 \rangle" /> 的子群，高亮它在商群{" "}
+              <MathTex tex="\mathbb{Z}_{12} / \langle 6 \rangle \cong \mathbb{Z}_6" /> 中的像：
             </span>
             {(["z12", "2z", "3z", "6z"] as const).map((k) => (
               <button
@@ -374,7 +449,8 @@ export function IsomorphismDiagramsLab() {
           <div className="lab-output lab-output--spaced">
             <div>
               <strong>保序对应：</strong>
-              {correspInfo[correspSelected].upLabel} ⟷ {correspInfo[correspSelected].downLabel}
+              {correspInfo[correspSelected].upLabel} <MathTex tex="\longleftrightarrow" />{" "}
+              {correspInfo[correspSelected].downLabel}
               （指数保持 ={" "}
               <span className="text-accent text-strong">{correspInfo[correspSelected].index}</span>
               ）

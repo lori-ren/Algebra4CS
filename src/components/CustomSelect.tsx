@@ -1,10 +1,18 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { createPortal } from "react-dom";
 import "./CustomSelect.scss";
 
 export interface SelectOption<T extends string | number = string> {
   value: T;
-  label: string;
+  label: ReactNode;
 }
 
 interface CustomSelectProps<T extends string | number> {

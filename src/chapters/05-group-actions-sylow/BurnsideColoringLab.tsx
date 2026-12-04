@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import { computeBurnsidePolygon } from "./sylowMath";
 import "./ActionSylowLabs.scss";
 
@@ -20,7 +21,9 @@ export function BurnsideColoringLab() {
     <LabBox tag="交互实验" title="Burnside 引理正多边形对称染色计数器" note="轨道平均不动点">
       <div className="lab-controls">
         <span className="lab-field">
-          <span>正多边形顶点数 n：</span>
+          <span>
+            正多边形顶点数 <MathTex tex="n" />：
+          </span>
           <CustomSelect
             value={n}
             options={[3, 4, 5, 6, 7, 8].map((v) => ({ value: v, label: `正 ${v} 边形` }))}
@@ -30,7 +33,9 @@ export function BurnsideColoringLab() {
         </span>
 
         <span className="lab-field">
-          <span>可用颜色数 k：</span>
+          <span>
+            可用颜色数 <MathTex tex="k" />：
+          </span>
           <CustomSelect
             value={colors}
             options={[2, 3, 4, 5].map((c) => ({ value: c, label: `${c} 种颜色` }))}
@@ -44,29 +49,34 @@ export function BurnsideColoringLab() {
           className={`btn btn-sm ${!allowFlip ? "active" : ""}`}
           onClick={() => setAllowFlip(false)}
         >
-          仅旋转 C_{n}（项链）
+          仅旋转 <MathTex tex={`C_${n}`} />
+          （项链）
         </button>
         <button
           type="button"
           className={`btn btn-sm ${allowFlip ? "active" : ""}`}
           onClick={() => setAllowFlip(true)}
         >
-          旋转+翻转 D_{n}（手链）
+          旋转+翻转 <MathTex tex={`D_${n}`} />
+          （手链）
         </button>
       </div>
 
       <div className="lab-output">
         <div className="lab-output-heading">
-          本质不同的染色方案数（轨道数 |X / G|）= {result.orbitCount.toString()}
+          本质不同的染色方案数（轨道数 <MathTex tex={`|X / G| = ${result.orbitCount.toString()}`} />
+          ）
         </div>
         <div>
           <strong>Burnside 均值公式：</strong>
-          |X / G| = (1 / |G|) · Σ |X^g| = {result.totalFixed.toString()} / {result.groupOrder} ={" "}
-          <span className="text-accent text-strong">{result.orbitCount.toString()}</span>
+          <MathTex
+            tex={`|X / G| = \\frac{1}{|G|} \\sum_{g \\in G} |X^g| = \\frac{${result.totalFixed.toString()}}{${result.groupOrder}} = ${result.orbitCount.toString()}`}
+          />
         </div>
         <div className="lab-item-gap">
           <strong>原始标号染色总数：</strong>
-          {colors}^{n} = {totalRaw.toString()}（对称群阶 |G| = {result.groupOrder}）
+          <MathTex tex={`${colors}^{${n}} = ${totalRaw.toString()}`} />
+          （对称群阶 <MathTex tex={`|G| = ${result.groupOrder}`} />）
         </div>
       </div>
 
@@ -74,18 +84,27 @@ export function BurnsideColoringLab() {
         <table className="burnside-table">
           <thead>
             <tr>
-              <th>群元素 g</th>
-              <th>顶点轮换数 c(g)</th>
-              <th>不动点染色数 |X^g| = k^c(g)</th>
+              <th>
+                群元素 <MathTex tex="g" />
+              </th>
+              <th>
+                顶点轮换数 <MathTex tex="c(g)" />
+              </th>
+              <th>
+                不动点染色数 <MathTex tex="|X^g| = k^{c(g)}" />
+              </th>
             </tr>
           </thead>
           <tbody>
             {result.rows.map((row) => (
-              <tr key={row.label}>
-                <td>{row.label}</td>
+              <tr key={row.key}>
+                <td>
+                  <MathTex tex={row.tex} />
+                  {row.suffix}
+                </td>
                 <td>{row.cycleCount}</td>
                 <td>
-                  {colors}^{row.cycleCount} = {row.fixedPoints.toString()}
+                  <MathTex tex={`${colors}^{${row.cycleCount}} = ${row.fixedPoints.toString()}`} />
                 </td>
               </tr>
             ))}

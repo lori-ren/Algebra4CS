@@ -12,7 +12,9 @@ export function gcd(a: number, b: number): number {
 }
 
 export interface BurnsideElementRow {
-  label: string;
+  key: string;
+  tex: string;
+  suffix: string;
   cycleCount: number;
   fixedPoints: bigint;
   kind: "rotation" | "reflection";
@@ -55,7 +57,9 @@ export function computeBurnsidePolygon(
       }
     }
     rows.push({
-      label: j === 0 ? "e (0°)" : `r^${j} (${angleLabel})`,
+      key: `rot-${j}`,
+      tex: j === 0 ? "e" : j === 1 ? "r" : `r^{${j}}`,
+      suffix: `（${angleLabel}）`,
       cycleCount: cycles,
       fixedPoints: powBig(k, cycles),
       kind: "rotation",
@@ -68,7 +72,9 @@ export function computeBurnsidePolygon(
       const cycles = (n + 1) / 2;
       for (let j = 0; j < n; j++) {
         rows.push({
-          label: `s_${j}（过顶点 ${j} 翻转）`,
+          key: `ref-${j}`,
+          tex: `s_{${j}}`,
+          suffix: `（过顶点 ${j} 翻转）`,
           cycleCount: cycles,
           fixedPoints: powBig(k, cycles),
           kind: "reflection",
@@ -79,7 +85,9 @@ export function computeBurnsidePolygon(
       const vertCycles = n / 2 + 1;
       for (let j = 0; j < n / 2; j++) {
         rows.push({
-          label: `s_v${j}（过对顶翻转）`,
+          key: `ref-v${j}`,
+          tex: `s_{v${j}}`,
+          suffix: "（过对顶翻转）",
           cycleCount: vertCycles,
           fixedPoints: powBig(k, vertCycles),
           kind: "reflection",
@@ -89,7 +97,9 @@ export function computeBurnsidePolygon(
       const edgeCycles = n / 2;
       for (let j = 0; j < n / 2; j++) {
         rows.push({
-          label: `s_e${j}（过对边中点翻转）`,
+          key: `ref-e${j}`,
+          tex: `s_{e${j}}`,
+          suffix: "（过对边中点翻转）",
           cycleCount: edgeCycles,
           fixedPoints: powBig(k, edgeCycles),
           kind: "reflection",
@@ -184,7 +194,7 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
       factors,
       constraints,
       isGuaranteedNonSimple: false,
-      verdictTitle: `素数阶群（|G| = ${n}）：必为循环单群 ℤ_${n}`,
+      verdictTitle: `素数阶群（$|G| = ${n}$）：必为循环单群 $\\mathbb{Z}_{${n}}$`,
       verdictDetail: "无真非平凡子群，本身即为交换单群。",
     };
   }
@@ -197,15 +207,17 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
       factors,
       constraints,
       isGuaranteedNonSimple: true,
-      verdictTitle: `非平凡 p-群（|G| = ${p}^${exp}）：必存在非平凡中心，绝非单群`,
-      verdictDetail: `由类方程推论，|Z(G)| ≥ ${p}；若 Z(G) < G 则 Z(G) 为真非平凡正规子群，若 Z(G) = G（阿贝尔群）则其真非平凡子群皆正规。`,
+      verdictTitle: `非平凡 $p$-群（$|G| = ${p}^{${exp}}$）：必存在非平凡中心，绝非单群`,
+      verdictDetail: `由类方程推论，$|Z(G)| \\ge ${p}$；若 $Z(G) < G$ 则 $Z(G)$ 为真非平凡正规子群，若 $Z(G) = G$（阿贝尔群）则其真非平凡子群皆正规。`,
     };
   }
 
   // Case 3: Some prime p forces n_p = 1
   const forced = constraints.filter((c) => c.forcedNormal);
   if (forced.length > 0) {
-    const forcedDesc = forced.map((c) => `n_${c.p} = 1（唯一 ${c.pPower} 阶正规子群）`).join("，");
+    const forcedDesc = forced
+      .map((c) => `$n_{${c.p}} = 1$（唯一 ${c.pPower} 阶正规子群）`)
+      .join("，");
     const allForced = forced.length === constraints.length;
     return {
       n,
@@ -216,7 +228,7 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
         ? `全部 Sylow 子群均唯一正规：任意 ${n} 阶群必分解为它们的直积（非单群）`
         : `存在唯一正规 Sylow 子群：不存在 ${n} 阶单群`,
       verdictDetail: allForced
-        ? `各素因子均满足 n_p = 1（${forcedDesc}），故任意 ${n} 阶群必同构于其全体 Sylow 子群的内直积（若各指数皆为 1，则必为循环群 ℤ_${n}）。`
+        ? `各素因子均满足 $n_p = 1$（${forcedDesc}），故任意 ${n} 阶群必同构于其全体 Sylow 子群的内直积（若各指数皆为 1，则必为循环群 $\\mathbb{Z}_{${n}}$）。`
         : `由西罗第三定理直接锁死 ${forcedDesc}，该子群是真非平凡正规子群，故不存在 ${n} 阶单群。`,
     };
   }
@@ -234,16 +246,16 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
     const breakdown = primeExpConstraints
       .map((c) => {
         const minGt1 = c.candidates.find((d) => d > 1) ?? 1;
-        return `${minGt1}×(${c.p}−1)=${minGt1 * (c.p - 1)} 个 ${c.p} 阶元`;
+        return `$${minGt1} \\times (${c.p} - 1) = ${minGt1 * (c.p - 1)}$ 个 ${c.p} 阶元`;
       })
-      .join(" + ");
+      .join(" $+$ ");
     return {
       n,
       factors,
       constraints,
       isGuaranteedNonSimple: true,
       verdictTitle: `元素计数推出矛盾：不存在 ${n} 阶单群`,
-      verdictDetail: `若各素数阶 Sylow 子群均不正规（n_p > 1），仅不同素数阶元素就至少需要 ${breakdown} = ${nonTrivialMinElements} 个，加上单位元后严格超过群阶 ${n}，矛盾！故必至少有一个 n_p = 1。`,
+      verdictDetail: `若各素数阶 Sylow 子群均不正规（$n_p > 1$），仅不同素数阶元素就至少需要 ${breakdown} $= ${nonTrivialMinElements}$ 个，加上单位元后严格超过群阶 ${n}，矛盾！故必至少有一个 $n_p = 1$。`,
     };
   }
 
@@ -258,13 +270,13 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
       const breakdown = primeExpConstraints
         .map((c) => {
           const minGt1 = c.candidates.find((d) => d > 1) ?? 1;
-          return `${minGt1}×(${c.p}−1)=${minGt1 * (c.p - 1)} 个 ${c.p} 阶元`;
+          return `$${minGt1} \\times (${c.p} - 1) = ${minGt1 * (c.p - 1)}$ 个 ${c.p} 阶元`;
         })
-        .join(" + ");
+        .join(" $+$ ");
       const squeezeConclusion =
         remainingSlots < squeezedPower.pPower
-          ? `连 1 个 ${squeezedPower.pPower} 阶子群都无法容纳，直接导出矛盾！故必至少有一个素数阶 Sylow 子群唯一正规（n_p = 1）。`
-          : `至多只够容纳 1 个 ${squeezedPower.pPower} 阶子群，强制 n_${squeezedPower.p} = 1！`;
+          ? `连 1 个 ${squeezedPower.pPower} 阶子群都无法容纳，直接导出矛盾！故必至少有一个素数阶 Sylow 子群唯一正规（$n_p = 1$）。`
+          : `至多只够容纳 1 个 ${squeezedPower.pPower} 阶子群，强制 $n_{${squeezedPower.p}} = 1$！`;
       return {
         n,
         factors,
@@ -274,7 +286,7 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
           remainingSlots < squeezedPower.pPower
             ? `剩余空间不足导出矛盾：不存在 ${n} 阶单群`
             : `剩余空间挤压推出唯一正规 Sylow 子群：不存在 ${n} 阶单群`,
-        verdictDetail: `若各素数阶 Sylow 子群均不正规（n_p > 1），仅这些素数阶元素就已占去至少 ${breakdown} = ${nonTrivialMinElements} 个位置；而 Sylow ${squeezedPower.p}-子群（阶 ${squeezedPower.pPower}）的元素阶均为 ${squeezedPower.p} 的幂，与前者完全不交，只能落入剩余的 ${n} − ${nonTrivialMinElements} = ${remainingSlots} 个元素中——${squeezeConclusion}`,
+        verdictDetail: `若各素数阶 Sylow 子群均不正规（$n_p > 1$），仅这些素数阶元素就已占去至少 ${breakdown} $= ${nonTrivialMinElements}$ 个位置；而 Sylow $${squeezedPower.p}$-子群（阶 ${squeezedPower.pPower}）的元素阶均为 $${squeezedPower.p}$ 的幂，与前者完全不交，只能落入剩余的 $${n} - ${nonTrivialMinElements} = ${remainingSlots}$ 个元素中——${squeezeConclusion}`,
       };
     }
   }
@@ -310,7 +322,7 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
       constraints,
       isGuaranteedNonSimple: true,
       verdictTitle: `对称群嵌入判据排除单群（习题 5.5）：不存在 ${n} 阶单群`,
-      verdictDetail: `若 n_${c.p} > 1，则其所有大于 1 的候选值 {${nonOneCandidates.join(", ")}} 均不满足 ${n} | n_${c.p}!（例如最大候选 k = ${maxK} 仅有 ${maxK}! = ${fact.toString()}，不被 ${n} 整除）。由 G 共轭作用于 Syl_${c.p}(G) 诱导的同态 G → S_k（因 n_${c.p} > 1 且共轭作用传递，故该同态非平凡，若 G 为单群则核必为 {e} 即必单射），矛盾！故必存在真非平凡正规子群。`,
+      verdictDetail: `若 $n_{${c.p}} > 1$，则其所有大于 1 的候选值 $\\{${nonOneCandidates.join(", ")}\\}$ 均不满足 $${n} \\mid n_{${c.p}}!$（例如最大候选 $k = ${maxK}$ 仅有 $${maxK}! = ${fact.toString()}$，不被 ${n} 整除）。由 $G$ 共轭作用于 $\\operatorname{Syl}_{${c.p}}(G)$ 诱导的同态 $G \\to S_k$（因 $n_{${c.p}} > 1$ 且共轭作用传递，故该同态非平凡，若 $G$ 为单群则核必为 $\\{e\\}$ 即必单射），矛盾！故必存在真非平凡正规子群。`,
     };
   }
 
@@ -330,7 +342,7 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
       constraints,
       isGuaranteedNonSimple: true,
       verdictTitle: `小指数子群嵌入判据排除单群（习题 5.5）：不存在 ${n} 阶单群`,
-      verdictDetail: `Sylow ${sylowIndexFailure.p}-子群 P（阶 ${sylowIndexFailure.pPower}）在 G 中的指数为 k = [G : P] = ${sylowIndexFailure.m}。由 G 左平移作用于陪集空间 G/P 诱导的同态 G → S_${sylowIndexFailure.m}，若 G 为单群则必单射，要求 ${n} | ${sylowIndexFailure.m}! = ${fact.toString()}，矛盾！故必存在真非平凡正规子群。`,
+      verdictDetail: `Sylow $${sylowIndexFailure.p}$-子群 $P$（阶 ${sylowIndexFailure.pPower}）在 $G$ 中的指数为 $k = [G : P] = ${sylowIndexFailure.m}$。由 $G$ 左平移作用于陪集空间 $G/P$ 诱导的同态 $G \\to S_{${sylowIndexFailure.m}}$，若 $G$ 为单群则必单射，要求 $${n} \\mid ${sylowIndexFailure.m}! = ${fact.toString()}$，矛盾！故必存在真非平凡正规子群。`,
     };
   }
 
@@ -339,10 +351,10 @@ export function analyzeSylowOrder(n: number): SylowAnalysis {
     factors,
     constraints,
     isGuaranteedNonSimple: false,
-    verdictTitle: `仅凭基本 n_p 约束、素数阶计数与小指数嵌入尚不能直接排除 ${n} 阶单群`,
+    verdictTitle: `仅凭基本 $n_p$ 约束、素数阶计数与小指数嵌入尚不能直接排除 ${n} 阶单群`,
     verdictDetail:
       n === 60
-        ? "60 = 2²·3·5 正是最小非交换单群 A₅ 的阶数（在 A₅ 中 n₂ = 5, n₃ = 10, n₅ = 6，没有任何 n_p = 1，详见习题 5.6）。"
+        ? "$60 = 2^2 \\cdot 3 \\cdot 5$ 正是最小非交换单群 $A_5$ 的阶数（在 $A_5$ 中 $n_2 = 5,\\; n_3 = 10,\\; n_5 = 6$，没有任何 $n_p = 1$，详见习题 5.6）。"
         : "需结合更精细的交集分析、正规化子计数或更深入的有限群结构定理进一步判断。",
   };
 }

@@ -1,6 +1,7 @@
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useState, type ChangeEvent, type ReactNode } from "react";
 import { CustomSelect, type SelectOption } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 
 interface MonoidImpl<T> {
   empty: T;
@@ -11,11 +12,48 @@ interface MonoidImpl<T> {
 type ModeKey = "modmul" | "str" | "fib" | "add" | "affine";
 
 const MODE_OPTIONS: SelectOption<ModeKey>[] = [
-  { value: "modmul", label: "1. 模乘法 (RSA 核心原语) — (ℤ_97, ×, 1)" },
-  { value: "str", label: '2. 字符串重复 — (String, +, "")' },
-  { value: "fib", label: "3. 2×2 矩阵乘法（O(log n) 次乘法求斐波那契）— (Mat2, ×, I)" },
-  { value: "add", label: "4. 整数加法（退化为快速乘法）— (ℤ, +, 0)" },
-  { value: "affine", label: "5. 仿射函数复合 f(x)=2x+1 迭代 n 次 — (Fn, ∘, id)" },
+  {
+    value: "modmul",
+    label: (
+      <>
+        1. 模乘法 (RSA 核心原语) — <MathTex tex="(\mathbb{Z}_{97}, \times, 1)" />
+      </>
+    ),
+  },
+  {
+    value: "str",
+    label: (
+      <>
+        2. 字符串重复 — <code>(String, +, &quot;&quot;)</code>
+      </>
+    ),
+  },
+  {
+    value: "fib",
+    label: (
+      <>
+        3. <MathTex tex="2 \times 2" /> 矩阵乘法（
+        <MathTex tex="O(\log n)" /> 次乘法求斐波那契）— <MathTex tex="(M_2, \times, I)" />
+      </>
+    ),
+  },
+  {
+    value: "add",
+    label: (
+      <>
+        4. 整数加法（退化为快速乘法）— <MathTex tex="(\mathbb{Z}, +, 0)" />
+      </>
+    ),
+  },
+  {
+    value: "affine",
+    label: (
+      <>
+        5. 仿射函数复合 <MathTex tex="f(x) = 2x + 1" /> 迭代 <MathTex tex="n" /> 次 —{" "}
+        <MathTex tex="(\mathrm{Fn}, \circ, \mathrm{id})" />
+      </>
+    ),
+  },
 ];
 
 function fastPower<T>(M: MonoidImpl<T>, base: T, exp: number) {
@@ -51,16 +89,29 @@ function fastPower<T>(M: MonoidImpl<T>, base: T, exp: number) {
 
 type Mat2 = [[bigint, bigint], [bigint, bigint]];
 
-function computeMode(mode: ModeKey, exp: number) {
+function computeMode(
+  mode: ModeKey,
+  exp: number
+): { desc: ReactNode; steps: string[]; opCount: number; note: ReactNode } {
   switch (mode) {
     case "modmul": {
       const M: MonoidImpl<number> = { empty: 1, op: (a, b) => (a * b) % 97, fmt: String };
       const { result, steps, opCount } = fastPower(M, 5, exp);
       return {
-        desc: "base = 5，op(a, b) = (a * b) % 97，empty = 1",
+        desc: (
+          <>
+            <MathTex tex="\mathrm{base} = 5,\; \mathrm{op}(a, b) = (a \cdot b) \bmod 97,\; \mathrm{empty} = 1" />
+          </>
+        ),
         steps,
         opCount,
-        note: `输出：5^${exp} mod 97 = ${result}（共执行 ${opCount} 次模乘；大整数模幂即 RSA 加解密的基础运算）`,
+        note: (
+          <>
+            输出：
+            <MathTex tex={`5^{${exp}} \\bmod 97 = ${result}`} />
+            （共执行 {opCount} 次模乘；大整数模幂即 RSA 加解密的基础运算）
+          </>
+        ),
       };
     }
     case "str": {
@@ -98,20 +149,42 @@ function computeMode(mode: ModeKey, exp: number) {
         exp
       );
       return {
-        desc: "base = [[1,1],[1,0]]，op = 2×2 矩阵乘法，empty = 单位矩阵 I",
+        desc: (
+          <>
+            <MathTex tex="\mathrm{base} = \begin{pmatrix}1 & 1 \\ 1 & 0\end{pmatrix}" />，
+            <MathTex tex="\mathrm{op}" /> 为 <MathTex tex="2 \times 2" /> 矩阵乘法，
+            <MathTex tex="\mathrm{empty} = I_2" />
+          </>
+        ),
         steps,
         opCount,
-        note: `输出右上角即第 ${exp} 项斐波那契数：F(${exp}) = ${result[0][1]}（共 ${steps.length} 轮循环、实际调用 ${opCount} 次矩阵乘法）`,
+        note: (
+          <>
+            输出右上角即第 <MathTex tex={String(exp)} /> 项斐波那契数：
+            <MathTex tex={`F(${exp}) = ${result[0][1].toString()}`} />
+            （共 {steps.length} 轮循环、实际调用 {opCount} 次矩阵乘法）
+          </>
+        ),
       };
     }
     case "add": {
       const M: MonoidImpl<number> = { empty: 0, op: (a, b) => a + b, fmt: String };
       const { result, steps, opCount } = fastPower(M, 7, exp);
       return {
-        desc: "base = 7，op(a, b) = a + b，empty = 0",
+        desc: (
+          <>
+            <MathTex tex="\mathrm{base} = 7,\; \mathrm{op}(a, b) = a + b,\; \mathrm{empty} = 0" />
+          </>
+        ),
         steps,
         opCount,
-        note: `加法幺半群上的“快速幂”等价于倍增实现的快速乘法：7 × ${exp} = ${result}（共 ${opCount} 次加法）`,
+        note: (
+          <>
+            加法幺半群上的“快速幂”等价于倍增实现的快速乘法：
+            <MathTex tex={`7 \\times ${exp} = ${result}`} />
+            （共 {opCount} 次加法）
+          </>
+        ),
       };
     }
     case "affine": {
@@ -122,10 +195,23 @@ function computeMode(mode: ModeKey, exp: number) {
       };
       const { result, steps, opCount } = fastPower<[bigint, bigint]>(M, [2n, 1n], exp);
       return {
-        desc: "f(x) = 2x + 1，以 (k, b) 表示 kx+b；复合 (k1,b1)∘(k2,b2) = (k1*k2, k1*b2+b1)，empty = (1, 0)",
+        desc: (
+          <>
+            <MathTex tex="f(x) = 2x + 1" />
+            ，以 <MathTex tex="(k, b)" /> 表示 <MathTex tex="kx + b" />
+            ；复合 <MathTex tex="(k_1, b_1) \circ (k_2, b_2) = (k_1 k_2,\; k_1 b_2 + b_1)" />，
+            <MathTex tex="\mathrm{empty} = (1, 0)" />
+          </>
+        ),
         steps,
         opCount,
-        note: `函数自复合 ${exp} 次：f^(${exp})(x) = ${result[0]}x + ${result[1]}（共 ${opCount} 次函数复合）`,
+        note: (
+          <>
+            函数自复合 <MathTex tex={String(exp)} /> 次：
+            <MathTex tex={`f^{(${exp})}(x) = ${result[0].toString()}x + ${result[1].toString()}`} />
+            （共 {opCount} 次函数复合）
+          </>
+        ),
       };
     }
   }
@@ -176,7 +262,7 @@ export function FastPowerLab() {
           />
         </span>
         <label>
-          指数 n：{" "}
+          指数 <MathTex tex="n" />：{" "}
           <input
             className="lab-input-sm"
             type="number"

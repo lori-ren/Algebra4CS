@@ -1,42 +1,55 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./D3Labs.scss";
 
 interface ConjPreset {
-  label: string;
+  id: string;
+  label: ReactNode;
   n: number;
   sigma: number[][];
   tau: number[]; // 1-indexed image tau[i] = tau(i) for i = 1..n (stored 0-based: perm[i-1] = tau(i))
-  tauLabel: string;
 }
 
 const CONJ_PRESETS: ConjPreset[] = [
   {
-    label: "S₅：τ = (1 2 5)，σ = (1 3 4)(2 5)",
+    id: "s5",
+    label: (
+      <>
+        <MathTex tex="S_5" />：<MathTex tex="\tau = (1\;2\;5),\; \sigma = (1\;3\;4)(2\;5)" />
+      </>
+    ),
     n: 5,
     sigma: [
       [1, 3, 4],
       [2, 5],
     ],
     tau: [2, 5, 3, 4, 1],
-    tauLabel: "(1 2 5)",
   },
   {
-    label: "S₆：τ = (1 2 3)(4 6)，σ = (1 4 5)(2 6)",
+    id: "s6",
+    label: (
+      <>
+        <MathTex tex="S_6" />：<MathTex tex="\tau = (1\;2\;3)(4\;6),\; \sigma = (1\;4\;5)(2\;6)" />
+      </>
+    ),
     n: 6,
     sigma: [
       [1, 4, 5],
       [2, 6],
     ],
     tau: [2, 3, 1, 6, 5, 4],
-    tauLabel: "(1 2 3)(4 6)",
   },
   {
-    label: "S₄：τ = (1 4)(2 3)，σ = (1 2 3)",
+    id: "s4",
+    label: (
+      <>
+        <MathTex tex="S_4" />：<MathTex tex="\tau = (1\;4)(2\;3),\; \sigma = (1\;2\;3)" />
+      </>
+    ),
     n: 4,
     sigma: [[1, 2, 3]],
     tau: [4, 3, 2, 1],
-    tauLabel: "(1 4)(2 3)",
   },
 ];
 
@@ -48,8 +61,8 @@ function applyCycleList(x: number, cycles: number[][]): number {
   return x;
 }
 
-function fmtCycles(cycles: number[][]): string {
-  return cycles.length === 0 ? "e" : cycles.map((c) => `(${c.join(" ")})`).join("");
+function fmtCyclesTex(cycles: number[][]): string {
+  return cycles.length === 0 ? "e" : cycles.map((c) => `(${c.join("\\;")})`).join("");
 }
 
 // Interactive SVG diagram of permutation conjugation: τ σ τ⁻¹ = decode(τ⁻¹) → run(σ) → encode(τ).
@@ -80,11 +93,18 @@ export function ConjugationPipelineLab() {
   const rowY = (k: number) => 42 + ((k - 1) * 150) / Math.max(1, preset.n - 1);
 
   return (
-    <LabBox tag="证明图解" title="轮换共轭 τστ⁻¹ = 解码 → 执行 → 重编码流水线">
+    <LabBox
+      tag="证明图解"
+      title={
+        <>
+          轮换共轭 <MathTex tex="\tau\sigma\tau^{-1}" /> = 解码 → 执行 → 重编码流水线
+        </>
+      }
+    >
       <div className="lab-controls lab-controls--tight">
         {CONJ_PRESETS.map((p, idx) => (
           <button
-            key={p.label}
+            key={p.id}
             type="button"
             className={`btn btn-sm ${idx === presetIdx ? "active" : ""}`}
             onClick={() => {
@@ -98,7 +118,11 @@ export function ConjugationPipelineLab() {
       </div>
 
       <div className="lab-controls">
-        <span className="lab-note">选择输入新编号 y 追踪三步轨迹（从右向左执行 τστ⁻¹）：</span>
+        <span className="lab-note">
+          选择输入新编号 <MathTex tex="y" /> 追踪三步轨迹（从右向左执行{" "}
+          <MathTex tex="\tau\sigma\tau^{-1}" />
+          ）：
+        </span>
         {Array.from({ length: preset.n }, (_, i) => i + 1).map((y) => (
           <button
             key={y}
@@ -106,7 +130,7 @@ export function ConjugationPipelineLab() {
             className={`btn btn-sm ${y === safeY ? "active" : ""}`}
             onClick={() => setInputY(y)}
           >
-            y = {y}
+            <MathTex tex={`y = ${y}`} />
           </button>
         ))}
       </div>
@@ -265,17 +289,16 @@ export function ConjugationPipelineLab() {
       <div className="lab-output lab-output--spaced">
         <div>
           <strong>三步追踪轨迹：</strong>
-          <code>
-            {safeY} —(τ⁻¹)→ {data.step1} —(σ)→ {data.step2} —(τ)→ {data.step3}
-          </code>
+          <MathTex
+            tex={`${safeY} \\xrightarrow{\\tau^{-1}} ${data.step1} \\xrightarrow{\\sigma} ${data.step2} \\xrightarrow{\\tau} ${data.step3}`}
+          />
         </div>
         <div className="lab-item-gap">
           <strong>轮换“批量改名”公式核验：</strong>
-          将原轮换 <code>σ = {fmtCycles(preset.sigma)}</code> 的每个数字替换成 τ(x) 得{" "}
-          <code>τστ⁻¹ = {fmtCycles(data.renamedCycles)}</code>，查表得{" "}
-          <code>
-            {safeY} ↦ {data.directFromFormula}
-          </code>{" "}
+          将原轮换 <MathTex tex={`\\sigma = ${fmtCyclesTex(preset.sigma)}`} /> 的每个数字替换成{" "}
+          <MathTex tex="\tau(x)" /> 得{" "}
+          <MathTex tex={`\\tau\\sigma\\tau^{-1} = ${fmtCyclesTex(data.renamedCycles)}`} />
+          ，查表得 <MathTex tex={`${safeY} \\mapsto ${data.directFromFormula}`} />{" "}
           <span className="badge-ok">与三步流水线完全一致 ✓</span>
         </div>
       </div>

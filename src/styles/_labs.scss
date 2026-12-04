@@ -36,6 +36,10 @@
   line-height: 1.65;
   overflow-x: auto;
 
+  .katex {
+    font-size: 1.04em;
+  }
+
   &--spaced {
     margin-top: 12px;
   }

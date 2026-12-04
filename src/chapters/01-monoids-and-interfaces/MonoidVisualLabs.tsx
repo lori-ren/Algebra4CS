@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./MonoidLabs.scss";
 
 type OpMode = "add" | "sub" | "concat" | "max";
@@ -7,6 +8,7 @@ type OpMode = "add" | "sub" | "concat" | "max";
 interface TreeEval {
   id: string;
   expr: string;
+  exprTex: string;
   // Coordinates for 4 leaves (x=28, 72, 116, 160; y=118) and 3 internal nodes
   nodes: Array<{
     id: string;
@@ -21,8 +23,8 @@ interface TreeEval {
 }
 
 interface TargetMonoidKeySpec {
-  name: string;
-  formula: string;
+  name: ReactNode;
+  formula: ReactNode;
   emptyLabel: string;
   mapChar: (ch: string) => string;
   evalWord: (word: string) => { mapped: string[]; folded: string };
@@ -30,8 +32,17 @@ interface TargetMonoidKeySpec {
 
 const TARGET_MONOIDS: Record<"length" | "countA" | "mod3", TargetMonoidKeySpec> = {
   length: {
-    name: "长度同态 (ℕ, +, 0)",
-    formula: "f(c) = 1，运算为 +",
+    name: (
+      <>
+        长度同态 <MathTex tex="(\mathbb{N}, +, 0)" />
+      </>
+    ),
+    formula: (
+      <>
+        <MathTex tex="f(c) = 1" />
+        ，运算为 <MathTex tex="+" />
+      </>
+    ),
     emptyLabel: "0",
     mapChar: () => "1",
     evalWord: (w) => ({
@@ -40,8 +51,18 @@ const TARGET_MONOIDS: Record<"length" | "countA" | "mod3", TargetMonoidKeySpec> 
     }),
   },
   countA: {
-    name: "字符 'a' 计数 (ℕ, +, 0)",
-    formula: "f('a') = 1，其余为 0，运算为 +",
+    name: (
+      <>
+        字符 <code>&apos;a&apos;</code> 计数 <MathTex tex="(\mathbb{N}, +, 0)" />
+      </>
+    ),
+    formula: (
+      <>
+        <MathTex tex="f(\text{'a'}) = 1" />
+        ，其余为 <MathTex tex="0" />
+        ，运算为 <MathTex tex="+" />
+      </>
+    ),
     emptyLabel: "0",
     mapChar: (ch) => (ch === "a" ? "1" : "0"),
     evalWord: (w) => {
@@ -51,8 +72,16 @@ const TARGET_MONOIDS: Record<"length" | "countA" | "mod3", TargetMonoidKeySpec> 
     },
   },
   mod3: {
-    name: "校验和 (ℤ₃, +, 0)",
-    formula: "f('a')=1, f('b')=2, f('c')=0 (mod 3)",
+    name: (
+      <>
+        校验和 <MathTex tex="(\mathbb{Z}_3, +, 0)" />
+      </>
+    ),
+    formula: (
+      <>
+        <MathTex tex="f(\text{'a'}) = 1,\; f(\text{'b'}) = 2,\; f(\text{'c'}) = 0 \pmod 3" />
+      </>
+    ),
     emptyLabel: "0",
     mapChar: (ch) => (ch === "a" ? "1" : ch === "b" ? "2" : "0"),
     evalWord: (w) => {
@@ -103,11 +132,13 @@ function buildFiveCatalanTrees(mode: OpMode): TreeEval[] {
   const t5_root = op(l0, t5_123);
 
   const sym = mode === "add" ? "+" : mode === "sub" ? "-" : mode === "max" ? "∨" : "·";
+  const symTex = mode === "add" ? "+" : mode === "sub" ? "-" : mode === "max" ? "\\vee" : "\\cdot";
 
   return [
     {
       id: "t1",
       expr: `((${l0}${sym}${l1})${sym}${l2})${sym}${l3}`,
+      exprTex: `((${l0}${symTex}${l1})${symTex}${l2})${symTex}${l3}`,
       nodes: [
         { id: "r", x: 112, y: 22, label: t1_root, isRoot: true },
         { id: "m1", x: 76, y: 56, label: t1_012 },
@@ -130,6 +161,7 @@ function buildFiveCatalanTrees(mode: OpMode): TreeEval[] {
     {
       id: "t2",
       expr: `(${l0}${sym}(${l1}${sym}${l2}))${sym}${l3}`,
+      exprTex: `(${l0}${symTex}(${l1}${symTex}${l2}))${symTex}${l3}`,
       nodes: [
         { id: "r", x: 112, y: 22, label: t2_root, isRoot: true },
         { id: "m1", x: 74, y: 56, label: t2_012 },
@@ -152,6 +184,7 @@ function buildFiveCatalanTrees(mode: OpMode): TreeEval[] {
     {
       id: "t3",
       expr: `(${l0}${sym}${l1})${sym}(${l2}${sym}${l3})`,
+      exprTex: `(${l0}${symTex}${l1})${symTex}(${l2}${symTex}${l3})`,
       nodes: [
         { id: "r", x: 94, y: 26, label: t3_root, isRoot: true },
         { id: "m1", x: 50, y: 68, label: t3_01 },
@@ -174,6 +207,7 @@ function buildFiveCatalanTrees(mode: OpMode): TreeEval[] {
     {
       id: "t4",
       expr: `${l0}${sym}((${l1}${sym}${l2})${sym}${l3})`,
+      exprTex: `${l0}${symTex}((${l1}${symTex}${l2})${symTex}${l3})`,
       nodes: [
         { id: "r", x: 76, y: 22, label: t4_root, isRoot: true },
         { id: "m1", x: 114, y: 56, label: t4_123 },
@@ -196,6 +230,7 @@ function buildFiveCatalanTrees(mode: OpMode): TreeEval[] {
     {
       id: "t5",
       expr: `${l0}${sym}(${l1}${sym}(${l2}${sym}${l3}))`,
+      exprTex: `${l0}${symTex}(${l1}${symTex}(${l2}${symTex}${l3}))`,
       nodes: [
         { id: "r", x: 76, y: 22, label: t5_root, isRoot: true },
         { id: "m1", x: 112, y: 56, label: t5_123 },
@@ -226,35 +261,42 @@ export function CatalanTreesLab() {
   const allEqual = distinctRoots.size === 1;
 
   return (
-    <LabBox tag="交互图示" title="n = 4 的全部 5 棵卡特兰加括号二叉树对比">
+    <LabBox
+      tag="交互图示"
+      title={
+        <>
+          <MathTex tex="n = 4" /> 的全部 5 棵卡特兰加括号二叉树对比
+        </>
+      }
+    >
       <div className="lab-controls">
         <button
           type="button"
           className={`btn btn-sm ${mode === "add" ? "active" : ""}`}
           onClick={() => setMode("add")}
         >
-          整数加法 (+) · 结合
+          整数加法 (<MathTex tex="+" />) · 结合
         </button>
         <button
           type="button"
           className={`btn btn-sm ${mode === "concat" ? "active" : ""}`}
           onClick={() => setMode("concat")}
         >
-          字符串拼接 (·) · 结合非交换
+          字符串拼接 (<MathTex tex="\cdot" />) · 结合非交换
         </button>
         <button
           type="button"
           className={`btn btn-sm ${mode === "max" ? "active" : ""}`}
           onClick={() => setMode("max")}
         >
-          取最大值 (max) · 结合幂等
+          取最大值 (<MathTex tex="\max" />) · 结合幂等
         </button>
         <button
           type="button"
           className={`btn btn-sm ${mode === "sub" ? "active" : ""}`}
           onClick={() => setMode("sub")}
         >
-          整数减法 (-) · 反例（非结合！）
+          整数减法 (<MathTex tex="-" />) · 反例（非结合！）
         </button>
       </div>
 
@@ -264,7 +306,9 @@ export function CatalanTreesLab() {
             key={tree.id}
             className={`catalan-card ${allEqual ? "catalan-card--ok" : "catalan-card--diff"}`}
           >
-            <div className="catalan-expr">{tree.expr}</div>
+            <div className="catalan-expr">
+              <MathTex tex={tree.exprTex} />
+            </div>
             <svg
               className="catalan-svg"
               viewBox="0 0 188 144"
@@ -307,9 +351,20 @@ export function CatalanTreesLab() {
 
       <div className="lab-output lab-output--spaced">
         <div className={allEqual ? "lab-note lab-note--success" : "lab-note lab-note--danger"}>
-          {allEqual
-            ? `结合律生效：5 棵不同形状的二叉树根节点全部收敛到同一结果 ${[...distinctRoots][0]}！（第 3 棵平衡树正是并行归约的 O(log n) 树。）`
-            : `结合律失效：同一顺序 (10, 4, 2, 1) 在 5 种加括号方案下竟算出 ${distinctRoots.size} 个不同结果 {${[...distinctRoots].join(", ")}}，无法省略括号！`}
+          {allEqual ? (
+            <>
+              结合律生效：5 棵不同形状的二叉树根节点全部收敛到同一结果{" "}
+              <MathTex tex={[...distinctRoots][0]} />
+              ！（第 3 棵平衡树正是并行归约的 <MathTex tex="O(\log n)" /> 树。）
+            </>
+          ) : (
+            <>
+              结合律失效：同一顺序 <MathTex tex="(10, 4, 2, 1)" /> 在 5 种加括号方案下竟算出{" "}
+              {distinctRoots.size} 个不同结果{" "}
+              <MathTex tex={`\\{${[...distinctRoots].join(", ")}\\}`} />
+              ，无法省略括号！
+            </>
+          )}
         </div>
       </div>
     </LabBox>
@@ -326,7 +381,14 @@ export function FreeMonoidDiagramLab() {
   const evalRes = useMemo(() => spec.evalWord(cleanWord), [spec, cleanWord]);
 
   return (
-    <LabBox tag="交换图" title="自由幺半群 Σ* 的泛性质（foldMap 唯一延拓）">
+    <LabBox
+      tag="交换图"
+      title={
+        <>
+          自由幺半群 <MathTex tex="\Sigma^*" /> 的泛性质（<code>foldMap</code> 唯一延拓）
+        </>
+      }
+    >
       <div className="lab-controls">
         {(Object.keys(TARGET_MONOIDS) as Array<"length" | "countA" | "mod3">).map((key) => (
           <button
@@ -339,7 +401,7 @@ export function FreeMonoidDiagramLab() {
           </button>
         ))}
         <label>
-          测试串 w ∈ {"{a,b,c}"}*:{" "}
+          测试串 <MathTex tex="w \in \{a, b, c\}^*" />：{" "}
           <input
             type="text"
             className="lab-input-sm"
@@ -451,25 +513,51 @@ export function FreeMonoidDiagramLab() {
         <div className="lab-output">
           <div className="lab-comment">{spec.formula}</div>
           <div>
-            <strong>输入序列 w ∈ Σ*：</strong>
-            {cleanWord.length === 0 ? "ε（空串）" : `"${cleanWord}"`}
+            <strong>
+              输入序列 <MathTex tex="w \in \Sigma^*" />：
+            </strong>
+            {cleanWord.length === 0 ? (
+              <>
+                <MathTex tex="\varepsilon" />
+                （空串）
+              </>
+            ) : (
+              <code>&quot;{cleanWord}&quot;</code>
+            )}
           </div>
           <div className="lab-item-gap">
-            <strong>逐字符施加 f：</strong>
-            {cleanWord.length === 0
-              ? `f̃(ε) = ${spec.emptyLabel}（保单位元强制决定）`
-              : [...cleanWord].map((ch, idx) => `f('${ch}')=${evalRes.mapped[idx]}`).join(" , ")}
+            <strong>
+              逐字符施加 <MathTex tex="f" />：
+            </strong>
+            {cleanWord.length === 0 ? (
+              <>
+                <MathTex tex={`\\tilde{f}(\\varepsilon) = ${spec.emptyLabel}`} />
+                （保单位元强制决定）
+              </>
+            ) : (
+              <MathTex
+                tex={[...cleanWord]
+                  .map((ch, idx) => `f(\\text{'${ch}'}) = ${evalRes.mapped[idx]}`)
+                  .join(",\\; ")}
+              />
+            )}
           </div>
           <div className="lab-item-gap">
-            <strong>唯一同态归约 f̃(w) = foldMap(w, f, M)：</strong>
+            <strong>
+              唯一同态归约 <MathTex tex="\tilde{f}(w) = \mathrm{foldMap}(w, f, M)" />：
+            </strong>
             <span className="badge-ok">
-              {cleanWord.length === 0
-                ? spec.emptyLabel
-                : `${evalRes.mapped.join(" • ")} = ${evalRes.folded}`}
+              {cleanWord.length === 0 ? (
+                <MathTex tex={spec.emptyLabel} />
+              ) : (
+                <MathTex tex={`${evalRes.mapped.join(" \\bullet ")} = ${evalRes.folded}`} />
+              )}
             </span>
           </div>
           <div className="lab-note">
-            交换性保证：对任意单字符 c ∈ Σ，先嵌入 Σ* 再经 f̃ 求值，与直接算 f(c) 完全相等。
+            交换性保证：对任意单字符 <MathTex tex="c \in \Sigma" />
+            ，先嵌入 <MathTex tex="\Sigma^*" /> 再经 <MathTex tex="\tilde{f}" /> 求值，与直接算{" "}
+            <MathTex tex="f(c)" /> 完全相等。
           </div>
         </div>
       </div>

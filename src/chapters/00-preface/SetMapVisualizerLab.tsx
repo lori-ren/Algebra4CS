@@ -1,14 +1,17 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./SetTheoryLabs.scss";
 
 type MapPresetKey = "bijection" | "inj-not-surj" | "surj-not-inj" | "neither";
 type LabMode = "properties" | "image-intersection";
 
 interface MapPreset {
-  label: string;
+  label: ReactNode;
   domain: string[];
+  domainTex: string[];
   codomain: string[];
+  codomainTex: string[];
   mapping: number[];
   defaultU1: number[];
   defaultU2: number[];
@@ -16,9 +19,16 @@ interface MapPreset {
 
 const PRESETS: Record<MapPresetKey, MapPreset> = {
   bijection: {
-    label: "双射（|A|=|B|=4）",
+    label: (
+      <>
+        双射（
+        <MathTex tex="|A| = |B| = 4" />）
+      </>
+    ),
     domain: ["a₁", "a₂", "a₃", "a₄"],
+    domainTex: ["a_1", "a_2", "a_3", "a_4"],
     codomain: ["b₁", "b₂", "b₃", "b₄"],
+    codomainTex: ["b_1", "b_2", "b_3", "b_4"],
     mapping: [1, 3, 0, 2],
     defaultU1: [0, 1],
     defaultU2: [1, 2],
@@ -26,7 +36,9 @@ const PRESETS: Record<MapPresetKey, MapPreset> = {
   "inj-not-surj": {
     label: "单射、非满射",
     domain: ["a₁", "a₂", "a₃"],
+    domainTex: ["a_1", "a_2", "a_3"],
     codomain: ["b₁", "b₂", "b₃", "b₄"],
+    codomainTex: ["b_1", "b_2", "b_3", "b_4"],
     mapping: [0, 2, 3],
     defaultU1: [0, 1],
     defaultU2: [1, 2],
@@ -34,7 +46,9 @@ const PRESETS: Record<MapPresetKey, MapPreset> = {
   "surj-not-inj": {
     label: "满射、非单射",
     domain: ["a₁", "a₂", "a₃", "a₄"],
+    domainTex: ["a_1", "a_2", "a_3", "a_4"],
     codomain: ["b₁", "b₂", "b₃"],
+    codomainTex: ["b_1", "b_2", "b_3"],
     mapping: [0, 1, 1, 2],
     defaultU1: [0, 1],
     defaultU2: [2, 3],
@@ -42,7 +56,9 @@ const PRESETS: Record<MapPresetKey, MapPreset> = {
   neither: {
     label: "非单射、非满射（经典碰撞反例）",
     domain: ["-2", "-1", "1", "2"],
+    domainTex: ["-2", "-1", "1", "2"],
     codomain: ["0", "1", "4", "9"],
+    codomainTex: ["0", "1", "4", "9"],
     mapping: [2, 1, 1, 2],
     defaultU1: [0, 1],
     defaultU2: [2, 3],
@@ -56,8 +72,8 @@ function nodeY(index: number, count: number): number {
   return top + ((bottom - top) * index) / (count - 1);
 }
 
-function fmtSet(items: string[]): string {
-  return items.length === 0 ? "∅" : `{${items.join(", ")}}`;
+function fmtSetTex(items: string[]): string {
+  return items.length === 0 ? "\\emptyset" : `\\{${items.join(", ")}\\}`;
 }
 
 // Interactive SVG diagram for set functions: injectivity/surjectivity/bijectivity and image-of-intersection counterexample.
@@ -167,7 +183,7 @@ export function SetMapVisualizerLab() {
             setSelectedA(null);
           }}
         >
-          模式 2：检验 f(U₁ ∩ U₂) vs f(U₁) ∩ f(U₂)
+          模式 2：检验 <MathTex tex="f(U_1 \cap U_2)" /> vs <MathTex tex="f(U_1) \cap f(U_2)" />
         </button>
       </div>
 
@@ -391,14 +407,25 @@ export function SetMapVisualizerLab() {
           <div className="setlab-legend">
             {mode === "properties" ? (
               <span>
-                {selectedA !== null
-                  ? `已选中 ${preset.domain[selectedA]}，点击右侧任意 B 中元素即可重定向 f(${preset.domain[selectedA]})。`
-                  : "交互提示：先点左侧 A 的节点，再点右侧 B 的节点，实时改造映射并观察碰撞/漏射变化。"}
+                {selectedA !== null ? (
+                  <>
+                    已选中 <MathTex tex={preset.domainTex[selectedA]} />
+                    ，点击右侧任意 <MathTex tex="B" /> 中元素即可重定向{" "}
+                    <MathTex tex={`f(${preset.domainTex[selectedA]})`} />。
+                  </>
+                ) : (
+                  <>
+                    交互提示：先点左侧 <MathTex tex="A" /> 的节点，再点右侧 <MathTex tex="B" />{" "}
+                    的节点，实时改造映射并观察碰撞/漏射变化。
+                  </>
+                )}
               </span>
             ) : (
               <span>
-                红线表示：U₁ 与 U₂ 的不同元素经非单射碰撞进同一像点，导致 f(U₁) ∩ f(U₂) 严格大于
-                f(U₁ ∩ U₂)。
+                红线表示：
+                <MathTex tex="U_1" /> 与 <MathTex tex="U_2" />{" "}
+                的不同元素经非单射碰撞进同一像点，导致 <MathTex tex="f(U_1) \cap f(U_2)" /> 严格大于{" "}
+                <MathTex tex="f(U_1 \cap U_2)" />。
               </span>
             )}
           </div>
@@ -426,33 +453,51 @@ export function SetMapVisualizerLab() {
           {mode === "properties" ? (
             <div className="lab-output">
               <div className="lab-comment">
-                {`当前映射：${preset.domain.map((a, i) => `${a} ↦ ${preset.codomain[mapping[i]]}`).join("，")}`}
+                当前映射：
+                <MathTex
+                  tex={preset.domainTex
+                    .map((a, i) => `${a} \\mapsto ${preset.codomainTex[mapping[i]]}`)
+                    .join(",\\quad ")}
+                />
               </div>
               <div>
-                <strong>像集 Im(f)：</strong>
-                {fmtSet(preset.codomain.filter((_, j) => analysis.preimageCounts[j] > 0))}
+                <strong>
+                  像集 <MathTex tex="\operatorname{Im}(f)" />：
+                </strong>
+                <MathTex
+                  tex={fmtSetTex(
+                    preset.codomainTex.filter((_, j) => analysis.preimageCounts[j] > 0)
+                  )}
+                />
               </div>
               {analysis.collisions.length > 0 ? (
                 <div className="lab-note lab-note--danger">
                   单射失败：陪域元素{" "}
-                  {analysis.collisions
-                    .map((j) => {
-                      const sources = preset.domain.filter((_, i) => mapping[i] === j);
-                      return `${preset.codomain[j]} 有多个原像 ${fmtSet(sources)}`;
-                    })
-                    .join("；")}
+                  {analysis.collisions.map((j, idx) => {
+                    const sources = preset.domainTex.filter((_, i) => mapping[i] === j);
+                    return (
+                      <span key={j}>
+                        {idx > 0 && "；"}
+                        <MathTex tex={preset.codomainTex[j]} /> 有多个原像{" "}
+                        <MathTex tex={fmtSetTex(sources)} />
+                      </span>
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="lab-note lab-note--success">无碰撞：不同输入全部落入不同输出。</div>
               )}
               {analysis.missed.length > 0 ? (
                 <div className="lab-note lab-note--danger">
-                  满射失败：陪域元素 {fmtSet(analysis.missed.map((j) => preset.codomain[j]))}{" "}
-                  的原像为空 ∅。
+                  满射失败：陪域元素{" "}
+                  <MathTex tex={fmtSetTex(analysis.missed.map((j) => preset.codomainTex[j]))} />{" "}
+                  的原像为空 <MathTex tex="\emptyset" />。
                 </div>
               ) : (
                 <div className="lab-note lab-note--success">
-                  全覆盖：Im(f) = B，每个元素均有原像。
+                  全覆盖：
+                  <MathTex tex="\operatorname{Im}(f) = B" />
+                  ，每个元素均有原像。
                 </div>
               )}
             </div>
@@ -460,31 +505,35 @@ export function SetMapVisualizerLab() {
             <>
               <div className="setlab-subset-grid">
                 <div className="setlab-subset-box">
-                  <h4>勾选子集 U₁ ⊆ A</h4>
+                  <h4>
+                    勾选子集 <MathTex tex="U_1 \subseteq A" />
+                  </h4>
                   <div className="setlab-chip-row">
-                    {preset.domain.map((a, i) => (
+                    {preset.domainTex.map((a, i) => (
                       <button
                         key={`u1-${i}`}
                         type="button"
                         className={`btn btn-sm ${u1.has(i) ? "active" : ""}`}
                         onClick={() => toggleInSet("u1", i)}
                       >
-                        {a}
+                        <MathTex tex={a} />
                       </button>
                     ))}
                   </div>
                 </div>
                 <div className="setlab-subset-box">
-                  <h4>勾选子集 U₂ ⊆ A</h4>
+                  <h4>
+                    勾选子集 <MathTex tex="U_2 \subseteq A" />
+                  </h4>
                   <div className="setlab-chip-row">
-                    {preset.domain.map((a, i) => (
+                    {preset.domainTex.map((a, i) => (
                       <button
                         key={`u2-${i}`}
                         type="button"
                         className={`btn btn-sm ${u2.has(i) ? "active" : ""}`}
                         onClick={() => toggleInSet("u2", i)}
                       >
-                        {a}
+                        <MathTex tex={a} />
                       </button>
                     ))}
                   </div>
@@ -492,25 +541,41 @@ export function SetMapVisualizerLab() {
               </div>
 
               <div className="lab-output">
-                <div>U₁ ∩ U₂ = {fmtSet(analysis.interU.map((i) => preset.domain[i]))}</div>
                 <div>
-                  <strong>f(U₁ ∩ U₂)</strong> ={" "}
-                  {fmtSet([...analysis.imgInterU].sort().map((j) => preset.codomain[j]))}
+                  <MathTex
+                    tex={`U_1 \\cap U_2 = ${fmtSetTex(analysis.interU.map((i) => preset.domainTex[i]))}`}
+                  />
+                </div>
+                <div>
+                  <MathTex
+                    tex={`f(U_1 \\cap U_2) = ${fmtSetTex([...analysis.imgInterU].sort().map((j) => preset.codomainTex[j]))}`}
+                  />
                 </div>
                 <div className="lab-item-gap">
-                  f(U₁) = {fmtSet([...analysis.imgU1].sort().map((j) => preset.codomain[j]))}，f(U₂)
-                  = {fmtSet([...analysis.imgU2].sort().map((j) => preset.codomain[j]))}
+                  <MathTex
+                    tex={`f(U_1) = ${fmtSetTex([...analysis.imgU1].sort().map((j) => preset.codomainTex[j]))}, \\qquad f(U_2) = ${fmtSetTex([...analysis.imgU2].sort().map((j) => preset.codomainTex[j]))}`}
+                  />
                 </div>
                 <div>
-                  <strong>f(U₁) ∩ f(U₂)</strong> ={" "}
-                  {fmtSet(analysis.interImg.sort().map((j) => preset.codomain[j]))}
+                  <MathTex
+                    tex={`f(U_1) \\cap f(U_2) = ${fmtSetTex(analysis.interImg.sort().map((j) => preset.codomainTex[j]))}`}
+                  />
                 </div>
                 <div
                   className={`lab-note ${analysis.interEquals ? "lab-note--success" : "lab-note--danger"}`}
                 >
-                  {analysis.interEquals
-                    ? "本次选中子集满足 f(U₁ ∩ U₂) = f(U₁) ∩ f(U₂)（仅当 f 单射时才对一切子集恒成立）。"
-                    : "等号失效！f(U₁ ∩ U₂) ⊊ f(U₁) ∩ f(U₂)——因为不同子集的元素被非单射碰撞到了同一像点！"}
+                  {analysis.interEquals ? (
+                    <>
+                      本次选中子集满足 <MathTex tex="f(U_1 \cap U_2) = f(U_1) \cap f(U_2)" />
+                      （仅当 <MathTex tex="f" /> 单射时才对一切子集恒成立）。
+                    </>
+                  ) : (
+                    <>
+                      等号失效！
+                      <MathTex tex="f(U_1 \cap U_2) \subsetneq f(U_1) \cap f(U_2)" />
+                      ——因为不同子集的元素被非单射碰撞到了同一像点！
+                    </>
+                  )}
                 </div>
               </div>
             </>

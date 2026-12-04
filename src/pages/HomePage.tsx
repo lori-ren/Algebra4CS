@@ -1,78 +1,167 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { CHAPTERS } from "@/data/chapters";
 import { useAppState } from "@/hooks/useAppState";
 import { useGroupedChapters } from "@/hooks/useChapters";
 import { LabBox } from "@/components/LabBox";
+import { MathTex } from "@/components/MathTex";
 import "./HomePage.scss";
 
 interface StructureNode {
   id: string;
   name: string;
-  axioms: string;
+  axioms: ReactNode;
   code: string;
-  examples: string;
-  power: string;
+  examples: ReactNode;
+  power: ReactNode;
 }
 
 const STRUCTURES: StructureNode[] = [
   {
     id: "magma",
     name: "原群 (Magma)",
-    axioms: "集合 S + 二元运算 op(a, b) -> S（仅要求封闭性）",
+    axioms: (
+      <>
+        集合 <MathTex tex="S" /> + 二元运算 <MathTex tex="\mathrm{op} : S \times S \to S" />
+        （仅要求封闭性）
+      </>
+    ),
     code: "interface Magma<T> { combine(a: T, b: T): T; }",
-    examples: "整数减法 (ℤ, -)、IEEE-754 浮点数加法（受舍入误差影响，严格意义上不满足结合律）",
+    examples: (
+      <>
+        整数减法 <MathTex tex="(\mathbb{Z}, -)" />
+        、IEEE-754 浮点数加法（受舍入误差影响，严格意义上不满足结合律）
+      </>
+    ),
     power: "约束极弱，连括号位置都无法自由调整，几乎无法推导通用性质。",
   },
   {
     id: "semigroup",
     name: "半群 (Semigroup)",
-    axioms: "原群 + 结合律：(a ∘ b) ∘ c = a ∘ (b ∘ c)",
+    axioms: (
+      <>
+        原群 + 结合律：
+        <MathTex tex="(a \circ b) \circ c = a \circ (b \circ c)" />
+      </>
+    ),
     code: "interface Semigroup<T> extends Magma<T> { /* 契约：结合律成立 */ }",
-    examples: "非空字符串拼接、矩阵乘法、取最大值 max(a, b)",
-    power: "支持分治归约与 O(log n) 快速幂。在不改变元素相对次序的前提下，可任意划分计算区间。",
+    examples: (
+      <>
+        非空字符串拼接、矩阵乘法、取最大值 <MathTex tex="\max(a, b)" />
+      </>
+    ),
+    power: (
+      <>
+        支持分治归约与 <MathTex tex="O(\log n)" />{" "}
+        快速幂。在不改变元素相对次序的前提下，可任意划分计算区间。
+      </>
+    ),
   },
   {
     id: "monoid",
     name: "幺半群 (Monoid)",
-    axioms: "半群 + 单位元 e：e ∘ a = a ∘ e = a",
+    axioms: (
+      <>
+        半群 + 单位元 <MathTex tex="e" />：<MathTex tex="e \circ a = a \circ e = a" />
+      </>
+    ),
     code: "interface Monoid<T> extends Semigroup<T> { empty(): T; }",
-    examples: '(ℤ, +, 0)、(String, concat, "")、(List, append, [])、Git patch 叠加',
+    examples: (
+      <>
+        <MathTex tex="(\mathbb{Z}, +, 0)" />、<code>(String, concat, &quot;&quot;)</code>、
+        <code>(List, append, [])</code>、Git patch 叠加
+      </>
+    ),
     power: "分布式 MapReduce、线段树与增量聚合的理论模型，优雅处理空输入边界。",
   },
   {
     id: "group",
     name: "群 (Group)",
-    axioms: "幺半群 + 逆元：每个 a 存在 a⁻¹ 使 a ∘ a⁻¹ = a⁻¹ ∘ a = e",
+    axioms: (
+      <>
+        幺半群 + 逆元：每个 <MathTex tex="a" /> 存在 <MathTex tex="a^{-1}" /> 使{" "}
+        <MathTex tex="a \circ a^{-1} = a^{-1} \circ a = e" />
+      </>
+    ),
     code: "interface Group<T> extends Monoid<T> { inverse(a: T): T; }",
-    examples: "(ℤ, +, 0, -a)、正多边形对称变换 D_n、可逆矩阵 GL(n)、椭圆曲线点加",
-    power: "所有操作具备精确可逆性（数学版 Ctrl+Z）；方程 a ∘ x = b 恒有唯一解。",
+    examples: (
+      <>
+        <MathTex tex="(\mathbb{Z}, +, 0, -a)" />
+        、正多边形对称变换 <MathTex tex="D_n" />
+        、可逆矩阵 <MathTex tex="GL_n" />
+        、椭圆曲线点加
+      </>
+    ),
+    power: (
+      <>
+        所有操作具备精确可逆性（数学版 Ctrl+Z）；方程 <MathTex tex="a \circ x = b" /> 恒有唯一解。
+      </>
+    ),
   },
   {
     id: "abelian",
     name: "阿贝尔群 (Abelian Group)",
-    axioms: "群 + 交换律：a ∘ b = b ∘ a",
+    axioms: (
+      <>
+        群 + 交换律：
+        <MathTex tex="a \circ b = b \circ a" />
+      </>
+    ),
     code: "interface AbelianGroup<T> extends Group<T> { /* 契约：运算可交换 */ }",
-    examples: "(ℤ, +)、模加法 ℤ_n、向量加法、定长位向量异或 (BitVec, ^, 0)",
+    examples: (
+      <>
+        <MathTex tex="(\mathbb{Z}, +)" />
+        、模加法 <MathTex tex="\mathbb{Z}_n" />
+        、向量加法、定长位向量异或 <code>(BitVec, ^, 0)</code>
+      </>
+    ),
     power:
       "运算顺序彻底解耦。Diffie-Hellman 密钥交换正依赖这种可交换结构让两端独立收敛至同一密钥。",
   },
   {
     id: "ring",
     name: "环 (Ring)",
-    axioms: "两套运算 (+, ×)：加法构成阿贝尔群，乘法构成半群/幺半群，且满足分配律",
+    axioms: (
+      <>
+        两套运算 <MathTex tex="(+, \times)" />
+        ：加法构成阿贝尔群，乘法构成半群/幺半群，且满足分配律
+      </>
+    ),
     code: "interface Ring<T> { add, zero, neg, mul, one /* 满足左/右分配律 */ }",
-    examples: "整数 ℤ、32 位无符号整数 ℤ/2³²ℤ、多项式环 F[x]、方阵环 M_n(ℝ)",
-    power: "支持加减乘完整运算，允许存在无法求乘法逆元的元素（例如整数 2 或模 2³² 下的偶数）。",
+    examples: (
+      <>
+        整数 <MathTex tex="\mathbb{Z}" />
+        、32 位无符号整数 <MathTex tex="\mathbb{Z}/2^{32}\mathbb{Z}" />
+        、多项式环 <MathTex tex="F[x]" />
+        、方阵环 <MathTex tex="M_n(\mathbb{R})" />
+      </>
+    ),
+    power: (
+      <>
+        支持加减乘完整运算，允许存在无法求乘法逆元的元素（例如整数 <MathTex tex="2" /> 或模{" "}
+        <MathTex tex="2^{32}" /> 下的偶数）。
+      </>
+    ),
   },
   {
     id: "field",
     name: "域 (Field)",
     axioms: "交换幺环 + 所有非零元素均存在乘法逆元",
     code: "interface Field<T> extends Ring<T> { inv(a: T): T; /* a != 0 */ }",
-    examples: "有理数 ℚ、实数 ℝ、复数 ℂ、有限域 GF(p) 与 GF(2⁸)",
-    power:
-      "完整支持四则运算，线性代数、高斯消元与拉格朗日插值直接适用。GF(2⁸) 是 AES 与 Reed-Solomon 纠错码的运算底座。",
+    examples: (
+      <>
+        有理数 <MathTex tex="\mathbb{Q}" />
+        、实数 <MathTex tex="\mathbb{R}" />
+        、复数 <MathTex tex="\mathbb{C}" />
+        、有限域 <MathTex tex="\mathbb{F}_p" /> 与 <MathTex tex="\mathrm{GF}(2^8)" />
+      </>
+    ),
+    power: (
+      <>
+        完整支持四则运算，线性代数、高斯消元与拉格朗日插值直接适用。
+        <MathTex tex="\mathrm{GF}(2^8)" /> 是 AES 与 Reed-Solomon 纠错码的运算底座。
+      </>
+    ),
   },
 ];
 
