@@ -100,7 +100,7 @@ export function HomePage() {
         </div>
         <div className="hero-actions">
           <Link className="btn btn-primary" to="/chapter/00-preface">
-            从第 00 章（预备知识）开始 →
+            从第 00 章（集合论与公理化基础）开始 →
           </Link>
           <Link className="btn" to="/chapter/02-groups-and-symmetry">
             前往第 02 章：群公理、经典群族与对称群

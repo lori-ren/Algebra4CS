@@ -1,9 +1,9 @@
 import { FastPowerLab } from "./FastPowerLab";
 
-# 序章：公理化方法、预备知识与代数抽象
+# 序章：集合论基础、公理化方法与整数算术
 
 <p className="lead">
-  抽象代数研究<strong>集合上的运算结构</strong>以及在保结构映射下保持不变的深层规律。对于有编程背景的读者，泛型接口与类型系统提供了一个天然直觉入口；但要真正走进这门学科，必须先把底层数学工具打磨扎实——本章系统梳理<strong>公理化抽象方法</strong>、<strong>集合映射与逆映射</strong>、<strong>等价关系与商集（良定义检验）</strong>以及<strong>整数整除与模算术基础</strong>。
+  抽象代数研究<strong>集合上的运算结构</strong>以及在保结构映射下保持不变的深层规律。程序员在日常工程里频繁接触集合、函数与等价比较，却往往未必以公理化眼光审视过它们的精确边界——本章以<strong>严谨集合论为主干</strong>，依次梳理<strong>集合与构造（有序对、笛卡尔积、不交并与基数）</strong>、<strong>关系、映射与像/原像</strong>、<strong>等价关系、偏序与选择公理</strong>，并结合<strong>公理化泛型视角</strong>与<strong>整数算术基石</strong>，为全书打牢零断层的地基。
 </p>
 
 ## 1. 公理化方法：从具体数系到泛型接口
@@ -113,12 +113,82 @@ fastPower base n
 
 <FastPowerLab />
 
-## 2. 预备知识一：映射、单满双射与可逆性
+## 2. 集合论基础：集合、构造运算与基数
 
-贯穿全书的置换、群同态、同构与群作用全部建立在集合映射之上。
+现代数学的所有代数对象——群、环、域、向量空间乃至函数本身——都以**集合（Set）** 为统一底层容器。本节把编程中习以为常的“集合”“元组”“Tagged Union”与“大小比较”提升到严格数学定义，同时指明容易混淆的边界。
 
-<Callout type="theorem" title="📐 定义 0.1（单射、满射与双射）">
-  设 $f : A \to B$ 为集合 $A$（定义域）到集合 $B$（陪域）的映射：
+<Definition id="sets-and-ops" num="0.1" title="外延性、子集、幂集与集合运算">
+  集合由其成员关系 $x \in A$ 唯一决定：
+  1. **外延原则（Extensionality）**：两集合相等当且仅当它们拥有完全相同的元素，即
+     $$A = B \iff \forall x,\; (x \in A \iff x \in B)$$
+     在证明集合等式 $A = B$ 时，标准动作是双向验证**包含关系（Subset）** $A \subseteq B$ 且 $B \subseteq A$（其中 $A \subseteq B \iff (\forall x,\; x \in A \implies x \in B)$）。**空集 $\emptyset$** 是不含任何元素的唯一集合，满足对任意集合 $A$ 均有 $\emptyset \subseteq A$（虚真蕴含）。
+  2. **幂集（Power Set）**：集合 $A$ 的全体子集构成的集合记作
+     $$\mathcal{P}(A) = \{ S \mid S \subseteq A \}$$
+     当 $A$ 为 $n$ 元有限集时，每个元素有“选或不选” 2 种状态，故 $|\mathcal{P}(A)| = 2^n$。
+  3. **基本运算**：对集合 $A, B$（以及一般索引族 $\{A_i\}_{i \in I}$），定义并、交、差与**对称差（Symmetric Difference）**：
+
+     $$
+     \begin{aligned}
+     A \cup B &= \{ x \mid x \in A \text{ 或 } x \in B \}, &
+     A \cap B &= \{ x \mid x \in A \text{ 且 } x \in B \}, \\
+     A \setminus B &= \{ x \in A \mid x \notin B \}, &
+     A \triangle B &= (A \setminus B) \cup (B \setminus A)
+     \end{aligned}
+     $$
+
+     对索引族 $\{A_i\}_{i \in I}$（$I$ 非空），$\bigcup_{i \in I} A_i = \{ x \mid \exists i \in I,\; x \in A_i \}$、$\bigcap_{i \in I} A_i = \{ x \mid \forall i \in I,\; x \in A_i \}$。在固定全集 $U$ 下记补集 $A^c = U \setminus A$，满足 **德摩根律（De Morgan's Laws）**：
+     $$\left(\bigcup_{i \in I} A_i\right)^c = \bigcap_{i \in I} A_i^c, \qquad \left(\bigcap_{i \in I} A_i\right)^c = \bigcup_{i \in I} A_i^c$$
+</Definition>
+
+（*伏笔*：把幂集 $\mathcal{P}(A)$ 配上对称差 $\triangle$——对应比特向量的按位异或 XOR——它满足结合律、交换律、以 $\emptyset$ 为单位元且每个集合都是自身的逆元 $S \triangle S = \emptyset$，这将在第 2 章构成一个典型的交换群！）
+
+接下来是全书构造新代数结构（直积群、分式域、陪集划分、代数数据类型）最频繁依赖的两种基础构造——**笛卡尔积**与**不交并**。表面上看，集合 $\{a, b\} = \{b, a\}$ 是无序的，那么数学里如何不引入额外原始概念，仅用集合本身严格编码“有序对 $(a, b)$”？
+
+<Definition id="cartesian-disjoint" num="0.2" title="有序对、笛卡尔积与不交并">
+  1. **Kuratowski 有序对（Ordered Pair）**：对任意对象 $a, b$，定义
+     $$(a, b) := \{ \{a\},\; \{a, b\} \}$$
+     该构造确保了有序对的核心性质（证明见 <Ref id="ex-0-1" />）：
+     $$(a, b) = (c, d) \iff a = c \text{ 且 } b = d$$
+  2. **笛卡尔积（Cartesian Product）**：集合 $A$ 与 $B$ 的笛卡尔积定义为全部有序对组成的集合
+     $$A \times B := \{ (a, b) \mid a \in A,\; b \in B \}$$
+     更一般地，对有限族 $A_1, \dots, A_n$，定义 $n$-元组集合 $A_1 \times \dots \times A_n$；对任意索引族 $\{A_i\}_{i \in I}$，其笛卡尔积 $\prod_{i \in I} A_i$ 定义为全体满足 $\forall i \in I,\; f(i) \in A_i$ 的选择函数 $f : I \to \bigcup_{i \in I} A_i$。
+  3. **不交并（Disjoint Union）**：当多个集合可能存在公共元素、又希望合并时保留“元素来自哪一个集合”的来源标签，定义外不交并
+     $$A \sqcup B := (A \times \{0\}) \cup (B \times \{1\})$$
+     当已知子集族 $\{A_i\}_{i \in I}$ 两两互不相交（$i \neq j \implies A_i \cap A_j = \emptyset$）时，也直接记 $\bigsqcup_{i \in I} A_i$ 表示它们的并集并强调各块无重叠。
+</Definition>
+
+<Callout type="code-map" title="💻 类型论对照：笛卡尔积 = Tuple / Struct，不交并 = Tagged Union">
+  程序员对这两条构造非常亲切：
+  - 笛卡尔积 $A \times B$ 对应结构体或元组 <code>[A, B]</code> / <code>std::pair&lt;A, B&gt;</code>，元素个数相乘 $|A \times B| = |A| \cdot |B|$；
+  - 外不交并 $A \sqcup B = (A \times \{0\}) \cup (B \times \{1\})$ 里的第二分量 $0$ 或 $1$ 就是运行时的 **判别标签（Tag）**，对应 TypeScript 的 <code>&#123; tag: 0; value: A &#125; | &#123; tag: 1; value: B &#125;</code>、Rust 的 <code>enum Either&lt;A, B&gt;</code> 与 Haskell 的 <code>Either a b</code>，元素个数相加 $|A \sqcup B| = |A| + |B|$。第 11 章将用范畴论泛性质把两者统称为**积**与**余积**。
+</Callout>
+
+<Aside kind="history" title="罗素悖论与 ZFC 公理化边界：为什么不能说“全体集合的集合”？">
+  19 世纪末，康托尔与弗雷格建立的朴素集合论曾默认“任意性质 $P(x)$ 都能圈出一个合法集合 $\{x \mid P(x)\}$”。1901 年，英国逻辑学家 **伯特兰·罗素（Bertrand Russell）** 用仅仅两行推导击穿了这条默认规则：考虑“所有不包含自身的集合所组成的集合”
+  $$R := \{ S \mid S \notin S \}$$
+  若问 $R \in R$ 是否成立：若 $R \in R$，按定义应有 $R \notin R$；若 $R \notin R$，按定义又必有 $R \in R$，立刻导出逻辑矛盾！
+
+  为了彻底消除悖论，策梅洛（Zermelo）与弗兰克尔（Fraenkel）在 20 世纪初建立了 **ZFC 公理化集合论**：限制只能从**已经存在的合法集合 $A$** 中按性质筛选子集 $\{x \in A \mid P(x)\}$（分离公理模式），不再允许无限制地凭空构造“全体集合的集合”。本教程日常只需使用分离、并集、幂集、笛卡尔积等安全构造；而到了第 11 章学习范畴论时，也会正视这一边界——像“全体群的聚集 $\mathbf{Grp}$”太大而不能构成 ZFC 里的集合，只能称为**真类（Proper Class）**。
+</Aside>
+
+## 3. 关系、映射、像与原像
+
+程序员常把“函数”理解成一段“给定输入就计算输出的算法代码”；但在集合论与抽象代数里，我们甚至需要对无限集上“没有显式公式、也未必可计算”的对应规则做推理，因此必须先把**关系**与**映射**锚定在笛卡尔积之上。
+
+<Definition id="relation-and-function" num="0.3" title="二元关系与映射（函数）的集合论定义">
+  1. **二元关系（Binary Relation）**：集合 $A$ 到集合 $B$ 的一个二元关系，就是笛卡尔积的一个子集 $R \subseteq A \times B$。通常把 $(a, b) \in R$ 简记为 $a R b$（当 $A = B$ 时称 $R$ 为 $A$ 上的二元关系）。
+  2. **映射 / 函数（Function / Map）**：从集合 $A$（**定义域 / Domain**）到集合 $B$（**陪域 / Codomain**）的映射 $f : A \to B$，是一个三元组 $(A, B, \Gamma_f)$，其中图像 $\Gamma_f \subseteq A \times B$ 满足**存在唯一性条件**：
+     $$\forall a \in A, \quad \exists! b \in B \text{ 使得 } (a, b) \in \Gamma_f$$
+     将这唯一的 $b$ 记作 $f(a)$。两映射 $f : A \to B$ 与 $g : A' \to B'$ 相等，当且仅当定义域 $A = A'$、陪域 $B = B'$ 且 $\forall a \in A,\; f(a) = g(a)$。
+</Definition>
+
+这条定义立刻澄清了三个在证明中反复出现的细节：
+- **陪域 $B$ 是映射定义的一部分**：即便求值规则相同，改换陪域就会得到不同的映射（进而改变它是否为满射）；
+- **“良定义（Well-defined）”的本质**：当我们用某种公式或代表元去规定一个映射 $f : A \to B$ 时，检验“良定义”要求同时确认**存在性、唯一性与落入陪域**——每个输入 $a \in A$ 都存在唯一输出且输出属于 $B$；特别地，当映射通过等价类的代表元定义时，必须验证换取同一等价类的不同代表元不会改变输出结果；
+- **数学函数与程序函数的区别**：数学映射是纯静态的关系图 $\Gamma_f$，无副作用，且对定义域中每个元素都赋予唯一输出（全定义），无需存在有限长度的算法代码来计算它（如果某个程序确实计算该全函数，那么该程序在每个合法输入上都必须停机并返回唯一结果）。
+
+<Definition id="inj-surj-bij" num="0.4" title="单射、满射与双射">
+  设 $f : A \to B$ 为集合 $A$ 到集合 $B$ 的映射：
   - **单射（Injective / One-to-one）**：不同输入必产生不同输出，即
     $$\forall x_1, x_2 \in A, \quad f(x_1) = f(x_2) \implies x_1 = x_2$$
     （等价逆否命题：$x_1 \neq x_2 \implies f(x_1) \neq f(x_2)$，无哈希碰撞）。
@@ -126,28 +196,28 @@ fastPower base n
     $$\forall y \in B, \quad \exists x \in A \text{ 使得 } f(x) = y$$
     记像集 $\operatorname{Im}(f) = \{f(x) \mid x \in A\}$，满射等价于 $\operatorname{Im}(f) = B$。
   - **双射（Bijective）**：既是单射又是满射。
-</Callout>
+</Definition>
 
-<Callout type="intuition" title="🔎 例 0.1：三个具体映射与一条有限集性质">
+<Example id="concrete-maps" num="0.1" title="三个具体映射与一条有限集性质">
   - $f_1 : \mathbb{Z} \to \mathbb{Z},\; f_1(n) = 2n$：**单射，非满射**（所有奇数没有原像）。
   - $f_2 : \mathbb{Z} \to \mathbb{Z},\; f_2(n) = \lfloor n / 2 \rfloor$：**满射，非单射**（例如 $f_2(0) = f_2(1) = 0$，丢失了最低位信息）。
-  - $f_3 : \mathbb{R} \to \mathbb{R},\; f_3(x) = e^x$：**单射，非满射**（值域仅覆盖正实数 $\mathbb{R}^+$）；若把陪域收紧为 $\mathbb{R}^+$，则 $f_3 : \mathbb{R} \to \mathbb{R}^+$ 立即成为**双射**。这提醒我们：**谈论满射时，陪域 $B$ 的声明本身是映射定义的一部分**（就像函数返回类型签名一样）。
+  - $f_3 : \mathbb{R} \to \mathbb{R},\; f_3(x) = e^x$：**单射，非满射**（像集仅覆盖正实数 $\mathbb{R}^+$）；若把陪域收紧为 $\mathbb{R}^+$，则 $f_3 : \mathbb{R} \to \mathbb{R}^+$ 立即成为**双射**。这直接印证了 <Ref id="relation-and-function" /> 中“陪域是映射定义一部分”的约束。
   - **有限集特权（鸽巢原理）**：若 $A$ 与 $B$ 是**元素个数相同的有限集**（$|A| = |B| < \infty$），则映射 $f : A \to B$ 的三个条件等价：**单射 $\iff$ 满射 $\iff$ 双射**。但无限集上此规律失效（见 $f_1, f_2$）。
-</Callout>
+</Example>
 
-<Callout type="theorem" title="📐 定义 0.2（映射复合与恒等映射）">
+<Definition id="map-composition" num="0.5" title="映射复合与恒等映射">
   设 $f : A \to B$ 与 $g : B \to C$ 为两个映射（注意类型链 $A \xrightarrow{f} B \xrightarrow{g} C$）：
   - **复合映射（Composition）** $g \circ f : A \to C$ 定义为 $(g \circ f)(x) := g(f(x))$。（提醒：与编程中从左向右的管道 `x |> f |> g` 相反，数学复合 $g \circ f$ **从右向左**依次求值——先执行 $f$，再执行 $g$。）
   - **恒等映射（Identity Map）** $\mathrm{id}_A : A \to A$ 定义为 $\mathrm{id}_A(x) = x$，满足 $f \circ \mathrm{id}_A = f$ 与 $\mathrm{id}_B \circ f = f$。
   - **函数复合天然满足结合律**：对 $A \xrightarrow{f} B \xrightarrow{g} C \xrightarrow{h} D$ 及任意 $x \in A$，恒有
     $$((h \circ g) \circ f)(x) = h(g(f(x))) = (h \circ (g \circ f))(x)$$
-</Callout>
+</Definition>
 
-<Callout type="theorem" title="📜 命题 0.1（双射与逆映射等价）">
-  设 $A, B$ 为非空集合（本节默认讨论非空集合以简化表述）。映射 $f : A \to B$ 为双射，当且仅当存在映射 $g : B \to A$ 满足 $g \circ f = \mathrm{id}_A$ 且 $f \circ g = \mathrm{id}_B$。此时 $g$ 唯一，记作 $f^{-1}$。
-</Callout>
+<Proposition id="bijection-inverse" num="0.1" title="双射与逆映射等价">
+  设 $A, B$ 为非空集合（本节默认讨论非空集合以简化表述；空集情形 $\mathrm{id}_\emptyset$ 亦平凡成立）。映射 $f : A \to B$ 为双射，当且仅当存在映射 $g : B \to A$ 满足 $g \circ f = \mathrm{id}_A$ 且 $f \circ g = \mathrm{id}_B$。此时 $g$ 唯一，记作 $f^{-1}$。
+</Proposition>
 
-<Proof title="展开证明">
+<Proof id="proof-bijection-inverse" title="展开证明">
   **思路导航**：在编程里，“有逆函数”意味着像无损编解码 `encode` / `decode` 一样——给定任意密文 $y$，既能解得出来（满射，保证原像存在），又只能解出唯一明文（单射，保证没有歧义）。唯一性则采用代数中最经典的“桥梁技巧”：把待比较的两个逆映射 $g'$ 和 $g$ 夹在 $f$ 的两侧，借助结合律改换括号位置。
 
   **$(\Rightarrow)$** 若 $f$ 为双射：对每个 $y \in B$，由满射性知至少存在一个 $x \in A$ 使 $f(x) = y$，由单射性知这样的 $x$ 唯一。因此可以无歧义地定义 $g(y) = x$。直接验证得：对任意 $y \in B$，$(f \circ g)(y) = f(x) = y$；对任意 $x \in A$，令 $y = f(x)$，因满足 $f(x') = y$ 的元素唯一，必有 $g(y) = x$，故 $(g \circ f)(x) = x$。
@@ -168,11 +238,96 @@ fastPower base n
   $$
 </Proof>
 
-## 3. 预备知识二：等价关系、划分与商集
+### 3.1 集合的像与原像：高频证明避坑区
 
-抽象代数中最常用来“构造新结构”的统一手术刀就是**等价关系与商集**。无论是把无限整数折叠成时钟 $\mathbb{Z}_n$，还是后续构造陪集、商群、商环，以及密码学中通过多项式商结构构造的有限域（详见第 9 章），底层都是同一套机制。
+在群同态与环同态中，我们经常把一整个子群或理想送进映射，或者沿着映射拉回它的原像。**注意记号区分**：对任意映射 $f : A \to B$（**完全不要求 $f$ 可逆**），我们可以把 $f$ 提升为作用在子集上的操作：
 
-<Callout type="theorem" title="📐 定义 0.3（等价关系、等价类与商集）">
+- **像（Direct Image）**：对 $U \subseteq A$，定义 $f(U) := \{ f(x) \mid x \in U \} \subseteq B$；
+- **原像（Preimage / Inverse Image）**：对 $V \subseteq B$，定义 $f^{-1}(V) := \{ x \in A \mid f(x) \in V \} \subseteq A$。
+
+初学者最容易凭直觉写错的一条等式是“以为 $f(U_1 \cap U_2) = f(U_1) \cap f(U_2)$”。下面这条命题划清了像与原像的精确行为边界：
+
+<Proposition id="image-preimage-laws" num="0.2" title="像与原像的集合运算律">
+  设 $f : A \to B$ 为任意映射，$U, U_1, U_2 \subseteq A$，$V, V_1, V_2 \subseteq B$：
+  1. **原像完美保持一切布尔运算**：
+
+     $$
+     \begin{aligned}
+     f^{-1}(V_1 \cup V_2) &= f^{-1}(V_1) \cup f^{-1}(V_2), \\
+     f^{-1}(V_1 \cap V_2) &= f^{-1}(V_1) \cap f^{-1}(V_2), \\
+     f^{-1}(B \setminus V) &= A \setminus f^{-1}(V)
+     \end{aligned}
+     $$
+
+  2. **像保持并集，但对交集一般仅有包含关系**：
+     $$f(U_1 \cup U_2) = f(U_1) \cup f(U_2), \qquad f(U_1 \cap U_2) \subseteq f(U_1) \cap f(U_2)$$
+     且“对一切 $U_1, U_2 \subseteq A$ 均有 $f(U_1 \cap U_2) = f(U_1) \cap f(U_2)$”成立，当且仅当 $f$ 是**单射**。
+  3. **往返包含关系**：恒有 $U \subseteq f^{-1}(f(U))$ 与 $f(f^{-1}(V)) \subseteq V$；前者对一切 $U$ 取等号当且仅当 $f$ 单射，后者对一切 $V$ 取等号当且仅当 $f$ 满射。
+</Proposition>
+
+<Callout type="pitfall" title="⚠️ 极简反例：为什么像不保持交集？">
+  取 $f : \mathbb{R} \to \mathbb{R},\; f(x) = x^2$，$U_1 = \{-1\}$，$U_2 = \{1\}$。由于 $U_1 \cap U_2 = \emptyset$，左侧 $f(U_1 \cap U_2) = f(\emptyset) = \emptyset$；而右侧 $f(U_1) \cap f(U_2) = \{1\} \cap \{1\} = \{1\} \neq \emptyset$！根源在于非单射函数可以把两个不相交集合里的不同元素碰撞到同一个像点。相反，原像 $f^{-1}$ 逐点检验“$f(x)$ 是否落进目标集合”，布尔逻辑的与/或/非直接穿透，因此对并、交、补全部严格保等号（命题 0.2 完整证明见 <Ref id="ex-0-2" />）。
+</Callout>
+
+### 3.2 等势、可数集与不可数集（康托尔对角线法）
+
+有了双射，我们就能严谨比较任意两个集合（包括无限集）的“大小”：
+
+<Definition id="cardinality-countability" num="0.6" title="等势与可数性">
+  1. **等势（Equinumerous / Same Cardinality）**：若存在双射 $f : A \to B$，称集合 $A$ 与 $B$ 等势，记作 $|A| = |B|$。若存在单射 $f : A \to B$，记作 $|A| \le |B|$；若 $|A| \le |B|$ 且 $|A| \neq |B|$，记作 $|A| < |B|$。
+  2. **有限集与无限集**：若存在非负整数 $n \in \mathbb{N}$ 使 $|A| = |\{0, 1, \dots, n - 1\}|$，称 $A$ 为**有限集**，基数为 $n$（特别地 $|\emptyset| = 0$）；否则称 $A$ 为**无限集**。
+  3. **可数集（Countable Set）**：若 $A$ 为有限集，或与自然数集 $\mathbb{N} = \{0, 1, 2, \dots\}$ 等势（称**可数无穷 / Countably Infinite**），则称 $A$ 可数；否则称 $A$ **不可数（Uncountable）**。
+</Definition>
+
+整数集 $\mathbb{Z}$（通过 $0, 1, -1, 2, -2, \dots$ 编号）与有理数集 $\mathbb{Q}$（规定每个既约分数的分母为正整数，按“分子绝对值 + 分母”即 $|p| + q$ 从小到大逐层枚举并跳过重复值，每层仅含有限个分数）全都是**可数无穷**的。然而并非所有无穷都一样大——康托尔用一条极其凝练的反证构造证明：任何集合的幂集都严格大于其自身（从而不存在“最大的无穷”）。
+
+<Theorem id="cantor-theorem" num="0.1" title="康托尔定理（Cantor's Theorem）">
+  对任意集合 $A$，不存在从 $A$ 到其幂集 $\mathcal{P}(A)$ 的满射；从而严格成立
+  $$|A| < |\mathcal{P}(A)|$$
+  特别地，$\mathcal{P}(\mathbb{N})$ 与实数集 $\mathbb{R}$ 皆为**不可数集**。
+</Theorem>
+
+<Proof id="proof-cantor" title="展开证明（对角线构造与实数不可数推论）">
+  **思路导航**：假设 $f : A \to \mathcal{P}(A)$ 企图列出 $A$ 的全部子集，我们只需构造一个“处处唱反调”的对角子集 $D \subseteq A$——对每个 $x \in A$，专门规定“$x$ 在 $D$ 里当且仅当 $x$ 不在 $f(x)$ 里”，使 $D$ 必然与表中的每一行 $f(x)$ 至少在 $x$ 处不同。要进一步推出 $\mathbb{R}$ 不可数，只需把 $\mathcal{P}(\mathbb{N})$ 单射编码进实数区间 $[0, 1]$（避开小数末尾全 $9$ 的双表示坑即可）。
+
+  **1. 证 $|A| < |\mathcal{P}(A)|$**：
+  首先，映射 $x \mapsto \{x\}$ 是 $A \to \mathcal{P}(A)$ 的单射，故 $|A| \le |\mathcal{P}(A)|$。
+
+  下证不存在满射 $f : A \to \mathcal{P}(A)$。反设存在满射 $f$，利用分离构造定义子集：
+  $$D := \{ x \in A \mid x \notin f(x) \} \subseteq A$$
+  因 $D \in \mathcal{P}(A)$ 且 $f$ 满射，必存在某个 $a \in A$ 使得 $f(a) = D$。考察元素 $a$ 是否属于 $D$：
+  - 若 $a \in D$，由 $D$ 的定义应有 $a \notin f(a) = D$，矛盾；
+  - 若 $a \notin D = f(a)$，由 $D$ 的定义又应有 $a \in D$，矛盾。
+
+  两种情形皆导出矛盾，故不存在满射 $f : A \to \mathcal{P}(A)$，从而 $|A| < |\mathcal{P}(A)|$。取 $A = \mathbb{N}$ 立得 $\mathcal{P}(\mathbb{N})$ 不可数。
+
+  **2. 推论：实数集 $\mathbb{R}$ 不可数**：
+  构造编码映射 $\iota : \mathcal{P}(\mathbb{N}) \to \mathbb{R}$，把每个子集 $S \subseteq \mathbb{N}$ 映为仅使用数字 $0$ 与 $2$ 的三进制小数：
+  $$\iota(S) := \sum_{k=0}^{\infty} \frac{d_k(S)}{3^{k+1}}, \qquad d_k(S) = \begin{cases} 2, & k \in S \\ 0, & k \notin S \end{cases}$$
+  **验证 $\iota$ 为单射**：设 $S \neq T$，由自然数良序原理存在最小下标 $m \in \mathbb{N}$ 使 $d_m(S) \neq d_m(T)$（不妨设 $d_m(S) = 2,\; d_m(T) = 0$）。此前各位完全一致，因此两数之差满足：
+
+  $$
+  \begin{aligned}
+  \iota(S) - \iota(T) &= \frac{2}{3^{m+1}} + \sum_{k=m+1}^{\infty} \frac{d_k(S) - d_k(T)}{3^{k+1}} \\
+                      &\ge \frac{2}{3^{m+1}} - \sum_{k=m+1}^{\infty} \frac{2}{3^{k+1}} \\
+                      &= \frac{2}{3^{m+1}} - \frac{1}{3^{m+1}} = \frac{1}{3^{m+1}} > 0
+  \end{aligned}
+  $$
+
+  故 $\iota(S) \neq \iota(T)$，$\iota$ 严格单射！若 $\mathbb{R}$ 可数，则存在双射（特别地，单射）$g : \mathbb{R} \to \mathbb{N}$（因 $\mathbb{R}$ 无限），复合 $g \circ \iota : \mathcal{P}(\mathbb{N}) \to \mathbb{N}$ 为单射；将其在像集上求逆并延拓至 $\mathbb{N}$（如 <Ref id="ex-0-4" sub="(2)" /> 左逆构造）即得满射 $\mathbb{N} \to \mathcal{P}(\mathbb{N})$，与第 1 步矛盾！因此 $\mathbb{R}$ 必不可数。
+</Proof>
+
+（*CS 共鸣*：把 $A = \mathbb{N}$ 看成全部有限长度程序的集合——程序源码是有限字符序列，因此全体可计算程序**可数**；而所有函数 $\mathbb{N} \to \{0, 1\}$ 一一对应于 $\mathcal{P}(\mathbb{N})$，**不可数**。这仅凭计数就揭示出：**绝大多数数学函数根本无法用任何算法计算**！图灵停机问题的不可判定性证明，底层用的也是同一招对角线自指。）
+
+## 4. 等价关系、偏序关系与选择公理
+
+在抽象代数中，集合 $S$ 上的二元关系 $R \subseteq S \times S$ 分化出两大支柱：
+- **等价关系（Equivalence Relation）**：把集合“横向切块”成互不相交的等价类，用于构造商集、商群、商环与有限域；
+- **偏序关系（Partial Order）**：给集合赋予“纵向层级”与包含顺序，用于刻画子群格、理想格、良序归纳与 Zorn 引理。
+
+### 4.1 等价关系、划分与商集
+
+<Definition id="equivalence-relation" num="0.7" title="等价关系、等价类与商集">
   集合 $S$ 上的二元关系 $\sim$ 称为**等价关系（Equivalence Relation）**，若对任意 $a, b, c \in S$ 满足：
   1. **自反性（Reflexive）**：$a \sim a$；
   2. **对称性（Symmetric）**：$a \sim b \implies b \sim a$；
@@ -181,7 +336,7 @@ fastPower base n
   元素 $a \in S$ 的**等价类（Equivalence Class）** 定义为
   $$[a] = \{ x \in S \mid x \sim a \}$$
   全体等价类组成的集合称为 $S$ 模去 $\sim$ 的**商集（Quotient Set）**，记作 $S / {\sim}$。
-</Callout>
+</Definition>
 
 <Callout type="code-map" title="💻 编程视角：等价关系 = 规范的 Equals 契约，商集 = 按等价类分组后的桶集合">
   Java 的 <code>Object.equals()</code> 与 Rust 的 <code>Eq</code> trait 在官方文档中明确要求实现者遵守三条契约——正是自反、对称、传递。一个经典的工程反例是浮点数 <code>NaN !== NaN</code>（破坏自反性），这导致 Rust 故意只给 <code>f64</code> 实现 <code>PartialEq</code> 而不给它实现 <code>Eq</code>，从而禁止把 <code>f64</code> 直接当作 <code>HashMap</code> 的键。
@@ -189,13 +344,13 @@ fastPower base n
   商集 $S / {\sim}$ 在数据结构上对应“把所有互相 <code>equals</code> 的元素归入同一个不可分桶后，由这些桶构成的新类型”；在编程里你只需挑桶里任意一个元素当**代表元（Representative）** 即可操作整个桶。
 </Callout>
 
-<Callout type="theorem" title="📜 定理 0.2（等价关系与集合划分的一一对应）">
+<Theorem id="equiv-partition" num="0.2" title="等价关系与集合划分的一一对应">
   集合 $S$ 上的任意等价关系 $\sim$ 均将 $S$ **划分（Partition）** 为两两不相交的非空子集之并（$\bigsqcup$ 表示不交并）：
   $$S = \bigsqcup_{[a] \in S/{\sim}} [a]$$
   即对任意 $a, b \in S$，必满足以下两种互斥情形之一：要么 $[a] = [b]$（当 $a \sim b$），要么 $[a] \cap [b] = \emptyset$（当 $a \not\sim b$）。反之，任意集合划分都唯一诱导一个等价关系。
-</Callout>
+</Theorem>
 
-<Proof title="展开证明">
+<Proof id="proof-equiv-partition" title="展开证明">
   **思路导航**：直觉上等价类就像并查集（Union-Find）里的连通分量——两个桶只要沾上哪怕一个共同元素 $z$，就必定完全重合，绝不会出现“部分重叠的半个交集”。下面分三步把这条直觉落成三条公理的直接推论。
 
   1. **非空且覆盖 $S$**：由自反性 $a \sim a$ 知 $a \in [a]$，每个等价类非空，且全体等价类之并覆盖 $S$。
@@ -203,11 +358,11 @@ fastPower base n
   3. **逆向诱导与互逆对应**：给定划分 $\{P_i\}_{i \in I}$，定义 $a \sim b \iff \exists i \in I,\; a, b \in P_i$。因划分覆盖全集且各块不交，直接验证自反、对称、传递三条公理即得对应等价关系；且对任意 $a \in P_i$，其等价类 $[a] = \{x \mid x, a \in P_i\} = P_i$ 恰好还原出原划分，反之从等价关系取等价类划分再诱导关系也还原出原关系——两个方向互为逆构造，故建立一一对应。
 </Proof>
 
-### 推导示例：商集上的“良定义（Well-defined）”检验
+#### 推导示例：商集上的“良定义（Well-defined）”检验
 
 每当我们试图在商集 $S/{\sim}$ 上通过代表元定义运算或函数 $F([a]) = \dots$ 时，必须警惕“**同一等价类存在不同代表元**”。若 $a \sim a'$ 但公式对 $a$ 和 $a'$ 算出了不同结果，则这个“函数”在数学上是非法的（类比两个 `equals()` 相等的对象算出了不同的 `hashCode()`）。
 
-<Callout type="intuition" title="🔎 例 0.2：手把手验证模 n 加法与乘法的良定义性">
+<Example id="mod-n-well-defined" num="0.2" title="手把手验证模 n 加法与乘法的良定义性">
   先约定整除记号：对整数 $d, m$，写 **$d \mid m$** 表示“$d$ 整除 $m$”，即存在整数 $k \in \mathbb{Z}$ 使 $m = dk$（特别地，对任意整数 $d$ 均有 $d \mid 0$）。
 
   固定正整数 $n \ge 1$，在 $\mathbb{Z}$ 上定义模 $n$ 同余关系：$a \equiv b \pmod n \iff n \mid (a - b)$。先逐条确认它确为等价关系：
@@ -224,24 +379,59 @@ fastPower base n
   2. **乘法**：$a'b' = (a + kn)(b + ln) = ab + (al + bk + kln)n$，因此 $a'b' - ab$ 是 $n$ 的倍数，故 $[a'b']_n = [ab]_n$。
 
   **对比反例（为什么不能随便定义商集运算）**：试定义 $\mathbb{Z}_6$ 上的“取一半”运算 $h([a]_6) = [\lfloor a/2 \rfloor]_6$。取同一等价类的两个代表元 $[2]_6 = [8]_6$，分别算出 $h([2]_6) = [1]_6$ 与 $h([8]_6) = [4]_6 \neq [1]_6$，良定义检验失败！
+</Example>
+
+### 4.2 偏序集、极大元、良序原理与选择公理 / Zorn 引理
+
+把等价关系中的“对称性”换成“反对称性”，就得到刻画层级结构的**偏序关系**——它是全书子群格、理想格、模分解与数据流格的共同语言。
+
+<Definition id="poset-maximal" num="0.8" title="偏序集、全序、链与极大元 / 最大元">
+  集合 $P$ 上的二元关系 $\preceq$ 称为**偏序关系（Partial Order）**，若对任意 $a, b, c \in P$ 满足：
+  1. **自反性**：$a \preceq a$；
+  2. **反对称性（Antisymmetric）**：$a \preceq b$ 且 $b \preceq a \implies a = b$；
+  3. **传递性**：$a \preceq b$ 且 $b \preceq c \implies a \preceq c$。
+
+  偶对 $(P, \preceq)$ 称为**偏序集（Poset）**。若 $P$ 中任意两元素均可比较（$\forall a, b \in P,\; a \preceq b \text{ 或 } b \preceq a$），称 $(P, \preceq)$ 为**全序集（Total Order / 链 Chain）**。对非空偏序集 $(P, \preceq)$ 及其子集 $S \subseteq P$：
+  - **上界（Upper Bound）**：若 $u \in P$ 满足 $\forall s \in S,\; s \preceq u$，称 $u$ 为 $S$ 的一个上界。
+  - **最大元（Greatest Element）**：$m \in P$ 满足 $\forall x \in P,\; x \preceq m$（若存在则由反对称性**唯一**）。
+  - **极大元（Maximal Element）**：$m \in P$ 满足“没有严格更大的元素”，即 $\forall x \in P,\; m \preceq x \implies x = m$（极大元**可以不唯一**，且不必与所有其他元素可比！）。
+</Definition>
+
+**警惕高频概念混淆（最大元 vs 极大元）**：考察集合 $P = \{2, 3, 4, 6\}$ 上的整除偏序 $a \preceq b \iff a \mid b$。$4$ 与 $6$ 之间互不整除（不可比），两者上方都没有更严格的倍数，因此 **$4$ 和 $6$ 都是极大元**，但整个集合**不存在最大元**！同理，在集合 $\{1, 2, 3\}$ 的真子集偏序集 $\mathcal{P}(\{1, 2, 3\}) \setminus \{\{1, 2, 3\}\}$ 中，$\{1, 2\}, \{1, 3\}, \{2, 3\}$ 三个 2 元子集全都是包含意义下的极大元——这正是第 7 章“极大理想（Maximal Ideal）”名称的直接来源。
+
+把偏序再往前推一步，就触及了现代数学中支撑无限结构存在性证明的三块等价基石：
+
+<Callout type="theorem" title="📜 公理与等价陈述：选择公理、Zorn 引理与良序定理">
+  1. **良序原理（自然数特例 / Well-Ordering Principle on $\mathbb{N}$）**：任何非空非负整数子集 $S \subseteq \mathbb{N}$ 必含最小元。（等价于数学归纳法；下一节全部整数数论定理都直接建立在这条原理之上。）
+  2. **选择公理（Axiom of Choice, AC）**：对任意非空集合族 $\{A_i\}_{i \in I}$（每个 $A_i \neq \emptyset$），其笛卡尔积 $\prod_{i \in I} A_i$ 非空——即存在**选择函数** $f : I \to \bigcup_{i \in I} A_i$ 同时为每个非空集合挑出一个代表元 $f(i) \in A_i$。
+  3. **佐恩引理（Zorn's Lemma）**：设非空偏序集 $(P, \preceq)$ 满足“**$P$ 中的每一条非空链（全序子集）在 $P$ 中都有上界**”，则 $P$ 中至少存在一个**极大元**。
+  4. **良序定理（Well-Ordering Theorem）**：任意集合上都存在一个良序关系（即全序且任意非空子集皆有最小元）。
+
+  在标准 ZF 集合论公理下，**选择公理 $\iff$ Zorn 引理 $\iff$ 良序定理**三者逻辑等价。当**索引集 $I$ 为有限集**时，只需有限次挑拣，ZF 本身即可用数学归纳法直接证明选择函数存在（但请注意：若索引集 $I$ 无穷大，即便族中**每个集合 $A_i$ 都是有限集**，在一般 ZF 下仍无法证明选择函数必然存在）。因此，每当全书后续面对**无限结构**——例如本章 <Ref id="ex-0-4" sub="(3)" />（无限集满射的右逆映射存在性）、第 7 章“任意含幺非零环必含极大理想”、第 9 章“任意域必有代数闭包”——时，选择公理或 Zorn 引理便是给出存在性证明的统一利器。
 </Callout>
 
-## 4. 预备知识三：整数整除、贝祖等式与算术基本定理
+<Aside kind="case" title="工程里的偏序集：依赖 DAG、拓扑排序与分布式版本向量">
+  偏序集是计算机系统中最常见的数学结构之一：
+  1. **构建系统与包管理依赖图**：在 Cargo、pnpm 或 Bazel 中，包之间的无环依赖构成有向无环图（DAG），其可达关系严格构成一个有限偏序集（自反 + 无环反对称 + 传递）。所谓**拓扑排序（Topological Sort）**，本质上就是把一个偏序关系延拓为一个兼容的**全序**（线性扩张），以便单线程按顺序编译安装；而并行构建时，同一层的互不可比元素（反链）恰好可以安全并发执行。
+  2. **分布式系统的因果偏序（Vector Clocks）**：在无中心时钟的分布式系统里，Lamport 的 happens-before 关系 $e_1 \to e_2$ 是一个**非自反的严格偏序**（反自反 + 非对称 + 传递）；将其补上自身相等 $e_1 \preceq e_2 \iff (e_1 = e_2 \text{ 或 } e_1 \to e_2)$ 即得到本章定义的自反偏序集，并发事件在其中互不可比。向量时钟精确编码了这一偏序：$\mathrm{VC}(e_1) \le \mathrm{VC}(e_2)$（逐分量不大于）对应非严格偏序，而在此基础上**至少一个分量严格小于**才严格刻画 $e_1 \to e_2$；到了第 14 章我们还会看到，带最小上界（`join`）的偏序集就是驱动 CRDT 自动收敛的**半格**。
+</Aside>
 
-整数集 $\mathbb{Z}$ 是整个抽象代数最核心的“原型实验田”。以下数论基石全部源自自然数的**良序原理（Well-Ordering Principle）**：任何非空非负整数子集必含最小元（相当于：只要一个循环的每次继续迭代都会使某个**非负整数**度量**严格减小**，该循环就只能迭代有限次并必然终止）。
+## 5. 整数算术：带余除法、贝祖等式与算术基本定理
+
+整数集 $\mathbb{Z}$ 是整个抽象代数最核心的“原型实验田”。以下数论基石全部源自上一节介绍的自然数**良序原理**：任何非空非负整数子集必含最小元（相当于：只要一个循环的每次继续迭代都会使某个**非负整数**度量**严格减小**，该循环就只能迭代有限次并必然终止）。
 
 在正式证明前，先建立一个几何画面来理解**贝祖等式**：假设你站在数轴原点 $0$，每次只能向左或向右跳步长 $a$ 或步长 $b$，那么所有你能踩到的整数位置正是线性组合集合 $\{ ax + by \mid x, y \in \mathbb{Z} \}$。例如 $a = 6, b = 10$ 时，你能踩到的最小正位置是 $2 = 2 \times 6 - 1 \times 10$，而且所有可达位置恰好都是 $2$ 的倍数——这个“最小正步长”正是 $\gcd(a, b)$！下面的证明把这幅画面严格化。
 
-<Callout type="theorem" title="📜 定理 0.3（带余除法与贝祖等式）">
+<Theorem id="division-bezout" num="0.3" title="带余除法与贝祖等式">
   对不全为零的整数 $a, b$，定义最大公因数 $\gcd(a, b)$ 为同时整除 $a$ 与 $b$ 的**最大正整数**（特别地，$\gcd(a, 0) = |a|$）。
   1. **带余除法（Division Algorithm）**：对任意 $a \in \mathbb{Z}$ 与正整数 $b \in \mathbb{Z}^+$，存在**唯一**的整数 $q, r$ 满足
      $$a = bq + r, \qquad 0 \le r < b$$
   2. **贝祖等式（Bézout's Identity）**：对任意不全为零的整数 $a, b$，记 $d = \gcd(a, b)$，则存在整数 $u, v \in \mathbb{Z}$ 使得
      $$au + bv = d$$
      且 $d$ 恰好是线性组合集合 $I = \{ ax + by \mid x, y \in \mathbb{Z} \}$ 中的**最小正整数**。
-</Callout>
+</Theorem>
 
-<Proof title="展开证明（同时证明带余除法的存在唯一性与贝祖等式）">
+<Proof id="proof-division-bezout" title="展开证明（同时证明带余除法的存在唯一性与贝祖等式）">
   **思路导航**：两条证明共用同一个“最小非负元 + 反证法”套路——想找合法余数 $r$，就在所有非负候选 $a - bk$ 里取最小的（若还 $\ge b$，再减一个 $b$ 就能得到更小的非负候选，矛盾）；想找最大公因数 $d$，就在所有正线性组合 $ax + by$ 里取最小的（若它不能整除 $a$，做一次带余除法留下的正余数 $r$ 仍然是 $a, b$ 的线性组合，却比 $d$ 更小，矛盾）。
 
   **1. 带余除法**：
@@ -264,19 +454,19 @@ fastPower base n
   - **最大性**：设 $c$ 为 $a, b$ 任一公因数，则 $c \mid (au + bv) = d$；因 $d > 0$，由 $c \mid d$ 必得 $c \le d$（且任意公因数均整除 $d$）。因此 $d = \gcd(a, b)$。
 </Proof>
 
-<Callout type="theorem" title="📜 推论 0.1（欧几里得引理 / Euclid's Lemma）">
+<Corollary id="euclid-lemma" num="0.1" title="欧几里得引理 / Euclid's Lemma">
   1. **互质版本**：设 $a, b, c \in \mathbb{Z}$。若 $\gcd(a, b) = 1$ 且 $a \mid bc$，则 $a \mid c$。
   2. **素数版本**：若素数 $p$ 满足 $p \mid ab$，则必有 $p \mid a$ 或 $p \mid b$。
-</Callout>
+</Corollary>
 
-<Proof title="展开证明（3 行直推）">
+<Proof id="proof-euclid-lemma" title="展开证明（3 行直推）">
   1. 由贝祖等式存在整数 $u, v$ 使 $au + bv = 1$，两边同乘 $c$ 得 $acu + bcv = c$。因 $a \mid acu$ 且 $a \mid bc \implies a \mid bcv$，故 $a \mid c$。
   2. 设素数 $p \mid ab$。因 $p$ 的正因数仅有 $1$ 和 $p$，若 $p \nmid a$，则必有 $\gcd(p, a) = 1$；套用第 1 条立得 $p \mid b$。
 </Proof>
 
 ### 推导示例：用扩展欧几里得算法计算贝祖系数与模逆元
 
-定理 0.3 给出的是存在性证明，而在工程计算（例如求模逆元）中，**扩展欧几里得算法**通过递归回代直接算出 $(d, u, v)$。
+<Ref id="division-bezout" /> 给出的是存在性证明，而在工程计算（例如求模逆元）中，**扩展欧几里得算法**通过递归回代直接算出 $(d, u, v)$。
 
 先看递归公式背后的两行代数依据（设 $x \ge 0,\; y > 0$，作带余除法 $x = qy + r$，其中 $q = \lfloor x/y \rfloor,\; r = x \bmod y$）：
 - **公因数集合不变**：任何整数同时整除 $x, y$ 当且仅当它同时整除 $y, r = x - qy$，因此 $\gcd(x, y) = \gcd(y, r)$；
@@ -300,7 +490,7 @@ fastPower base n
      &= 3 \times (26 - 3 \times 7) - 2 \times 7 = 3 \times 26 - 11 \times 7
    \end{aligned}
    $$
-3. 两边对 $26$ 取模：$(-11) \times 7 \equiv 1 \pmod{26}$。由于 $-11 \equiv 15 \pmod{26}$，立即得到 $7$ 在模 $26$ 下的乘法逆元是 $15$（验证：$7 \times 15 = 105 = 4 \times 26 + 1$）。模逆元存在当且仅当 $\gcd(a, n) = 1$ 的完整充要证明见本章习题 0.3(1)。
+3. 两边对 $26$ 取模：$(-11) \times 7 \equiv 1 \pmod{26}$。由于 $-11 \equiv 15 \pmod{26}$，立即得到 $7$ 在模 $26$ 下的乘法逆元是 $15$（验证：$7 \times 15 = 105 = 4 \times 26 + 1$）。模逆元存在当且仅当 $\gcd(a, n) = 1$ 的完整充要证明见本章 <Ref id="ex-0-3" sub="(1)" />。
 
 下面给出扩展欧几里得与模逆元的三语言工程实现（注意：在算法接口中沿用常见的扩展约定 $\gcd(0, 0) = 0$，此时返回值 $(0, 1, 0)$ 仍满足 $a u + b v = g$；TypeScript 版使用原生 `BigInt`，其整数除法 `/` 将商向零截断，且 `%` 产生的非零余数与被除数同号，因此 `extGcd` 先取绝对值在非负域递归以满足带余除法的非负余数约定，最后再乘回符号；C++20 版展示无递归栈开销的非负迭代实现供 `mod_inverse` 直接调用）：
 
@@ -405,24 +595,24 @@ modInverse a n
   在现代公钥密码工程中，求模逆元依然是核心原语：例如生成 RSA 密钥对时需要求解私钥指数 $d \equiv e^{-1} \pmod{\varphi(N)}$（合数模数无法直接套用费马小定理，正是扩展欧几里得的典型舞台），而 ECDSA 签名生成需要计算临时秘密标量 $k$ 的模逆 $k^{-1} \bmod n$、标准验证流程则需要计算签名分量 $s$ 的模逆 $s^{-1} \bmod n$（$n$ 为基点的素数阶）。OpenSSL、BoringSSL 等主流密码库广泛采用了扩展欧几里得算法及其二进制无除法变体（Binary Extended GCD，以及恒定时间改进版以抵御侧信道攻击）。两千三百年前古希腊人量线段的工具，如今仍活跃在现代网络安全的底层基础设施里。
 </Aside>
 
-<Callout type="theorem" title="📐 定义 0.4（欧拉函数 / Euler's Totient Function）">
+<Definition id="euler-totient" num="0.9" title="欧拉函数 / Euler's Totient Function">
   对正整数 $n \ge 1$，定义**欧拉函数 $\varphi(n)$** 为区间 $\{1, 2, \dots, n\}$ 中与 $n$ 互质的整数个数（特别地，$\varphi(1) = 1$）：
   $$\varphi(n) = \left|\{ k \in \{1, \dots, n\} \mid \gcd(k, n) = 1 \}\right|$$
   - **与模逆元的直接联系**：对 $n \ge 2$，$\varphi(n)$ 恰好统计了 $\mathbb{Z}_n$ 中**存在乘法逆元**的元素个数（例如 $\varphi(6) = |\{1, 5\}| = 2$，$\varphi(12) = |\{1, 5, 7, 11\}| = 4$），这将在第 1–3 章构成模 $n$ 乘法群 $\mathbb{Z}_n^\times$ 以及欧拉定理与 RSA 的基石。
   - 当 $n = p$ 为素数时，$\varphi(p) = p - 1$；更一般地，若 $n \ge 2$ 的素因数分解为 $n = p_1^{e_1} \cdots p_k^{e_k}$（其中 $p_1, \dots, p_k$ 为**互不相同**的素数，$e_1, \dots, e_k$ 为正整数），则 $\varphi(n) = n \prod_{i=1}^k \left(1 - \frac{1}{p_i}\right)$（$n = 1$ 沿用前文约定 $\varphi(1) = 1$；该乘积公式将在第 7 章结合中国剩余定理严格证明）。
-</Callout>
+</Definition>
 
-<Callout type="theorem" title="📜 定理 0.4（算术基本定理 / 整数唯一素因数分解）">
+<Theorem id="fta" num="0.4" title="算术基本定理 / 整数唯一素因数分解">
   任意大于 $1$ 的整数 $n$ 均可写成有限个素数的乘积 $n = p_1^{e_1} p_2^{e_2} \cdots p_k^{e_k}$（$p_1 < p_2 < \dots < p_k$ 为素数，$e_i \ge 1$），且在不计因子顺序时这种分解**唯一**。
-</Callout>
+</Theorem>
 
-<Proof title="展开证明（算术基本定理的存在性与唯一性）">
-  **思路导航**：存在性本质上就是递归拆解一棵因数二叉树（合数就拆成两个更小的正因子，直到叶子全是素数）；唯一性则像“逐个对消”两份素数清单——用推论 0.1（欧几里得引理）在右侧找出与左侧首个素数 $p_1$ 相等的因子划掉，问题规模减 $1$ 后交给归纳法。
+<Proof id="proof-fta" title="展开证明（算术基本定理的存在性与唯一性）">
+  **思路导航**：存在性本质上就是递归拆解一棵因数二叉树（合数就拆成两个更小的正因子，直到叶子全是素数）；唯一性则像“逐个对消”两份素数清单——用 <Ref id="euclid-lemma" /> 在右侧找出与左侧首个素数 $p_1$ 相等的因子划掉，问题规模减 $1$ 后交给归纳法。
 
   - **存在性（强归纳法）**：$n = 2$ 本身是素数。设对所有 $2 \le k < n$ 命题成立。若 $n$ 为素数则毕；若 $n$ 为合数，可写 $n = ab$（$1 < a, b < n$），由归纳假设 $a, b$ 皆可分解为素数之积，拼在一起即得 $n$ 的素因数分解。
   - **唯一性**：设存在两种素因数分解 $p_1 p_2 \cdots p_r = q_1 q_2 \cdots q_s$（素数可重复，$r, s \ge 1$），对 $r$ 施归纳法。
     - **基例 $r = 1$**：$p_1 = q_1 \cdots q_s$。因每个 $q_i \ge 2$，若 $s \ge 2$ 则右边为合数，与 $p_1$ 为素数矛盾；故必有 $s = 1$ 且 $p_1 = q_1$。
-    - **归纳步（$r \ge 2$）**：因 $p_1 \mid q_1 q_2 \cdots q_s$，反复应用推论 0.1(2)（欧几里得引理素数版本），必存在某个下标 $j$ 使 $p_1 \mid q_j$。由于 $p_1, q_j$ 都是素数，必有 $p_1 = q_j$。两边消去 $p_1$ 后，左侧剩余 $r - 1 \ge 1$ 个素数之积（故必大于 $1$），因此右侧剩余因子也必非空（$s - 1 \ge 1$）；由归纳假设，两边的多重集完全重合。
+    - **归纳步（$r \ge 2$）**：因 $p_1 \mid q_1 q_2 \cdots q_s$，反复应用 <Ref id="euclid-lemma" sub="(2)" />，必存在某个下标 $j$ 使 $p_1 \mid q_j$。由于 $p_1, q_j$ 都是素数，必有 $p_1 = q_j$。两边消去 $p_1$ 后，左侧剩余 $r - 1 \ge 1$ 个素数之积（故必大于 $1$），因此右侧剩余因子也必非空（$s - 1 \ge 1$）；由归纳假设，两边的多重集完全重合。
 
   *伏笔*：在整数 $\mathbb{Z}$ 中，上述唯一性证明借助了由贝祖等式推出的欧几里得引理。到了第 8 章，我们会看到并非所有“广义整数系”都保持唯一分解——例如在集合 $\mathbb{Z}[\sqrt{-5}] = \{a + b\sqrt{-5} \mid a, b \in \mathbb{Z}\}$ 中，数 $6$ 拥有两种本质不同的分解 $6 = 2 \cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5})$（这四个因子都不能再继续拆分，且相互之间也不只是差个正负号）；而在整系数多项式集合 $\mathbb{Z}[x]$ 中，虽然找不到整系数多项式 $u(x), v(x)$ 满足 $2u(x) + x v(x) = 1$（因为左端常数项恒为偶数），它却依然保持唯一分解性！第 8 章将系统厘清这背后的层次结构。
 </Proof>
@@ -432,34 +622,85 @@ modInverse a n
 ## 本章习题
 
 <Exercise
+  id="ex-0-1"
   num="0.1"
   difficulty="基础"
-  title="复合映射对分量单/满射的约束"
-  statement={<>设 <MathTex tex="f : A \to B" /> 与 <MathTex tex="g : B \to C" /> 为两个映射。证明：<br />(1) 若 <MathTex tex="g \circ f" /> 为单射，则 <MathTex tex="f" /> 必为单射；<br />(2) 若 <MathTex tex="g \circ f" /> 为满射，则 <MathTex tex="g" /> 必为满射；<br />(3) 构造反例说明：当 <MathTex tex="g \circ f" /> 为双射时，<MathTex tex="f" /> 不必为满射，<MathTex tex="g" /> 也不必为单射。</>}
-  hint="利用定义直接追踪元素；反例中只需令中间集合 B 的基数大于 A 和 C（例如 |A|=|C|=1, |B|=2）。"
+  title="Kuratowski 有序对的良定义性"
+  statement={<>按照 <MathTex tex="(a, b) := \{\{a\}, \{a, b\}\}" /> 的定义，严格证明：对任意对象 <MathTex tex="a, b, c, d" />，有 <MathTex tex="(a, b) = (c, d) \iff (a = c \text{ 且 } b = d)" />。</>}
+  hint="反向平凡；正向分 a = b 与 a ≠ b 两种情形讨论，观察两集合中 1 元子集与 2 元子集的个数。"
 >
-  **(1)** 设 $f(x_1) = f(x_2)$，两边同时施加映射 $g$ 得 $(g \circ f)(x_1) = (g \circ f)(x_2)$。由 $g \circ f$ 单射立得 $x_1 = x_2$，故 $f$ 为单射。
+  **$(\Leftarrow)$** 若 $a = c$ 且 $b = d$，直接由外延原则得 $\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$。
 
-  **(2)** 任取 $z \in C$。由 $g \circ f$ 满射，存在 $x \in A$ 使 $g(f(x)) = z$。令 $y = f(x) \in B$，则 $g(y) = z$，故 $g$ 为满射。
-
-  **(3)** 令 $A = \{1\}$，$B = \{1, 2\}$，$C = \{1\}$，定义 $f(1) = 1$，$g(1) = g(2) = 1$。此时 $(g \circ f)(1) = 1$ 为双射，但 $f$ 非满射（$2$ 无原像），$g$ 非单射（$g(1) = g(2)$）。
+  **$(\Rightarrow)$** 设 $\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$。分两种情形讨论：
+  - **情形 1：$a = b$**。左侧化简为单元素集合 $\{\{a\}\}$，因此右侧也必须只含唯一元素 $\{a\}$，即 $\{c\} = \{a\}$ 且 $\{c, d\} = \{a\}$。由此立得 $c = a$ 且 $d = a = b$。
+  - **情形 2：$a \neq b$**。左侧恰含一个 1 元集合 $\{a\}$ 与一个 2 元集合 $\{a, b\}$。由集合相等，右侧也必恰含一个 1 元集合与一个 2 元集合，从而必有 $c \neq d$，且 1 元集合对应相等、2 元集合对应相等：
+    $$\{a\} = \{c\}, \qquad \{a, b\} = \{c, d\}$$
+    由第一式得 $a = c$；代入第二式 $\{a, b\} = \{a, d\}$，结合 $a \neq b$ 与 $a \neq d$，立即推出 $b = d$。
 </Exercise>
 
 <Exercise
+  id="ex-0-2"
   num="0.2"
   difficulty="基础"
-  title="商集映射的良定义检验"
-  statement={<>在商集 <MathTex tex="\mathbb{Z}_n" /> 之间检验以下三个通过代表元定义的映射是否良定义：<br />(1) <MathTex tex="\psi_1 : \mathbb{Z}_6 \to \mathbb{Z}_3,\; \psi_1([a]_6) = [a]_3" />；<br />(2) <MathTex tex="\psi_2 : \mathbb{Z}_4 \to \mathbb{Z}_6,\; \psi_2([a]_4) = [2a]_6" />；<br />(3) <MathTex tex="\psi_3 : \mathbb{Z}_4 \to \mathbb{Z}_6,\; \psi_3([a]_4) = [3a]_6" />。</>}
-  hint="检验当 a - a' 是定义域模数的倍数时，像之差是否为陪域模数的倍数。"
+  title="像与原像的集合运算律（完整证明命题 0.2）"
+  statement={<>设 <MathTex tex="f : A \to B" /> 为映射，<MathTex tex="U, U_1, U_2 \subseteq A" />，<MathTex tex="V, V_1, V_2 \subseteq B" />。完整证明命题 0.2 的全部结论：<br />(1) 原像保并、交、补：<MathTex tex="f^{-1}(V_1 \cup V_2) = f^{-1}(V_1) \cup f^{-1}(V_2)" />，<MathTex tex="f^{-1}(V_1 \cap V_2) = f^{-1}(V_1) \cap f^{-1}(V_2)" />，<MathTex tex="f^{-1}(B \setminus V) = A \setminus f^{-1}(V)" />；<br />(2) 像保并、对交仅一般包含：<MathTex tex="f(U_1 \cup U_2) = f(U_1) \cup f(U_2)" />，<MathTex tex="f(U_1 \cap U_2) \subseteq f(U_1) \cap f(U_2)" />，且后者对一切 <MathTex tex="U_1, U_2" /> 取等号当且仅当 <MathTex tex="f" /> 单射；<br />(3) 往返包含：恒有 <MathTex tex="U \subseteq f^{-1}(f(U))" /> 与 <MathTex tex="f(f^{-1}(V)) \subseteq V" />，前者对一切 <MathTex tex="U" /> 取等号当且仅当 <MathTex tex="f" /> 单射，后者对一切 <MathTex tex="V" /> 取等号当且仅当 <MathTex tex="f" /> 满射。</>}
+  hint="第 (1) 问逐层展开 x ∈ f⁻¹(...) 的成员定义即可一步双向连通；第 (2) 问与第 (3) 问的“等号 ⇒ 单射/满射”分别可取单点集 U₁ = {x₁}, U₂ = {x₂} 与 V = B（或 V = {y}）。"
 >
-  **(1) 良定义**。若 $[a]_6 = [a']_6$，则 $6 \mid (a - a')$。因 $3 \mid 6$，必有 $3 \mid (a - a')$，故 $[a]_3 = [a']_3$。
+  **(1) 原像保并、交、补**：对任意 $x \in A$，按原像定义逐行等价展开：
 
-  **(2) 非良定义**。$[0]_4 = [4]_4$，但 $\psi_2([0]_4) = [0]_6$，$\psi_2([4]_4) = [8]_6 = [2]_6 \neq [0]_6$。
+  $$
+  \begin{aligned}
+  x \in f^{-1}(V_1 \cup V_2) &\iff f(x) \in V_1 \cup V_2 \\
+                             &\iff f(x) \in V_1 \text{ 或 } f(x) \in V_2 \\
+                             &\iff x \in f^{-1}(V_1) \cup f^{-1}(V_2)
+  \end{aligned}
+  $$
 
-  **(3) 良定义**。若 $[a]_4 = [a']_4$，写 $a' = a + 4k$，则 $3a' = 3a + 12k = 3a + 6(2k)$，故 $6 \mid (3a' - 3a)$，即 $[3a']_6 = [3a]_6$。
+  $$
+  \begin{aligned}
+  x \in f^{-1}(V_1 \cap V_2) &\iff f(x) \in V_1 \cap V_2 \\
+                             &\iff f(x) \in V_1 \text{ 且 } f(x) \in V_2 \\
+                             &\iff x \in f^{-1}(V_1) \cap f^{-1}(V_2)
+  \end{aligned}
+  $$
+
+  $$
+  \begin{aligned}
+  x \in f^{-1}(B \setminus V) &\iff f(x) \in B \setminus V \\
+                              &\iff f(x) \notin V \\
+                              &\iff x \notin f^{-1}(V) \iff x \in A \setminus f^{-1}(V)
+  \end{aligned}
+  $$
+
+  由外延原则三式均成立。
+
+  **(2) 像对并集与交集的行为**：
+  - **并集等式**：对任意 $y \in B$：
+
+    $$
+    \begin{aligned}
+    y \in f(U_1 \cup U_2) &\iff \exists x \in U_1 \cup U_2,\; f(x) = y \\
+                          &\iff (\exists x \in U_1,\; f(x) = y) \text{ 或 } (\exists x \in U_2,\; f(x) = y) \\
+                          &\iff y \in f(U_1) \cup f(U_2)
+    \end{aligned}
+    $$
+
+  - **交集包含**：任取 $y \in f(U_1 \cap U_2)$，存在 $x \in U_1 \cap U_2$ 使 $f(x) = y$。因 $x \in U_1$ 故 $y \in f(U_1)$，同理 $x \in U_2 \implies y \in f(U_2)$，故 $y \in f(U_1) \cap f(U_2)$。
+  - **交集取等号 $\iff f$ 单射**：
+    - $(\Leftarrow)$ 设 $f$ 单射。任取 $y \in f(U_1) \cap f(U_2)$，存在 $x_1 \in U_1$ 与 $x_2 \in U_2$ 使 $f(x_1) = y = f(x_2)$。由单射性得 $x_1 = x_2 \in U_1 \cap U_2$，故 $y = f(x_1) \in f(U_1 \cap U_2)$。
+    - $(\Rightarrow)$ 设 $f(x_1) = f(x_2)$。若 $x_1 \neq x_2$，取 $U_1 = \{x_1\}$、$U_2 = \{x_2\}$，则 $U_1 \cap U_2 = \emptyset$，从而 $f(U_1 \cap U_2) = \emptyset$；然而 $f(x_1) \in f(U_1) \cap f(U_2)$，右侧非空，矛盾！故 $x_1 = x_2$，$f$ 单射。
+
+  **(3) 往返包含与单满射刻画**：
+  - **$U \subseteq f^{-1}(f(U))$ 及其取等充要条件**：任取 $x \in U$，有 $f(x) \in f(U)$，即 $x \in f^{-1}(f(U))$。
+    - $(\Leftarrow)$ 若 $f$ 单射，任取 $x \in f^{-1}(f(U))$，则 $f(x) \in f(U)$，即存在 $u \in U$ 使 $f(x) = f(u)$；由单射性必有 $x = u \in U$，故等号成立。
+    - $(\Rightarrow)$ 若对一切 $U \subseteq A$ 均有 $f^{-1}(f(U)) = U$：设 $f(x_1) = f(x_2)$，取 $U = \{x_1\}$，则 $f(x_2) = f(x_1) \in f(U)$，从而 $x_2 \in f^{-1}(f(U)) = \{x_1\}$，立得 $x_2 = x_1$，故 $f$ 单射。
+  - **$f(f^{-1}(V)) \subseteq V$ 及其取等充要条件**：任取 $y \in f(f^{-1}(V))$，存在 $x \in f^{-1}(V)$ 使 $y = f(x)$；由 $x \in f^{-1}(V)$ 知 $f(x) \in V$，故 $y \in V$。
+    - $(\Leftarrow)$ 若 $f$ 满射，任取 $y \in V \subseteq B$，存在 $x \in A$ 使 $f(x) = y \in V$，故 $x \in f^{-1}(V)$，从而 $y = f(x) \in f(f^{-1}(V))$，等号成立。
+    - $(\Rightarrow)$ 若对一切 $V \subseteq B$ 均有 $f(f^{-1}(V)) = V$，特别取 $V = B$，得 $\operatorname{Im}(f) = f(A) = f(f^{-1}(B)) = B$，故 $f$ 满射。
 </Exercise>
 
 <Exercise
+  id="ex-0-3"
   num="0.3"
   difficulty="基础"
   title="模逆元的充要条件与手工求解"
@@ -486,47 +727,58 @@ modInverse a n
 </Exercise>
 
 <Exercise
+  id="ex-0-4"
   num="0.4"
   difficulty="进阶"
-  title="单边逆映射的存在性与单满射的精细刻画"
-  statement={<>设 <MathTex tex="f : A \to B" /> 为非空集合之间的映射。证明：<br />(1) <MathTex tex="f" /> 为单射，当且仅当存在<strong>左逆映射</strong> <MathTex tex="g : B \to A" /> 使 <MathTex tex="g \circ f = \mathrm{id}_A" />；<br />(2) <MathTex tex="f" /> 为满射，当且仅当存在<strong>右逆映射</strong> <MathTex tex="h : B \to A" /> 使 <MathTex tex="f \circ h = \mathrm{id}_B" />（需用到选择公理的直觉：对每个非空原像集任选一个代表）。</>}
-  hint="对 (1)，在像集 Im(f) 上把元素映回唯一原像，在 B \ Im(f) 上随便映到 A 中某个固定元素 a₀ 即可。"
->
-  **(1)** $(\Leftarrow)$ 已由习题 0.1(1) 涵盖（因 $\mathrm{id}_A$ 为单射）。
-  $(\Rightarrow)$ 任取固定元素 $a_0 \in A$（因 $A$ 非空）。对每个 $y \in B$：若 $y \in \operatorname{Im}(f)$，由单射性存在**唯一** $x \in A$ 使 $f(x) = y$，定义 $g(y) = x$；若 $y \notin \operatorname{Im}(f)$，定义 $g(y) = a_0$。于是对任意 $x \in A$，因 $f(x) \in \operatorname{Im}(f)$ 且唯一原像为 $x$，有 $g(f(x)) = x$，即 $g \circ f = \mathrm{id}_A$。
-
-  **(2)** $(\Leftarrow)$ 已由习题 0.1(2) 涵盖（因 $\mathrm{id}_B$ 为满射）。
-  $(\Rightarrow)$ 因 $f$ 满射，对每个 $y \in B$，原像集合 $f^{-1}(\{y\}) = \{ x \in A \mid f(x) = y \}$ 均非空（此处 $f^{-1}(\{y\})$ 是原像集记号，不要求 $f$ 存在逆映射）。对每个 $y \in B$ 从 $f^{-1}(\{y\})$ 中选取一个元素记作 $h(y)$，则对任意 $y \in B$ 必有 $f(h(y)) = y$，即 $f \circ h = \mathrm{id}_B$。
-</Exercise>
-
-<Exercise
-  num="0.5"
-  difficulty="进阶"
-  title="整数偶对上的等价关系与商集加法（有理数分数构造）"
-  statement={<>把集合 <MathTex tex="S = \mathbb{Z} \times (\mathbb{Z} \setminus \{0\})" /> 中的偶对 <MathTex tex="(a, b)" /> 直觉看作分数 <MathTex tex="a / b" />，在其上定义关系：<MathTex tex="(a, b) \sim (c, d) \iff ad = bc" />。<br />(1) 证明 <MathTex tex="\sim" /> 是等价关系（注意说明为何必须排除分母为 <MathTex tex="0" />！）；<br />(2) 证明在商集 <MathTex tex="S / {\sim}" /> 上定义的通分加法 <MathTex tex="[(a, b)] + [(c, d)] = [(ad + bc, bd)]" /> 是良定义的。</>}
-  hint="在验证传递性时，由 ad = bc 和 cf = de 推导 af = be 时，需要消去因子 d；如果允许 d = 0，传递性就会失效！"
+  title="复合映射约束与单边逆映射的存在性"
+  statement={<>设 <MathTex tex="f : A \to B" /> 与 <MathTex tex="g : B \to C" /> 为非空集合之间的映射。证明：<br />(1) 若 <MathTex tex="g \circ f" /> 为单射，则 <MathTex tex="f" /> 必为单射；若 <MathTex tex="g \circ f" /> 为满射，则 <MathTex tex="g" /> 必为满射；并构造反例说明 <MathTex tex="g \circ f" /> 为双射时 <MathTex tex="f" /> 不必满射、<MathTex tex="g" /> 不必单射；<br />(2) <MathTex tex="f" /> 为单射当且仅当存在<strong>左逆映射</strong> <MathTex tex="l : B \to A" /> 使 <MathTex tex="l \circ f = \mathrm{id}_A" />；<br />(3) <MathTex tex="f" /> 为满射当且仅当存在<strong>右逆映射</strong> <MathTex tex="r : B \to A" /> 使 <MathTex tex="f \circ r = \mathrm{id}_B" />（使用选择公理）。</>}
+  hint="对 (2)，在像集 Im(f) 上把元素映回唯一原像，在 B \ Im(f) 上固定映到 A 中某个元素 a₀；对 (3)，对每个非空原像集 f⁻¹({y}) 应用选择公理各挑一个代表。"
 >
   **(1)**
-  - **自反性**：$ab = ba \implies (a, b) \sim (a, b)$。
-  - **对称性**：$ad = bc \implies cb = da \implies (c, d) \sim (a, b)$。
-  - **传递性**：设 $(a, b) \sim (c, d)$ 且 $(c, d) \sim (e, f)$，即 $ad = bc$ 且 $cf = de$。将第一式同乘 $f$、第二式同乘 $b$ 得：
-    $$adf = bcf = bde \implies d(af - be) = 0$$
-    关键一步：因第二分量属于 $\mathbb{Z} \setminus \{0\}$，**$d \neq 0$**，两整数乘积为 $0$ 而 $d \neq 0$ 强制另一因子 $af - be = 0$，即 $(a, b) \sim (e, f)$！（若允许 $d = 0$，则 $(1, 1) \sim (0, 0)$ 且 $(0, 0) \sim (2, 1)$，但 $(1, 1) \not\sim (2, 1)$，传递性崩塌。）
+  - 若 $g \circ f$ 单射：设 $f(x_1) = f(x_2)$，两边作用 $g$ 得 $(g \circ f)(x_1) = (g \circ f)(x_2)$，由 $g \circ f$ 单射立得 $x_1 = x_2$，故 $f$ 单射。
+  - 若 $g \circ f$ 满射：任取 $z \in C$，存在 $x \in A$ 使 $g(f(x)) = z$，令 $y = f(x) \in B$ 即有 $g(y) = z$，故 $g$ 满射。
+  - **反例**：令 $A = \{1\}$，$B = \{1, 2\}$，$C = \{1\}$，$f(1) = 1$，$g(1) = g(2) = 1$。此时 $g \circ f = \mathrm{id}_A$ 为双射，但 $f$ 非满射（$2$ 无原像），$g$ 非单射（$g(1) = g(2)$）。
 
-  **(2)** 设 $(a, b) \sim (a', b')$ 且 $(c, d) \sim (c', d')$，即 $ab' = ba'$、$cd' = dc'$。首先因 $b, d \neq 0$，故 $bd \neq 0$，运算封闭。验证代表元等价：
+  **(2)** $(\Leftarrow)$ 因 $\mathrm{id}_A$ 为单射，由 (1) 立得 $f$ 单射。
+  $(\Rightarrow)$ 任取固定元素 $a_0 \in A$（$A$ 非空）。对每个 $y \in B$：若 $y \in \operatorname{Im}(f)$，由单射性存在**唯一** $x \in A$ 使 $f(x) = y$，定义 $l(y) = x$；若 $y \notin \operatorname{Im}(f)$，定义 $l(y) = a_0$。于是对任意 $x \in A$，因 $f(x) \in \operatorname{Im}(f)$ 且唯一原像为 $x$，有 $l(f(x)) = x$，即 $l \circ f = \mathrm{id}_A$。
 
-  $$
-  \begin{aligned}
-  (ad + bc)(b'd') &= (ab')(dd') + (bb')(cd') && \text{（展开并重组因子）} \\
-                  &= (ba')(dd') + (bb')(dc') && \text{（代入 } ab' = ba',\; cd' = dc' \text{）} \\
-                  &= (bd)(a'd' + b'c') && \text{（提取公因子 } bd \text{）}
-  \end{aligned}
-  $$
-
-  故 $(ad + bc, bd) \sim (a'd' + b'c', b'd')$，加法良定义。（这正是从整数 $\mathbb{Z}$ 严格构造有理数 $\mathbb{Q}$ 的方法，第 8 章会推广至任意整环的分式域。）
+  **(3)** $(\Leftarrow)$ 因 $\mathrm{id}_B$ 为满射，由 (1) 立得 $f$ 满射。
+  $(\Rightarrow)$ 因 $f$ 满射，对每个 $y \in B$，原像集合 $f^{-1}(\{y\}) = \{ x \in A \mid f(x) = y \}$ 均非空。对非空集合族 $\{f^{-1}(\{y\})\}_{y \in B}$ 应用**选择公理**，存在选择函数 $r : B \to A$ 满足 $\forall y \in B,\; r(y) \in f^{-1}(\{y\})$，即 $f(r(y)) = y$，故 $f \circ r = \mathrm{id}_B$。
 </Exercise>
 
 <Exercise
+  id="ex-0-5"
+  num="0.5"
+  difficulty="进阶"
+  title="商集映射良定义检验与整数偶对分数构造"
+  statement={<>(1) 检验商集 <MathTex tex="\mathbb{Z}_n" /> 之间的三个代表元映射是否良定义：<MathTex tex="\psi_1([a]_6) = [a]_3" />（<MathTex tex="\mathbb{Z}_6 \to \mathbb{Z}_3" />）、<MathTex tex="\psi_2([a]_4) = [2a]_6" />（<MathTex tex="\mathbb{Z}_4 \to \mathbb{Z}_6" />）、<MathTex tex="\psi_3([a]_4) = [3a]_6" />（<MathTex tex="\mathbb{Z}_4 \to \mathbb{Z}_6" />）；<br />(2) 在 <MathTex tex="S = \mathbb{Z} \times (\mathbb{Z} \setminus \{0\})" /> 上定义 <MathTex tex="(a, b) \sim (c, d) \iff ad = bc" />（分数构造）。证明 <MathTex tex="\sim" /> 是等价关系（说明为何必须排除分母为 <MathTex tex="0" />），并证明通分加法 <MathTex tex="[(a, b)] + [(c, d)] = [(ad + bc, bd)]" /> 良定义。</>}
+  hint="在 (2) 验证传递性时，由 ad = bc 和 cf = de 推导 af = be 需要消去因子 d；若允许 d = 0，传递性崩塌。"
+>
+  **(1)**
+  - **$\psi_1$ 良定义**：若 $[a]_6 = [a']_6$，则 $6 \mid (a - a')$，因 $3 \mid 6$ 故 $3 \mid (a - a')$，即 $[a]_3 = [a']_3$。
+  - **$\psi_2$ 非良定义**：$[0]_4 = [4]_4$，但 $\psi_2([0]_4) = [0]_6 \neq [2]_6 = [8]_6 = \psi_2([4]_4)$。
+  - **$\psi_3$ 良定义**：若 $[a]_4 = [a']_4$，写 $a' = a + 4k$，则 $3a' - 3a = 12k = 6(2k)$，故 $[3a']_6 = [3a]_6$。
+
+  **(2)**
+  - **自反性**：$ab = ba \implies (a, b) \sim (a, b)$；**对称性**：$ad = bc \implies cb = da \implies (c, d) \sim (a, b)$。
+  - **传递性**：设 $(a, b) \sim (c, d)$ 且 $(c, d) \sim (e, f)$，即 $ad = bc$ 且 $cf = de$。将第一式同乘 $f$、第二式同乘 $b$ 得：
+    $$adf = bcf = bde \implies d(af - be) = 0$$
+    因第二分量属于 $\mathbb{Z} \setminus \{0\}$，**$d \neq 0$**，故强制 $af - be = 0$，即 $(a, b) \sim (e, f)$。（若允许 $d = 0$，则 $(1, 1) \sim (0, 0)$ 且 $(0, 0) \sim (2, 1)$，但 $(1, 1) \not\sim (2, 1)$，传递性崩塌。）
+  - **加法良定义**：设 $(a, b) \sim (a', b')$ 且 $(c, d) \sim (c', d')$，即 $ab' = ba'$、$cd' = dc'$。因 $b, d \neq 0$ 故 $bd \neq 0$，运算封闭。验证代表元等价：
+
+    $$
+    \begin{aligned}
+    (ad + bc)(b'd') &= (ab')(dd') + (bb')(cd') && \text{（展开并重组因子）} \\
+                    &= (ba')(dd') + (bb')(dc') && \text{（代入 } ab' = ba',\; cd' = dc' \text{）} \\
+                    &= (bd)(a'd' + b'c') && \text{（提取公因子 } bd \text{）}
+    \end{aligned}
+    $$
+
+    故 $(ad + bc, bd) \sim (a'd' + b'c', b'd')$，加法良定义。（这正是从整数 $\mathbb{Z}$ 严格构造有理数 $\mathbb{Q}$ 的方法，第 8 章会推广至任意整环的分式域。）
+</Exercise>
+
+<Exercise
+  id="ex-0-6"
   num="0.6"
   difficulty="挑战"
   title="最小公倍数与最大公因数的乘积恒等式"
@@ -538,6 +790,6 @@ modInverse a n
 
   **(2)** 写 $a = d a'$、$b = d b'$；把贝祖等式 $au + bv = d$ 两边同除以 $d$ 得 $a' u + b' v = 1$，立知 $\gcd(a', b') = 1$。考察正整数 $M = \frac{ab}{d} = d a' b'$：
   - $M = a b' = b a'$，显然是 $a, b$ 的正公倍数，因此由 (1) 得 $m \mid M$，特别地 $m \le M$。
-  - 反过来，因 $a \mid m$，写 $m = a t = d a' t$。又 $b = d b' \mid m = d a' t \implies b' \mid a' t$。由 $\gcd(a', b') = 1$ 及推论 0.1(1)（欧几里得引理）立得 $b' \mid t$，从而 $t \ge b'$，故 $m = a t \ge a b' = M$。
+  - 反过来，因 $a \mid m$，写 $m = a t = d a' t$。又 $b = d b' \mid m = d a' t \implies b' \mid a' t$。由 $\gcd(a', b') = 1$ 及 <Ref id="euclid-lemma" sub="(1)" /> 立得 $b' \mid t$，从而 $t \ge b'$，故 $m = a t \ge a b' = M$。
   - 合并两方向不等式得 $m = M = \frac{ab}{d}$，即 $ab = dm$。
 </Exercise>

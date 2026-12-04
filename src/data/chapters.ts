@@ -16,12 +16,13 @@ export const CHAPTERS: ChapterMeta[] = [
   {
     id: "00-preface",
     num: "00",
-    title: "序章：公理化方法、预备知识与代数抽象",
-    short: "序章：公理化与预备知识",
+    title: "序章：集合论基础、公理化方法与整数算术",
+    short: "序章：集合论与公理化基础",
     part: "Part I · 基础与代数结构",
     status: "ready",
-    summary: "集合映射、等价关系与商集、良序原理与同余算术回顾，辅以泛型接口视角建立公理化思维。",
-    tags: ["等价关系", "商集", "泛型视角"],
+    summary:
+      "以严谨集合论为主干：集合运算、有序对与基数（康托尔定理）、关系映射与像/原像、等价关系与商集、偏序与 Zorn 引理，辅以泛型公理化视角与整数算术基石。",
+    tags: ["严谨集合论", "关系与商集", "偏序与算术"],
     component: lazy(() => import("@/chapters/00-preface/index.mdx")),
   },
   {
