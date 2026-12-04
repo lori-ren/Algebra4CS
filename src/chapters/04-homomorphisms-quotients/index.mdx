@@ -1,4 +1,5 @@
 import { QuotientFoldingLab } from "./QuotientFoldingLab";
+import { IsomorphismDiagramsLab } from "./IsomorphismDiagramsLab";
 
 # 同态、正规子群、商群与同构定理
 
@@ -417,6 +418,8 @@ buildQuotient grp@(FiniteGroup n mul _) xs
      $$\{ H \le G \mid N \le H \} \;\longleftrightarrow\; \{ \bar{H} \le G/N \}$$
      并且此对应保持指数 $[G : H] = [G/N : H/N]$、保持交与生成子群，且 $H \trianglelefteq G \iff H/N \trianglelefteq G/N$。
 </Callout>
+
+<IsomorphismDiagramsLab />
 
 <Proof title="展开证明（借助第一同构定理完成证明）">
   **思路导航**：证明商群同构时，通常优先构造一个便于求核的满同态，再把收尾交给第一同构定理（如第二同构定理直接从 $H$ 出发避免先检验良定义；第三同构定理自然使用商群间映射 $gK \mapsto gH$，需先检查良定义再套第一同构定理）。

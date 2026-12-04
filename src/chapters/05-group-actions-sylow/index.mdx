@@ -1,5 +1,6 @@
 import { BurnsideColoringLab } from "./BurnsideColoringLab";
 import { SylowConstraintLab } from "./SylowConstraintLab";
+import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
 
 # 群作用、轨道-稳定子定理与西罗定理
 
@@ -134,6 +135,10 @@ import { SylowConstraintLab } from "./SylowConstraintLab";
 
   推广到一般正 $n$ 边形：旋转 $r^j$（$0 \le j < n$）的每个顶点轮换长度等于 $|r^j| = n / \gcd(n, j)$（第 3 章循环群阶公式），因此 $n$ 个顶点恰好分成 $c(r^j) = \gcd(n, j)$ 个等长轮换；翻转则按 $n$ 奇偶分为 $(n+1)/2$（$n$ 奇）或 $n/2+1$ 与 $n/2$（$n$ 偶）个轮换。
 </Callout>
+
+在下方可视化实验台中直接点击正方形顶点自由切换黑/白配色，同步观察**轨道大小 × 稳定子大小 = 8** 的守恒律，以及每个对称元 $g \in D_4$ 究竟固定了哪些具体染色方案：
+
+<OrbitStabilizerVisualLab />
 
 <Aside kind="case" title="有机化学中的波利亚计数：苯环为何恰好只有邻、间、对 3 种二氯苯？">
   例 5.2 中的手链染色一旦换上分子外衣，就是有机化学里的**同分异构体计数**。苯环（$\text{C}_6\text{H}_6$）的 6 个碳顶点构成正六边形，在三维空间中自由旋转和翻面的全部刚体对称操作恰好是 12 阶二面体群 $D_6$。如果允许每个碳位上保留氢（H）或替换为氯（Cl），把每个对称元 $g \in D_6$ 的轮换个数代进 Burnside 引理，立刻算出全部氯化苯异构体总数（含未取代到六氯代）：
