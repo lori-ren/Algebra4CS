@@ -20,7 +20,10 @@ import { FastPowerLab } from "./FastPowerLab";
   唯一的关键差异在于：绝大多数编程语言的编译器只能检查**方法签名**（例如 <code>op(a: T, b: T): T</code>），无法静态检查**行为公理**（例如结合律 <code>op(op(a,b),c) === op(a,op(b,c))</code>）。因此在抽象代数中，工作严格分为两步：一方面以公理为假设推导通用定理或算法正确性，另一方面在使用具体对象前逐条验证它确实满足对应公理。
 </Callout>
 
-以快速幂算法 `fastPower` 为例：函数体对 `T` 的内存布局和 `op` 的业务含义一无所知，仅依赖结合律与单位元（下一章定义的幺半群公理），却能用 $O(\log n)$ 次二元运算同时驱动大整数模幂、斐波那契矩阵幂（按矩阵乘法次数计，不含大整数位宽增长开销）、字符串重复与函数复合迭代：
+以快速幂算法 `fastPower` 为例：函数体对 `T` 的内存布局和 `op` 的业务含义一无所知，仅依赖结合律与单位元（下一章定义的幺半群公理），却能用 $O(\log n)$ 次二元运算同时驱动大整数模幂、斐波那契矩阵幂（按矩阵乘法次数计，不含大整数位宽增长开销）、字符串重复与函数复合迭代。下面分别以 **TypeScript（均衡工程）**、**C++20（零开销模板 + `concept`）** 与 **Haskell（学术类型类）** 三种风格对照展示同一公理化抽象：
+
+<CodeTabs title="泛型快速幂：同一套公理在三种语言中的表达">
+  <CodeTab label="TypeScript" note="均衡主流风格：用显式字典对象 Monoid<T> 传入公理实现，直观且支持同类型多套运算。">
 
 ```typescript
 interface Monoid<T> {
@@ -44,6 +47,63 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
   return result;
 }
 ```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="工程性能风格：用 C++20 concept 静态约束策略类（Policy），编译期单态化内联，零虚表开销。">
+
+```cpp
+#include <concepts>
+#include <cstdint>
+
+// Static interface: checks signatures only; associativity & identity remain mathematical contracts
+template <typename M>
+concept Monoid = requires(typename M::value_type a, typename M::value_type b) {
+  typename M::value_type;
+  { M::empty() } -> std::same_as<typename M::value_type>;
+  { M::op(a, b) } -> std::same_as<typename M::value_type>;
+};
+
+template <Monoid M>
+typename M::value_type fast_power(typename M::value_type base, std::uint64_t exp) {
+  auto result = M::empty();
+  auto cur = base;
+  while (exp > 0) {
+    if (exp & 1ULL) result = M::op(result, cur);
+    exp >>= 1;
+    if (exp > 0) cur = M::op(cur, cur);
+  }
+  return result;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="学术类型类风格：直接复用标准库 Monoid 类型类（mempty 与 <>），天然贴近数学定义。">
+
+```haskell
+-- Standard library already defines:
+--   class Semigroup a where (<>) :: a -> a -> a
+--   class Semigroup a => Monoid a where mempty :: a
+
+-- Computes x^n in O(log n) uses of (<>) for any non-negative integer n
+fastPower :: (Monoid a, Integral n) => a -> n -> a
+fastPower base n
+  | n < 0     = error "Exponent must be non-negative"
+  | otherwise = go mempty base n
+  where
+    go acc _   0 = acc
+    go acc cur k =
+      let acc' = if odd k then acc <> cur else acc
+          k'   = k `div` 2
+      in if k' == 0 then acc' else go acc' (cur <> cur) k'
+```
+
+  </CodeTab>
+</CodeTabs>
+
+**公理逐行落地拆解**：
+- **单位元公理**：`result = empty` 保证了 `exp = 0` 时返回单位元，且首次累加时 `op(empty, cur) = cur`；
+- **结合律**：`cur = op(cur, cur)` 不断平方并按二进制位拼接，本质是把 $n$ 个相同的 `base` 重新加括号分组；缺少结合律时，重新分组可能改变结果（例如对非结合的整数减法取 $x = 1$，把四个操作数分成两对先减再减得 $(1 - 1) - (1 - 1) = 0$，而左结合 $((1 - 1) - 1) - 1 = -2$，括号依赖使重分组结果失真）；
+- **无需交换律**：连乘中的所有因子都是同一个 `base` 的幂次，始终按同一顺序合并，因此矩阵乘法、字符串拼接与仿射函数复合等非交换结构全部适用。
 
 <FastPowerLab />
 
@@ -69,8 +129,16 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
   - **有限集特权（鸽巢原理）**：若 $A$ 与 $B$ 是**元素个数相同的有限集**（$|A| = |B| < \infty$），则映射 $f : A \to B$ 的三个条件等价：**单射 $\iff$ 满射 $\iff$ 双射**。但无限集上此规律失效（见 $f_1, f_2$）。
 </Callout>
 
+<Callout type="theorem" title="📐 定义 0.2（映射复合与恒等映射）">
+  设 $f : A \to B$ 与 $g : B \to C$ 为两个映射（注意类型链 $A \xrightarrow{f} B \xrightarrow{g} C$）：
+  - **复合映射（Composition）** $g \circ f : A \to C$ 定义为 $(g \circ f)(x) := g(f(x))$。（提醒：与编程中从左向右的管道 `x |> f |> g` 相反，数学复合 $g \circ f$ **从右向左**依次求值——先执行 $f$，再执行 $g$。）
+  - **恒等映射（Identity Map）** $\mathrm{id}_A : A \to A$ 定义为 $\mathrm{id}_A(x) = x$，满足 $f \circ \mathrm{id}_A = f$ 与 $\mathrm{id}_B \circ f = f$。
+  - **函数复合天然满足结合律**：对 $A \xrightarrow{f} B \xrightarrow{g} C \xrightarrow{h} D$ 及任意 $x \in A$，恒有
+    $$((h \circ g) \circ f)(x) = h(g(f(x))) = (h \circ (g \circ f))(x)$$
+</Callout>
+
 <Callout type="theorem" title="📜 命题 0.1（双射与逆映射等价）">
-  设 $A, B$ 为非空集合。映射 $f : A \to B$ 为双射，当且仅当存在映射 $g : B \to A$ 满足 $g \circ f = \mathrm{id}_A$ 且 $f \circ g = \mathrm{id}_B$。此时 $g$ 唯一，记作 $f^{-1}$。
+  设 $A, B$ 为非空集合（本节默认讨论非空集合以简化表述）。映射 $f : A \to B$ 为双射，当且仅当存在映射 $g : B \to A$ 满足 $g \circ f = \mathrm{id}_A$ 且 $f \circ g = \mathrm{id}_B$。此时 $g$ 唯一，记作 $f^{-1}$。
 </Callout>
 
 <Proof title="展开证明">
@@ -82,7 +150,7 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
   - **单射性**：设 $f(x_1) = f(x_2)$，两边作用 $g$ 得 $x_1 = (g \circ f)(x_1) = (g \circ f)(x_2) = x_2$。
   - **满射性**：任取 $y \in B$，令 $x = g(y) \in A$，则 $f(x) = (f \circ g)(y) = y$。
 
-  **唯一性**：若另有 $g' : B \to A$ 满足 $g' \circ f = \mathrm{id}_A$，结合函数复合的结合律逐步改写括号：
+  **唯一性**：若另有 $g' : B \to A$ 满足 $g' \circ f = \mathrm{id}_A$（注意此处甚至只需假设 $g'$ 是左逆——这顺带说明只要双边逆存在，任何左逆或右逆都必与之相等），结合函数复合的结合律逐步改写括号：
 
   $$
   \begin{aligned}
@@ -96,9 +164,9 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 
 ## 3. 预备知识二：等价关系、划分与商集
 
-抽象代数中最常用来“构造新结构”的统一手术刀就是**等价关系与商集**。无论是把无限整数折叠成时钟 $\mathbb{Z}_n$，还是后续构造陪集、商群 $G/N$、商环 $R/I$ 与有限域 $\mathbb{F}_2[x]/(p(x))$（其中 $p(x)$ 为 $\mathbb{F}_2$ 上的正次数不可约多项式，具体充要条件将在第 8 章证明），底层都是同一套机制。
+抽象代数中最常用来“构造新结构”的统一手术刀就是**等价关系与商集**。无论是把无限整数折叠成时钟 $\mathbb{Z}_n$，还是后续构造陪集、商群、商环，以及密码学中通过多项式商结构构造的有限域（详见第 8 章），底层都是同一套机制。
 
-<Callout type="theorem" title="📐 定义 0.2（等价关系、等价类与商集）">
+<Callout type="theorem" title="📐 定义 0.3（等价关系、等价类与商集）">
   集合 $S$ 上的二元关系 $\sim$ 称为**等价关系（Equivalence Relation）**，若对任意 $a, b, c \in S$ 满足：
   1. **自反性（Reflexive）**：$a \sim a$；
   2. **对称性（Symmetric）**：$a \sim b \implies b \sim a$；
@@ -116,7 +184,7 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 </Callout>
 
 <Callout type="theorem" title="📜 定理 0.2（等价关系与集合划分的一一对应）">
-  集合 $S$ 上的任意等价关系 $\sim$ 均将 $S$ **划分（Partition）** 为两两不相交的非空子集之并：
+  集合 $S$ 上的任意等价关系 $\sim$ 均将 $S$ **划分（Partition）** 为两两不相交的非空子集之并（$\bigsqcup$ 表示不交并）：
   $$S = \bigsqcup_{[a] \in S/{\sim}} [a]$$
   即对任意 $a, b \in S$，必满足以下两种互斥情形之一：要么 $[a] = [b]$（当 $a \sim b$），要么 $[a] \cap [b] = \emptyset$（当 $a \not\sim b$）。反之，任意集合划分都唯一诱导一个等价关系。
 </Callout>
@@ -125,8 +193,8 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
   **思路导航**：直觉上等价类就像并查集（Union-Find）里的连通分量——两个桶只要沾上哪怕一个共同元素 $z$，就必定完全重合，绝不会出现“部分重叠的半个交集”。下面分三步把这条直觉落成三条公理的直接推论。
 
   1. **非空且覆盖 $S$**：由自反性 $a \sim a$ 知 $a \in [a]$，每个等价类非空，且全体等价类之并覆盖 $S$。
-  2. **非交即合**：设 $[a] \cap [b] \neq \emptyset$，任取公共元素 $z \in [a] \cap [b]$，则 $z \sim a$ 且 $z \sim b$。由对称性得 $a \sim z$，再由传递性得 $a \sim b$。进而对任意 $x \in [a]$，由 $x \sim a$ 与 $a \sim b$ 推得 $x \sim b$，故 $x \in [b]$，即 $[a] \subseteq [b]$；对称地可得 $[b] \subseteq [a]$，所以 $[a] = [b]$。
-  3. **逆向诱导**：给定划分 $\{P_i\}_{i \in I}$，定义 $a \sim b \iff \exists i \in I,\; a, b \in P_i$。因划分覆盖全集且各块不交，直接验证自反、对称、传递三条公理即得对应等价关系。
+  2. **非交即合**：设 $[a] \cap [b] \neq \emptyset$，任取公共元素 $z \in [a] \cap [b]$，则 $z \sim a$ 且 $z \sim b$。由对称性得 $a \sim z$，再由传递性得 $a \sim b$。进而对任意 $x \in [a]$，由 $x \sim a$ 与 $a \sim b$ 推得 $x \sim b$，故 $x \in [b]$，即 $[a] \subseteq [b]$；对称地可得 $[b] \subseteq [a]$，所以 $[a] = [b]$。特别地，合并上述推导与 $a \in [a]$，立得常用等价判据：**$[a] = [b] \iff a \sim b$**。
+  3. **逆向诱导与互逆对应**：给定划分 $\{P_i\}_{i \in I}$，定义 $a \sim b \iff \exists i \in I,\; a, b \in P_i$。因划分覆盖全集且各块不交，直接验证自反、对称、传递三条公理即得对应等价关系；且对任意 $a \in P_i$，其等价类 $[a] = \{x \mid x, a \in P_i\} = P_i$ 恰好还原出原划分，反之从等价关系取等价类划分再诱导关系也还原出原关系——两个方向互为逆构造，故建立一一对应。
 </Proof>
 
 ### 推导示例：商集上的“良定义（Well-defined）”检验
@@ -134,7 +202,14 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 每当我们试图在商集 $S/{\sim}$ 上通过代表元定义运算或函数 $F([a]) = \dots$ 时，必须警惕“**同一等价类存在不同代表元**”。若 $a \sim a'$ 但公式对 $a$ 和 $a'$ 算出了不同结果，则这个“函数”在数学上是非法的（类比两个 `equals()` 相等的对象算出了不同的 `hashCode()`）。
 
 <Callout type="intuition" title="🔎 例 0.2：手把手验证模 n 加法与乘法的良定义性">
-  固定正整数 $n \ge 1$，在 $\mathbb{Z}$ 上定义模 $n$ 同余关系：$a \equiv b \pmod n \iff n \mid (a - b)$。记等价类为 $[a]_n = \{ a + kn \mid k \in \mathbb{Z} \}$，商集记作 $\mathbb{Z}_n = \{ [0]_n, [1]_n, \dots, [n-1]_n \}$。
+  先约定整除记号：对整数 $d, m$，写 **$d \mid m$** 表示“$d$ 整除 $m$”，即存在整数 $k \in \mathbb{Z}$ 使 $m = dk$（特别地，对任意整数 $d$ 均有 $d \mid 0$）。
+
+  固定正整数 $n \ge 1$，在 $\mathbb{Z}$ 上定义模 $n$ 同余关系：$a \equiv b \pmod n \iff n \mid (a - b)$。先逐条确认它确为等价关系：
+  - **自反性**：$n \mid 0 = a - a$，故 $a \equiv a \pmod n$；
+  - **对称性**：若 $n \mid (a - b)$，则 $n \mid -(a - b) = b - a$，故 $b \equiv a \pmod n$；
+  - **传递性**：若 $n \mid (a - b)$ 且 $n \mid (b - c)$，则 $n \mid \bigl((a - b) + (b - c)\bigr) = a - c$，故 $a \equiv c \pmod n$。
+
+  由此可构造等价类 $[a]_n = \{ a + kn \mid k \in \mathbb{Z} \}$ 与商集 $\mathbb{Z}_n = \{ [0]_n, [1]_n, \dots, [n-1]_n \}$（由下一节的带余除法可知，任意整数除以 $n$ 都有唯一余数 $r \in \{0, \dots, n-1\}$，因此 $\mathbb{Z}_n$ 恰好包含这 $n$ 个两两不同的等价类）。
 
   我们希望在 $\mathbb{Z}_n$ 上定义加法与乘法：
   $$[a]_n + [b]_n := [a + b]_n, \qquad [a]_n \cdot [b]_n := [ab]_n$$
@@ -152,6 +227,7 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
 在正式证明前，先建立一个几何画面来理解**贝祖等式**：假设你站在数轴原点 $0$，每次只能向左或向右跳步长 $a$ 或步长 $b$，那么所有你能踩到的整数位置正是线性组合集合 $\{ ax + by \mid x, y \in \mathbb{Z} \}$。例如 $a = 6, b = 10$ 时，你能踩到的最小正位置是 $2 = 2 \times 6 - 1 \times 10$，而且所有可达位置恰好都是 $2$ 的倍数——这个“最小正步长”正是 $\gcd(a, b)$！下面的证明把这幅画面严格化。
 
 <Callout type="theorem" title="📜 定理 0.3（带余除法与贝祖等式）">
+  对不全为零的整数 $a, b$，定义最大公因数 $\gcd(a, b)$ 为同时整除 $a$ 与 $b$ 的**最大正整数**（特别地，$\gcd(a, 0) = |a|$）。
   1. **带余除法（Division Algorithm）**：对任意 $a \in \mathbb{Z}$ 与正整数 $b \in \mathbb{Z}^+$，存在**唯一**的整数 $q, r$ 满足
      $$a = bq + r, \qquad 0 \le r < b$$
   2. **贝祖等式（Bézout's Identity）**：对任意不全为零的整数 $a, b$，记 $d = \gcd(a, b)$，则存在整数 $u, v \in \mathbb{Z}$ 使得
@@ -179,12 +255,34 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
     $$
 
     这表明余数 $r$ 同样落在 $a, b$ 的整数线性组合中。若 $r > 0$，则 $r \in I^+$ 且 $r < d$，与 $d$ 的最小性矛盾。故 $r = 0$，即 $d \mid a$；同理 $d \mid b$。
-  - **最大性**：设 $c$ 为 $a, b$ 任一公因数，则 $c \mid (au + bv) = d$，故 $c \le d$。因此 $d = \gcd(a, b)$。
+  - **最大性**：设 $c$ 为 $a, b$ 任一公因数，则 $c \mid (au + bv) = d$；因 $d > 0$，由 $c \mid d$ 必得 $c \le d$（且任意公因数均整除 $d$）。因此 $d = \gcd(a, b)$。
+</Proof>
+
+<Callout type="theorem" title="📜 推论 0.1（欧几里得引理 / Euclid's Lemma）">
+  1. **互质版本**：设 $a, b, c \in \mathbb{Z}$。若 $\gcd(a, b) = 1$ 且 $a \mid bc$，则 $a \mid c$。
+  2. **素数版本**：若素数 $p$ 满足 $p \mid ab$，则必有 $p \mid a$ 或 $p \mid b$。
+</Callout>
+
+<Proof title="展开证明（3 行直推）">
+  1. 由贝祖等式存在整数 $u, v$ 使 $au + bv = 1$，两边同乘 $c$ 得 $acu + bcv = c$。因 $a \mid acu$ 且 $a \mid bc \implies a \mid bcv$，故 $a \mid c$。
+  2. 设素数 $p \mid ab$。因 $p$ 的正因数仅有 $1$ 和 $p$，若 $p \nmid a$，则必有 $\gcd(p, a) = 1$；套用第 1 条立得 $p \mid b$。
 </Proof>
 
 ### 推导示例：用扩展欧几里得算法计算贝祖系数与模逆元
 
-定理 0.3 给出的是存在性证明，而在工程计算（例如求模逆元）中，**扩展欧几里得算法**通过递归回代直接算出 $(d, u, v)$。手算演示求 $\gcd(26, 7)$ 并解 $7x \equiv 1 \pmod{26}$：
+定理 0.3 给出的是存在性证明，而在工程计算（例如求模逆元）中，**扩展欧几里得算法**通过递归回代直接算出 $(d, u, v)$。
+
+先看递归公式背后的两行代数依据（设 $x \ge 0,\; y > 0$，作带余除法 $x = qy + r$，其中 $q = \lfloor x/y \rfloor,\; r = x \bmod y$）：
+- **公因数集合不变**：任何整数同时整除 $x, y$ 当且仅当它同时整除 $y, r = x - qy$，因此 $\gcd(x, y) = \gcd(y, r)$；
+- **贝祖系数递推**：假设子调用已返回 $(g, u_1, v_1)$ 满足 $y u_1 + r v_1 = g$，代入 $r = x - qy$ 并整理系数：
+
+  $$
+  g = y u_1 + (x - qy) v_1 = x \cdot v_1 + y \cdot (u_1 - q v_1)
+  $$
+
+  于是父问题的一组贝祖系数恰好就是 $(v_1,\; u_1 - q v_1)$！
+
+手算演示求 $\gcd(26, 7)$ 并解 $7x \equiv 1 \pmod{26}$：
 
 1. 辗转相除：$26 = 3 \times 7 + 5$；$7 = 1 \times 5 + 2$；$5 = 2 \times 2 + 1$；$2 = 2 \times 1 + 0$，故 $\gcd(26, 7) = 1$。
 2. 自底向上回代把 $1$ 表示成 $26$ 与 $7$ 的线性组合：
@@ -196,11 +294,15 @@ function fastPower<T>(M: Monoid<T>, base: T, exp: number): T {
      &= 3 \times (26 - 3 \times 7) - 2 \times 7 = 3 \times 26 - 11 \times 7
    \end{aligned}
    $$
-3. 两边对 $26$ 取模：$(-11) \times 7 \equiv 1 \pmod{26}$。由于 $-11 \equiv 15 \pmod{26}$，立即得到 $7$ 在模 $26$ 下的乘法逆元是 $15$（验证：$7 \times 15 = 105 = 4 \times 26 + 1$）。
+3. 两边对 $26$ 取模：$(-11) \times 7 \equiv 1 \pmod{26}$。由于 $-11 \equiv 15 \pmod{26}$，立即得到 $7$ 在模 $26$ 下的乘法逆元是 $15$（验证：$7 \times 15 = 105 = 4 \times 26 + 1$）。模逆元存在当且仅当 $\gcd(a, n) = 1$ 的完整充要证明见本章习题 0.3(1)。
+
+下面给出扩展欧几里得与模逆元的三语言工程实现（注意：TypeScript 版使用原生 `BigInt`，其整数除法 `/` 将商向零截断，且 `%` 产生的非零余数与被除数同号，因此 `extGcd` 先取绝对值在非负域递归以满足带余除法的非负余数约定，最后再乘回符号；C++20 版展示无递归栈开销的非负迭代实现供 `mod_inverse` 直接调用）：
+
+<CodeTabs title="扩展欧几里得算法与模逆元（extGcd / modInverse）">
+  <CodeTab label="TypeScript" note="使用原生 BigInt 支持任意精度大整数模逆（密码学原型常用）。">
 
 ```typescript
-// Extended Euclidean Algorithm on arbitrary bigints:
-// returns [g, u, v] with g = gcd(|a|, |b|) >= 0n and a*u + b*v = g
+// Returns [g, u, v] with g = gcd(|a|, |b|) >= 0n and a*u + b*v = g
 function extGcd(a: bigint, b: bigint): [bigint, bigint, bigint] {
   const signA = a < 0n ? -1n : 1n;
   const signB = b < 0n ? -1n : 1n;
@@ -215,36 +317,102 @@ function extGcd(a: bigint, b: bigint): [bigint, bigint, bigint] {
   return [g, uAbs * signA, vAbs * signB];
 }
 
-// Returns x in [0n, n - 1n] such that a * x is congruent to 1 modulo n, or null if none exists (n >= 2n)
+// Returns x in [0n, n - 1n] with a*x === 1 (mod n), or null if gcd(a, n) !== 1n
 function modInverse(a: bigint, n: bigint): bigint | null {
-  if (n < 2n) {
-    throw new RangeError("Modulus n must be an integer >= 2n.");
-  }
-  const remA = a % n;
-  const normA = remA < 0n ? remA + n : remA;
+  if (n < 2n) throw new RangeError("Modulus n must be >= 2n.");
+  const normA = ((a % n) + n) % n;
   const [g, u] = extGcd(normA, n);
-  if (g !== 1n) return null; // Inverse exists iff gcd(a, n) === 1n
-  const remU = u % n;
-  return remU < 0n ? remU + n : remU;
+  if (g !== 1n) return null;
+  return ((u % n) + n) % n;
 }
 ```
 
-<Callout type="theorem" title="📜 定理 0.4（算术基本定理 / 整数唯一素因数分解）与欧拉函数">
-  1. **算术基本定理**：任意大于 $1$ 的整数 $n$ 均可写成有限个素数的乘积 $n = p_1^{e_1} p_2^{e_2} \cdots p_k^{e_k}$（$p_1 < p_2 < \dots < p_k$ 为素数，$e_i \ge 1$），且在不计因子顺序时这种分解**唯一**。
-  2. **欧拉函数（Euler's Totient Function）**：对正整数 $n \ge 1$，定义 $\varphi(n)$ 为区间 $\{1, 2, \dots, n\}$ 中与 $n$ 互质的整数个数：
-     $$\varphi(n) = \left|\{ k \in \{1, \dots, n\} \mid \gcd(k, n) = 1 \}\right|$$
-     当 $n = p$ 为素数时，$\varphi(p) = p - 1$；更一般地，若 $n = p_1^{e_1} \cdots p_k^{e_k}$，则 $\varphi(n) = n \prod_{i=1}^k \left(1 - \frac{1}{p_i}\right)$（该公式将在第 6 章结合中国剩余定理严格证明）。
+  </CodeTab>
+  <CodeTab label="C++20" note="迭代版实现：O(1) 栈空间，避免递归深度限制；std::optional 明确表达逆元可能不存在。">
+
+```cpp
+#include <cstdint>
+#include <optional>
+#include <tuple>
+#include <utility>
+
+// Iterative extended GCD on non-negative 64-bit inputs (zero recursion overhead)
+std::tuple<std::int64_t, std::int64_t, std::int64_t>
+ext_gcd_nonneg(std::int64_t x, std::int64_t y) {
+  std::int64_t old_r = x, r = y;
+  std::int64_t old_u = 1, u = 0;
+  std::int64_t old_v = 0, v = 1;
+  // Loop invariant: old_r == x*old_u + y*old_v && r == x*u + y*v
+  while (r != 0) {
+    std::int64_t q = old_r / r;
+    std::tie(old_r, r) = std::make_pair(r, old_r - q * r);
+    std::tie(old_u, u) = std::make_pair(u, old_u - q * u);
+    std::tie(old_v, v) = std::make_pair(v, old_v - q * v);
+  }
+  return {old_r, old_u, old_v};
+}
+
+std::optional<std::int64_t> mod_inverse(std::int64_t a, std::int64_t n) {
+  if (n < 2) return std::nullopt;
+  // Normalize remainder into [0, n - 1] without overflowing signed int64_t
+  std::int64_t rem_a = a % n;
+  std::int64_t norm_a = rem_a < 0 ? rem_a + n : rem_a;
+  auto [g, u, _] = ext_gcd_nonneg(norm_a, n);
+  if (g != 1) return std::nullopt;
+  std::int64_t rem_u = u % n;
+  return rem_u < 0 ? rem_u + n : rem_u;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="纯函数式递归直接镜像数学递推式，内置 Integer 支持任意精度。">
+
+```haskell
+-- Returns (g, u, v) with g = gcd |a| |b| >= 0 and a*u + b*v = g
+extGcd :: Integer -> Integer -> (Integer, Integer, Integer)
+extGcd a b = (g, u * signum a', v * signum b')
+  where
+    a' = if a == 0 then 1 else a -- avoid signum 0 == 0
+    b' = if b == 0 then 1 else b
+    (g, u, v) = go (abs a) (abs b)
+    go x 0 = (x, 1, 0)
+    go x y =
+      let (q, r)      = quotRem x y
+          (d, u1, v1) = go y r
+      in (d, v1, u1 - q * v1)
+
+modInverse :: Integer -> Integer -> Maybe Integer
+modInverse a n
+  | n < 2     = Nothing
+  | g /= 1    = Nothing
+  | otherwise = Just (u `mod` n)
+  where
+    (g, u, _) = extGcd (a `mod` n) n
+```
+
+  </CodeTab>
+</CodeTabs>
+
+<Callout type="theorem" title="📐 定义 0.4（欧拉函数 / Euler's Totient Function）">
+  对正整数 $n \ge 1$，定义**欧拉函数 $\varphi(n)$** 为区间 $\{1, 2, \dots, n\}$ 中与 $n$ 互质的整数个数（特别地，$\varphi(1) = 1$）：
+  $$\varphi(n) = \left|\{ k \in \{1, \dots, n\} \mid \gcd(k, n) = 1 \}\right|$$
+  - **与模逆元的直接联系**：对 $n \ge 2$，$\varphi(n)$ 恰好统计了 $\mathbb{Z}_n$ 中**存在乘法逆元**的元素个数（例如 $\varphi(6) = |\{1, 5\}| = 2$，$\varphi(12) = |\{1, 5, 7, 11\}| = 4$），这将在第 1–3 章构成模 $n$ 乘法群 $\mathbb{Z}_n^\times$ 以及欧拉定理与 RSA 的基石。
+  - 当 $n = p$ 为素数时，$\varphi(p) = p - 1$；更一般地，若 $n \ge 2$ 的素因数分解为 $n = p_1^{e_1} \cdots p_k^{e_k}$（其中 $p_1, \dots, p_k$ 为**互不相同**的素数，$e_1, \dots, e_k$ 为正整数），则 $\varphi(n) = n \prod_{i=1}^k \left(1 - \frac{1}{p_i}\right)$（$n = 1$ 沿用前文约定 $\varphi(1) = 1$；该乘积公式将在第 6 章结合中国剩余定理严格证明）。
+</Callout>
+
+<Callout type="theorem" title="📜 定理 0.4（算术基本定理 / 整数唯一素因数分解）">
+  任意大于 $1$ 的整数 $n$ 均可写成有限个素数的乘积 $n = p_1^{e_1} p_2^{e_2} \cdots p_k^{e_k}$（$p_1 < p_2 < \dots < p_k$ 为素数，$e_i \ge 1$），且在不计因子顺序时这种分解**唯一**。
 </Callout>
 
 <Proof title="展开证明（算术基本定理的存在性与唯一性）">
-  **思路导航**：存在性本质上就是递归拆解一棵因数二叉树（合数就拆成两个更小的正因子，直到叶子全是素数）；唯一性则像“逐个对消”两份素数清单——用欧几里得引理在右侧找出与左侧首个素数 $p_1$ 相等的因子划掉，问题规模减 $1$ 后交给归纳法。
+  **思路导航**：存在性本质上就是递归拆解一棵因数二叉树（合数就拆成两个更小的正因子，直到叶子全是素数）；唯一性则像“逐个对消”两份素数清单——用推论 0.1（欧几里得引理）在右侧找出与左侧首个素数 $p_1$ 相等的因子划掉，问题规模减 $1$ 后交给归纳法。
 
   - **存在性（强归纳法）**：$n = 2$ 本身是素数。设对所有 $2 \le k < n$ 命题成立。若 $n$ 为素数则毕；若 $n$ 为合数，可写 $n = ab$（$1 < a, b < n$），由归纳假设 $a, b$ 皆可分解为素数之积，拼在一起即得 $n$ 的素因数分解。
   - **唯一性**：设存在两种素因数分解 $p_1 p_2 \cdots p_r = q_1 q_2 \cdots q_s$（素数可重复，$r, s \ge 1$），对 $r$ 施归纳法。
     - **基例 $r = 1$**：$p_1 = q_1 \cdots q_s$。因每个 $q_i \ge 2$，若 $s \ge 2$ 则右边为合数，与 $p_1$ 为素数矛盾；故必有 $s = 1$ 且 $p_1 = q_1$。
-    - **归纳步（$r \ge 2$）**：因 $p_1 \mid q_1 q_2 \cdots q_s$，反复应用**欧几里得引理**（若素数 $p \mid ab$ 则 $p \mid a$ 或 $p \mid b$，见习题 0.3），必存在某个下标 $j$ 使 $p_1 \mid q_j$。由于 $p_1, q_j$ 都是素数，必有 $p_1 = q_j$。两边消去 $p_1$ 后，左侧剩余 $r - 1 \ge 1$ 个素数之积（故必大于 $1$），因此右侧剩余因子也必非空（$s - 1 \ge 1$）；由归纳假设，两边的多重集完全重合。
+    - **归纳步（$r \ge 2$）**：因 $p_1 \mid q_1 q_2 \cdots q_s$，反复应用推论 0.1(2)（欧几里得引理素数版本），必存在某个下标 $j$ 使 $p_1 \mid q_j$。由于 $p_1, q_j$ 都是素数，必有 $p_1 = q_j$。两边消去 $p_1$ 后，左侧剩余 $r - 1 \ge 1$ 个素数之积（故必大于 $1$），因此右侧剩余因子也必非空（$s - 1 \ge 1$）；由归纳假设，两边的多重集完全重合。
 
-  *伏笔*：在整数 $\mathbb{Z}$ 中，上述唯一性证明借助了由贝祖等式推出的欧几里得引理。到了第 7 章，我们将细致区分**贝祖性质、主理想整环与唯一分解整环**三个层级：例如 $\mathbb{Z}[\sqrt{-5}]$ 既不满足相应贝祖性质，也失去唯一分解（$6 = 2 \cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5})$，其中各因子的不可约性与非相伴性将在第 7 章严格检验）；而多项式环 $\mathbb{Z}[x]$ 虽同样不满足贝祖等式（$\gcd(2, x)=1$ 却无 $2u + xv = 1$），却依然是唯一分解整环。
+  *伏笔*：在整数 $\mathbb{Z}$ 中，上述唯一性证明借助了由贝祖等式推出的欧几里得引理。到了第 7 章，我们会看到并非所有“广义整数系”都保持唯一分解——例如在集合 $\mathbb{Z}[\sqrt{-5}] = \{a + b\sqrt{-5} \mid a, b \in \mathbb{Z}\}$ 中，数 $6$ 拥有两种本质不同的分解 $6 = 2 \cdot 3 = (1+\sqrt{-5})(1-\sqrt{-5})$（这四个因子都不能再继续拆分，且相互之间也不只是差个正负号）；而在整系数多项式集合 $\mathbb{Z}[x]$ 中，虽然找不到整系数多项式 $u(x), v(x)$ 满足 $2u(x) + x v(x) = 1$（因为左端常数项恒为偶数），它却依然保持唯一分解性！第 7 章将系统厘清这背后的层次结构。
 </Proof>
 
 ---
@@ -254,7 +422,7 @@ function modInverse(a: bigint, n: bigint): bigint | null {
 <Exercise
   num="0.1"
   difficulty="基础"
-  title="映射复合与单/满射的传递性"
+  title="复合映射对分量单/满射的约束"
   statement={<>设 <MathTex tex="f : A \to B" /> 与 <MathTex tex="g : B \to C" /> 为两个映射。证明：<br />(1) 若 <MathTex tex="g \circ f" /> 为单射，则 <MathTex tex="f" /> 必为单射；<br />(2) 若 <MathTex tex="g \circ f" /> 为满射，则 <MathTex tex="g" /> 必为满射；<br />(3) 构造反例说明：当 <MathTex tex="g \circ f" /> 为双射时，<MathTex tex="f" /> 不必为满射，<MathTex tex="g" /> 也不必为单射。</>}
   hint="利用定义直接追踪元素；反例中只需令中间集合 B 的基数大于 A 和 C（例如 |A|=|C|=1, |B|=2）。"
 >
@@ -269,12 +437,12 @@ function modInverse(a: bigint, n: bigint): bigint | null {
   num="0.2"
   difficulty="基础"
   title="商集映射的良定义检验"
-  statement={<>在商集 <MathTex tex="\mathbb{Z}_n" /> 之间检验以下三个通过代表元定义的映射是否良定义：<br />(1) <MathTex tex="\varphi_1 : \mathbb{Z}_6 \to \mathbb{Z}_3,\; \varphi_1([a]_6) = [a]_3" />；<br />(2) <MathTex tex="\varphi_2 : \mathbb{Z}_4 \to \mathbb{Z}_6,\; \varphi_2([a]_4) = [2a]_6" />；<br />(3) <MathTex tex="\varphi_3 : \mathbb{Z}_4 \to \mathbb{Z}_6,\; \varphi_3([a]_4) = [3a]_6" />。</>}
+  statement={<>在商集 <MathTex tex="\mathbb{Z}_n" /> 之间检验以下三个通过代表元定义的映射是否良定义：<br />(1) <MathTex tex="\psi_1 : \mathbb{Z}_6 \to \mathbb{Z}_3,\; \psi_1([a]_6) = [a]_3" />；<br />(2) <MathTex tex="\psi_2 : \mathbb{Z}_4 \to \mathbb{Z}_6,\; \psi_2([a]_4) = [2a]_6" />；<br />(3) <MathTex tex="\psi_3 : \mathbb{Z}_4 \to \mathbb{Z}_6,\; \psi_3([a]_4) = [3a]_6" />。</>}
   hint="检验当 a - a' 是定义域模数的倍数时，像之差是否为陪域模数的倍数。"
 >
   **(1) 良定义**。若 $[a]_6 = [a']_6$，则 $6 \mid (a - a')$。因 $3 \mid 6$，必有 $3 \mid (a - a')$，故 $[a]_3 = [a']_3$。
 
-  **(2) 非良定义**。$[0]_4 = [4]_4$，但 $\varphi_2([0]_4) = [0]_6$，$\varphi_2([4]_4) = [8]_6 = [2]_6 \neq [0]_6$。
+  **(2) 非良定义**。$[0]_4 = [4]_4$，但 $\psi_2([0]_4) = [0]_6$，$\psi_2([4]_4) = [8]_6 = [2]_6 \neq [0]_6$。
 
   **(3) 良定义**。若 $[a]_4 = [a']_4$，写 $a' = a + 4k$，则 $3a' = 3a + 12k = 3a + 6(2k)$，故 $6 \mid (3a' - 3a)$，即 $[3a']_6 = [3a]_6$。
 </Exercise>
@@ -282,14 +450,15 @@ function modInverse(a: bigint, n: bigint): bigint | null {
 <Exercise
   num="0.3"
   difficulty="基础"
-  title="模逆元与贝祖等式的充要条件"
-  statement={<>(1) 设 <MathTex tex="a, b, c \in \mathbb{Z}" />，证明<strong>欧几里得引理</strong>：若 <MathTex tex="\gcd(a, b) = 1" /> 且 <MathTex tex="a \mid bc" />，则 <MathTex tex="a \mid c" />；<br />(2) 证明同余方程 <MathTex tex="ax \equiv 1 \pmod n" /> 有整数解的充要条件是 <MathTex tex="\gcd(a, n) = 1" />；<br />(3) 手算 <MathTex tex="17" /> 在模 <MathTex tex="43" /> 下的乘法逆元。</>}
+  title="模逆元的充要条件与手工求解"
+  statement={<>(1) 证明同余方程 <MathTex tex="ax \equiv 1 \pmod n" />（<MathTex tex="n \ge 2" />）有整数解的充要条件是 <MathTex tex="\gcd(a, n) = 1" />；<br />(2) 推广：证明一般线性同余方程 <MathTex tex="ax \equiv c \pmod n" /> 有整数解的充要条件是 <MathTex tex="\gcd(a, n) \mid c" />；<br />(3) 手算 <MathTex tex="17" /> 在模 <MathTex tex="43" /> 下的乘法逆元。</>}
   hint="前两问均围绕贝祖等式 au + nv = gcd(a, n) 展开；第 (3) 问使用扩展欧几里得算法。"
 >
-  **(1)** 由贝祖等式存在 $u, v \in \mathbb{Z}$ 使 $au + bv = 1$，两边同乘 $c$ 得 $acu + bcv = c$。因 $a \mid acu$ 且 $a \mid bc \implies a \mid bcv$，故 $a \mid c$。
-
-  **(2)** $(\Rightarrow)$ 若 $ax \equiv 1 \pmod n$，即存在 $y \in \mathbb{Z}$ 使 $ax + ny = 1$。设 $d = \gcd(a, n)$，因 $d \mid a$ 且 $d \mid n$，必有 $d \mid (ax + ny) = 1$，故 $d = 1$。
+  **(1)** $(\Rightarrow)$ 若 $ax \equiv 1 \pmod n$，即存在 $y \in \mathbb{Z}$ 使 $ax + ny = 1$。设 $d = \gcd(a, n)$，因 $d \mid a$ 且 $d \mid n$，必有 $d \mid (ax + ny) = 1$，故 $d = 1$。
   $(\Leftarrow)$ 若 $\gcd(a, n) = 1$，由贝祖等式存在 $u, v$ 使 $au + nv = 1$，两边模 $n$ 立得 $au \equiv 1 \pmod n$，取 $x = u$ 即可。
+
+  **(2)** 记 $d = \gcd(a, n)$。$(\Rightarrow)$ 若存在整数 $x, y$ 使 $ax + ny = c$，因 $d \mid a$ 且 $d \mid n$，立得 $d \mid c$。
+  $(\Leftarrow)$ 若 $d \mid c$，写 $c = kd$；由贝祖等式存在 $u, v$ 使 $au + nv = d$，两边同乘 $k$ 得 $a(ku) + n(kv) = c$，故 $x = ku$ 即为解。
 
   **(3)** 辗转相除：$43 = 2 \times 17 + 9$；$17 = 1 \times 9 + 8$；$9 = 1 \times 8 + 1$。自底向上回代：
 
@@ -315,14 +484,14 @@ function modInverse(a: bigint, n: bigint): bigint | null {
   $(\Rightarrow)$ 任取固定元素 $a_0 \in A$（因 $A$ 非空）。对每个 $y \in B$：若 $y \in \operatorname{Im}(f)$，由单射性存在**唯一** $x \in A$ 使 $f(x) = y$，定义 $g(y) = x$；若 $y \notin \operatorname{Im}(f)$，定义 $g(y) = a_0$。于是对任意 $x \in A$，因 $f(x) \in \operatorname{Im}(f)$ 且唯一原像为 $x$，有 $g(f(x)) = x$，即 $g \circ f = \mathrm{id}_A$。
 
   **(2)** $(\Leftarrow)$ 已由习题 0.1(2) 涵盖（因 $\mathrm{id}_B$ 为满射）。
-  $(\Rightarrow)$ 因 $f$ 满射，对每个 $y \in B$，原像集合 $f^{-1}(\{y\}) = \{ x \in A \mid f(x) = y \}$ 均非空。对每个 $y \in B$ 从 $f^{-1}(\{y\})$ 中选取一个元素记作 $h(y)$，则对任意 $y \in B$ 必有 $f(h(y)) = y$，即 $f \circ h = \mathrm{id}_B$。
+  $(\Rightarrow)$ 因 $f$ 满射，对每个 $y \in B$，原像集合 $f^{-1}(\{y\}) = \{ x \in A \mid f(x) = y \}$ 均非空（此处 $f^{-1}(\{y\})$ 是原像集记号，不要求 $f$ 存在逆映射）。对每个 $y \in B$ 从 $f^{-1}(\{y\})$ 中选取一个元素记作 $h(y)$，则对任意 $y \in B$ 必有 $f(h(y)) = y$，即 $f \circ h = \mathrm{id}_B$。
 </Exercise>
 
 <Exercise
   num="0.5"
   difficulty="进阶"
-  title="整数偶对上的等价关系与商集加法（分式域雏形）"
-  statement={<>在集合 <MathTex tex="S = \mathbb{Z} \times (\mathbb{Z} \setminus \{0\})" /> 上定义关系：<MathTex tex="(a, b) \sim (c, d) \iff ad = bc" />。<br />(1) 证明 <MathTex tex="\sim" /> 是等价关系（注意说明为何必须排除分母为 <MathTex tex="0" />！）；<br />(2) 证明在商集 <MathTex tex="S / {\sim}" /> 上定义的运算 <MathTex tex="[(a, b)] + [(c, d)] = [(ad + bc, bd)]" /> 是良定义的。</>}
+  title="整数偶对上的等价关系与商集加法（有理数分数构造）"
+  statement={<>把集合 <MathTex tex="S = \mathbb{Z} \times (\mathbb{Z} \setminus \{0\})" /> 中的偶对 <MathTex tex="(a, b)" /> 直觉看作分数 <MathTex tex="a / b" />，在其上定义关系：<MathTex tex="(a, b) \sim (c, d) \iff ad = bc" />。<br />(1) 证明 <MathTex tex="\sim" /> 是等价关系（注意说明为何必须排除分母为 <MathTex tex="0" />！）；<br />(2) 证明在商集 <MathTex tex="S / {\sim}" /> 上定义的通分加法 <MathTex tex="[(a, b)] + [(c, d)] = [(ad + bc, bd)]" /> 是良定义的。</>}
   hint="在验证传递性时，由 ad = bc 和 cf = de 推导 af = be 时，需要消去因子 d；如果允许 d = 0，传递性就会失效！"
 >
   **(1)**
@@ -330,7 +499,7 @@ function modInverse(a: bigint, n: bigint): bigint | null {
   - **对称性**：$ad = bc \implies cb = da \implies (c, d) \sim (a, b)$。
   - **传递性**：设 $(a, b) \sim (c, d)$ 且 $(c, d) \sim (e, f)$，即 $ad = bc$ 且 $cf = de$。将第一式同乘 $f$、第二式同乘 $b$ 得：
     $$adf = bcf = bde \implies d(af - be) = 0$$
-    关键一步：因第二分量属于 $\mathbb{Z} \setminus \{0\}$，**$d \neq 0$**，由整数无零因子性质立得 $af = be$，即 $(a, b) \sim (e, f)$！（若允许 $d = 0$，则 $(1, 1) \sim (0, 0)$ 且 $(0, 0) \sim (2, 1)$，但 $(1, 1) \not\sim (2, 1)$，传递性崩塌。）
+    关键一步：因第二分量属于 $\mathbb{Z} \setminus \{0\}$，**$d \neq 0$**，两整数乘积为 $0$ 而 $d \neq 0$ 强制另一因子 $af - be = 0$，即 $(a, b) \sim (e, f)$！（若允许 $d = 0$，则 $(1, 1) \sim (0, 0)$ 且 $(0, 0) \sim (2, 1)$，但 $(1, 1) \not\sim (2, 1)$，传递性崩塌。）
 
   **(2)** 设 $(a, b) \sim (a', b')$ 且 $(c, d) \sim (c', d')$，即 $ab' = ba'$、$cd' = dc'$。首先因 $b, d \neq 0$，故 $bd \neq 0$，运算封闭。验证代表元等价：
 
@@ -342,21 +511,21 @@ function modInverse(a: bigint, n: bigint): bigint | null {
   \end{aligned}
   $$
 
-  故 $(ad + bc, bd) \sim (a'd' + b'c', b'd')$，加法良定义。（这正是从整数环 $\mathbb{Z}$ 严格构造有理数域 $\mathbb{Q}$ 的方法，第 7 章会推广至任意整环的分式域。）
+  故 $(ad + bc, bd) \sim (a'd' + b'c', b'd')$，加法良定义。（这正是从整数 $\mathbb{Z}$ 严格构造有理数 $\mathbb{Q}$ 的方法，第 7 章会推广至任意整环的分式域。）
 </Exercise>
 
 <Exercise
   num="0.6"
   difficulty="挑战"
   title="最小公倍数与最大公因数的乘积恒等式"
-  statement={<>设 <MathTex tex="a, b" /> 为正整数，记 <MathTex tex="d = \gcd(a, b)" />，<MathTex tex="m = \operatorname{lcm}(a, b)" />。证明：<br />(1) <MathTex tex="ab = dm" />；<br />(2) 任意公倍数 <MathTex tex="k" /> 必满足 <MathTex tex="m \mid k" />。</>}
-  hint="利用算术基本定理把 a, b 写成素数幂乘积，或直接利用带余除法与欧几里得引理证明 (2)，再令 m₀ = ab/d 验证其满足最小公倍数性质。"
+  statement={<>设 <MathTex tex="a, b" /> 为正整数，记 <MathTex tex="d = \gcd(a, b)" />，<MathTex tex="m = \operatorname{lcm}(a, b)" />（即最小正公倍数）。证明：<br />(1) 任意公倍数 <MathTex tex="k" /> 必满足 <MathTex tex="m \mid k" />；<br />(2) <MathTex tex="ab = dm" />。</>}
+  hint="先对 (1) 用带余除法证明余数也是公倍数从而必为 0；再对 (2) 令 M = ab/d，借助 (1) 与欧几里得引理双向夹逼 m ≤ M 与 m ≥ M。"
 >
-  **借助欧几里得引理（无需素因数分解）**：
-  **(2)** 对任意公倍数 $k$，作带余除法 $k = mq + r$（$0 \le r < m$）。因 $a \mid k$ 且 $a \mid m$，故 $a \mid r$；同理 $b \mid r$。即 $r$ 也是 $a, b$ 的非负公倍数且严格小于最小正公倍数 $m$，只能 $r = 0$，故 $m \mid k$。
+  **借助带余除法与欧几里得引理（无需素因数分解）**：
+  **(1)** 对任意公倍数 $k$，作带余除法 $k = mq + r$（$0 \le r < m$）。因 $a \mid k$ 且 $a \mid m$，故 $a \mid r$；同理 $b \mid r$。即 $r$ 也是 $a, b$ 的非负公倍数且严格小于最小正公倍数 $m$，只能 $r = 0$，故 $m \mid k$。
 
-  **(1)** 写 $a = d a'$、$b = d b'$，易知 $\gcd(a', b') = 1$。考察正整数 $M = \frac{ab}{d} = d a' b'$：
-  - $M = a b' = b a'$，显然是 $a, b$ 的正公倍数，因此由 (2) 得 $m \mid M$，特别地 $m \le M$。
-  - 反过来，因 $a \mid m$，写 $m = a t = d a' t$。又 $b = d b' \mid m = d a' t \implies b' \mid a' t$。由 $\gcd(a', b') = 1$ 及欧几里得引理立得 $b' \mid t$，从而 $t \ge b'$，故 $m = a t \ge a b' = M$。
+  **(2)** 写 $a = d a'$、$b = d b'$；把贝祖等式 $au + bv = d$ 两边同除以 $d$ 得 $a' u + b' v = 1$，立知 $\gcd(a', b') = 1$。考察正整数 $M = \frac{ab}{d} = d a' b'$：
+  - $M = a b' = b a'$，显然是 $a, b$ 的正公倍数，因此由 (1) 得 $m \mid M$，特别地 $m \le M$。
+  - 反过来，因 $a \mid m$，写 $m = a t = d a' t$。又 $b = d b' \mid m = d a' t \implies b' \mid a' t$。由 $\gcd(a', b') = 1$ 及推论 0.1(1)（欧几里得引理）立得 $b' \mid t$，从而 $t \ge b'$，故 $m = a t \ge a b' = M$。
   - 合并两方向不等式得 $m = M = \frac{ab}{d}$，即 $ab = dm$。
 </Exercise>

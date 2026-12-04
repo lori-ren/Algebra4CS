@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { LabBox } from "@/components/LabBox";
 
 interface MonoidImpl<T> {
@@ -19,18 +19,23 @@ function fastPower<T>(M: MonoidImpl<T>, base: T, exp: number) {
   let opCount = 0;
   let n = exp;
   while (n > 0) {
-    if (n % 2 === 1) {
+    const bit = n % 2;
+    const curStr = M.fmt(cur);
+    let line: string;
+    if (bit === 1) {
       result = M.op(result, cur);
       opCount += 1;
-      steps.push(`bit=1 → result = op(result, cur) = ${M.fmt(result)}`);
+      line = `bit=1（cur=${curStr}）→ result = op(result, cur) = ${M.fmt(result)}`;
     } else {
-      steps.push("bit=0 → 保持 result，仅对 cur 执行自乘");
+      line = `bit=0（cur=${curStr}）→ 保持 result`;
     }
     n = Math.floor(n / 2);
     if (n > 0) {
       cur = M.op(cur, cur);
       opCount += 1;
+      line += `；随后自乘 cur ← op(cur, cur) = ${M.fmt(cur)}`;
     }
+    steps.push(line);
   }
   return { result, steps, opCount };
 }
@@ -119,10 +124,27 @@ function computeMode(mode: ModeKey, exp: number) {
 
 export function FastPowerLab() {
   const [mode, setMode] = useState<ModeKey>("modmul");
+  const [expInput, setExpInput] = useState<string>("10");
   const [exp, setExp] = useState<number>(10);
+  const [inputError, setInputError] = useState<string | null>(null);
 
-  const clampedExp = Math.max(0, Math.min(40, Number.isNaN(exp) ? 0 : exp));
-  const data = useMemo(() => computeMode(mode, clampedExp), [mode, clampedExp]);
+  const handleExpChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setExpInput(raw);
+    if (raw.trim() === "") {
+      setInputError("请输入 0 至 40 之间的整数指数（当前暂按上一有效值展示）。");
+      return;
+    }
+    const parsed = e.target.valueAsNumber;
+    if (!Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0 || parsed > 40) {
+      setInputError("指数需为 0 至 40 之间的整数（不支持小数、越界或非法数值）。");
+      return;
+    }
+    setInputError(null);
+    setExp(parsed);
+  };
+
+  const data = useMemo(() => computeMode(mode, exp), [mode, exp]);
 
   return (
     <LabBox
@@ -151,18 +173,20 @@ export function FastPowerLab() {
             type="number"
             min={0}
             max={40}
-            value={clampedExp}
-            onChange={(e) => setExp(parseInt(e.target.value, 10) || 0)}
+            step={1}
+            value={expInput}
+            onChange={handleExpChange}
           />
         </label>
       </div>
+      {inputError && <div className="badge-bad">{inputError}</div>}
 
       <div className="lab-output">
         <div className="lab-comment">// {data.desc}</div>
         <div>
           <strong>
             执行轨迹（共 {data.steps.length} 轮循环、实际调用 {data.opCount} 次二元运算，朴素实现需{" "}
-            {clampedExp} 次）：
+            {exp} 次）：
           </strong>
         </div>
         <div className="lab-trace">
