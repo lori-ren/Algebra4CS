@@ -1,0 +1,225 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.ring-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+}
+
+.ring-pill {
+  @include status-pill(var(--text), var(--bg-subtle));
+  border: 1px solid var(--border);
+  font-weight: 600;
+
+  &--unit {
+    color: var(--green);
+    background: var(--green-soft);
+    border-color: var(--green);
+  }
+
+  &--zd {
+    color: var(--rose);
+    background: var(--rose-soft);
+    border-color: var(--rose);
+  }
+
+  &--zero {
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+  }
+
+  &--nil {
+    color: var(--amber);
+    background: var(--amber-soft);
+    border-color: var(--amber);
+  }
+
+  &--idem {
+    color: var(--sky);
+    background: var(--sky-soft);
+    border-color: var(--sky);
+  }
+}
+
+.ring-elem-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.ring-elem-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 4px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &--unit {
+    background: var(--green-soft);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  &--zd {
+    background: var(--rose-soft);
+    border-color: var(--rose);
+    color: var(--rose);
+  }
+
+  &--zero {
+    background: var(--bg-subtle);
+    border-color: var(--border-strong);
+    color: var(--text-muted);
+  }
+
+  &.is-selected {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  &.is-in-ideal {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+}
+
+.ring-elem-markers {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1;
+}
+
+.ring-marker {
+  padding: 1px 3px;
+  border-radius: 3px;
+  font-weight: 700;
+
+  &--nil {
+    background: var(--amber);
+    color: #ffffff;
+  }
+
+  &--idem {
+    background: var(--sky);
+    color: #ffffff;
+  }
+}
+
+.ring-split-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ring-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.ring-card-title {
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.ring-ideal-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.ring-ideal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    border-color 0.12s ease,
+    background-color 0.12s ease;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  &.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+}
+
+.ring-ideal-tag {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: var(--radius-pill);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.crt-eq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.crt-eq-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+}
+
+.crt-table {
+  width: 100%;
+  margin: 12px 0 0;
+  font-size: 13.5px;
+
+  th,
+  td {
+    padding: 7px 10px;
+    vertical-align: middle;
+  }
+}

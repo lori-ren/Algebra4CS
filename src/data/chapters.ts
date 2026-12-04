@@ -103,7 +103,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "环、理想、商环与环同构定理",
     short: "环、理想与商环",
     part: "Part III · 环论",
-    status: "planned",
+    status: "ready",
     summary:
       "环与整环、零因子与可逆元群、特征、理想与主理想、商环构造、素理想与极大理想判定、中国剩余定理（环论形式）。",
     tags: ["Ideal", "素/极大理想", "中国剩余定理"],

@@ -1,19 +1,980 @@
+import { RingScannerLab } from "./RingScannerLab";
+import { CrtWorkbenchLab } from "./CrtWorkbenchLab";
+
 # 环、理想、商环与环同构定理
 
 <p className="lead">
-  本章处于大纲就绪状态，正式引入具有“加法 + 乘法”双运算的代数结构——<strong>环（Ring）</strong>。我们将系统建立零因子、整环、环的特征、理想、素理想与极大理想、商环同构定理以及环论形式的中国剩余定理（CRT）。
+  从本章起，我们迈入 <strong>Part III · 环论</strong>。如果说群刻画的是单一运算下的对称性，那么<strong>环（Ring）</strong>刻画的便是同时拥有“加法与乘法”两套运算、并由分配律紧密耦合的代数体系——整数、模算术、多项式、矩阵与复数皆在其列。本章严格建立环公理、零因子与整环、环的特征、<strong>理想（Ideal）</strong>与商环、环的四大同构定理、<strong>素理想与极大理想</strong>的商环判别法，以及大一统数论同余与多项式插值的<strong>环论中国剩余定理（CRT）</strong>。
 </p>
 
-<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
-  - **环公理与常见环族**：整数环 $\mathbb{Z}$、模环 $\mathbb{Z}/n\mathbb{Z}$、多项式环 $R[x]$、高斯整数环 $\mathbb{Z}[i]$、矩阵环 $M_n(R)$、四元数除环 $\mathbb{H}$。
-  - **零因子、可逆元群与整环（Integral Domain）**：整环中的乘法消去律；有限整环必为域（韦德伯恩小定理的交换特例）。
-  - **环的特征（Characteristic）**：$\operatorname{char}(R)$ 的定义；整环的特征必为 $0$ 或素数 $p$；特征 $p$ 中的“大一新生之梦” $(a+b)^p = a^p + b^p$。
-  - **理想（Ideal）与商环 $R/I$**：为什么理想是环同态的核；主理想 $(a)$ 与生成理想 $(a_1, \dots, a_k)$；环的第一、二、三、四同构定理。
-  - **素理想与极大理想**：核心判别定理——$R/P$ 是整环 $\iff P$ 是素理想；$R/M$ 是域 $\iff M$ 是极大理想。
-  - **环论版中国剩余定理（CRT）**：若理想 $I, J$ 互素（$I + J = R$），则 $R/(I \cap J) \cong R/I \times R/J$；同时统一整数同余与多项式拉格朗日插值。
-  - **课后习题与解答**：涵盖幂零元集合（幂零根）构成理想、$\mathbb{Z}[x]$ 中主理想与非主理想 $(2, x)$ 的判定等经典题。
+## 1. 环公理、经典环族与基本算术律
+
+在群论中，一个集合只配有一种二元运算；然而我们在编程与数学中最常打交道的对象——整数 $\mathbb{Z}$、定宽无符号整数 $\mathbb{Z}_{2^{64}}$、实数矩阵 $M_n(\mathbb{R})$、多项式 $R[x]$——都同时支持**加法**（能加能减，且交换）与**乘法**（满足结合律，但未必交换、也未必处处可逆），并且乘法对加法满足**分配律**。把这套最小公共接口抽出来，就是**环**的定义。
+
+<Definition id="ring-axioms" title="环、含幺环与交换环">
+  设 $R$ 为非空集合，配有加法 $+ : R \times R \to R$ 与乘法 $\cdot : R \times R \to R$ 两个二元运算。称三元组 $(R, +, \cdot)$ 为一个**环（Ring）**，若同时满足：
+  1. **加法阿贝尔群**：$(R, +)$ 是阿贝尔群，其单位元记作 $0$（**零元**），元素 $a$ 的加法逆元记作 $-a$；
+  2. **乘法半群**：$(R, \cdot)$ 是半群，即乘法满足结合律：$\forall a, b, c \in R,\; (ab)c = a(bc)$；
+  3. **左右分配律**：对任意 $a, b, c \in R$，同时满足：
+
+     $$
+     a(b + c) = ab + ac, \qquad (a + b)c = ac + bc
+     $$
+
+  若进一步满足以下附加公理，则依次细分为更丰富的环族：
+  - **含幺环（Unital Ring / Ring with $1$）**：存在乘法单位元 $1 \in R$，使 $\forall a \in R,\; 1 \cdot a = a \cdot 1 = a$（由 <Ref id="identity-inverse-unique" />，$1$ 若存在必唯一）。
+  - **交换环（Commutative Ring）**：乘法满足交换律 $\forall a, b \in R,\; ab = ba$。
+  - **零环（Zero Ring / Trivial Ring）**：$R = \{0\}$，其中 $1 = 0$。反之，称满足 **$1 \neq 0$** 的含幺环为**非零含幺环**。
+  - **子环（Subring）**：子集 $S \subseteq R$ 在 $R$ 诱导的加法与乘法下自身成环（即 $(S, +) \le (R, +)$ 且 $S$ 对乘法封闭；若全书上下文要求含幺子环，还额外要求 $1_R \in S$）。
+</Definition>
+
+**本书约定**：除非明确声明（例如考察偶数环 $2\mathbb{Z}$ 或理想本身作为无幺子环时），全书在后续涉及素理想、极大理想、整环、域及中国剩余定理的定理中，**默认所讨论的环为含幺环（且 $1_R$ 由环同态保持）**，并将在每条定理陈述中显式标明是否需要“交换”或“非零（$1 \neq 0$）”，避免不同教材的隐含约定混淆。
+
+在展开具体例子之前，先确认中小学就习以为常的几条符号规则（比如“任何数乘 $0$ 得 $0$”“负负得正”）其实完全是分配律与加法群公理的逻辑推论：
+
+<Proposition id="ring-basic-laws" title="环的基本算术律">
+  设 $R$ 为任意环。对任意 $a, b \in R$ 与任意整数 $m, n \in \mathbb{Z}$（此处 $n \cdot a$ 表示加法群 $(R, +)$ 中的整数倍，如 $0 \cdot a = 0$、$n \cdot a = \underbrace{a + \dots + a}_{n\text{ 个}}$、$(-n) \cdot a = -(n \cdot a)$），均有：
+  1. **零元吸收律**：$a \cdot 0 = 0 \cdot a = 0$；
+  2. **负号提取与负负得正**：$a(-b) = (-a)b = -(ab)$，且 $(-a)(-b) = ab$；
+  3. **减法分配律**：$a(b - c) = ab - ac$，$(a - b)c = ac - bc$；
+  4. **若 $R$ 含幺且 $1 = 0$，则 $R = \{0\}$**（即任何含至少两个元素的含幺环必满足 $1 \neq 0$）；
+  5. **若 $R$ 含幺，则 $(-1) \cdot a = -a$**；
+  6. **整数倍乘法结合律**：$(n \cdot a)b = a(n \cdot b) = n \cdot (ab)$；特别地，若 $R$ 含幺，则 $(n \cdot 1_R) \cdot a = n \cdot a$ 且 $(m \cdot 1_R)(n \cdot 1_R) = (mn) \cdot 1_R$。
+</Proposition>
+
+<Proof title="分配律与加法消去律的直接推演">
+  **思路导航**：所有等式都沿着同一套套路——用 $0 = 0 + 0$ 或 $a + (-a) = 0$ 配合分配律造出等式，再在加法群 $(R, +)$ 中使用消去律或加法逆元唯一性。
+
+  1. 由 $0 = 0 + 0$ 与左分配律得 $a \cdot 0 = a(0 + 0) = a \cdot 0 + a \cdot 0$。在加法群中两边消去 $a \cdot 0$，立得 $a \cdot 0 = 0$；同理用右分配律得 $0 \cdot a = 0$。
+  2. 由 $ab + a(-b) = a(b + (-b)) = a \cdot 0 = 0$ 及加法逆元唯一性，得 $a(-b) = -(ab)$；同理 $(-a)b = -(ab)$。再套用一次得 $(-a)(-b) = -(a(-b)) = -(-(ab)) = ab$。
+  3. $a(b - c) = a(b + (-c)) = ab + a(-c) = ab - ac$；右减法同理。
+  4. 若 $1 = 0$，则对任意 $a \in R$ 有 $a = a \cdot 1 = a \cdot 0 = 0$，故 $R = \{0\}$。
+  5. 在第 2 条的 $(-x)y = -(xy)$ 中令 $x = 1_R$、$y = a$，即得 $(-1)a = -(1 \cdot a) = -a$。
+  6. 对 $n \ge 0$ 用分配律施数学归纳（$n = 0$ 由第 1 条成立；$(n+1)a \cdot b = (na + a)b = (na)b + ab = n(ab) + ab = (n+1)(ab)$），负整数情形由第 2 条 $(-n)a \cdot b = -(na \cdot b) = -n(ab) = (-n)(ab)$ 立得（右因子 $a(nb)$ 对称）。当 $R$ 含幺时，取 $a = 1_R$ 与 $b = a$ 即得 $(n \cdot 1_R) \cdot a = n \cdot (1_R \cdot a) = n \cdot a$；再取 $a = n \cdot 1_R$ 与整数倍 $m$ 得 $(m \cdot 1_R)(n \cdot 1_R) = m \cdot (n \cdot 1_R) = (mn) \cdot 1_R$。
+</Proof>
+
+<Example id="ring-families" title="贯穿全书的六大经典环族">
+  1. **整数环 $\mathbb{Z}$ 与剩余类环 $\mathbb{Z}/n\mathbb{Z}$（简记 $\mathbb{Z}_n$）**：在 <Ref id="mod-n-well-defined" /> 中已验证模 $n$ 加法与乘法良定义。当 $n \ge 2$ 时，$\mathbb{Z}_n$ 是含幺交换环；特别地，计算机里的 `uint32` / `uint64` 无符号溢出算术正是环 $\mathbb{Z}_{2^{32}}$ 与 $\mathbb{Z}_{2^{64}}$。
+  2. **高斯整数环 $\mathbb{Z}[i]$**：集合 $\mathbb{Z}[i] = \{ a + bi \mid a, b \in \mathbb{Z} \} \subset \mathbb{C}$ 对复数加法、减法与乘法封闭且含 $1$，构成 $\mathbb{C}$ 的含幺交换子环（也是第 8 章研究费马平方和定理的核心舞台）。
+  3. **多项式环 $R[x]$**：对任意含幺交换环 $R$，以 $R$ 中元素为系数的形式多项式 $f(x) = \sum_{k=0}^d a_k x^k$ 在逐项加法与卷积乘法 $(fg)_m = \sum_{j=0}^m a_j b_{m-j}$ 下构成含幺交换环（第 8 章详述其带余除法与唯一分解）。
+  4. **矩阵环 $M_n(R)$**：对非零含幺环 $R$ 与 $n \ge 2$，全体 $n \times n$ 矩阵构成**非交换**含幺环，乘法单位元为单位矩阵 $I_n$。即便 $R = \mathbb{R}$ 如此规整，$M_2(\mathbb{R})$ 仍含大量非零乘积为零的矩阵，例如：
+
+     $$
+     \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}
+     \begin{pmatrix} 0 & 0 \\ 0 & 1 \end{pmatrix}
+     =
+     \begin{pmatrix} 0 & 0 \\ 0 & 0 \end{pmatrix}
+     $$
+
+  5. **哈密顿四元数除环 $\mathbb{H}$**：在 $\mathbb{R}^4$ 中以基 $\{1, i, j, k\}$ 张成实向量空间，乘法由 $i^2 = j^2 = k^2 = ijk = -1$ 及 $ij = k = -ji,\; jk = i = -kj,\; ki = j = -ik$（即第 2 章四元数群 $Q_8$ 的乘法表）线性延拓。对任意非零四元数 $q = a + bi + cj + dk$，其共轭 $\bar{q} = a - bi - cj - dk$ 满足交叉项两两抵消、$q\bar{q} = a^2 + b^2 + c^2 + d^2 > 0$，故乘法逆元显式存在：$q^{-1} = \bar{q} / (a^2 + b^2 + c^2 + d^2)$。因此 $\mathbb{H}$ 是一个**每个非零元都可逆、但乘法不交换**的环（称为**除环 / Division Ring**）。
+  6. **函数环 $R^X$ 与环的直积 $R_1 \times R_2$**：从任意集合 $X$ 到环 $R$ 的全部函数在逐点加乘 $(f+g)(x) = f(x)+g(x),\; (fg)(x) = f(x)g(x)$ 下成环；两个环的笛卡尔积 $R_1 \times R_2$ 按分量加乘亦成环（当 $R_1, R_2$ 均为含幺环时，$R_1 \times R_2$ 亦含幺，单位元为 $(1_{R_1}, 1_{R_2})$）。无幺环的典型例子是偶数环 $2\mathbb{Z}$。
+</Example>
+
+---
+
+## 2. 零因子、可逆元群、整环、域与环的特征
+
+从上面的矩阵环与模环 $\mathbb{Z}_6$（$2 \cdot 3 \equiv 0 \pmod 6$）可以看出：在一般环中，**两非零元素相乘完全可能坍缩为 $0$**。这种现象会直接摧毁我们在中小学解方程时习以为常的“乘法消去律”——比如在 $\mathbb{Z}_6$ 中，$2 \cdot 1 = 2 \cdot 4$，却不能两边消去 $2$。为精确诊断环的乘法健康度，引入以下四个核心概念。
+
+<Definition id="units-zero-divisors-domains" title="可逆元群、零因子、整环、除环与域">
+  设 $R$ 为非零含幺环（$1 \neq 0$）：
+  1. **可逆元（Unit）**：若 $u \in R$ 存在 $v \in R$ 使 $uv = vu = 1$，称 $u$ 为**可逆元**。全体可逆元在乘法下构成群（<Ref id="group-of-units" />），记作 **$R^\times$**（如 $\mathbb{Z}^\times = \{\pm 1\}$；在 $\mathbb{Z}[i]$ 中，若 $(a+bi)(c+di) = 1$ 则复模长平方满足 $(a^2+b^2)(c^2+d^2) = 1$，迫使 $a^2+b^2 = 1$，故 $\mathbb{Z}[i]^\times = \{\pm 1, \pm i\}$；矩阵环有 $M_n(F)^\times = GL_n(F)$）。
+  2. **零因子（Zero Divisor）**：非零元素 $a \in R \setminus \{0\}$ 称为**左零因子**，若存在非零元素 $b \in R \setminus \{0\}$ 使 $ab = 0$（对称定义**右零因子**；在交换环中统称**零因子**）。
+  3. **幂零元与幂等元**：若存在正整数 $k \ge 1$ 使 $a^k = 0$，称 $a$ 为**幂零元（Nilpotent）**（仅含零元作为幂零元的交换环称为**约化环 / Reduced Ring**）；若 $e^2 = e$，称 $e$ 为**幂等元（Idempotent）**。
+  4. **整环（Integral Domain）**：**不含任何零因子的非零交换含幺环**。换言之，对任意 $a, b \in R$，$ab = 0 \implies a = 0 \text{ 或 } b = 0$。
+  5. **除环（Division Ring）与域（Field）**：若非零含幺环 $R$ 中**每个非零元都是可逆元**（即 $R^\times = R \setminus \{0\}$），称 $R$ 为**除环**；**交换的除环**称为**域（Field）**。
+</Definition>
+
+这几类环形成了清晰严格的包含层级（每一步都是严格真包含）：
+
+```text
+域 (Field: Q, R, C, Z_p)
+  ⊂ 整环 (Integral Domain: Z, Z[i], F[x])
+  ⊂ 交换含幺环 (Commutative Unital Ring: Z_6, Z x Z)
+  ⊂ 一般含幺环 (Unital Ring: M_n(R), H)
+```
+
+立即检验几条最关键的相互作用性质，其中第 3 条是全书有限域理论的第一个惊艳定理：
+
+<Theorem id="domain-cancel-finite-field" title="整环的消去律与有限整环必为域">
+  设 $R$ 为非零含幺环：
+  1. **可逆元与零因子互斥**：若 $u \in R^\times$，则 $u$ 既不是左零因子也不是右零因子。
+  2. **整环等价于乘法消去律**：非零交换含幺环 $R$ 是整环，当且仅当它满足乘法消去律——对任意 $a, b, c \in R$，若 $a \neq 0$ 且 $ab = ac$，必有 $b = c$。
+  3. **域必为整环；反之，任意有限整环必为域**。特别地，$\mathbb{Z}_n$（$n \ge 2$）是域 $\iff \mathbb{Z}_n$ 是整环 $\iff n$ 是素数。
+</Theorem>
+
+<Proof title="消去律等价 + 有限集鸽巢单满射论证">
+  **思路导航**：第 2 条把 $ab = ac$ 移项写成 $a(b - c) = 0$ 就和无零因子打通了；第 3 条的核心与第 1 章 <Ref id="ex-1-4" /> 一脉相承——在有限整环中，对任意非零元 $a$ 构造左乘映射 $L_a(x) = ax$，无零因子保证它单射，有限集上的单射自动满射，从而必有某个 $b$ 命中 $1$。
+
+  1. 若 $u \in R^\times$ 且 $ub = 0$，两边左乘 $u^{-1}$ 得 $b = u^{-1}(ub) = u^{-1} \cdot 0 = 0$，故 $u$ 不是左零因子；同理不是右零因子。
+  2. **$ (\Rightarrow) $** 若 $R$ 是整环，$a \neq 0$ 且 $ab = ac$，则 $a(b - c) = 0$；因无零因子且 $a \neq 0$，迫使 $b - c = 0$，即 $b = c$。
+     **$ (\Leftarrow) $** 若满足消去律，且 $ab = 0$、$a \neq 0$，写成 $ab = a \cdot 0$，消去 $a$ 立得 $b = 0$，故无零因子。
+  3. **域 $\implies$ 整环**：在域中每个非零元皆为可逆元，由第 1 条知不可能有零因子，故域必为整环。
+     **有限整环 $\implies$ 域**：设 $R$ 为有限整环，任取非零元 $a \in R \setminus \{0\}$，定义映射 $L_a : R \to R,\; L_a(x) = ax$。
+     - 若 $L_a(x) = L_a(y)$，即 $ax = ay$，由第 2 条消去律得 $x = y$，故 $L_a$ 为**单射**；
+     - 因 $R$ 是有限集，由鸽巢原理（<Ref id="concrete-maps" />），从 $R$ 到自身的单射必为**满射**；
+     - 特别地，单位元 $1 \in R$ 必在像集中，即存在 $b \in R$ 使 $ab = L_a(b) = 1$；又因 $R$ 交换，亦有 $ba = 1$，故 $a \in R^\times$。因此 $R$ 为域。
+     - **$\mathbb{Z}_n$ 判别**：若 $n$ 合数，写 $n = rs$（$1 < r, s < n$），则在 $\mathbb{Z}_n$ 中 $[r]_n \neq 0,\; [s]_n \neq 0$ 而 $[r]_n [s]_n = [n]_n = 0$，故 $\mathbb{Z}_n$ 含零因子（非整环、非域）；若 $n = p$ 为素数，对任意 $[a]_p \neq 0$ 有 $\gcd(a, p) = 1$，由 <Ref id="ex-0-3" /> 存在逆元，故 $\mathbb{Z}_p$ 为域（亦常记作有限素域 $\mathbb{F}_p$）。
+</Proof>
+
+（注：由 1905 年著名的 **Wedderburn 小定理**，甚至可以去掉“交换”前提——任意有限除环必交换、因而必为域，但该定理的证明需要分圆多项式与群类方程的深度配合，不在本章展开。另一条同样常备的基石性质留给第 8 章展开前先做两行验证：**整环上的多项式环 $R[x]$ 仍是整环**——对任意非零多项式 $f(x) = a_m x^m + \dots + a_0$（$a_m \neq 0$，记次数 $\deg(f) = m$）与 $g(x) = b_n x^n + \dots + b_0$（$b_n \neq 0$，$\deg(g) = n$），乘积 $fg$ 的最高次项系数恰为 $a_m b_n$；因为 $R$ 无零因子，必有 $a_m b_n \neq 0$，于是 **$\deg(fg) = \deg(f) + \deg(g)$**，故 $fg \neq 0$ 且可逆元只能是常数项可逆元 **$R[x]^\times = R^\times$**。反观非整环 $\mathbb{Z}_4[x]$，$(2x + 1)^2 = 4x^2 + 4x + 1 = 1$，非常数多项式反而成了可逆元）
+
+### 2.1 环的特征与“大一新生之梦”
+
+在整数环 $\mathbb{Z}$ 里，把 $1$ 自己不断相加 $1 + 1 + 1 + \dots$ 永远不会回到 $0$；但在 $\mathbb{Z}_6$ 里，只要把 $1$ 相加 $6$ 次就立刻回绕到 $0$。在加法的循环周期意义下，乘法单位元 $1$ 的加法阶刻画了整个环的底层算术“回绕周期”：
+
+<Definition id="ring-characteristic" title="环的特征（Characteristic）">
+  设 $R$ 为含幺环。如果存在正整数 $n \ge 1$ 使得 $n \cdot 1_R = \underbrace{1_R + 1_R + \dots + 1_R}_{n\text{ 个}} = 0_R$，则定义 $R$ 的**特征（Characteristic）** $\operatorname{char}(R)$ 为满足该式的**最小正整数 $n$**；若不存在这样的正整数，则定义 $\operatorname{char}(R) = 0$。
+</Definition>
+
+换言之，对非零含幺环而言，$\operatorname{char}(R)$ 就是 $1_R$ 在加法群 $(R, +)$ 中的阶（无穷阶时记作 $0$）。若 $\operatorname{char}(R) = n > 0$，则由分配律对**任意** $a \in R$ 都有 $n \cdot a = (n \cdot 1_R) \cdot a = 0 \cdot a = 0$——全环每一个元素的加法阶都整除特征 $n$。
+
+<Proposition id="char-domain-frobenius" title="整环的特征必为 $0$ 或素数，以及特征 $p$ 中的 Frobenius 恒等式">
+  1. 若 $R$ 是**整环**，则 $\operatorname{char}(R)$ 要么为 $0$，要么为一个**素数 $p$**。
+  2. **大一新生之梦（Freshman's Dream / Frobenius 同态）**：设 $R$ 是特征为素数 $p$ 的交换含幺环。则对任意 $a, b \in R$ 与任意整数 $k \ge 1$，恒有：
+
+     $$
+     (a + b)^p = a^p + b^p, \qquad (a + b)^{p^k} = a^{p^k} + b^{p^k}
+     $$
+
+     因此映射 $\operatorname{Frob}_p : R \to R,\; x \mapsto x^p$ 同时保持加法、乘法与 $1$（即是一个环自同态——详见第 3 节的正式定义，称为 **Frobenius 自同态**）。
+</Proposition>
+
+<Proof title="反证合数特征 + 二项式系数素数整除">
+  **思路导航**：第 1 条只需把合数特征拆成 $n = rs$，利用 <Ref id="ring-basic-laws" sub="(6)" /> 写成 $(r \cdot 1_R)(s \cdot 1_R) = 0$ 撞上整环无零因子；第 2 条用交换环上的二项式定理展开 $(a+b)^p$，检查所有中间二项式系数 $\binom{p}{j}$ 是否全被 $p$ 整除即可。
+
+  1. 设 $R$ 为整环且 $\operatorname{char}(R) = n > 0$。因 $R$ 非零（$1 \neq 0$），故 $n \ge 2$。反设 $n = rs$ 为合数，其中 $1 < r, s < n$。由 <Ref id="ring-basic-laws" sub="(6)" /> 得：
+
+     $$
+     (r \cdot 1_R)(s \cdot 1_R) = (rs) \cdot 1_R = n \cdot 1_R = 0
+     $$
+
+     因 $R$ 是整环，必有 $r \cdot 1_R = 0$ 或 $s \cdot 1_R = 0$，这与 $n$ 是满足 $n \cdot 1_R = 0$ 的**最小**正整数矛盾。故 $n$ 必为素数。
+  2. 在交换含幺环中，由交换律、分配律与整数倍律对指数施归纳可知二项式定理照常成立：
+
+     $$
+     (a + b)^p = a^p + \sum_{j=1}^{p-1} \binom{p}{j} a^{p-j} b^j + b^p
+     $$
+
+     对每个中间下标 $1 \le j \le p - 1$，考虑整数等式 $j!(p - j)!\,\binom{p}{j} = p!$。素数 $p$ 整除右端 $p!$，但 $1 \le j < p$ 且 $1 \le p - j < p$ 意味着 $j!$ 与 $(p - j)!$ 的所有素因子均严格小于 $p$，因而 $p \nmid j!(p-j)!$。由欧几里得引理（<Ref id="euclid-lemma" />），必有 **$p \mid \binom{p}{j}$**。
+     在特征为 $p$ 的环中，任何 $p$ 的整数倍都等于 $0$，故所有中间交叉项全部归零，立得 $(a + b)^p = a^p + b^p$。对 $k$ 施数学归纳：
+
+     $$
+     \begin{aligned}
+     (a + b)^{p^{k+1}}
+     &= \bigl((a + b)^{p^k}\bigr)^p \\
+     &= \bigl(a^{p^k} + b^{p^k}\bigr)^p \\
+     &= a^{p^{k+1}} + b^{p^{k+1}}
+     \end{aligned}
+     $$
+
+     且显然 $(ab)^p = a^p b^p$、$1^p = 1$，故 $\operatorname{Frob}_p$ 保加法、乘法与单位元（下节将此称为含幺环同态）。
+</Proof>
+
+---
+
+## 3. 环同态、理想（Ideal）与商环构造
+
+回忆第 4 章的核心主线：研究群与群之间的保结构映射（群同态）时，我们发现“什么样的子群才能作为同态的核、进而让商集上的运算良定义？”答案是**正规子群**。现在把完全相同的逻辑搬到双运算结构“环”上来——**理想（Ideal）正是环论中扮演“正规子群”角色的核心概念。**
+
+<Definition id="ring-homomorphism" title="环同态、环同构与核">
+  设 $R, S$ 为两个环。映射 $\varphi : R \to S$ 称为**环同态（Ring Homomorphism）**，若对任意 $a, b \in R$ 满足：
+  1. **保加法**：$\varphi(a + b) = \varphi(a) + \varphi(b)$；
+  2. **保乘法**：$\varphi(ab) = \varphi(a)\varphi(b)$。
+
+  若 $R, S$ 均为含幺环，本书默认含幺环同态还满足 **$\varphi(1_R) = 1_S$**（需要特别提醒：与群同态不同，一般环同态**不会自动**保 $1$。例如把 $a \in \mathbb{Z}$ 映到 $(a, 0) \in \mathbb{Z} \times \mathbb{Z}$ 满足保加保乘，却把 $1$ 映到非单位元幂等元 $(1, 0) \neq (1, 1)$）。
+  - 双射环同态称为**环同构（Ring Isomorphism）**，记作 $R \cong S$。
+  - $\varphi$ 的**核**定义为 $\ker(\varphi) = \{ r \in R \mid \varphi(r) = 0_S \}$。因 $\varphi$ 首先是加法群同态，立知 $\varphi(0_R) = 0_S$、$\varphi(-a) = -\varphi(a)$，且 **$\varphi$ 为单射 $\iff \ker(\varphi) = \{0_R\}$**。
+</Definition>
+
+现在问关键问题：**一个子集 $I \subseteq R$ 要满足什么条件，才能让商加法群 $R/I = \{ r + I \mid r \in R \}$ 上的陪集乘法 $(a + I)(b + I) := ab + I$ 良定义？**
+
+设 $a' = a + x$、$b' = b + y$（其中 $x, y \in I$）。直接展开乘积差：
+
+$$
+a'b' - ab = (a + x)(b + y) - ab = a y + x b + x y
+$$
+
+要让 $a'b' - ab$ 对**全环任意** $a, b \in R$ 与任意 $x, y \in I$ 始终落回 $I$ 中（特别地分别取 $x = 0$ 或 $y = 0$），$I$ 不仅要对内部乘法封闭，还必须具备“**外部乘法吸收性**”：全环里任何元素从左或从右乘进 $I$，结果都会被 $I$ “吞进去”。这恰与环同态核的性质完美吻合：若 $x \in \ker(\varphi)$ 且 $r \in R$，则 $\varphi(rx) = \varphi(r)\varphi(x) = \varphi(r) \cdot 0 = 0$，故 $rx \in \ker(\varphi)$（同理 $xr \in \ker(\varphi)$）。
+
+<Definition id="ideal-definition" title="左理想、右理想、双边理想与生成理想">
+  设 $R$ 为环，非空子集 $I \subseteq R$ 称为 $R$ 的：
+  - **左理想（Left Ideal）**：$(I, +)$ 是 $(R, +)$ 的子群，且 $\forall r \in R,\; \forall x \in I,\; rx \in I$；
+  - **右理想（Right Ideal）**：$(I, +)$ 是 $(R, +)$ 的子群，且 $\forall r \in R,\; \forall x \in I,\; xr \in I$；
+  - **双边理想（Two-sided Ideal，简称理想 Ideal）**：同时是左理想与右理想，记作 **$I \trianglelefteq R$**（在交换环中左、右、双边理想三者合一）。
+
+  在含幺交换环 $R$ 中，设 $S \subseteq R$ 为任意子集，包含 $S$ 的最小理想称为由 $S$ **生成的理想**，记作 $(S)$（它是所有有限线性组合 $\sum_{i=1}^m r_i s_i$，$r_i \in R, s_i \in S$ 构成的集合；空集生成零理想 $(0) = \{0\}$）：
+  - 若 $I = (a) = Ra = \{ ra \mid r \in R \}$ 可由**单个元素**生成，称为**主理想（Principal Ideal）**；
+  - 若 $I = (a_1, \dots, a_k) = R a_1 + \dots + R a_k$ 可由有限个元素生成，称为**有限生成理想**。
+  - 若 $I \subsetneq R$，称为**真理想（Proper Ideal）**。特别注意：**对含幺环 $R$，理想 $I$ 等于整个环 $R \iff 1_R \in I \iff I$ 包含至少一个可逆元 $u \in R^\times$**（因为 $u \in I \implies 1 = u^{-1}u \in I \implies \forall r \in R,\; r = r \cdot 1 \in I$）。
+</Definition>
+
+<Example id="ideal-examples" title="典型理想与反例：从 $\mathbb{Z}$、$\mathbb{Z}[x]$ 到矩阵单环 $M_n(F)$">
+  1. **整数环 $\mathbb{Z}$ 的一切理想都是主理想**：任何理想 $I \trianglelefteq \mathbb{Z}$ 首先是加法子群，由 <Ref id="cyclic-classification" /> 必形如 $I = n\mathbb{Z} = (n)$（$n \ge 0$），且 $(a, b) = (\gcd(a, b))$。
+  2. **子环未必是理想**：$\mathbb{Z}$ 是 $\mathbb{Q}$ 的子环，但绝不是理想——$\frac{1}{2} \in \mathbb{Q},\; 1 \in \mathbb{Z}$，而 $\frac{1}{2} \cdot 1 = \frac{1}{2} \notin \mathbb{Z}$。事实上，任何**域 $F$ 只有两个平凡理想：$\{0\}$ 和 $F$ 自身**（因为一旦含非零元 $u$，它就必可逆，立刻把理想撑满成整个 $F$）。
+  3. **非主理想的经典入门案例**：在整系数多项式环 $\mathbb{Z}[x]$ 中，理想 $I = (2, x) = \{ 2 f(x) + x g(x) \mid f, g \in \mathbb{Z}[x] \}$ 恰好是“**常数项为偶数的全部整系数多项式**”。它**不是主理想**（完整证明见本章 <Ref id="ex-7-3" />）：若 $(2, x) = (h(x))$，因 $h \mid 2$ 在 $\mathbb{Z}[x]$ 中迫使 $h$ 为常数 $\pm 1$ 或 $\pm 2$——取 $\pm 1$ 会使 $(h) = \mathbb{Z}[x] \ni 1$（矛盾于 $1$ 常数项为奇），取 $\pm 2$ 则 $x \notin (2)$（矛盾）。
+  4. **非交换环中的单边理想与单环**：在矩阵环 $M_2(\mathbb{R})$ 中，第二列全为零的矩阵集合 $L = \left\{ \begin{pmatrix} a & 0 \\ c & 0 \end{pmatrix} \right\}$ 是**左理想但不是右理想**（左乘任意矩阵保持第二列为零，但右乘 $\begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$ 会把第一列移到第二列）。类似地，对任意域 $F$ 与 $n \ge 2$，$M_n(F)$ 存在大量非平凡单边理想；但对所有 $n \ge 1$，$M_n(F)$ 都**没有任何非平凡双边理想**（证明见 <Ref id="ex-7-4" />），这种仅有 $\{0\}$ 与自身的非零环称为**单环（Simple Ring）**。
+</Example>
+
+有了双边理想，商环与四大同构定理的构造便水到渠成——读者可以清晰看到它们与第 4 章群同构定理的逐字镜像结构：
+
+<Theorem id="quotient-ring-and-iso" title="商环构造与环论四大同构定理">
+  设 $R$ 为环，$I \trianglelefteq R$ 为双边理想。
+  1. **商环与自然投射**：在加法商群 $R/I = \{ a + I \mid a \in R \}$ 上定义乘法：
+
+     $$
+     (a + I)(b + I) := ab + I
+     $$
+
+     该乘法良定义，且 $(R/I, +, \cdot)$ 构成一个环，称为**商环（Quotient Ring）**（若 $R$ 含幺/交换，则 $R/I$ 亦然，单位元为 $1_R + I$）。自然投射 $\pi : R \to R/I,\; a \mapsto a + I$ 是满环同态且 $\ker(\pi) = I$。
+  2. **第一同构定理**：设 $\varphi : R \to S$ 为环同态，则 $\ker(\varphi) \trianglelefteq R$，$\operatorname{Im}(\varphi)$ 是 $S$ 的子环，且有环同构：
+
+     $$
+     R / \ker(\varphi) \cong \operatorname{Im}(\varphi), \qquad r + \ker(\varphi) \mapsto \varphi(r)
+     $$
+
+  3. **第二（钻石）同构定理**：若 $A$ 是 $R$ 的子环、$I \trianglelefteq R$ 为理想，则 $A + I = \{ a + x \mid a \in A, x \in I \}$ 是 $R$ 的子环，$A \cap I \trianglelefteq A$，且：
+
+     $$
+     (A + I) / I \cong A / (A \cap I)
+     $$
+
+  4. **第三同构定理**：若 $I, J \trianglelefteq R$ 且 $I \subseteq J$，则 $J/I \trianglelefteq R/I$，且：
+
+     $$
+     (R / I) / (J / I) \cong R / J
+     $$
+
+  5. **第四（对应 / 格）同构定理**：自然投射 $\pi : R \to R/I$ 在“$R$ 中包含 $I$ 的全部理想”与“商环 $R/I$ 的全部理想”之间建立保包含关系的**一一对应**：$J \longleftrightarrow J/I$（且保持真理想关系：$J \subsetneq R \iff J/I \subsetneq R/I$）。
+</Theorem>
+
+<Proof title="商环乘法良定义检验 + 加法群同构定理升级保乘法">
+  **思路导航**：所有加法群层面的同构与双射，我们在第 4 章 <Ref id="first-isomorphism" /> 与 <Ref id="iso-theorems-234" /> 中已经完整证过。环论版本只需在原有基础上逐项补验“乘法良定义”与“同构映射保乘法”两小步。
+
+  1. **商环良定义**：设 $a + I = a' + I$ 且 $b + I = b' + I$，则存在 $x, y \in I$ 使 $a' = a + x,\; b' = b + y$。展开乘积：
+
+     $$
+     a'b' = (a + x)(b + y) = ab + \underbrace{ay}_{\in I\text{ (左吸收)}} + \underbrace{xb}_{\in I\text{ (右吸收)}} + \underbrace{xy}_{\in I}
+     $$
+
+     因 $I$ 为双边理想且对加法封闭，括号后三项之和落入 $I$，故 $a'b' + I = ab + I$，乘法良定义。结合律与分配律直接从 $R$ 经代表元继承（例如 $((a+I)(b+I))(c+I) = (ab)c + I = a(bc) + I = (a+I)((b+I)(c+I))$）；自然投射 $\pi(ab) = ab + I = (a+I)(b+I) = \pi(a)\pi(b)$ 保乘法，且 $\ker(\pi) = \{ r \in R \mid r + I = 0 + I \} = I$。
+  2. **第一同构定理**：作为加法群同态，由群论第一同构定理已有双射且保加法的映射 $\bar{\varphi}(r + K) = \varphi(r)$（$K = \ker(\varphi)$）。核验保乘法：
+
+     $$
+     \begin{aligned}
+     \bar{\varphi}\bigl((a + K)(b + K)\bigr)
+     &= \bar{\varphi}(ab + K) \\
+     &= \varphi(ab) = \varphi(a)\varphi(b) \\
+     &= \bar{\varphi}(a + K)\bar{\varphi}(b + K)
+     \end{aligned}
+     $$
+
+     若 $R, S$ 为含幺环且 $\varphi(1_R) = 1_S$，显然 $\bar{\varphi}(1_R + K) = 1_S$。故 $\bar{\varphi}$ 为环同构。
+  3. **第二同构定理**：易验 $A + I$ 对减法与乘法封闭（$(a_1 + x_1)(a_2 + x_2) = a_1 a_2 + (a_1 x_2 + x_1 a_2 + x_1 x_2) \in A + I$），故为 $R$ 的子环；又 $I \subseteq A + I$ 且 $I$ 吸收 $R$ 中一切元素的左右乘，从而 $I \trianglelefteq A + I$，商环 $(A + I)/I$ 良定义。限制自然投射得到环同态 $\psi : A \to (A+I)/I,\; a \mapsto a + I$：对任意 $(a + x) + I \in (A+I)/I$（$a \in A, x \in I$）有 $(a + x) + I = a + I = \psi(a)$，故 $\psi$ 满射；其核 $\ker(\psi) = \{ a \in A \mid a \in I \} = A \cap I$ 自动是 $A$ 的理想，套用环论第一同构定理立得 $A/(A \cap I) \cong (A + I)/I$。
+  4. **第三同构定理**：定义 $\theta : R/I \to R/J,\; r + I \mapsto r + J$。因 $I \subseteq J$，若 $r - r' \in I$ 则必 $r - r' \in J$，故 $\theta$ 良定义；显然满射且保加乘；其核 $\ker(\theta) = \{ r + I \mid r \in J \} = J/I$ 自动为 $R/I$ 的理想，由第一同构定理即得 $(R/I)/(J/I) \cong R/J$。
+  5. **第四同构定理**：群论对应定理已给出含 $I$ 加法子群与 $R/I$ 加法子群的保包含双射 $J \mapsto J/I$ 与逆映射 $\bar{J} \mapsto \pi^{-1}(\bar{J})$。只需检查吸收性等价：若 $J \trianglelefteq R$ 且 $I \subseteq J$，对任意 $r + I \in R/I$ 与 $j + I \in J/I$，$(r+I)(j+I) = rj + I \in J/I$（右乘同理），故 $J/I \trianglelefteq R/I$；反之若 $\bar{J} \trianglelefteq R/I$，对任意 $r \in R,\; x \in \pi^{-1}(\bar{J})$ 有 $\pi(rx) = \pi(r)\pi(x) \in \bar{J}$，故 $rx \in \pi^{-1}(\bar{J})$（右乘同理），即 $\pi^{-1}(\bar{J}) \trianglelefteq R$。因双射保包含且将 $R$ 映为 $R/I$，真理想与真理想一一对应。
+</Proof>
+
+在下面的例子里，我们会频繁用到**求值同态（Evaluation Homomorphism）**：若 $R$ 是交换含幺环 $S$ 的含幺子环（即 $1_R = 1_S$）且固定 $\alpha \in S$，则“把未知元 $x$ 替换成 $\alpha$”的映射 $\operatorname{ev}_\alpha : R[x] \to S,\; \sum a_k x^k \mapsto \sum a_k \alpha^k$ 自动保加法、卷积乘法与单位元（直接展开两项求和并利用 $S$ 的交换律与分配律即得），因此是含幺环同态。特别地，若 $\alpha \in R$，对任意 $f(x) = \sum_{k=0}^d a_k x^k \in R[x]$，由恒等式 $x^k - \alpha^k = (x - \alpha)(x^{k-1} + x^{k-2}\alpha + \dots + \alpha^{k-1})$ 立刻得到 $f(x) - f(\alpha) \in (x - \alpha)$，从而**不依赖一般多项式除法即可证明 $\ker(\operatorname{ev}_\alpha) = (x - \alpha)$**。
+
+<Example id="ring-first-iso-killer" title="第一同构定理的威力：一句话构造复数域 $\mathbb{C}$ 与有限域 $\mathbb{F}_4$">
+  有了环论第一同构定理，许多经典数系与有限域的构造都变得干净利落（下面第 1、3 条中的二次除数余式先借用大家熟悉的多项式长除法，第 8 章将对任意域 $F$ 严格证明 $F[x]$ 带余除法的存在唯一性）：
+  1. **用实系数多项式构造复数域**：定义求值环同态 $\operatorname{ev}_i : \mathbb{R}[x] \to \mathbb{C},\; f(x) \mapsto f(i)$。对任意 $a + bi \in \mathbb{C}$，常数加一次项 $a + bx$ 即映到它，故满射。一个实系数多项式 $f(x)$ 满足 $f(i) = 0$ 当且仅当 $(x^2 + 1) \mid f(x)$（对 $f$ 作多项式长除得 $f(x) = q(x)(x^2+1) + rx + s$，其中 $r, s \in \mathbb{R}$；代入 $i$ 得 $ri + s = 0 \implies r = s = 0$），故 $\ker(\operatorname{ev}_i) = (x^2 + 1)$。由第一同构定理立得：
+
+     $$
+     \mathbb{R}[x] / (x^2 + 1) \cong \mathbb{C}
+     $$
+
+     复数并不神秘——它就是把实系数多项式环按“强制规定 $x^2 + 1 \equiv 0$”折叠得到的商环。
+  2. **$\mathbb{Z}[x]$ 的两层商环**：
+     - 考察求值 $\varphi_0 : \mathbb{Z}[x] \to \mathbb{Z},\; f(x) \mapsto f(0)$，由上述线性因式结论知核为主理想 $(x)$，立得 $\mathbb{Z}[x]/(x) \cong \mathbb{Z}$（整环，但不是域）；
+     - 再把常数项模 $2$：$\psi : \mathbb{Z}[x] \to \mathbb{Z}_2,\; f(x) \mapsto f(0) \bmod 2$，核恰为上面见过的非主理想 $(2, x)$，立得 $\mathbb{Z}[x]/(2, x) \cong \mathbb{Z}_2$（是域）。
+  3. **提前一瞥 4 元有限域 $\mathbb{F}_4$**：考察 $\mathbb{F}_2[x] / (x^2 + x + 1)$。任意多项式对首一二次多项式 $x^2 + x + 1$ 作长除后，唯一落为 4 个一次以下余式 $\{0, 1, \alpha, \alpha + 1\}$（记 $\alpha = x + (x^2+x+1)$，在特征 $2$ 下 $-1 = 1$ 且 $\alpha + \alpha = 0$，故满足 $\alpha^2 = \alpha + 1$）。手验乘法：$\alpha(\alpha + 1) = \alpha^2 + \alpha = (\alpha + 1) + \alpha = 1$。三个非零元全可逆，这就是计算机编码与密码学中无处不在的 **4 元域 $\mathbb{F}_4$**（注意它与 $\mathbb{Z}_4$ 完全不同构：$\mathbb{Z}_4$ 中 $2 \cdot 2 = 0$ 含零因子）。
+</Example>
+
+<Aside kind="history" title="从库默尔的“理想数”到戴德金与艾米·诺特的现代理想论">
+  “理想（Ideal）”这一术语源自 19 世纪的代数数论。1840 年代，德国数学家 **Ernst Kummer** 在研究费马大定理时发现，分圆整数环 $\mathbb{Z}[\zeta_{23}]$（其中 $\zeta_{23} = e^{2\pi i / 23}$ 为 $23$ 次单位根）中的**唯一素因数分解失效**。为了挽救算术基本定理，Kummer 设想引入某些“不可见的**理想数**（ideale Zahlen）”，使分解重新恢复唯一性。
+
+  1871 年，**Richard Dedekind** 做出了关键抽象：他直接用“**能被某个理想数整除的全体真实环元素所组成的集合**”来刻画这一对象，从而得到满足加法封闭与外部乘法吸收性的**理想（Ideal）**。1921 年，**Emmy Noether** 在奠基论文《环中的理想论》（*Idealtheorie in Ringbereichen*）中以公理化方式将环与理想提升为现代交换代数的通用框架，使代数数论、代数几何与计算机符号代数共享同一套结构语言。
+</Aside>
+
+---
+
+## 4. 素理想与极大理想：商环何时成为整环或域？
+
+观察 <Ref id="ring-first-iso-killer" /> 中的两个商环：
+- $\mathbb{Z}[x] / (x) \cong \mathbb{Z}$ 是**整环**（但不是域）；
+- $\mathbb{Z}[x] / (2, x) \cong \mathbb{Z}_2$ 则是**域**；
+- 而 $\mathbb{Z} / (6) \cong \mathbb{Z}_6$ 连整环都不是。
+
+一个极其自然、而且堪称整个交换环论中轴线的问题摆在面前：**能否不真正算出商环，直接从理想 $I$ 自身的内部性质，一眼判定商环 $R/I$ 究竟是整环还是域？**
+
+把“$R/I$ 无零因子”逐字翻译回 $R$ 的元素：对任意 $a, b \in R$，$(a + I)(b + I) = 0 + I \iff ab \in I$，而“$a + I = 0 + I$ 或 $b + I = 0 + I$”等价于“$a \in I$ 或 $b \in I$”——这恰好就是整数素数性质（$p \mid ab \implies p \mid a$ 或 $p \mid b$）的理想升级版。而“$R/I$ 是域”等价于“$R/I$ 只有 $\{0\}$ 与自身两个理想”，再借由第四同构定理拉回 $R$，恰等价于“$I$ 与 $R$ 之间塞不下任何严格夹在中间的理想”。
+
+<Definition id="prime-maximal-ideal" title="素理想与极大理想">
+  设 $R$ 为非零交换含幺环，$I \subsetneq R$ 为**真理想**（即 $I \neq R$）：
+  1. **素理想（Prime Ideal）**：称 $P \subsetneq R$ 为素理想，若对任意 $a, b \in R$：
+
+     $$
+     ab \in P \implies a \in P \text{ 或 } b \in P
+     $$
+
+  2. **极大理想（Maximal Ideal）**：称 $M \subsetneq R$ 为极大理想，若 $M$ 是 $R$ 所有真理想在包含偏序 $\subseteq$ 下的极大元——即不存在理想 $J$ 满足 $M \subsetneq J \subsetneq R$（等价地，对任意理想 $J \trianglelefteq R$，若 $M \subseteq J \subseteq R$，则必有 $J = M$ 或 $J = R$）。（极大双边理想的定义同样适用于非交换环。）
+</Definition>
+
+（警惕边界细节：定义中明确要求素理想与极大理想必须是**真理想 $I \neq R$**，恰如算术中规定 $1$ 不是素数一样——因为若允许 $I = R$，商环 $R/R = \{0\}$ 是零环，既不是整环也不是域）
+
+<Theorem id="prime-maximal-quotient" title="素理想与极大理想的商环刻画（交换环核心桥梁）">
+  设 $R$ 为非零交换含幺环，$I \trianglelefteq R$ 为理想。则：
+  1. **$I$ 是素理想 $\iff$ 商环 $R/I$ 是整环**；
+  2. **$I$ 是极大理想 $\iff$ 商环 $R/I$ 是域**；
+  3. **推论**：在交换含幺环中，**每个极大理想必为素理想**（反之未必成立，例如 $\mathbb{Z}$ 中的零理想 $(0)$ 或 $\mathbb{Z}[x]$ 中的主理想 $(x)$ 皆为素理想但非极大理想）；但在**有限**交换含幺环中（例如 $\mathbb{Z}_n$），由“有限整环必为域”，素理想与极大理想完全重合。
+</Theorem>
+
+<Proof title="商环条件逐字翻译 + 第四同构定理">
+  **思路导航**：两条充要条件的证明几乎全是直接翻译。第 2 条用“非零交换含幺环是域 $\iff$ 仅有零理想与全环两个理想”把“每个非零元可逆”改写成理想格语言，随后直接套用第四同构定理，省去所有繁琐计算。
+
+  先备一条一行的域理想判据：**非零交换含幺环 $K$ 是域 $\iff K$ 恰有两个理想 $\{0\}$ 与 $K$**。
+  - $(\Rightarrow)$ 已在 <Ref id="ideal-examples" /> 证过：若非零理想 $J \trianglelefteq K$ 含 $u \neq 0$，则 $1 = u^{-1}u \in J \implies J = K$。
+  - $(\Leftarrow)$ 任取非零元 $a \in K \setminus \{0\}$，主理想 $(a)$ 非零，故必有 $(a) = K$；特别地 $1 \in (a)$，即存在 $b \in K$ 使 $ba = 1$，故 $a$ 可逆，$K$ 为域。
+
+  1. **素理想 $\iff R/I$ 为整环**：
+     - 首先，$I$ 为真理想（$I \neq R$）$\iff 1_R \notin I \iff 1_R + I \neq 0_R + I \iff R/I$ 非零。
+     - 其次，对任意 $a, b \in R$：
+
+       $$
+       \begin{aligned}
+       (a + I)(b + I) = 0 + I &\iff ab \in I, \\
+       a + I = 0 + I \text{ 或 } b + I = 0 + I &\iff a \in I \text{ 或 } b \in I
+       \end{aligned}
+       $$
+
+       故 $R/I$ 无零因子 $\iff (ab \in I \implies a \in I \text{ 或 } b \in I)$，即 $I$ 为素理想。
+  2. **极大理想 $\iff R/I$ 为域**：
+     由上述域理想判据，$R/I$ 是域 $\iff R/I$ 非零且 $R/I$ 仅有 $\{0 + I\}$（即 $I/I$）和 $R/I$ 两个理想。
+     由第四同构定理（<Ref id="quotient-ring-and-iso" sub="(5)" />），$R/I$ 的理想与 $R$ 中包含 $I$ 的理想一一保序对应。因此 $R/I$ 仅有 $I/I$ 和 $R/I$ 两个不同理想 $\iff R$ 中包含 $I$ 的理想仅有 $I$ 和 $R$ 两个不同理想 $\iff I \neq R$ 且 $I$ 与 $R$ 之间无严格中间理想 $\iff I$ 为极大理想。
+  3. **推论**：若 $M$ 是极大理想，则 $R/M$ 是域；由 <Ref id="domain-cancel-finite-field" sub="(3)" />，域必为整环，再由第 1 条立知 $M$ 必为素理想。当 $R$ 有限时，任何商环 $R/P$ 皆有限，若 $P$ 为素理想则 $R/P$ 为有限整环，从而必为域，故 $P$ 必为极大理想。
+</Proof>
+
+顺带把本定理与第三、第四同构定理连起来：对含幺交换环 $R$ 的任意理想 $I \subseteq J \trianglelefteq R$，由 $(R/I)/(J/I) \cong R/J$ 立得 **$J$ 是 $R$ 的素理想（或极大理想）$\iff J/I$ 是 $R/I$ 的素理想（或极大理想）**——因此第四同构定理的对应不仅保包含关系，也精确保持素理想与极大理想。
+
+一个紧随其后的深刻存在性问题是：**一个无限大的含幺环（比如无穷多变元的多项式环），里面一定存在极大理想吗？** 有限环的情形可以用归纳法不断放大真理想直到不能再放大，但无限环的上升真理想链可能永无止境；此时需要借助序章建立的 **Zorn 引理（<Ref id="choice-zorn-well-ordering" />）**。
+
+<Theorem id="krull-theorem" title="克鲁尔定理（Krull's Theorem）：极大理想的存在性">
+  设 $R$ 为任意**非零含幺环**（无需交换）。则 $R$ 的任意真理想 $I \subsetneq R$ 都至少包含于 $R$ 的一个极大理想 $M$ 中。特别地（取 $I = \{0\}$），**任何非零含幺环至少存在一个极大理想**。
+</Theorem>
+
+<Proof title="Zorn 引理：上升真理想链的并集避开 $1_R$">
+  **思路导航**：在序章引入 Zorn 引理后，这里是它在代数学中最典型的应用。把所有包含 $I$ 的真理想排成偏序集 $\mathcal{P}$，对任意全序链取其**并集 $U$** 作为上界。关键一步在于确认 $U$ 仍是真理想——“等于整个 $R$”等价于包含**单个元素 $1_R$**，而 $1_R$ 若在并集里，就必然早已属于链中某一个成员，与该成员是真理想矛盾。这也解释了为何**“含幺”前提不可或缺**。
+
+  构造偏序集 $\mathcal{P} = \{ J \trianglelefteq R \mid I \subseteq J \subsetneq R \}$，按集合包含 $\subseteq$ 排序。
+  - **非空性**：因 $I$ 本身是真理想，故 $I \in \mathcal{P}$，$\mathcal{P} \neq \emptyset$。
+  - **链有上界**：任取 $\mathcal{P}$ 中一条非空链 $\mathcal{C} = \{ J_\alpha \}_{\alpha \in \Lambda}$，令 $U = \bigcup_{\alpha \in \Lambda} J_\alpha$。逐项验证 $U \in \mathcal{P}$：
+    1. **是理想**：显然 $I \subseteq U$ 非空。任取 $x, y \in U$ 与 $r \in R$，存在 $\alpha, \beta \in \Lambda$ 使 $x \in J_\alpha,\; y \in J_\beta$。因 $\mathcal{C}$ 为全序链，不妨设 $J_\alpha \subseteq J_\beta$，于是 $x, y$ 同时属于理想 $J_\beta$，故 $x - y \in J_\beta \subseteq U$，且 $rx, xr \in J_\alpha \subseteq U$。因此 $U \trianglelefteq R$。
+    2. **仍是真理想（核心一步）**：反设 $U = R$，则乘法单位元 $1_R \in U = \bigcup_{\alpha} J_\alpha$，于是必然存在某个下标 $\alpha_0 \in \Lambda$ 使 $1_R \in J_{\alpha_0}$。但这迫使 $J_{\alpha_0} = R$，与 $J_{\alpha_0} \in \mathcal{P}$ 是真理想矛盾。故 $U \subsetneq R$，从而 $U \in \mathcal{P}$ 且是链 $\mathcal{C}$ 在 $\mathcal{P}$ 中的上界。
+
+  由 Zorn 引理（<Ref id="choice-zorn-well-ordering" />），$\mathcal{P}$ 必含至少一个极大元 $M$。因 $M \in \mathcal{P}$ 故 $I \subseteq M \subsetneq R$，且不存在包含 $M$ 的更大真理想，故 $M$ 是 $R$ 的极大理想。
+</Proof>
+
+<Example id="prime-maximal-z-and-zx" title="完整盘点 $\mathbb{Z}$ 与模环 $\mathbb{Z}_n$ 的素理想与极大理想">
+  1. **整数环 $\mathbb{Z}$**：任意理想形如 $(n)$（$n \ge 0$）：
+     - $(1) = \mathbb{Z}$ 非真理想，既非素也非极大；
+     - $(0)$ 的商环 $\mathbb{Z}/(0) \cong \mathbb{Z}$ 是整环但不是域，故 **$(0)$ 是素理想，但不是极大理想**；
+     - 对 $n \ge 2$，商环 $\mathbb{Z}/(n) \cong \mathbb{Z}_n$：当且仅当 $n = p$ 为素数时它是域（亦即整环）。因此 $\mathbb{Z}$ 的**全部极大理想**恰为 $\{(p) \mid p \text{ 为素数}\}$，而**全部素理想**为 $\{(0)\} \cup \{(p) \mid p \text{ 为素数}\}$。
+  2. **模环 $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$（$n \ge 2$）**：由第四同构定理，$\mathbb{Z}_n$ 的理想与 $\mathbb{Z}$ 中包含 $n\mathbb{Z}$ 的理想 $d\mathbb{Z}$（即满足 **$d \mid n$** 的正因数 $d$）一一对应，每个理想恰为主理想 $(d) = d\mathbb{Z}/n\mathbb{Z}$（包含关系反序：$(d_1) \subseteq (d_2) \iff d_2 \mid d_1$）；由第三同构定理，商环同构于 $\mathbb{Z}_n / (d) \cong \mathbb{Z}/d\mathbb{Z} = \mathbb{Z}_d$。于是 $\mathbb{Z}_n$ 的**素理想与极大理想完全重合，恰好是由 $n$ 的各个素因子 $p \mid n$ 生成的主理想 $(p)$**。
+     （顺带记下 $\mathbb{Z}_n$ 的幂零元集合——称为**幂零根 $\mathcal{N}(\mathbb{Z}_n)$**，又称 $\sqrt{(0)}$，详见 <Ref id="ex-7-2" /> 与 <Ref id="ex-7-6" />：若 $n = p_1^{e_1}\cdots p_t^{e_t}$，元素 $[a]_n$ 满足 $a^k \equiv 0 \pmod n$ 当且仅当每个素因子 $p_i$ 都整除 $a$，故 $\mathcal{N}(\mathbb{Z}_n) = (p_1 \cdots p_t) = \bigcap_{i=1}^t (p_i)$ 恰是全体素理想的交）
+</Example>
+
+学完元素分类、理想、商环与素/极大理想之后，立刻在下方交互扫描仪中切换不同模数 $n$（重点对比素数 $7$、无平方因子合数 $6, 15, 30$ 与含素数高次幂的 $8, 12, 18, 36$），直观检视 $\mathbb{Z}_n$ 中可逆元、零因子、幂零元与幂等元的分布，并点击右侧主理想按钮观察包含偏序邻接与商环 $\mathbb{Z}_n/(d) \cong \mathbb{Z}_d$ 何时退化为域：
+
+<RingScannerLab />
+
+---
+
+## 5. 环论版中国剩余定理（CRT）：统一数论同余与多项式插值
+
+在初等数论和算法竞赛中，整数的中国剩余定理指出：若 $m_1, \dots, m_k$ 两两互素，则同余方程组 $x \equiv a_i \pmod{m_i}$ 在模 $M = \prod m_i$ 下有唯一解。从环论视角看，这是**两两互素理想的商环分解为直积**的一般结构定理在整数环 $\mathbb{Z}$ 上的特例。先明确理想的和与积运算：
+
+对环 $R$ 的理想 $I, J \trianglelefteq R$，定义：
+- **理想之和**：$I + J = \{ x + y \mid x \in I,\; y \in J \}$（它是包含 $I \cup J$ 的最小理想；在 $\mathbb{Z}$ 中，$(m) + (n) = (\gcd(m, n))$）；
+- **理想之积**：$IJ = \left\{ \sum_{t=1}^r x_t y_t \;\middle|\; r \ge 1,\; x_t \in I,\; y_t \in J \right\}$（即所有形如 $xy$ 元素的有限和——注意**必须取有限和**，因为单纯的乘积集合 $\{xy \mid x \in I, y \in J\}$ 一般不对加法封闭，例如在 $\mathbb{Z}[x]$ 中取 $I = J = (2, x)$，$4 + x^2 = 2 \cdot 2 + x \cdot x \in I^2$ 但 $4 + x^2$ 不可拆为两个常数项为偶的多项式之积。易验 $IJ$ 是理想；因对每项都有 $x_t y_t \in I$（右吸收）且 $x_t y_t \in J$（左吸收），故总有 **$IJ \subseteq I \cap J$**；对交换含幺环中的主理想，立有 **$(a)(b) = (ab)$**，特别在 $\mathbb{Z}$ 中 $(m)(n) = (mn)$）。
+- **理想互素（Comaximal）**：若 **$I + J = R$**，称理想 $I$ 与 $J$ **互素**（当 $R$ 为**含幺环**时，这等价于存在 $x \in I,\; y \in J$ 使 **$x + y = 1_R$**——即贝祖等式的环论抽象）。
+
+<Theorem id="ring-crt" title="环论中国剩余定理（Chinese Remainder Theorem for Rings）">
+  设 $R$ 为含幺交换环，$I_1, I_2, \dots, I_k \trianglelefteq R$ 是**两两互素**的理想（即对任意 $i \neq j$ 均有 $I_i + I_j = R$）。则自然环同态
+
+  $$
+  \Phi : R \to R/I_1 \times R/I_2 \times \dots \times R/I_k, \qquad r \mapsto (r + I_1,\; r + I_2,\; \dots,\; r + I_k)
+  $$
+
+  是**满环同态**，其核满足 $\ker(\Phi) = I_1 \cap I_2 \cap \dots \cap I_k = I_1 I_2 \cdots I_k$，从而由第一同构定理诱导环同构：
+
+  $$
+  R / (I_1 I_2 \cdots I_k) = R / (I_1 \cap I_2 \cap \dots \cap I_k) \cong R/I_1 \times R/I_2 \times \dots \times R/I_k
+  $$
+
+  取两边可逆元群，立得群同构：$(R / (I_1 \cdots I_k))^\times \cong (R/I_1)^\times \times \dots \times (R/I_k)^\times$（这正是第 6 章分析 $\mathbb{Z}_n^\times$ 与 RSA 指数 $\lambda(N)$ 时引用的理论基石）。
+</Theorem>
+
+<Proof title="构造商环正交幂等元代表元 $e_i$ 证明满射 + 互素理想乘积等于交集">
+  **思路导航**：想证明 $\Phi$ 满射，不需要对任意目标 $(a_1 + I_1, \dots, a_k + I_k)$ 蛮干——只要像线性代数找标准基向量 $(1, 0, \dots, 0)$ 一样，对每个 $i$ 构造出一个提升代表元 $e_i \in R$ 满足 **$e_i \equiv 1 \pmod{I_i}$ 且对一切 $j \neq i$ 有 $e_i \equiv 0 \pmod{I_j}$**。一旦 $e_1, \dots, e_k$ 在手，任意目标直接线性组合 $r = \sum_{i=1}^k a_i e_i$ 即可精准命中。而构造 $e_i$ 的手法十分巧妙：把每个 $x_j + y_j = 1$（$x_j \in I_i, y_j \in I_j$）对所有 $j \neq i$ 连乘起来即可。
+
+  显然 $\Phi$ 是含幺环同态（因各分量投射都是含幺环同态），且其核为：
+
+  $$
+  \ker(\Phi) = \{ r \in R \mid \forall i,\; r \in I_i \} = \bigcap_{i=1}^k I_i
+  $$
+
+  **第一步：证明 $\Phi$ 是满射（构造代表元 $e_i$ 与商环正交幂等元系）**。
+  固定下标 $i \in \{1, \dots, k\}$。对每个 $j \neq i$，由 $I_i + I_j = R$，存在 $x_j \in I_i$ 与 $y_j \in I_j$ 使得 $x_j + y_j = 1$（即 $y_j = 1 - x_j \equiv 1 \pmod{I_i}$ 且 $y_j \in I_j$）。令：
+
+  $$
+  e_i := \prod_{j \neq i} y_j \in R
+  $$
+
+  检查 $e_i$ 的两项同余性质：
+  - 对每个 $j \neq i$，因因子 $y_j \in I_j$ 且 $I_j$ 吸收乘法，故 $e_i \in I_j$（即 $e_i + I_j = 0 + I_j$）；
+  - 对下标 $i$ 本身，在商环 $R/I_i$ 中每个 $y_j + I_i = (1 - x_j) + I_i = 1 + I_i$，故乘积仍满足 $e_i + I_i = 1 + I_i$。
+
+  于是 $\Phi(e_i) = (0, \dots, 0, \underbrace{1 + I_i}_{\text{第 } i \text{ 位}}, 0, \dots, 0)$。现对任意目标 $(a_1 + I_1, \dots, a_k + I_k)$，令 $r = \sum_{i=1}^k a_i e_i$，立即有 $\Phi(r) = (a_1 + I_1, \dots, a_k + I_k)$，故 $\Phi$ 满射。
+  （概念留注：注意 $e_i \in R$ 在原环 $R$ 中未必满足 $e_i^2 = e_i$，但把它投射到商环 $\bar{R} = R / \ker(\Phi)$ 后，其像 $\bar{e}_i$ 经同构 $\bar{\Phi}$ 对应直积中的标准基 $(0, \dots, 1, \dots, 0)$，从而在商环 $\bar{R}$ 中满足 $\bar{e}_i^2 = \bar{e}_i$、$\bar{e}_i \bar{e}_j = 0\; (i \neq j)$ 以及 $\sum_{i=1}^k \bar{e}_i = 1_{\bar{R}}$——满足这三条的一组元素称为环中的**完备正交幂等元系**。）
+
+  **第二步：证明 $I_1 \cap \dots \cap I_k = I_1 \cdots I_k$**。
+  对 $k$ 施数学归纳（$k = 1$ 平凡）。先证 $k = 2$：已知 $I_1 I_2 \subseteq I_1 \cap I_2$。反之，取 $x \in I_1, y \in I_2$ 使 $x + y = 1$；对任意 $z \in I_1 \cap I_2$，利用 $R$ 的交换律展开：
+
+  $$
+  \begin{aligned}
+  z = z \cdot 1
+  &= z(x + y) \\
+  &= xz + zy && \text{（利用交换律得 } zx = xz \text{）}
+  \end{aligned}
+  $$
+
+  其中 $x \in I_1,\; z \in I_2 \implies xz \in I_1 I_2$，且 $z \in I_1,\; y \in I_2 \implies zy \in I_1 I_2$，因此 $z \in I_1 I_2$，故 $I_1 \cap I_2 = I_1 I_2$。
+
+  设对 $k - 1$ 个两两互素理想成立，令 $J = I_1 \cdots I_{k-1} = I_1 \cap \dots \cap I_{k-1}$。我们只需证 $J + I_k = R$：对每个 $1 \le i \le k - 1$ 取 $u_i \in I_i,\; v_i \in I_k$ 使 $u_i + v_i = 1$，展开连乘积：
+
+  $$
+  \begin{aligned}
+  1 &= \prod_{i=1}^{k-1} (u_i + v_i) \\
+    &= u_1 u_2 \cdots u_{k-1} + w
+  \end{aligned}
+  $$
+
+  其中首项 $u_1 u_2 \cdots u_{k-1} \in I_1 \cdots I_{k-1} = J$，而其余展开项之和 $w$ 的每一项都至少包含一个因子 $v_i \in I_k$，故 $w \in I_k$。于是 $1 \in J + I_k$，即 $J$ 与 $I_k$ 互素。再套用 $k = 2$ 的结论即得 $I_1 \cap \dots \cap I_k = J \cap I_k = J I_k = I_1 \cdots I_k$。
+
+  **第三步：导出环同构与可逆元群同构**。
+  套用环论第一同构定理（<Ref id="quotient-ring-and-iso" sub="(2)" />），即得环同构 $\bar{\Phi} : R/(I_1 \cdots I_k) \xrightarrow{\sim} \prod_{i=1}^k R/I_i$。因含幺环同构把可逆元一一映为可逆元且保乘法，再注意直积环 $\prod_{i=1}^k S_i$ 中元素 $(s_1, \dots, s_k)$ 可逆当且仅当每个分量 $s_i \in S_i^\times$（逆元按分量取 $(s_1^{-1}, \dots, s_k^{-1})$），故限制 $\bar{\Phi}$ 到可逆元群立得群同构 $(R/(I_1 \cdots I_k))^\times \cong \prod_{i=1}^k (R/I_i)^\times$。
+</Proof>
+
+<Callout type="code-map" tag="统一视角" title="拉格朗日插值公式就是多项式环 $F[x]$ 上的中国剩余定理">
+  把 <Ref id="ring-crt" /> 分别实例化到两个具体环上，两条表面毫不相干的经典算法竟然完全是同一个定理的两种投影：
+  1. **数论 CRT（取 $R = \mathbb{Z}$，$I_i = (m_i)$）**：当 $\gcd(m_i, m_j) = 1$ 时 $(m_i) + (m_j) = (\gcd(m_i, m_j)) = \mathbb{Z}$，于是 $\mathbb{Z}/(m_1 \cdots m_k)\mathbb{Z} \cong \mathbb{Z}_{m_1} \times \dots \times \mathbb{Z}_{m_k}$。证明里的商环正交幂等元 $\bar{e}_i$ 正是模 $M$ 下的 $e_i = M_i y_i \bmod M$（其中 $M_i = M/m_i$，$M_i y_i \equiv 1 \pmod{m_i}$）。
+  2. **拉格朗日多项式插值（取 $R = F[x]$，$I_i = (x - \alpha_i)$，其中 $\alpha_1, \dots, \alpha_k \in F$ 两两互异）**：
+     - 检验互素性：对 $i \neq j$，由于差值 $\alpha_j - \alpha_i \neq 0$ 在域 $F$ 中可逆，恒有：
+
+       $$
+       \underbrace{\frac{1}{\alpha_j - \alpha_i}(x - \alpha_i)}_{x_j \in (x - \alpha_i)}
+       + \underbrace{\frac{x - \alpha_j}{\alpha_i - \alpha_j}}_{y_j \in (x - \alpha_j)} = 1
+       $$
+
+       故 $(x - \alpha_i) + (x - \alpha_j) = F[x]$。
+     - 商环是什么？由第 3 节已证的线性因式结论，求值同态 $f(x) \mapsto f(\alpha_i)$ 的核恰为 $(x - \alpha_i)$，故 $F[x]/(x - \alpha_i) \cong F$。
+     - 环论 CRT 结合主理想之积 $\prod (x - \alpha_i) = \bigl(\prod_{i=1}^k (x - \alpha_i)\bigr)$ 立刻宣告：
+
+       $$
+       F[x] \Big/ \Bigl(\prod_{i=1}^k (x - \alpha_i)\Bigr) \cong F^k, \qquad f(x) \mapsto \bigl(f(\alpha_1), \dots, f(\alpha_k)\bigr)
+       $$
+
+       再借用 $F[x]$ 对 $k$ 次首一多项式 $\prod (x - \alpha_i)$ 的多项式带余除法（第 8 章严格证明），每个商环剩余类中恰好有唯一一个次数严格小于 $k$ 的代表多项式——这等价于：**对任意给定的 $k$ 个点值 $(y_1, \dots, y_k) \in F^k$，存在唯一一个次数严格小于 $k$ 的多项式 $f(x)$ 穿过所有 $(\alpha_i, y_i)$**。把上面互素分解中的 $y_j = \frac{x - \alpha_j}{\alpha_i - \alpha_j}$ 代入证明第 1 步的 $e_i = \prod_{j \neq i} y_j$，逐项出来的恰好就是**拉格朗日插值基多项式**：
+
+       $$
+       \ell_i(x) = \prod_{j \neq i} \frac{x - \alpha_j}{\alpha_i - \alpha_j}, \qquad f(x) = \sum_{i=1}^k y_i \ell_i(x)
+       $$
+
+       这套机制也是第 14 章 **Shamir 秘密共享**、**Reed–Solomon 纠错码**与 **快速傅里叶变换（FFT / NTT）** 点值表示的核心代数引擎。
 </Callout>
 
-<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
-  - **模环 $\mathbb{Z}_n$ 结构扫描仪**：输入模数 $n$，自动分类全体元素为可逆元 $\mathbb{Z}_n^\times$、零因子与幂零元，并可视化主理想格。
-</LabBox>
+<Aside kind="case" title="工程加速秘籍：RSA-CRT 解密为何能提速约 4 倍？">
+  在 HTTPS / TLS 握手的服务器签名与解密环节，RSA 模数 $N = pq$ 通常长达 $2048$ 位（$p, q$ 各约 $1024$ 位），直接计算 $m = c^d \bmod N$ 需要约 $2048$ 次 $2048$ 位大整数模乘（按教科书乘法 $O(\ell^2)$ 复杂度计，成本与位数立方 $\ell^3$ 成正比）。
+
+  利用环论 CRT 同构 $\mathbb{Z}_N \cong \mathbb{Z}_p \times \mathbb{Z}_q$，所有主流密码库（OpenSSL / BoringSSL）都会预先存储 $d_p = d \bmod (p - 1)$、$d_q = d \bmod (q - 1)$ 以及 $q_{\mathrm{inv}} = q^{-1} \bmod p$：
+  1. 先分别在两个**位长减半**的环里独立算模幂：$m_p = c^{d_p} \bmod p$ 与 $m_q = c^{d_q} \bmod q$（各约 $1024$ 次 $1024$ 位模乘，单次耗时降至原来的 $(1/2)^3 = 1/8$，两项合计约 $1/4$。注：因 $ed \equiv 1 \pmod{\lambda(N)}$ 故 $d_p, d_q \ge 1$，无论 $p \nmid c$ 用费马小定理还是 $p \mid c$ 两边同为 $0$，均有 $c^{d_p} \equiv c^d \pmod p$）；
+  2. 再用 **Garner 公式**做一次 $O(\ell^2)$ 的合并重组（与大整数模幂相比耗时可忽略）：
+
+     $$
+     h = \bigl(q_{\mathrm{inv}} \cdot (m_p - m_q)\bigr) \bmod p, \qquad m = m_q + h \cdot q
+     $$
+
+  验证可知 $m \equiv m_q \pmod q$ 且 $m \equiv m_q + q^{-1}(m_p - m_q) q \equiv m_p \pmod p$，精准还原 $c^d \bmod N$，理论加速比接近 **$4\times$**（甚至可以双核并行算 $m_p$ 与 $m_q$ 逼近 $8\times$）。不过工程上必须警惕著名的 **Bellcore 故障攻击**：如果在计算 $m_q$ 时硬件翻转一位出错而 $m_p$ 正确，输出错误签名 $\tilde{m}$ 将满足 $\tilde{m}^e \equiv c \pmod p$ 但 $\tilde{m}^e \not\equiv c \pmod q$，攻击者只需算一次 $\gcd(\tilde{m}^e - c, N)$ 就能瞬间分解出素因子 $p$。因此生产环境会在 CRT 重组后做一次极快的公钥验算 $\tilde{m}^e \equiv c \pmod N$ 加固。
+</Aside>
+
+在下面的交互工作台中试验古典《孙子算经》问题、RSA-CRT 迷你私钥重组以及不互素模数反例，逐步观察每个正交幂等元 $e_i = M_i y_i \bmod M$ 的构造与验证：
+
+<CrtWorkbenchLab />
+
+在工程实践中，比起一次性连乘全部模数 $M = \prod m_i$ 的正交幂等元公式，更稳健也更通用的写法是**逐对迭代合并**——不仅将中间数值控制在当前累积模数之内，还能在模数**不互素**时自动判别是否有解。两步合并的数学推导仅需三行：
+- 欲合并 $x \equiv a_1 \pmod{m_1}$ 与 $x \equiv a_2 \pmod{m_2}$，由第一式写出 $x = a_1 + m_1 k$（$k \in \mathbb{Z}$），代入第二式即得线性同余方程 **$m_1 k \equiv a_2 - a_1 \pmod{m_2}$**；
+- 记 $g = \gcd(m_1, m_2)$，用扩展欧几里得算法求得 $m_1 u + m_2 v = g$。由 <Ref id="ex-0-3" sub="(2)" />，方程有解当且仅当 **$g \mid (a_2 - a_1)$**；
+- 有解时两边同除 $g$ 得 $(m_1/g)\,k \equiv (a_2 - a_1)/g \pmod{m_2/g}$，而 $(m_1/g) u \equiv 1 \pmod{m_2/g}$，故唯一解（模 $m_2/g$）为 **$k \equiv \frac{a_2 - a_1}{g} \cdot u \pmod{m_2/g}$**，代回 $x = a_1 + m_1 k$ 即得到模 $\operatorname{lcm}(m_1, m_2) = (m_1/g)m_2$ 下的合并结果。
+
+下面的三语言代码实现精确落写了这一通用两两合并 CRT 求解器（给出 `BigInt` / `__int128` / `Integer` 三种防溢出方案）：
+
+<CodeTabs title="算法落点：通用中国剩余定理合并求解器（兼容非互素模数判定）">
+  <CodeTab label="TypeScript" note="使用原生 `BigInt` 彻底规避乘法溢出；采用逐对迭代合并，当 $g = \gcd(m_1, m_2) \nmid (a_2 - a_1)$ 时返回 `null`（无解），否则精确返回模 $\operatorname{lcm}(m_1, m_2)$ 下的唯一解。">
+
+```typescript
+interface Congruence {
+  rem: bigint;
+  mod: bigint; // mod >= 1n
+}
+
+// Extended Euclidean algorithm: returns [g, u, v] with g = gcd(|a|, |b|) and a*u + b*v = g
+function extGcd(a: bigint, b: bigint): [bigint, bigint, bigint] {
+  let oldR = a, r = b;
+  let oldS = 1n, s = 0n;
+  let oldT = 0n, t = 1n;
+  while (r !== 0n) {
+    const q = oldR / r;
+    [oldR, r] = [r, oldR - q * r];
+    [oldS, s] = [s, oldS - q * s];
+    [oldT, t] = [t, oldT - q * t];
+  }
+  return oldR < 0n ? [-oldR, -oldS, -oldT] : [oldR, oldS, oldT];
+}
+
+function modPos(a: bigint, m: bigint): bigint {
+  return ((a % m) + m) % m;
+}
+
+// Merge x ≡ a1 (mod m1) and x ≡ a2 (mod m2); returns null if inconsistent
+function mergeCrtPair(c1: Congruence, c2: Congruence): Congruence | null {
+  if (c1.mod < 1n || c2.mod < 1n) {
+    throw new RangeError("Moduli must be positive integers");
+  }
+  const [g, u] = extGcd(c1.mod, c2.mod);
+  const diff = c2.rem - c1.rem;
+  if (diff % g !== 0n) return null;
+
+  const m2DivG = c2.mod / g;
+  const k = modPos((diff / g) * u, m2DivG);
+  const lcmMod = (c1.mod / g) * c2.mod;
+  return { rem: modPos(c1.rem + c1.mod * k, lcmMod), mod: lcmMod };
+}
+
+function solveCrtSystem(eqs: readonly Congruence[]): Congruence | null {
+  let acc: Congruence = { rem: 0n, mod: 1n };
+  for (const eq of eqs) {
+    if (eq.mod < 1n) {
+      throw new RangeError("Moduli must be positive integers");
+    }
+    const merged = mergeCrtPair(acc, { rem: modPos(eq.rem, eq.mod), mod: eq.mod });
+    if (merged === null) return null;
+    acc = merged;
+  }
+  return acc;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="利用 `int64_t` 接口并在中间乘积处提升至 `__int128` 防止 64 位乘法溢出（假设最终 $\operatorname{lcm}$ 仍落在有符号 64 位正整数范围内）。">
+
+```cpp
+#include <cstdint>
+#include <optional>
+#include <tuple>
+#include <utility>
+#include <vector>
+
+struct Congruence {
+  int64_t rem;
+  int64_t mod; // mod >= 1
+};
+
+std::tuple<int64_t, int64_t, int64_t> ext_gcd(int64_t a, int64_t b) {
+  int64_t old_r = a, r = b;
+  int64_t old_s = 1, s = 0;
+  int64_t old_t = 0, t = 1;
+  while (r != 0) {
+    int64_t q = old_r / r;
+    std::tie(old_r, r) = std::pair{r, old_r - q * r};
+    std::tie(old_s, s) = std::pair{s, old_s - q * s};
+    std::tie(old_t, t) = std::pair{t, old_t - q * t};
+  }
+  if (old_r < 0) return {-old_r, -old_s, -old_t};
+  return {old_r, old_s, old_t};
+}
+
+int64_t mod_pos(__int128 a, int64_t m) {
+  __int128 r = a % m;
+  return static_cast<int64_t>(r < 0 ? r + m : r);
+}
+
+std::optional<Congruence> merge_crt_pair(Congruence c1, Congruence c2) {
+  if (c1.mod < 1 || c2.mod < 1) return std::nullopt;
+  auto [g, u, _] = ext_gcd(c1.mod, c2.mod);
+  __int128 diff = static_cast<__int128>(c2.rem) - c1.rem;
+  if (diff % g != 0) return std::nullopt;
+
+  int64_t m2_div_g = c2.mod / g;
+  int64_t k = mod_pos((diff / g) * static_cast<__int128>(u), m2_div_g);
+  int64_t lcm_mod = (c1.mod / g) * c2.mod;
+  __int128 next_rem = static_cast<__int128>(c1.rem) + static_cast<__int128>(c1.mod) * k;
+  return Congruence{mod_pos(next_rem, lcm_mod), lcm_mod};
+}
+
+std::optional<Congruence> solve_crt_system(const std::vector<Congruence>& eqs) {
+  Congruence acc{0, 1};
+  for (const auto& eq : eqs) {
+    if (eq.mod < 1) return std::nullopt;
+    auto merged = merge_crt_pair(acc, Congruence{mod_pos(eq.rem, eq.mod), eq.mod});
+    if (!merged) return std::nullopt;
+    acc = *merged;
+  }
+  return acc;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="借助任意精度 `Integer` 与 `Control.Monad.foldM`，把 CRT 合并直接写成 `Maybe` 单子上的折叠——任意一步不兼容自动短路返回 `Nothing`">
+
+```haskell
+import Control.Monad (foldM)
+
+-- Extended Euclidean algorithm returning (g, u, v) with g >= 0 and a*u + b*v = g
+extGcd :: Integer -> Integer -> (Integer, Integer, Integer)
+extGcd a 0 = if a < 0 then (-a, -1, 0) else (a, 1, 0)
+extGcd a b =
+  let (q, r)    = a `quotRem` b
+      (g, u, v) = extGcd b r
+  in (g, v, u - q * v)
+
+mergeCrtPair :: (Integer, Integer) -> (Integer, Integer) -> Maybe (Integer, Integer)
+mergeCrtPair (a1, m1) (a2, m2)
+  | m1 < 1 || m2 < 1 = Nothing
+  | diff `mod` g /= 0 = Nothing
+  | otherwise = Just (rem', lcmMod)
+  where
+    (g, u, _) = extGcd m1 m2
+    diff      = a2 - a1
+    m2DivG    = m2 `div` g
+    k         = ((diff `div` g) * u) `mod` m2DivG
+    lcmMod    = (m1 `div` g) * m2
+    rem'      = (a1 + m1 * k) `mod` lcmMod
+
+solveCrtSystem :: [(Integer, Integer)] -> Maybe (Integer, Integer)
+solveCrtSystem = foldM step (0, 1)
+  where
+    step acc (a, m)
+      | m < 1     = Nothing
+      | otherwise = mergeCrtPair acc (a `mod` m, m)
+```
+
+  </CodeTab>
+</CodeTabs>
+
+<Quiz question="设 $R$ 为非零交换含幺环，关于理想、商环与特征，下列哪项陈述**完全正确**？">
+  <QuizOption label="A. 在任意非零交换含幺环中，素理想必为极大理想">
+    错误：方向反了。每个**极大理想**必为素理想（域必为整环），但素理想未必极大——例如在 $\mathbb{Z}$ 中 $(0)$ 是素理想（$\mathbb{Z}/(0) \cong \mathbb{Z}$ 为整环），但 $(0) \subsetneq (2) \subsetneq \mathbb{Z}$ 不是极大理想。在有限交换含幺环中，素理想与极大理想重合；在第 8 章将学到的主理想整环（PID）中，每个非零素理想都是极大理想（此外，如无限布尔环等其他环族也有素理想皆极大的性质）。
+  </QuizOption>
+  <QuizOption label="B. 在模环 $\mathbb{Z}_{36}$ 中，既存在零因子，也存在非零幂零元，且所有素理想均为极大理想" correct>
+    正确：$36 = 2^2 \cdot 3^2$。在 $\mathbb{Z}_{36}$ 中，$4$ 与 $9$ 均非零且满足 $4 \cdot 9 \equiv 0 \pmod{36}$，因此它们都是零因子；$6 \neq 0$ 且 $6^2 = 36 \equiv 0 \pmod{36}$，因此 $6$ 是非零幂零元；又因 $\mathbb{Z}_{36}$ 是有限交换含幺环，任何素理想的商环都是有限整环、从而必为域，故全部素理想 $(2), (3)$ 同时也是极大理想。
+  </QuizOption>
+  <QuizOption label="C. 只要映射 $\varphi : R \to S$ 对所有 $a, b \in R$ 满足 $\varphi(a+b)=\varphi(a)+\varphi(b)$ 与 $\varphi(ab)=\varphi(a)\varphi(b)$，就必然自动满足 $\varphi(1_R) = 1_S$">
+    错误。这是从群同态迁移到环同态时的经典陷阱。反例：$\varphi : \mathbb{Z} \to \mathbb{Z} \times \mathbb{Z},\; n \mapsto (n, 0)$ 保持加法与乘法，但 $\varphi(1) = (1, 0) \neq (1, 1)$（乘法里不存在一般消去律，只能推出 $\varphi(1_R)$ 是 $S$ 中的幂等元）。
+  </QuizOption>
+</Quiz>
+
+---
+
+## 本章习题
+
+<Exercise id="ex-7-1" difficulty="基础" title="环同态何时自动保单位元？布尔环必交换">
+  <ExercisePart>
+    <ExercisePrompt>
+      设 $R, S$ 为非零含幺环，映射 $\varphi : R \to S$ 仅满足保加法与保乘法（暂未假设 $\varphi(1_R) = 1_S$）。证明：
+      1. $\varphi(1_R)$ 必为 $S$ 中的**幂等元**；
+      2. 若 $\varphi$ 是**满射**，或者 $S$ 是**整环**且 $\varphi$ 非零映射，则必自动有 $\varphi(1_R) = 1_S$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      计算 $\varphi(1_R)^2 = \varphi(1_R \cdot 1_R)$；满射情形下任取 $s = \varphi(r)$ 验证 $\varphi(1_R)$ 是 $S$ 的单位元；整环情形下因式分解 $\varphi(1_R)(\varphi(1_R) - 1_S) = 0$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      1. 由保乘法立得 $\varphi(1_R)^2 = \varphi(1_R \cdot 1_R) = \varphi(1_R)$，故 $\varphi(1_R)$ 为幂等元。
+      2. - **若 $\varphi$ 满射**：对任意 $s \in S$，存在 $r \in R$ 使 $s = \varphi(r)$。于是：
+
+           $$
+           \varphi(1_R) \cdot s = \varphi(1_R)\varphi(r) = \varphi(1_R \cdot r) = \varphi(r) = s
+           $$
+
+           同理 $s \cdot \varphi(1_R) = s$。故 $\varphi(1_R)$ 是 $S$ 的乘法单位元；由单位元唯一性（<Ref id="identity-inverse-unique" />），必有 $\varphi(1_R) = 1_S$。
+         - **若 $S$ 是整环且 $\varphi$ 非零**：先证 $\varphi(1_R) \neq 0_S$——若 $\varphi(1_R) = 0_S$，则对一切 $r \in R$ 有 $\varphi(r) = \varphi(r \cdot 1_R) = \varphi(r) \cdot 0_S = 0_S$，与 $\varphi$ 非零矛盾。再由 $\varphi(1_R)^2 = \varphi(1_R)$ 移项得 $\varphi(1_R)\bigl(\varphi(1_R) - 1_S\bigr) = 0_S$。因 $S$ 无零因子且 $\varphi(1_R) \neq 0_S$，迫使 $\varphi(1_R) = 1_S$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      称满足“所有元素皆为幂等元”（$\forall x \in R,\; x^2 = x$）的环 $R$ 为**布尔环（Boolean Ring）**（典型例子：集合 $X$ 的幂集 $\mathcal{P}(X)$ 配上对称差 $\triangle$ 与交集 $\cap$）。证明任意布尔环均满足：
+      1. 对一切 $x \in R$，有 $x + x = 0$（即 $-x = x$，若含幺且非零则 $\operatorname{char}(R) = 2$）；
+      2. $R$ 必为**交换环**（$\forall x, y \in R,\; xy = yx$）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      分别对 $x + x$ 和 $x + y$ 应用幂等公理 $(u)^2 = u$ 并展开。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      1. 对 $x + x$ 应用幂等性：
+
+         $$
+         x + x = (x + x)^2 = x^2 + x^2 + x^2 + x^2 = x + x + x + x
+         $$
+
+         在加法群中两边消去 $x + x$，立得 $x + x = 0$，即 $-x = x$。
+      2. 对 $x + y$ 应用幂等性：
+
+         $$
+         x + y = (x + y)^2 = x^2 + xy + yx + y^2 = x + xy + yx + y
+         $$
+
+         两边消去 $x + y$ 得 $xy + yx = 0$，即 $xy = -yx$。再由第 1 步（任意元素等于自身负元）得 $-yx = yx$，从而 $xy = yx$。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-7-2" difficulty="基础" title="幂零根（Nilradical）与“可逆元 + 幂零元 = 可逆元”">
+  <ExercisePart>
+    <ExercisePrompt>
+      设 $R$ 为交换含幺环。定义 $R$ 中全体幂零元构成的集合（称为 $R$ 的**幂零根 / Nilradical**）：
+
+      $$
+      \mathcal{N}(R) = \{ a \in R \mid \exists k \ge 1,\; a^k = 0 \}
+      $$
+
+      证明：$\mathcal{N}(R)$ 是 $R$ 的一个**理想**，并且商环 $R / \mathcal{N}(R)$ 中**不再含有任何非零幂零元**（称为约化环）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      对加法封闭性用二项式定理展开 $(a - b)^{m + n - 1}$；检验商环无非零幂零元时，若 $(a + \mathcal{N}(R))^m = 0 + \mathcal{N}(R)$，则 $a^m \in \mathcal{N}(R)$，再取一次幂即归零。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      1. **验证理想公理**：
+         - **非空**：$0^1 = 0$，故 $0 \in \mathcal{N}(R)$。
+         - **对减法封闭**：设 $a, b \in \mathcal{N}(R)$，存在 $m, n \ge 1$ 使 $a^m = 0,\; b^n = 0$。因 $R$ 交换，用二项式定理展开 $(a - b)^{m + n - 1}$：
+
+           $$
+           (a - b)^{m + n - 1} = \sum_{j=0}^{m + n - 1} \binom{m + n - 1}{j} a^j (-b)^{m + n - 1 - j}
+           $$
+
+           对每一项下标 $j$：若 $j \ge m$ 则 $a^j = 0$；若 $j \le m - 1$ 则 $m + n - 1 - j \ge n$，从而 $b^{m+n-1-j} = 0$。于是每一项全为 $0$，得 $(a - b)^{m + n - 1} = 0$，即 $a - b \in \mathcal{N}(R)$。
+         - **吸收乘法**：若 $a^m = 0$ 且 $r \in R$，因 $R$ 交换有 $(ra)^m = r^m a^m = r^m \cdot 0 = 0$，故 $ra \in \mathcal{N}(R)$。
+         综上，$\mathcal{N}(R) \trianglelefteq R$。
+      2. **商环无非零幂零元**：记 $N = \mathcal{N}(R)$。若 $(a + N)^m = 0 + N$（$m \ge 1$），即 $a^m + N = 0 + N$，故 $a^m \in N$。按定义存在 $k \ge 1$ 使 $(a^m)^k = a^{mk} = 0$，因此 $a$ 本身也是幂零元，即 $a \in N$，从而 $a + N = 0 + N$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      在交换含幺环 $R$ 中，设 $u \in R^\times$ 为可逆元，$a \in \mathcal{N}(R)$ 为幂零元。证明 **$u + a$ 仍是可逆元**（提示：先对 $1 + a$ 套几何级数展开）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      先记 $b = u^{-1} a$（仍是幂零元，设 $b^k = 0$），写 $u + a = u(1 + b)$，直接验算 $(1 + b)(1 - b + b^2 - \dots + (-1)^{k-1} b^{k-1})$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      令 $b = u^{-1} a$。因 $a^k = 0$ 且 $R$ 交换，有 $b^k = (u^{-1})^k a^k = 0$。构造有限交替和：
+
+      $$
+      v = \sum_{j=0}^{k-1} (-1)^j b^j = 1 - b + b^2 - \dots + (-1)^{k-1} b^{k-1}
+      $$
+
+      直接相乘消去所有中间项：
+
+      $$
+      (1 + b) v = \sum_{j=0}^{k-1} (-1)^j b^j + \sum_{j=0}^{k-1} (-1)^j b^{j+1} = 1 + (-1)^{k-1} b^k = 1
+      $$
+
+      因此 $1 + b$ 可逆，逆元为 $v$。从而 $(u + a) = u(1 + b)$ 可逆，其逆元为 $(u + a)^{-1} = v u^{-1}$。
+      （顺带一提，当 $R$ 非交换时此结论对与 $u$ 交换的幂零元——或更一般地对任意 $1 - a$——依然成立，例如线性代数中“单位矩阵加幂零矩阵必可逆”，其逆就是截断的 Neumann 级数。）
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-7-3" difficulty="进阶" title="多项式环 $\mathbb{Z}[x]$ 中的素理想、极大理想与非主理想 $(2, x)$">
+  <ExercisePrompt>
+    考察整系数多项式环 $R = \mathbb{Z}[x]$ 中的三个理想：$I_1 = (2)$，$I_2 = (x)$，$I_3 = (2, x)$。
+    1. 分别利用第一同构定理求出商环 $R/I_1$、$R/I_2$ 与 $R/I_3$ 的同构类型，进而判定它们各自是否为素理想、是否为极大理想；
+    2. 严格证明 $I_3 = (2, x)$ **不能由单个多项式生成**（即不是主理想）。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    第 1 问分别构造三个自然的满环同态：系数模 $2$ 投射 $\mathbb{Z}[x] \to \mathbb{Z}_2[x]$、$x=0$ 求值 $\mathbb{Z}[x] \to \mathbb{Z}$ 以及“常数项模 $2$”映射 $\mathbb{Z}[x] \to \mathbb{Z}_2$；第 2 问反设 $(2, x) = (h(x))$，先利用 $2 = f(x)h(x)$ 比较多项式次数锁定 $h(x)$ 只能是常数。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    **1. 商环识别与素/极大判定**：
+    - **$I_1 = (2)$**：定义系数逐项模 $2$ 映射 $\varphi_1 : \mathbb{Z}[x] \to \mathbb{Z}_2[x],\; \sum a_k x^k \mapsto \sum (a_k \bmod 2) x^k$。显然是满环同态，核为系数全偶的多项式，即 $\ker(\varphi_1) = (2)$。由第一同构定理得 $\mathbb{Z}[x]/(2) \cong \mathbb{Z}_2[x]$。因 $\mathbb{Z}_2$ 是域，$\mathbb{Z}_2[x]$ 是**整环但不是域**（$x$ 在 $\mathbb{Z}_2[x]$ 中不可逆），故由 <Ref id="prime-maximal-quotient" /> 知 **$(2)$ 是素理想，但不是极大理想**（$(2) \subsetneq (2, x) \subsetneq \mathbb{Z}[x]$）。
+    - **$I_2 = (x)$**：定义求值同态 $\varphi_2 : \mathbb{Z}[x] \to \mathbb{Z},\; f(x) \mapsto f(0)$。满射且 $\ker(\varphi_2) = (x)$，故 $\mathbb{Z}[x]/(x) \cong \mathbb{Z}$。因 $\mathbb{Z}$ 是整环但不是域，**$(x)$ 是素理想，但不是极大理想**（$(x) \subsetneq (2, x) \subsetneq \mathbb{Z}[x]$）。
+    - **$I_3 = (2, x)$**：定义 $\varphi_3 : \mathbb{Z}[x] \to \mathbb{Z}_2,\; f(x) \mapsto f(0) \bmod 2$。显然是满环同态；$f(x) = a_0 + x g(x) \in \ker(\varphi_3) \iff 2 \mid a_0 \iff f(x) \in (2, x)$。故 $\mathbb{Z}[x]/(2, x) \cong \mathbb{Z}_2$（域），因此 **$(2, x)$ 既是极大理想也是素理想**。
+
+    **2. 证明 $(2, x)$ 不是主理想**：
+    反设存在 $h(x) \in \mathbb{Z}[x]$ 使 $(2, x) = (h(x))$。因 $2 \in (h(x))$，存在 $f(x) \in \mathbb{Z}[x]$ 使 $2 = f(x) h(x)$。由于 $\mathbb{Z}$ 是整环，非零多项式乘积的次数等于次数之和：
+
+    $$
+    0 = \deg(2) = \deg(f) + \deg(h) \implies \deg(h) = 0
+    $$
+
+    故 $h(x) = c \in \mathbb{Z}$ 为非零常数，且 $c \mid 2$，于是 $c \in \{\pm 1, \pm 2\}$：
+    - 若 $c = \pm 1$，则 $1 = (\pm 1) h \in (h) = (2, x)$，但 $(2, x)$ 中每个多项式常数项皆为偶数，不含 $1$，矛盾。
+    - 若 $c = \pm 2$，又因 $x \in (2, x) = (2)$，存在 $g(x) \in \mathbb{Z}[x]$ 使 $x = 2 g(x)$，比较一次项系数得 $1 = 2 g_1$ 在 $\mathbb{Z}$ 中无整数解，矛盾。
+
+    因此 $(2, x)$ 不是主理想（这也预告了第 8 章的关键事实：$\mathbb{Z}[x]$ 是唯一分解整环 UFD，但**不是**主理想整环 PID）。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-7-4" difficulty="进阶" title="矩阵环 $M_n(F)$ 是单环（没有非平凡双边理想）">
+  <ExercisePrompt>
+    设 $F$ 为域，$n \ge 1$。证明矩阵环 $M_n(F)$ **只有两个双边理想：零理想 $\{0\}$ 与全环 $M_n(F)$**。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    记 $E_{pq}$ 为“第 $(p, q)$ 位为 $1$、其余全为 $0$”的矩阵基元（满足 $E_{pq} E_{rs} = \delta_{qr} E_{ps}$）。若双边理想 $I \neq \{0\}$，任取含非零项 $a_{ij} \neq 0$ 的矩阵 $A \in I$，从左右各夹一个基元 $E_{ki} A E_{jk}$ 提取出单个对角基元 $E_{kk}$，再对 $k = 1, \dots, n$ 求和即得单位矩阵 $I_n \in I$。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    设 $I \trianglelefteq M_n(F)$ 为非零双边理想，取非零矩阵 $A = (a_{rs}) \in I$，于是存在某对下标 $(i, j)$ 使 $a_{ij} \neq 0$。
+    引入矩阵单位 $E_{pq} \in M_n(F)$（仅 $(p, q)$ 位置为 $1$，其余为 $0$）。直接按矩阵乘法定义检验三连乘：
+
+    $$
+    \bigl(E_{ki} A E_{jk}\bigr)_{rs}
+    = \sum_{u, v} (E_{ki})_{ru} a_{uv} (E_{jk})_{vs}
+    = \delta_{rk} a_{ij} \delta_{ks}
+    $$
+
+    即对任意 $k \in \{1, \dots, n\}$，恒有：
+
+    $$
+    E_{ki} A E_{jk} = a_{ij} E_{kk}
+    $$
+
+    因 $I$ 是双边理想，左乘 $E_{ki}$ 与右乘 $E_{jk}$ 后仍落入 $I$，即 $a_{ij} E_{kk} \in I$。又因 $F$ 是域且 $a_{ij} \neq 0$，可再左乘标量矩阵 $a_{ij}^{-1} I_n \in M_n(F)$，立得每个对角基元 $E_{kk} \in I$（$k = 1, \dots, n$）。
+    最后把它们全部相加：
+
+    $$
+    I_n = \sum_{k=1}^n E_{kk} \in I
+    $$
+
+    既然单位矩阵 $I_n \in I$，对任意矩阵 $B \in M_n(F)$ 均有 $B = B \cdot I_n \in I$，故 $I = M_n(F)$。因此 $M_n(F)$ 仅含平凡双边理想 $\{0\}$ 与自身，是单环。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-7-5" difficulty="进阶" title="用环论中国剩余定理分解多项式商环与计算 $\mathbb{Z}_{360}$ 的幂等元">
+  <ExercisePart>
+    <ExercisePrompt>
+      利用 <Ref id="ring-crt" /> 求环 $\mathbb{Z}_{360}$ 中**幂等元（满足 $e^2 = e$）的精确个数**，并找出其中满足 $e \equiv 1 \pmod 8,\; e \equiv 0 \pmod 9,\; e \equiv 0 \pmod 5$ 的那个非平凡幂等元。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      先用 CRT 把 $\mathbb{Z}_{360}$ 拆成三个素数幂模环的直积；再证明在任意素数幂环 $\mathbb{Z}_{p^k}$ 中，满足 $x(x - 1) \equiv 0 \pmod{p^k}$ 的解只有 $0$ 和 $1$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      **第一步：CRT 拆解**：因 $360 = 8 \times 9 \times 5$ 且 $8, 9, 5$ 两两互素，由 <Ref id="ring-crt" /> 得环同构：
+
+      $$
+      \mathbb{Z}_{360} \cong \mathbb{Z}_8 \times \mathbb{Z}_9 \times \mathbb{Z}_5
+      $$
+
+      环同构保持方程 $x^2 = x$，故 $(x_1, x_2, x_3)$ 是直积环的幂等元当且仅当每个分量 $x_i$ 在 $\mathbb{Z}_{p_i^{e_i}}$ 中是幂等元。
+
+      **第二步：求素数幂环 $\mathbb{Z}_{p^k}$ 的幂等元**：方程 $x^2 \equiv x \pmod{p^k}$ 等价于 $p^k \mid x(x - 1)$。因 $\gcd(x, x - 1) = 1$，素数 $p$ 不可能同时整除 $x$ 与 $x - 1$，故必有 $p^k \mid x$ 或 $p^k \mid (x - 1)$，即 $\mathbb{Z}_{p^k}$ 中**恰好只有 $0$ 和 $1$ 这 $2$ 个幂等元**。
+
+      因此 $\mathbb{Z}_{360}$ 中的幂等元恰好对应 $\{0, 1\}^3$ 中的三元组，总数为 **$2^3 = 8$ 个**（一般地，对 $n = \prod_{i=1}^t p_i^{e_i}$，$\mathbb{Z}_n$ 恰有 $2^t$ 个幂等元）。
+
+      **第三步：计算目标正交幂等元 $e$**：需解 $e \equiv 1 \pmod 8$ 且 $e \equiv 0 \pmod{45}$（因 $9 \times 5 = 45$）。设 $e = 45 y$，需 $45 y \equiv 1 \pmod 8$；因 $45 \equiv 5 \pmod 8$ 且 $5 \times 5 = 25 \equiv 1 \pmod 8$，取 $y = 5$，得：
+
+      $$
+      e = 45 \times 5 = 225 \pmod{360}
+      $$
+
+      验算：$225^2 = 50625 = 140 \times 360 + 225 \equiv 225 \pmod{360}$，且 $225 = 28 \times 8 + 1 \equiv 1 \pmod 8$、$45 \mid 225$，完全正确。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      在有理系数多项式环 $\mathbb{Q}[x]$ 中，利用环论 CRT 描述商环 $\mathbb{Q}[x] / (x^3 - x)$ 的直积结构，并据此判断它是否是整环、恰好有多少个幂等元。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      先分解 $x^3 - x = x(x - 1)(x + 1)$，验证三个一次理想两两互素，然后套用 CRT。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      在 $\mathbb{Q}[x]$ 中，$x^3 - x = x(x - 1)(x + 1)$。任意两个不同一次多项式 $(x - \alpha)$ 与 $(x - \beta)$（$\alpha \neq \beta \in \{0, 1, -1\}$）满足 $\frac{1}{\beta - \alpha}(x - \alpha) - \frac{1}{\beta - \alpha}(x - \beta) = 1$，故理想 $(x), (x-1), (x+1)$ 两两互素。
+      由 <Ref id="ring-crt" /> 及求值同构 $\mathbb{Q}[x]/(x - \alpha) \cong \mathbb{Q}$，立得环同构：
+
+      $$
+      \begin{aligned}
+      \mathbb{Q}[x] / (x^3 - x)
+      &\cong \mathbb{Q}[x]/(x) \times \mathbb{Q}[x]/(x-1) \times \mathbb{Q}[x]/(x+1) \\
+      &\cong \mathbb{Q} \times \mathbb{Q} \times \mathbb{Q}
+      \end{aligned}
+      $$
+
+      - **不是整环**：存在大量零因子，例如直积中的 $(1, 0, 0)$ 与 $(0, 1, 0)$ 乘积为 $(0, 0, 0)$（按求值点序 $(0, 1, -1)$ 对应商环中的拉格朗日基多项式 $1 - x^2$ 与 $\frac{1}{2}x(x+1)$；商环中也可直接取 $x$ 与 $x^2 - 1$，两者非零而乘积为 $x^3 - x \equiv 0$）。
+      - **幂等元个数**：域 $\mathbb{Q}$ 仅含 $0, 1$ 两个幂等元，故 $\mathbb{Q}^3$ 恰好含有 **$2^3 = 8$ 个**幂等元（其 3 个基本正交幂等元正是点集 $\{0, 1, -1\}$ 上的三个拉格朗日基多项式 $1 - x^2,\; \frac{1}{2}x(x+1),\; \frac{1}{2}x(x-1)$ 在商环 $\mathbb{Q}[x]/(x^3-x)$ 中的剩余类）。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-7-6" difficulty="挑战" title="幂零根的全局刻画：所有素理想的交集">
+  <ExercisePrompt>
+    设 $R$ 为非零交换含幺环。证明 $R$ 的幂零根 $\mathcal{N}(R) = \{ a \in R \mid \exists k \ge 1,\; a^k = 0 \}$ 恰好等于 **$R$ 中全部素理想的交集**：
+
+    $$
+    \mathcal{N}(R) = \bigcap_{\substack{P \trianglelefteq R \\ P \text{ 为素理想}}} P
+    $$
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    正向包含（$\subseteq$）直接对幂零元 $a^k = 0 \in P$ 反复套素理想定义即可；反向包含（$\supseteq$）取逆否命题——假设 $a \in R$ **不是**幂零元，则乘法闭集 $S = \{1, a, a^2, a^3, \dots\}$ 不含 $0$。构造偏序集 $\mathcal{P} = \{ I \trianglelefteq R \mid I \cap S = \emptyset \}$，用 **Zorn 引理**取出 $\mathcal{P}$ 中的极大元 $P$（注意它未必是整个环 $R$ 的极大理想），再证明 $P$ 必然是素理想。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    **第一步：证明 $\mathcal{N}(R) \subseteq \bigcap P$**。
+    设 $a \in \mathcal{N}(R)$（即存在 $k \ge 1$ 使 $a^k = 0$），任取 $R$ 的一个素理想 $P$。因 $0 \in P$，有 $a^k \in P$。由素理想定义（对 $k$ 归纳：$a \cdot a^{k-1} \in P \implies a \in P$ 或 $a^{k-1} \in P$），必有 $a \in P$。由于 $P$ 任意，故 $a \in \bigcap P$。
+
+    **第二步：证明 $\bigcap P \subseteq \mathcal{N}(R)$（逆否 + Zorn 引理）**。
+    任取**非幂零元** $a \notin \mathcal{N}(R)$，目标是构造一个**不含 $a$ 的素理想 $P$**（从而 $a \notin \bigcap P$）。
+    令 $S = \{ 1, a, a^2, a^3, \dots \}$。因为 $a$ 非幂零，故 $0 \notin S$，且 $S$ 对乘法封闭（$a^m \cdot a^n = a^{m+n} \in S$）。
+    定义偏序集（按集合包含 $\subseteq$ 排序）：
+
+    $$
+    \mathcal{P} = \{ I \trianglelefteq R \mid I \cap S = \emptyset \}
+    $$
+
+    - **非空**：零理想 $\{0\}$ 满足 $\{0\} \cap S = \emptyset$，故 $\{0\} \in \mathcal{P}$。
+    - **链有上界**：对 $\mathcal{P}$ 中任意非空链 $\mathcal{C} = \{ I_\alpha \}$，并集 $U = \bigcup_\alpha I_\alpha$ 与 <Ref id="krull-theorem" /> 证明完全相同仍是 $R$ 的理想；又若 $U \cap S \neq \emptyset$，则存在某 $a^m \in U$ 从而 $a^m \in I_{\alpha_0}$，与 $I_{\alpha_0} \cap S = \emptyset$ 矛盾。故 $U \in \mathcal{P}$ 是链 $\mathcal{C}$ 的上界。
+
+    由 Zorn 引理（<Ref id="choice-zorn-well-ordering" />），$\mathcal{P}$ 存在极大元 $P$。显然 $1 = a^0 \in S$ 且 $a \in S$，故 $1 \notin P$（$P$ 是真理想）且 $a \notin P$。最后只需证 **$P$ 是素理想**：
+    反设存在 $x, y \in R \setminus P$ 满足 $xy \in P$。考察严格大于 $P$ 的两个理想 $P + (x)$ 与 $P + (y)$。由 $P$ 在 $\mathcal{P}$ 中的极大性，这两个理想都不再属于 $\mathcal{P}$，即它们都必与 $S$ 相交。于是存在 $m, n \ge 0$、$p_1, p_2 \in P$ 及 $r_1, r_2 \in R$ 使得：
+
+    $$
+    a^m = p_1 + r_1 x, \qquad a^n = p_2 + r_2 y
+    $$
+
+    将两式相乘：
+
+    $$
+    a^{m + n} = (p_1 + r_1 x)(p_2 + r_2 y) = p_1 p_2 + p_1 r_2 y + p_2 r_1 x + r_1 r_2 (xy) \in P
+    $$
+
+    （前三项含 $p_1$ 或 $p_2 \in P$，末项含 $xy \in P$）但 $a^{m+n} \in S$，这与 $P \cap S = \emptyset$ 矛盾。
+    故 $P$ 必为不含 $a$ 的素理想，双向包含均已证毕。
+  </ExerciseSolution>
+</Exercise>
