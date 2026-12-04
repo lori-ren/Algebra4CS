@@ -3,6 +3,7 @@ import { Proof } from "./Proof";
 import { LabBox } from "./LabBox";
 import { Quiz } from "./Quiz";
 import { CodeBlock } from "./CodeBlock";
+import { CodeTab, CodeTabs } from "./CodeTabs";
 import { MathTex } from "./MathTex";
 import { Exercise } from "./Exercise";
 import { MdxPre } from "./MdxPre";
@@ -14,6 +15,8 @@ export const mdxComponents = {
   LabBox,
   Quiz,
   CodeBlock,
+  CodeTab,
+  CodeTabs,
   MathTex,
   Exercise,
 };

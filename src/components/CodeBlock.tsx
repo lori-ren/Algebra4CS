@@ -1,6 +1,9 @@
 import { Highlight, themes } from "prism-react-renderer";
 import { useClipboard } from "@/hooks/useClipboard";
+import { ensureExtraPrismLanguages } from "./prismLanguages";
 import "./CodeBlock.scss";
+
+ensureExtraPrismLanguages();
 
 interface CodeBlockProps {
   code: string;
