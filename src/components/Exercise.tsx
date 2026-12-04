@@ -12,7 +12,7 @@ const DIFF_MODIFIER: Record<Difficulty, string> = {
 
 interface ExerciseProps {
   id?: string;
-  num: string;
+  num?: string;
   difficulty?: Difficulty;
   title?: string;
   statement: ReactNode;
@@ -33,10 +33,10 @@ export function Exercise({
   const solutionDetails = useLazyDetails(false);
 
   return (
-    <div id={id} className="exercise">
+    <div id={id ? `ref-${id}` : undefined} className="exercise">
       <div className="exercise-header">
         <div className="exercise-title">
-          <span className="exercise-num">习题 {num}</span>
+          <span className="exercise-num">{num ? `习题 ${num}` : "习题"}</span>
           {title && <span>{title}</span>}
         </div>
         <span className={`exercise-diff ${DIFF_MODIFIER[difficulty]}`}>{difficulty}</span>

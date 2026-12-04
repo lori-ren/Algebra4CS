@@ -281,7 +281,7 @@ input[type="number"] {
 // Reusable semantic status / helper classes
 .nav-status {
   margin-left: auto;
-  font-size: 11px;
+  font-size: $text-badge;
   padding: 1px 7px;
   border-radius: $radius-pill;
   white-space: nowrap;

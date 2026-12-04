@@ -1,3 +1,4 @@
+@use "@/styles/mixins" as *;
 @use "@/styles/tokens" as *;
 
 .callout {
@@ -18,38 +19,114 @@
   }
 
   &--intuition {
+    --callout-tone: var(--accent);
+    --callout-tint: var(--accent-soft);
     border-left-color: var(--accent);
     background: var(--accent-soft);
     border-color: var(--accent-border);
   }
 
   &--code-map {
+    --callout-tone: var(--sky);
+    --callout-tint: var(--sky-soft);
     border-left-color: var(--sky);
     background: var(--sky-soft);
   }
 
   &--warning {
+    --callout-tone: var(--amber);
+    --callout-tint: var(--amber-soft);
     border-left-color: var(--amber);
     background: var(--amber-soft);
   }
 
   &--theorem {
+    --callout-tone: var(--green);
+    --callout-tint: var(--green-soft);
     border-left-color: var(--green);
     background: var(--green-soft);
   }
 
   &--pitfall {
+    --callout-tone: var(--rose);
+    --callout-tint: var(--rose-soft);
     border-left-color: var(--rose);
     background: var(--rose-soft);
   }
+
+  &--collapsible {
+    padding: 0;
+    margin: 16px 0 22px;
+    border-left-width: 3px;
+    border-color: var(--border);
+    border-left-color: var(--callout-tone);
+    background: var(--bg-elevated);
+    overflow: hidden;
+
+    &[open] > .callout-summary::before {
+      transform: rotate(90deg);
+    }
+  }
+
+  &--muted {
+    .callout-body {
+      color: var(--text-muted);
+
+      strong {
+        color: var(--text);
+      }
+    }
+  }
 }
 
-.callout-title {
-  font-weight: 700;
+.callout-header {
   font-size: $text-block-title;
   line-height: 1.45;
   margin-bottom: 8px;
   display: flex;
-  align-items: center;
+  align-items: baseline;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.callout-summary {
+  @include disclosure-summary(var(--text), 11px 16px, "▶", $text-disclosure-summary);
+  flex-wrap: wrap;
+
+  &::before {
+    color: var(--callout-tone);
+  }
+}
+
+.callout-tag {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--callout-tone);
+
+  .callout--collapsible & {
+    @include status-pill(var(--callout-tone), var(--callout-tint));
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+}
+
+.callout-title-text {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.callout-body {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border);
+  font-size: $text-disclosure-body;
+  line-height: $leading-block;
+
+  p:last-child,
+  ul:last-child,
+  ol:last-child {
+    margin-bottom: 0;
+  }
 }

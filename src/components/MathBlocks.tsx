@@ -4,37 +4,23 @@ import { Callout, type CalloutType } from "./Callout";
 export interface MathBlockProps {
   id?: string;
   num?: string;
-  title?: string;
+  title?: ReactNode;
   children: ReactNode;
 }
 
 interface BlockSpec {
-  kind: string;
-  icon: string;
+  label: string;
   calloutType: CalloutType;
-  slug: string;
-}
-
-function formatBlockTitle(spec: BlockSpec, num?: string, title?: string): string {
-  const head = num ? `${spec.icon} ${spec.kind} ${num}` : `${spec.icon} ${spec.kind}`;
-  if (!title) return head;
-  if (spec.kind === "例") return `${head}：${title}`;
-  return `${head}（${title}）`;
-}
-
-function resolveBlockAnchor(spec: BlockSpec, id?: string, num?: string): string | undefined {
-  if (id) return `ref-${id}`;
-  if (num) return `ref-${spec.slug}-${num.replace(/\./g, "-")}`;
-  return undefined;
 }
 
 function createMathBlock(spec: BlockSpec) {
   return function MathBlock({ id, num, title, children }: MathBlockProps) {
     return (
       <Callout
-        id={resolveBlockAnchor(spec, id, num)}
+        id={id ? `ref-${id}` : undefined}
         type={spec.calloutType}
-        title={formatBlockTitle(spec, num, title)}
+        tag={num ? `${spec.label} ${num}` : spec.label}
+        title={title}
       >
         {children}
       </Callout>
@@ -43,44 +29,37 @@ function createMathBlock(spec: BlockSpec) {
 }
 
 // Self-registering semantic math block components indexed at build time for <Ref id="..." />.
-export const Definition = createMathBlock({
-  kind: "定义",
-  icon: "📐",
+export const Axiom = createMathBlock({
+  label: "公理",
   calloutType: "theorem",
-  slug: "def",
+});
+
+export const Definition = createMathBlock({
+  label: "定义",
+  calloutType: "theorem",
 });
 
 export const Theorem = createMathBlock({
-  kind: "定理",
-  icon: "📜",
+  label: "定理",
   calloutType: "theorem",
-  slug: "thm",
 });
 
 export const Proposition = createMathBlock({
-  kind: "命题",
-  icon: "📜",
+  label: "命题",
   calloutType: "theorem",
-  slug: "prop",
 });
 
 export const Lemma = createMathBlock({
-  kind: "引理",
-  icon: "📜",
+  label: "引理",
   calloutType: "theorem",
-  slug: "lem",
 });
 
 export const Corollary = createMathBlock({
-  kind: "推论",
-  icon: "📜",
+  label: "推论",
   calloutType: "theorem",
-  slug: "cor",
 });
 
 export const Example = createMathBlock({
-  kind: "例",
-  icon: "🔎",
+  label: "例",
   calloutType: "intuition",
-  slug: "ex",
 });

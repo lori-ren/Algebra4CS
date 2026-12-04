@@ -27,8 +27,7 @@ export function CodeTab({ children }: CodeTabProps) {
 
 interface CodeTabsProps {
   title?: string;
-  tabs?: CodeTabItem[];
-  children?: ReactNode;
+  children: ReactNode;
 }
 
 function extractFencedCode(node: ReactNode): { code: string; language: string } | null {
@@ -64,11 +63,11 @@ function extractTabsFromChildren(children: ReactNode): CodeTabItem[] {
 }
 
 // Multi-language tabbed code showcase (e.g., TypeScript / C++ / Haskell) for concrete engineering & algorithm examples.
-export function CodeTabs({ title, tabs, children }: CodeTabsProps) {
+export function CodeTabs({ title, children }: CodeTabsProps) {
   const [activeIdx, setActiveIdx] = useState(0);
   const { copied, copy } = useClipboard();
 
-  const resolvedTabs = tabs && tabs.length > 0 ? tabs : extractTabsFromChildren(children);
+  const resolvedTabs = extractTabsFromChildren(children);
   if (resolvedTabs.length === 0) return null;
 
   const safeIdx = activeIdx < resolvedTabs.length ? activeIdx : 0;

@@ -9,12 +9,13 @@ import { MathTex } from "./MathTex";
 import { Exercise } from "./Exercise";
 import { MdxPre } from "./MdxPre";
 import { Ref } from "./Ref";
-import { Corollary, Definition, Example, Lemma, Proposition, Theorem } from "./MathBlocks";
+import { Axiom, Corollary, Definition, Example, Lemma, Proposition, Theorem } from "./MathBlocks";
 
 export const mdxComponents = {
   pre: MdxPre,
   Aside,
   Callout,
+  Axiom,
   Definition,
   Theorem,
   Proposition,

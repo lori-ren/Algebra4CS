@@ -17,19 +17,21 @@
 
 .exercise-title {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-weight: 600;
   font-size: $text-block-title;
   line-height: 1.45;
+  color: var(--text);
 }
 
 .exercise-num {
-  font-family: var(--font-mono);
-  font-size: $text-caption;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--accent-soft);
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--accent);
 }
 

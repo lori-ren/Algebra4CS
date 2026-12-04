@@ -8,17 +8,21 @@ export interface QuizOption {
 }
 
 interface QuizProps {
+  tag?: string;
   question: ReactNode;
   options: QuizOption[];
 }
 
-export function Quiz({ question, options }: QuizProps) {
+export function Quiz({ tag = "快速检验", question, options }: QuizProps) {
   const [selected, setSelected] = useState<number | null>(null);
   const current = selected !== null ? options[selected] : null;
 
   return (
     <div className="quiz">
-      <div className="quiz-q">{question}</div>
+      <div className="quiz-header">
+        {tag && <span className="quiz-tag">{tag}</span>}
+        <span className="quiz-q">{question}</span>
+      </div>
       <div className="quiz-options">
         {options.map((opt, idx) => {
           const stateCls = selected === idx ? (opt.correct ? "correct" : "wrong") : "";

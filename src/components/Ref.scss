@@ -64,7 +64,7 @@
 .ref-popover-chapter {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: $text-badge;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: $radius-pill;
@@ -80,7 +80,7 @@
 .ref-popover-body {
   padding: 12px 14px;
   overflow-y: auto;
-  font-size: 13.5px;
+  font-size: $text-ui;
   line-height: 1.65;
   color: var(--text);
 

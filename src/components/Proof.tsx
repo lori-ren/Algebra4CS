@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { useLazyDetails } from "@/hooks/useDisclosure";
-import "./Proof.scss";
+import { Callout } from "./Callout";
 
 interface ProofProps {
   id?: string;
@@ -9,26 +8,18 @@ interface ProofProps {
   children: ReactNode;
 }
 
-export function Proof({ id, title = "展开证明", defaultOpen = false, children }: ProofProps) {
-  const { hasOpened, onToggle } = useLazyDetails(defaultOpen);
-
+export function Proof({ id, title = "展开完整推导", defaultOpen = false, children }: ProofProps) {
   return (
-    <details
+    <Callout
       id={id ? `ref-${id}` : undefined}
-      className="proof"
-      open={defaultOpen}
-      onToggle={onToggle}
+      type="intuition"
+      tag="证明"
+      title={title}
+      collapsible
+      defaultOpen={defaultOpen}
     >
-      <summary>
-        <span className="proof-badge">证明</span>
-        <span className="proof-title">{title}</span>
-      </summary>
-      {hasOpened && (
-        <div className="proof-body">
-          {children}
-          <div className="qed">∎ Q.E.D.</div>
-        </div>
-      )}
-    </details>
+      {children}
+      <div className="qed">∎ Q.E.D.</div>
+    </Callout>
   );
 }

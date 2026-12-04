@@ -7,11 +7,28 @@
   margin: 24px 0;
 }
 
-.quiz-q {
+.quiz-header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
   font-size: $text-block-title;
-  font-weight: 700;
   line-height: 1.5;
   margin-bottom: 12px;
+}
+
+.quiz-tag {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.quiz-q {
+  font-weight: 600;
+  color: var(--text);
 }
 
 .quiz-options {

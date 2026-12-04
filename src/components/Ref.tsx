@@ -16,7 +16,6 @@ import "./Ref.scss";
 
 interface RefProps {
   id: string;
-  label?: string;
   sub?: string;
   children?: ReactNode;
 }
@@ -61,9 +60,9 @@ function hydratePreviewHtml(anchorId: string, markup: string): string {
   return html;
 }
 
-// Declarative cross-reference link: supports `<Ref id="lagrange" />`, `<Ref id="lagrange">custom</Ref>`,
-// and build-time auto-linked references like "引理 3.1(3)". Preview bodies load lazily on first hover.
-export function Ref({ id, label, sub, children }: RefProps) {
+// Declarative cross-reference link: `<Ref id="lagrange" />`, `<Ref id="lagrange" sub="(2)" />`,
+// or `<Ref id="lagrange">custom</Ref>`. Preview bodies load lazily on first hover.
+export function Ref({ id, sub, children }: RefProps) {
   const entry = REF_ROUTES[id];
   const navigate = useNavigate();
   const location = useLocation();
@@ -181,7 +180,7 @@ export function Ref({ id, label, sub, children }: RefProps) {
     };
   }, [open, positionPopover]);
 
-  const displayText = children ?? label ?? (entry ? `${entry.defaultLabel}${sub ?? ""}` : id);
+  const displayText = children ?? (entry ? `${entry.defaultLabel}${sub ?? ""}` : id);
 
   if (!entry) {
     return <>{displayText}</>;

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { useLazyDetails } from "@/hooks/useDisclosure";
-import "./Aside.scss";
+import { Callout, type CalloutType } from "./Callout";
 
 export type AsideKind = "history" | "case";
 
@@ -11,22 +10,24 @@ interface AsideProps {
   children: ReactNode;
 }
 
-const KIND_LABELS: Record<AsideKind, string> = {
-  history: "数学史",
-  case: "现实案例",
+const ASIDE_SPECS: Record<AsideKind, { label: string; calloutType: CalloutType }> = {
+  history: { label: "数学史", calloutType: "warning" },
+  case: { label: "现实案例", calloutType: "code-map" },
 };
 
 // Collapsible optional reading block for math history and real-world / engineering case studies.
 export function Aside({ kind = "case", title, defaultOpen = false, children }: AsideProps) {
-  const { hasOpened, onToggle } = useLazyDetails(defaultOpen);
-
+  const spec = ASIDE_SPECS[kind];
   return (
-    <details className={`aside aside--${kind}`} open={defaultOpen} onToggle={onToggle}>
-      <summary>
-        <span className="aside-badge">{KIND_LABELS[kind]}</span>
-        <span className="aside-title">{title}</span>
-      </summary>
-      {hasOpened && <div className="aside-body">{children}</div>}
-    </details>
+    <Callout
+      type={spec.calloutType}
+      tag={spec.label}
+      title={title}
+      collapsible
+      defaultOpen={defaultOpen}
+      muted
+    >
+      {children}
+    </Callout>
   );
 }
