@@ -66,7 +66,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "同态、正规子群、商群与同构定理",
     short: "同态、商群与同构定理",
     part: "Part II · 群论",
-    status: "planned",
+    status: "ready",
     summary:
       "同态基本性质、核与正规子群、良定义的商群乘法、第一/第二/第三同构定理、对应定理、凯莱定理与直积。",
     tags: ["正规子群", "三大同构定理", "凯莱定理"],

@@ -1,22 +1,491 @@
+import { QuotientFoldingLab } from "./QuotientFoldingLab";
+
 # 同态、正规子群、商群与同构定理
 
 <p className="lead">
-  本章处于大纲就绪状态，将系统展开保结构映射（同态与同构）以及抽象代数最关键的构造工具——<strong>商群</strong>，并完整证明群论三大同构定理、对应定理、凯莱定理与群的直积分解。
+  如果说子群让我们学会从内部拆解一个群，那么<strong>群同态（Homomorphism）</strong>与<strong>商群（Quotient Group）</strong>则让我们学会在“忽略底层细节、提取高层抽象”的同时严格保持运算结构。本章确立群同态与核的基本性质，阐明为何<strong>正规子群</strong>是陪集乘法良定义的精确充要条件，系统证明群论<strong>四大同构定理</strong>，并讨论<strong>凯莱定理</strong>、<strong>自同构群</strong>与<strong>群的直积</strong>。
 </p>
 
-<Callout type="intuition" title="📋 本章核心数学大纲">
-  - **群同态与同构**：保单位元、保逆元、保阶整除；核 $\ker(\varphi)$ 与像 $\operatorname{Im}(\varphi)$；单射当且仅当 $\ker(\varphi) = \{e\}$。
-  - **正规子群（Normal Subgroup）**：$gNg^{-1} = N$ 的五种等价刻画；为什么只有正规子群能使陪集乘法 $(aN)(bN) = (ab)N$ **良定义**。
-  - **商群 $G/N$ 与自然投射 $\pi : G \to G/N$**：通过模去核中的冗余信息提炼高层结构；单群（Simple Group）初步概念。
-  - **群论三大同构定理与对应定理**：
-    1. 第一同构定理：$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$；
-    2. 第二同构定理（钻石定理）：$HN / N \cong H / (H \cap N)$；
-    3. 第三同构定理：$(G/K) / (H/K) \cong G/H$；
-    4. 第四同构定理（格对应定理）：$G/N$ 的子群与 $G$ 中包含 $N$ 的子群保序一一对应。
-  - **凯莱定理、自同构群 $\operatorname{Aut}(G)$ 与直积**：任意群同构于对称群的子群；内直积与外直积的等价条件。
-  - **课后习题与解答**：涵盖指数为 2 的子群必正规、$G/Z(G)$ 为循环群则 $G$ 为阿贝尔群、计算 $\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$ 等核心命题。
+## 1. 群同态、核与像
+
+把任意整数（$\mathbb{Z}$）映射到它模 $n$ 的余数（$\mathbb{Z}_n$），或者把可逆矩阵映射到它的行列式，或是把置换映射到奇偶校验位 $\operatorname{sgn}(\sigma)$，都在做同一件事：**压缩底层细节，同时保持运算律**。（注：在编程语言里若采用按模 $2^{64}$ 回绕的定宽 64 位无符号整数 `uint64`，取模 $n$ 的映射 $\mathbb{Z}_{2^{64}} \to \mathbb{Z}_n$ 仅在 $n \mid 2^{64}$ 时才保持回绕加法；若 $n = 3$，则 $(2^{64} - 1) + 1 \equiv 0$ 但余数之和为 $1$，破坏同态性。）
+
+<Callout type="theorem" title="📐 定义 4.1（群同态、同构、核与像）">
+  设 $(G, \cdot)$ 与 $(H, \star)$ 为两个群。映射 $\varphi : G \to H$ 称为**群同态（Group Homomorphism）**，若对任意 $a, b \in G$ 满足：
+  $$\varphi(a \cdot b) = \varphi(a) \star \varphi(b)$$
+  - 若 $\varphi$ 是双射，则称为**群同构（Isomorphism）**，记作 $G \cong H$；
+  - 从 $G$ 到自身的同构称为**自同构（Automorphism）**，全体自同构在函数复合下构成**自同构群 $\operatorname{Aut}(G)$**（验证：恒等映射 $\mathrm{id}_G$ 为自同构；两个自同构的复合仍是双射且保运算；若 $\sigma$ 是自同构，对任意 $u, v \in G$ 记 $u = \sigma(x), v = \sigma(y)$，则 $\sigma^{-1}(uv) = \sigma^{-1}(\sigma(x)\sigma(y)) = \sigma^{-1}(\sigma(xy)) = xy = \sigma^{-1}(u)\sigma^{-1}(v)$，故 $\sigma^{-1}$ 也是自同构；结合律继承自函数复合）。
+
+  定义 $\varphi$ 的**核（Kernel）** 与**像（Image）** 如下：
+  $$\ker(\varphi) = \{ g \in G \mid \varphi(g) = e_H \}, \qquad \operatorname{Im}(\varphi) = \{ \varphi(g) \mid g \in G \}$$
 </Callout>
 
-<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
-  - **同态交换图与商群折叠器**：选择同态 $\varphi : G \to H$（如 $\mathbb{Z} \to \mathbb{Z}_n$、$\operatorname{sgn}: S_3 \to \{\pm 1\}$、$\det: GL_2 \to \mathbb{R}^\times$），可视化陪集塌缩与 $G/\ker(\varphi) \cong \operatorname{Im}(\varphi)$ 的一一对应。
-</LabBox>
+回忆第 1 章定义 1.2：幺半群同态必须**额外手动要求**“保单位元”，否则常零映射 $\varphi(n) = 0$ 会钻空子。到了群同态，由于群拥有消去律，**保单位元、保逆元与保阶整除全部自动成立**：
+
+<Callout type="theorem" title="📜 命题 4.1（群同态的基本性质与单射核判据）">
+  设 $\varphi : G \to H$ 为群同态，则：
+  1. **自动保单位元**：$\varphi(e_G) = e_H$；
+  2. **自动保逆元与整数幂**：$\forall g \in G,\; \varphi(g^{-1}) = \varphi(g)^{-1}$，且 $\forall k \in \mathbb{Z},\; \varphi(g^k) = \varphi(g)^k$；
+  3. **保阶整除**：若 $g \in G$ 的阶有限，则 $|\varphi(g)|$ 整除 $|g|$；
+  4. **核与像皆为子群**：$\ker(\varphi) \le G$ 且 $\operatorname{Im}(\varphi) \le H$；
+  5. **单射判据**：$\varphi$ 是单射，当且仅当 $\ker(\varphi) = \{e_G\}$。
+</Callout>
+
+<Proof title="展开证明">
+  **思路导航**：第 1 条只需利用 $e_G e_G = e_G$ 加上 $H$ 的消去律；第 5 条体现了线性代数里“齐次方程只有零解 $\iff$ 线性映射单射”的群论根源——群运算允许把 $\varphi(a) = \varphi(b)$ 移项化为 $\varphi(a^{-1}b) = e_H$，从而把任意两点碰撞统一归约到“核里有没有非单位元”。
+
+  1. 由 $e_G = e_G e_G$ 与保运算得 $\varphi(e_G) \star e_H = \varphi(e_G) = \varphi(e_G e_G) = \varphi(e_G) \star \varphi(e_G)$。在 $H$ 中左消去 $\varphi(e_G)$ 立得 $\varphi(e_G) = e_H$。
+  2. 由 $\varphi(g) \star \varphi(g^{-1}) = \varphi(g g^{-1}) = \varphi(e_G) = e_H$（右侧同理），结合逆元唯一性得 $\varphi(g^{-1}) = \varphi(g)^{-1}$。整数幂性质对 $k \ge 0$ 归纳、对负指数结合保逆元立得。
+  3. 设 $|g| = n$，则 $\varphi(g)^n = \varphi(g^n) = \varphi(e_G) = e_H$。由第 2 章命题 2.2(1)，必有 $|\varphi(g)| \mid n$。
+  4. **核是子群**：$e_G \in \ker(\varphi)$ 非空；对任意 $a, b \in \ker(\varphi)$，$\varphi(ab^{-1}) = \varphi(a)\varphi(b)^{-1} = e_H e_H^{-1} = e_H$，由一步判定法得 $\ker(\varphi) \le G$。
+     **像是子群**：$e_H = \varphi(e_G) \in \operatorname{Im}(\varphi)$ 非空；对任意 $\varphi(a), \varphi(b) \in \operatorname{Im}(\varphi)$，$\varphi(a)\varphi(b)^{-1} = \varphi(ab^{-1}) \in \operatorname{Im}(\varphi)$，故 $\operatorname{Im}(\varphi) \le H$。
+  5. **单射判据**：
+     - **$ (\Rightarrow) $**：若 $\varphi$ 单射，且 $g \in \ker(\varphi)$，则 $\varphi(g) = e_H = \varphi(e_G)$，故 $g = e_G$，即 $\ker(\varphi) = \{e_G\}$。
+     - **$ (\Leftarrow) $**：设 $\ker(\varphi) = \{e_G\}$。若 $\varphi(a) = \varphi(b)$，两边左乘 $\varphi(a)^{-1}$：
+
+       $$
+       \begin{aligned}
+       \varphi(a^{-1}b) &= \varphi(a)^{-1} \star \varphi(b) && \text{（同态保逆元与运算）} \\
+                        &= \varphi(a)^{-1} \star \varphi(a) = e_H
+       \end{aligned}
+       $$
+
+       故 $a^{-1}b \in \ker(\varphi) = \{e_G\}$，即 $a^{-1}b = e_G$，从而 $a = b$。
+</Proof>
+
+## 2. 正规子群与商群的良定义构造
+
+在第 3 章中，给定任意子群 $H \le G$，左陪集把 $G$ 整齐地划分为等大小的分桶集合 $G/H = \{ gH \mid g \in G \}$。程序员很自然会问：**能不能直接拿这些分桶做元素，定义乘法 $(aH)(bH) := (ab)H$，把商集 $G/H$ 升级成一个新的群？**
+
+回忆第 0 章的**良定义警报**：同一个陪集有 $|H|$ 个不同的代表元（若 $a' \in aH$ 且 $b' \in bH$，则 $a'H = aH$、$b'H = bH$）。要让陪集乘法合法，换了代表元后算出的乘积必须落在同一个陪集里，即 $(a'b')H = (ab)H$！
+
+试试在 $D_3$ 里取非正规子群 $H = \langle s \rangle = \{e, s\}$：
+- 左陪集 $rH = \{r, rs\} = \{r, sr^2\}$，所以 $r$ 与 $sr^2$ 是同一个桶的代表元；
+- 试算 $(rH)(rH)$：用代表元 $r, r$ 得到 $(r \cdot r)H = r^2 H = \{r^2, sr\}$；
+- 换成同桶的代表元 $sr^2, r$ 却算出 $(sr^2 \cdot r)H = sH = H = \{e, s\} \neq r^2 H$！
+
+代表元一换，结果跳到了另一个桶——乘法**非法**！究竟子群 $N$ 需要满足什么条件，才能让 $(aN)(bN) = (ab)N$ 对所有代表元完全一致？精确的答案就是**正规子群**。
+
+<Callout type="theorem" title="📐 定义 4.2 与命题 4.2（正规子群的等价刻画）">
+  设 $N \le G$。若满足以下五条**相互等价**的条件之一，称 $N$ 为 $G$ 的**正规子群（Normal Subgroup）**，记作 $N \trianglelefteq G$：
+  1. **左右陪集逐点重合**：$\forall g \in G,\; gN = Ng$；
+  2. **共轭不变性**：$\forall g \in G,\; gNg^{-1} = N$；
+  3. **共轭封闭性（最常用判定法）**：$\forall g \in G,\; \forall n \in N,\; gng^{-1} \in N$；
+  4. **陪集乘法良定义**：商集 $G/N$ 上的运算 $(aN)(bN) := (ab)N$ 良定义；
+  5. **同态核刻画**：存在某个群 $H$ 及群同态 $\varphi : G \to H$ 使 $N = \ker(\varphi)$。
+</Callout>
+
+<Proof title="展开证明（证明 1 ⇔ 2 ⇔ 3 ⇔ 4，并在定理 4.1 补全 4 ⇔ 5）">
+  **思路导航**：条件 4 要求换代表元 $a' = an_1,\; b' = bn_2$ 时乘积 $(an_1)(bn_2)$ 仍留在 $(ab)N$ 中——关键一步是把夹在中间的 $n_1$ 跨过 $b$ 挪到右边去，写成 $a b (b^{-1} n_1 b) n_2$。只要 $b^{-1} n_1 b$ 落回 $N$，两个 $N$ 中的元素合并后就乖乖留在 $(ab)N$ 里，这正是条件 3 的共轭封闭性！
+
+  - **$1 \iff 2$**：右乘 $g^{-1}$ 即得 $gN = Ng \iff gNg^{-1} = N$。
+  - **$2 \implies 3$**：显然，因 $gNg^{-1} = N$ 蕴含对每个 $n \in N$ 有 $gng^{-1} \in N$。
+  - **$3 \implies 2$**：由 3 知对任意 $g \in G$ 有 $gNg^{-1} \subseteq N$。将 $g$ 替换为 $g^{-1}$ 同样成立：$g^{-1}Ng \subseteq N$，两边左乘 $g$、右乘 $g^{-1}$ 得 $N \subseteq gNg^{-1}$。双向包含得 $gNg^{-1} = N$。
+  - **$3 \implies 4$**：设 $aN = a'N$ 且 $bN = b'N$，则存在 $n_1, n_2 \in N$ 使 $a' = a n_1$、$b' = b n_2$。计算 $a'b'$：
+
+    $$
+    \begin{aligned}
+    a'b' &= (a n_1)(b n_2) \\
+         &= ab (b^{-1} n_1 b) n_2 && \text{（插入 } b b^{-1} = e \text{）}
+    \end{aligned}
+    $$
+
+    由条件 3（取 $g = b^{-1}$），$n_1' := b^{-1} n_1 b \in N$，从而 $a'b' = (ab)(n_1' n_2) \in (ab)N$，即 $(a'b')N = (ab)N$，乘法良定义。
+  - **$4 \implies 3$**：设陪集乘法良定义。任取 $g \in G$ 与 $n \in N$，注意到 $gN = gN$ 且 $nN = eN = N$。由良定义性，$(gN)(nN) = (gN)(eN)$，即 $(gn)N = gN$。两边左乘 $g^{-1}$ 并在右边用引理 3.1(3) 得 $g^{-1}(gn) \in N$ 只能给出 $n \in N$，所以换个顺序使用 $nN = eN$ 与 $g^{-1}N = g^{-1}N$：
+    - 一方面 $(gN)(nN)(g^{-1}N) = (gng^{-1})N$；
+    - 另一方面把 $nN$ 换为同陪集代表 $eN$ 得 $(gN)(eN)(g^{-1}N) = (gg^{-1})N = eN = N$。
+    - 两式相等得 $(gng^{-1})N = N$，由第 3 章引理 3.1(2) 立得 $gng^{-1} \in N$。
+</Proof>
+
+<Callout type="theorem" title="📜 定理 4.1（商群与自然投射同态）">
+  设 $N \trianglelefteq G$ 为正规子群，则在良定义乘法 $(aN)(bN) = (ab)N$ 下，左陪集集合 $G/N$ 构成一个群，称为 $G$ 模去 $N$ 的**商群（Quotient Group）**：
+  - 单位元为陪集 $eN = N$；
+  - 陪集 $aN$ 的逆元为 $a^{-1}N$；
+  - 当 $G$ 有限时，$|G/N| = [G : N] = \frac{|G|}{|N|}$。
+
+  并且映射 $\pi : G \to G/N,\; g \mapsto gN$ 是一个满同态（称为**自然投射 / Canonical Projection**），且 $\ker(\pi) = N$。（这就同时补全了命题 4.2 的 $4 \implies 5$；而对任意同态 $\varphi$，任意 $g \in G,\; n \in \ker(\varphi)$ 满足 $\varphi(gng^{-1}) = \varphi(g) e_H \varphi(g)^{-1} = e_H$，即 $\ker(\varphi) \trianglelefteq G$，补全了 $5 \implies 3$！）
+</Callout>
+
+<Proof title="展开证明">
+  - **结合律**：$((aN)(bN))(cN) = ((ab)c)N = (a(bc))N = (aN)((bN)(cN))$，继承自 $G$ 的结合律。
+  - **单位元与逆元**：$(eN)(aN) = (ea)N = aN = (aN)(eN)$；$(aN)(a^{-1}N) = (aa^{-1})N = eN = N = (a^{-1}N)(aN)$。
+  - **自然投射**：$\pi(ab) = (ab)N = (aN)(bN) = \pi(a)\pi(b)$，显然满射，且 $g \in \ker(\pi) \iff gN = N \iff g \in N$，故 $\ker(\pi) = N$。
+</Proof>
+
+<Callout type="intuition" title="🔎 例 4.1：四种常见正规子群与单群的概念">
+  1. **阿贝尔群的一切子群都是正规子群**：因为 $gng^{-1} = gg^{-1}n = n \in N$。例如 $n\mathbb{Z} \trianglelefteq \mathbb{Z}$，商群 $\mathbb{Z}/n\mathbb{Z}$ 正是第 0 章构造的时钟群 $\mathbb{Z}_n$。
+  2. **中心 $Z(G)$ 恒为正规子群**：因中心元素与一切 $g$ 交换，$gzg^{-1} = z \in Z(G)$。
+  3. **同态的核自动正规**：例如 $\det : GL_n(F) \to F^\times$ 的核 $SL_n(F) \trianglelefteq GL_n(F)$；$\operatorname{sgn} : S_n \to \{\pm 1\}$ 的核 $A_n \trianglelefteq S_n$。
+  4. **指数为 2 的子群必正规**（见习题 4.1）：只要 $[G : H] = 2$，无论 $G$ 是否交换，必有 $H \trianglelefteq G$（如 $D_n$ 中的旋转子群 $\langle r \rangle$）。
+  5. **单群（Simple Group）**：若非平凡群 $G$ 仅有平凡正规子群 $\{e\}$ 与 $G$（类似不能再被真因数分解的“素数”），称 $G$ 为**单群**。素数阶循环群 $\mathbb{Z}_p$ 都是交换单群；而在第 5 章我们将证明 60 阶交错群 $A_5$ 是最小的非交换单群。
+</Callout>
+
+## 3. 群论四大同构定理
+
+如果说群论中有一条定理的出镜率高到“几乎每章都要调用一次”，那就是**第一同构定理**。在程序员眼里，它讲述的是一条极为朴素的数据压缩原理：
+
+假设你有一个信息压缩/哈希管道 $\varphi : G \to H$（群同态）。所有被 $\varphi$ 映到同一个输出值 $y \in \operatorname{Im}(\varphi)$ 的输入，恰好构成核 $K = \ker(\varphi)$ 的一个陪集 $gK$。第一同构定理宣告：**把输入群 $G$ 按核 $K$ 折叠成商群 $G/K$ 后，得到的“折叠群”与输出像集 $\operatorname{Im}(\varphi)$ 在结构上完全一模一样！**
+
+<Callout type="theorem" title="📜 定理 4.2（第一同构定理 / First Isomorphism Theorem）">
+  设 $\varphi : G \to H$ 为群同态，记 $K = \ker(\varphi) \trianglelefteq G$。则诱导映射
+  $$\bar{\varphi} : G / K \to \operatorname{Im}(\varphi), \qquad gK \mapsto \varphi(g)$$
+  是一个**群同构**，即：
+  $$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$$
+  且满足交换图分解 $\varphi = \iota \circ \bar{\varphi} \circ \pi$（其中 $\pi : G \to G/K$ 为自然投射，$\iota : \operatorname{Im}(\varphi) \hookrightarrow H$ 为包含映射）。
+</Callout>
+
+<Proof title="展开证明" defaultOpen={true}>
+  **思路导航**：唯一需要小心的地方是 $\bar{\varphi}(gK) = \varphi(g)$ 借助了代表元 $g$，必须先做**良定义检验**；随后只需顺手把双向等价号连起来，就能一次同时证明良定义与单射性！
+
+  1. **良定义与单射性（合并一次证明）**：对任意 $a, b \in G$：
+
+     $$
+     \begin{aligned}
+     aK = bK &\iff a^{-1}b \in K = \ker(\varphi) && \text{（陪集相等判据）} \\
+             &\iff \varphi(a^{-1}b) = e_H && \text{（核的定义）} \\
+             &\iff \varphi(a)^{-1}\varphi(b) = e_H && \text{（同态保逆与运算）} \\
+             &\iff \varphi(a) = \varphi(b)
+     \end{aligned}
+     $$
+
+     向右推（$\Rightarrow$）说明代表元替换不改变像，即 $\bar{\varphi}$ **良定义**；向左推（$\Leftarrow$）说明像相同则陪集必相同，即 $\bar{\varphi}$ **单射**。
+  2. **满射性**：对任意 $y \in \operatorname{Im}(\varphi)$，存在 $g \in G$ 使 $\varphi(g) = y$，于是 $\bar{\varphi}(gK) = \varphi(g) = y$。
+  3. **保运算（同态）**：$\bar{\varphi}((aK)(bK)) = \bar{\varphi}((ab)K) = \varphi(ab) = \varphi(a)\varphi(b) = \bar{\varphi}(aK)\bar{\varphi}(bK)$。
+
+  综上，$\bar{\varphi}$ 为群同构，$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$。
+</Proof>
+
+在下面的交互工作台中切换 4 组经典群同态（含非交换群 $S_3 \to \{\pm 1\}$、$D_4 \to V_4$ 以及非满射同态 $\mathbb{Z}_8 \to \mathbb{Z}_8$），观察整个群如何按 $\ker(\varphi)$ 折叠成陪集并实时验证交换图：
+
+<QuotientFoldingLab />
+
+<Callout type="intuition" title="🔎 例 4.2：第一同构定理的三次降维打击">
+  1. **行列式映射**：$\det : GL_n(\mathbb{R}) \to \mathbb{R}^\times$ 是满同态（对任意非零实数 $c$，对角矩阵 $\operatorname{diag}(c, 1, \dots, 1)$ 的行列式为 $c$），核为 $SL_n(\mathbb{R})$，瞬间得到 $GL_n(\mathbb{R}) / SL_n(\mathbb{R}) \cong \mathbb{R}^\times$。
+  2. **指数映射卷曲实数轴**：$\varphi : (\mathbb{R}, +) \to (S^1, \times),\; \theta \mapsto e^{2\pi i \theta}$ 是满同态，核为 $\ker(\varphi) = \mathbb{Z}$，立得 $\mathbb{R} / \mathbb{Z} \cong S^1$（把无限实直线按周期 $1$ 卷成单位圆）。
+  3. **奇偶符号映射**：当 $n \ge 2$ 时，$\operatorname{sgn} : S_n \to \{\pm 1\}$ 是满同态，核为 $A_n$，立得 $S_n / A_n \cong \mathbb{Z}_2$。
+</Callout>
+
+基于第一同构定理，我们可以顺理成章地推导其余三条结构定理。在阅读正式陈述前，先用一句直觉把握它们各自解决什么问题：
+- **第二同构定理（钻石定理）**：把子群 $H$ 投影到模去 $N$ 的世界里，结果落进 $HN/N$，而 $H$ 内部恰好与 $N$ 重叠的那块 $H \cap N$ 被压成了单位元，因此 $HN/N \cong H/(H \cap N)$；
+- **第三同构定理（约分定理）**：先模去小正规子群 $K$，再对商群模去 $H/K$，相当于分两步丢弃信息，与一次性直接模去大正规子群 $H$ 结果完全相同（好比分数约分 $\frac{G/K}{H/K} \cong G/H$）；
+- **第四同构定理（格对应定理）**：既然商群 $G/N$ 把 $N$ 整个压成单位元，它的每个子群在拉回 $G$ 时必然自动吞并整个 $N$，因此 $G/N$ 的子群格与 $G$ 中“位于 $N$ 上方”的子群格保序一一对应。
+
+<Callout type="theorem" title="📜 定理 4.3（第二、第三、第四同构定理）">
+  1. **第二同构定理（钻石定理）**：设 $H \le G$，$N \trianglelefteq G$。则乘积 $HN$ 是 $G$ 的子群，$N \trianglelefteq HN$，$H \cap N \trianglelefteq H$，且
+     $$HN / N \cong H / (H \cap N)$$
+  2. **第三同构定理（约分定理）**：设 $K \trianglelefteq G$、$H \trianglelefteq G$ 且 $K \le H$。则 $H/K \trianglelefteq G/K$，且
+     $$(G / K) / (H / K) \cong G / H$$
+  3. **第四同构定理（格对应定理）**：设 $N \trianglelefteq G$，自然投射为 $\pi : G \to G/N$。映射 $H \mapsto H/N = \pi(H)$ 建立了以下两个集合之间的**保包含关系的一一对应**：
+     $$\{ H \le G \mid N \le H \} \;\longleftrightarrow\; \{ \bar{H} \le G/N \}$$
+     并且此对应保持指数 $[G : H] = [G/N : H/N]$、保持交与生成子群，且 $H \trianglelefteq G \iff H/N \trianglelefteq G/N$。
+</Callout>
+
+<Proof title="展开证明（借助第一同构定理完成证明）">
+  **思路导航**：证明商群同构时，通常优先构造一个便于求核的满同态，再把收尾交给第一同构定理（如第二同构定理直接从 $H$ 出发避免先检验良定义；第三同构定理自然使用商群间映射 $gK \mapsto gH$，需先检查良定义再套第一同构定理）。
+
+  **1. 第二同构定理**：
+  先确认 $HN \le G$：因 $N \trianglelefteq G$，对任意 $h \in H$ 有 $hN = Nh$，故 $HN = NH$，由第 3 章习题 3.5(2) 知 $HN \le G$；又 $N \trianglelefteq G$ 且 $N \subseteq HN$，显然 $N \trianglelefteq HN$。
+
+  构造复合映射 $\psi : H \to HN / N,\; h \mapsto hN$（即自然投射 $\pi : HN \to HN/N$ 限制在 $H$ 上）：
+  - **同态**：$\psi(h_1 h_2) = (h_1 h_2)N = (h_1 N)(h_2 N) = \psi(h_1)\psi(h_2)$；
+  - **满射**：$HN / N$ 中任意元素形如 $(hn)N = h(nN) = hN = \psi(h)$；
+  - **求核**：$h \in \ker(\psi) \iff hN = N \iff h \in N$，故 $\ker(\psi) = H \cap N$（自动得 $H \cap N \trianglelefteq H$）。
+
+  套用第一同构定理直接得 $H / (H \cap N) \cong HN / N$。
+
+  **2. 第三同构定理**：
+  构造映射 $\Phi : G / K \to G / H,\; gK \mapsto gH$。
+  - **良定义**：若 $g_1 K = g_2 K$，则 $g_1^{-1} g_2 \in K \le H$，故 $g_1 H = g_2 H$；
+  - **满同态**：$\Phi((g_1 K)(g_2 K)) = \Phi((g_1 g_2)K) = (g_1 g_2)H = (g_1 H)(g_2 H)$，且对任意 $gH \in G/H$ 有 $\Phi(gK) = gH$；
+  - **求核**：$gK \in \ker(\Phi) \iff gH = H \iff g \in H \iff gK \in H/K$，故 $\ker(\Phi) = H/K$（自动得 $H/K \trianglelefteq G/K$）。
+
+  套用第一同构定理立得 $(G / K) / (H / K) \cong G / H$。
+
+  **3. 第四同构定理（对应定理）**：
+  记 $\mathcal{A} = \{ H \le G \mid N \le H \}$、$\mathcal{B} = \{ \bar{H} \le G/N \}$。定义双向映射：
+  - $f : \mathcal{A} \to \mathcal{B},\; H \mapsto \pi(H) = H/N$；
+  - $g : \mathcal{B} \to \mathcal{A},\; \bar{H} \mapsto \pi^{-1}(\bar{H}) = \{ x \in G \mid xN \in \bar{H} \}$。
+
+  先验证值域合法：同态下子群的像与原像皆为子群，且 $N = \pi^{-1}(\{e_{G/N}\}) \subseteq \pi^{-1}(\bar{H})$，故 $g(\bar{H}) \in \mathcal{A}$。再验证互逆：
+  - 对任意 $\bar{H} \in \mathcal{B}$，因 $\pi$ 满射，有 $\pi(\pi^{-1}(\bar{H})) = \bar{H}$，即 $f(g(\bar{H})) = \bar{H}$；
+  - 对任意 $H \in \mathcal{A}$，显然 $H \subseteq \pi^{-1}(\pi(H))$；反之若 $x \in \pi^{-1}(\pi(H))$，则 $xN = hN$ 对某个 $h \in H$ 成立，于是 $h^{-1}x \in N \le H$，得 $x \in H$，即 $g(f(H)) = H$。
+
+  因此 $f, g$ 为互逆双射，且两者均保持包含关系（$H_1 \le H_2 \iff f(H_1) \le f(H_2)$）。由此直接推得以下三项性质：
+  - **保持交与生成子群**：在偏序格中，两个子群的交 $H_1 \cap H_2$ 是它们的最大下界，生成子群 $\langle H_1, H_2 \rangle$ 是它们的最小上界；互逆保序双射必保持最大下界与最小上界，故 $(H_1 \cap H_2)/N = (H_1/N) \cap (H_2/N)$ 且 $\langle H_1, H_2 \rangle / N = \langle H_1/N,\; H_2/N \rangle$。
+  - **保持正规性**：
+
+    $$
+    \begin{aligned}
+    H \trianglelefteq G &\iff \forall g \in G,\; gHg^{-1} = H \\
+      &\iff \forall g \in G,\; \pi(gHg^{-1}) = \pi(H) && \text{（} f \text{ 为双射，且 } N \le gHg^{-1} \text{）} \\
+      &\iff \forall gN \in G/N,\; (gN)(H/N)(gN)^{-1} = H/N \\
+      &\iff H/N \trianglelefteq G/N
+    \end{aligned}
+    $$
+
+  - **保持指数（无需 $H$ 正规）**：在左陪集集合之间定义映射 $\Theta : \{ xH \mid x \in G \} \to \{ (xN)(H/N) \mid xN \in G/N \},\; xH \mapsto (xN)(H/N)$。它显然满射，且同时验证良定义与单射：
+
+    $$
+    \begin{aligned}
+    xH = yH &\iff x^{-1}y \in H \\
+            &\iff (x^{-1}y)N \in H/N && \text{（因 } N \le H \text{）} \\
+            &\iff (xN)^{-1}(yN) \in H/N \\
+            &\iff (xN)(H/N) = (yN)(H/N)
+    \end{aligned}
+    $$
+
+    故 $\Theta$ 为陪集集合间的双射，取基数即得 $[G : H] = [G/N : H/N]$。
+</Proof>
+
+<Callout type="intuition" title="🔎 例 4.3：用小群把第二、第三、第四同构定理算一遍">
+  1. **第二同构定理（在 $\mathbb{Z}$ 与 $D_4$ 中）**：
+     - 在整数群 $(\mathbb{Z}, +)$ 中取 $H = 4\mathbb{Z}$、$N = 6\mathbb{Z}$。两子群之和 $H + N = 2\mathbb{Z}$（因 $\gcd(4, 6) = 2$），交集 $H \cap N = 12\mathbb{Z}$（因 $\operatorname{lcm}(4, 6) = 12$），于是 $2\mathbb{Z} / 6\mathbb{Z} \cong 4\mathbb{Z} / 12\mathbb{Z} \cong \mathbb{Z}_3$。
+     - 在非交换群 $D_4$ 中取 $H = \{e, s\}$ 与正规子群 $N = \{e, r^2, sr, sr^3\}$（指数 2）。乘积 $HN = D_4$，交集 $H \cap N = \{e\}$，故 $D_4 / N \cong H / \{e\} \cong \mathbb{Z}_2$。
+  2. **第三同构定理（在 $\mathbb{Z}$ 中二次取模）**：取 $K = 12\mathbb{Z} \le H = 4\mathbb{Z} \le G = \mathbb{Z}$。商群 $G/K = \mathbb{Z}_{12}$，其中对应子群 $H/K = \{0, 4, 8\} \le \mathbb{Z}_{12}$；二次取商 $\mathbb{Z}_{12} / \{0, 4, 8\}$ 恰好同构于直接模 4 的 $\mathbb{Z} / 4\mathbb{Z} = \mathbb{Z}_4$。
+  3. **第四同构定理（枚举 $D_4 / Z(D_4)$ 的全部子群）**：取 $G = D_4$、$N = Z(D_4) = \{e, r^2\}$，已知商群 $D_4 / N \cong V_4$ 共有 5 个子群（1 个 1 阶、3 个 2 阶、1 个 4 阶）。由对应定理，$D_4$ 中**包含 $\{e, r^2\}$ 的子群也恰好有 5 个**：
+     - 对应 1 阶平凡子群：$\{e, r^2\}$（2 阶）；
+     - 对应三个 2 阶子群：$\langle r \rangle = \{e, r, r^2, r^3\}$、$\{e, r^2, s, sr^2\}$、$\{e, r^2, sr, sr^3\}$（三个 4 阶子群，且因为 $V_4$ 的一切子群皆正规，这三个 4 阶子群在 $D_4$ 中也全为正规子群）；
+     - 对应 4 阶整群：$D_4$（8 阶）。
+</Callout>
+
+## 4. 凯莱定理与群的直积分解
+
+### 4.1 凯莱定理：每个群都藏在对称群里
+
+在学习群论初期，对称群 $S_n$ 只是无数具体群里的一个。但下面这条惊人的定理说明：**对称群实际上是所有群的“通用汇编指令集”**——任何抽象群（无论它是矩阵、函数还是神秘公理构造的有限群）都同构于某个对称群的子群！
+
+<Callout type="theorem" title="📜 定理 4.4（凯莱定理 / Cayley's Theorem）">
+  任意群 $G$ 都同构于自身集合上的对称群 $S_G$ 的一个子群。特别地，任意 $n$ 阶有限群 $G$ 都同构于对称群 $S_n$ 的一个 $n$ 阶子群。
+</Callout>
+
+<Proof title="展开证明（左正则表示）">
+  **思路导航**：回想第 2 章命题 2.3（拉丁方性质）——固定任意元素 $g \in G$，左乘映射 $L_g(x) = gx$ 是把 $G$ 自身重新洗牌的一个**双射**（即 $S_G$ 中的一个元素！）。把每个 $g$ 对应到它引发的“洗牌动作” $L_g$，就构成一个从 $G$ 嵌入 $S_G$ 的单同态。
+
+  对每个 $g \in G$，定义左平移映射 $L_g : G \to G,\; L_g(x) = gx$。由第 2 章命题 2.3，$L_g$ 是 $G$ 上的双射，即 $L_g \in S_G$。
+
+  构造映射 $\Phi : G \to S_G,\; g \mapsto L_g$，验证它是一个单同态：
+  - **同态性**：对任意 $g, h, x \in G$，由结合律有
+    $$L_{gh}(x) = (gh)x = g(hx) = L_g(L_h(x)) = (L_g \circ L_h)(x)$$
+    故 $\Phi(gh) = L_{gh} = L_g \circ L_h = \Phi(g) \circ \Phi(h)$。
+  - **单射性**：若 $g \in \ker(\Phi)$，则 $L_g = \mathrm{id}_G$。将单位元 $e$ 代入两边得 $g = ge = L_g(e) = \mathrm{id}_G(e) = e$，故 $\ker(\Phi) = \{e\}$。
+
+  由第一同构定理，$G \cong G / \{e\} \cong \operatorname{Im}(\Phi) \le S_G$。当 $|G| = n$ 时，$S_G \cong S_n$，证毕。
+</Proof>
+
+### 4.2 外直积与内直积：如何把大群拆解成独立组件？
+
+在工程架构里，我们喜欢把互相解耦的两个模块拼成元组 `(M1, M2)` 并行运行；反过来，也希望能识别出一个看起来庞大的系统，其实不过是两个互相独立、互不干扰的子系统拼在一起的产物。在群论中，这两种视角分别对应**外直积**与**内直积**。
+
+<Callout type="theorem" title="📐 定义 4.3 与定理 4.5（外直积与内直积识别定理）">
+  1. **外直积（External Direct Product）**：给定两个群 $H, K$，笛卡尔积 $H \times K$ 在按分量运算 $(h_1, k_1)(h_2, k_2) = (h_1 h_2,\; k_1 k_2)$ 下构成群，单位元为 $(e_H, e_K)$，阶为 $|H||K|$。
+  2. **内直积识别定理（Internal Direct Product）**：设 $H, K$ 是群 $G$ 的两个子群。若同时满足三条条件：
+     - $H \trianglelefteq G$ 且 $K \trianglelefteq G$（两者皆为正规子群）；
+     - $H \cap K = \{e\}$（除单位元外互不重叠）；
+     - $HK = G$（两者联合覆盖整个群）；
+
+     则 $H$ 与 $K$ 中的元素必然**两两交换**（$\forall h \in H, k \in K,\; hk = kh$），且 $G \cong H \times K$。
+</Callout>
+
+<Proof title="展开证明">
+  **思路导航**：想证明映射 $(h, k) \mapsto hk$ 是同态，唯一缺的拼图是“为什么 $h$ 和 $k$ 可以互换位置”（因为 $(h_1 k_1)(h_2 k_2) = (h_1 h_2)(k_1 k_2)$ 需要交换 $k_1$ 和 $h_2$）。诀窍是考察**换位子** $hkh^{-1}k^{-1}$——用两种加括号方式分别把 $H, K$ 的正规性套上去，迫使它同时落在 $H$ 和 $K$ 里，只能等于交集中的唯一元素 $e$！
+
+  1. **先证 $H$ 与 $K$ 逐元素交换**：任取 $h \in H,\; k \in K$，考察换位子 $c = h k h^{-1} k^{-1}$：
+     - 按 $(h k h^{-1}) k^{-1}$ 分组：因 $K \trianglelefteq G$，有 $h k h^{-1} \in K$，再右乘 $k^{-1} \in K$ 得 $c \in K$；
+     - 按 $h (k h^{-1} k^{-1})$ 分组：因 $H \trianglelefteq G$，有 $k h^{-1} k^{-1} \in H$，再左乘 $h \in H$ 得 $c \in H$。
+     因此 $c \in H \cap K = \{e\}$，即 $h k h^{-1} k^{-1} = e \implies hk = kh$。
+  2. **构造同构**：定义 $\varphi : H \times K \to G,\; (h, k) \mapsto hk$。
+     - **同态**：由逐元素交换得 $\varphi(h_1, k_1)\varphi(h_2, k_2) = h_1 k_1 h_2 k_2 = (h_1 h_2)(k_1 k_2) = \varphi(h_1 h_2, k_1 k_2)$；
+     - **满射**：直接由 $HK = G$ 保证；
+     - **单射**：若 $(h, k) \in \ker(\varphi)$，则 $hk = e \implies h = k^{-1} \in H \cap K = \{e\}$，故 $h = e, k = e$，核平凡。
+
+  综上，$\varphi$ 为群同构，$G \cong H \times K$。
+</Proof>
+
+<Callout type="intuition" title="🔎 例 4.4：什么时候 ℤₘ × ℤₙ 同构于循环群 ℤₘₙ？">
+  在直积群 $\mathbb{Z}_m \times \mathbb{Z}_n$ 中，元素 $(1, 1)$ 的阶恰好是 $\operatorname{lcm}(m, n)$（因为 $k(1, 1) = (0, 0) \iff m \mid k$ 且 $n \mid k$）。
+  - 当 **$\gcd(m, n) = 1$** 时，$| (1, 1) | = \operatorname{lcm}(m, n) = mn = |\mathbb{Z}_m \times \mathbb{Z}_n|$，故 **$\mathbb{Z}_m \times \mathbb{Z}_n \cong \mathbb{Z}_{mn}$**（这正是群论版的中国剩余定理！例如 $\mathbb{Z}_2 \times \mathbb{Z}_3 \cong \mathbb{Z}_6$）；
+  - 当 **$\gcd(m, n) > 1$** 时，任意 $(a, b) \in \mathbb{Z}_m \times \mathbb{Z}_n$ 的阶都整除 $\operatorname{lcm}(m, n) < mn$，不存在 $mn$ 阶元素，因此 **$\mathbb{Z}_m \times \mathbb{Z}_n \not\cong \mathbb{Z}_{mn}$**（例如 $\mathbb{Z}_2 \times \mathbb{Z}_2 \cong V_4 \not\cong \mathbb{Z}_4$）。
+</Callout>
+
+<Quiz
+  question={<>🧪 快速检验：设 <MathTex tex="\varphi : \mathbb{Z}_{18} \to \mathbb{Z}_{12}" /> 为群同态，且满足 <MathTex tex="\varphi([1]_{18}) = [4]_{12}" />。关于此同态，下列哪项正确？</>}
+  options={[
+    {
+      label: "A. 该映射甚至不是良定义的群同态",
+      explain: "检验良定义需看 18 · [4]₁₂ = [72]₁₂ = [0]₁₂ 是否成立：12 整除 72，因此 φ([k]₁₈) = [4k]₁₂ 严格良定义且保加法。",
+    },
+    {
+      label: "B. |ker(φ)| = 6 且 Im(φ) ≅ ℤ₃",
+      correct: true,
+      explain: "正确！在 ℤ₁₂ 中 |[4]₁₂| = 12 / gcd(12, 4) = 3，故 Im(φ) = ⟨[4]₁₂⟩ = {0, 4, 8} ≅ ℤ₃。由第一同构定理，|ker(φ)| = |ℤ₁₈| / |Im(φ)| = 18 / 3 = 6（即 ⟨[3]₁₈⟩）。",
+    },
+    {
+      label: "C. |ker(φ)| = 3 且 Im(φ) ≅ ℤ₆",
+      explain: "把核的阶和像的阶弄反了：像由 [4]₁₂ 生成，只有 {0, 4, 8} 共 3 个元素；核是满足 12 | 4k 即 3 | k 的元素 {0, 3, 6, 9, 12, 15}，共 6 个元素。",
+    },
+  ]}
+/>
+
+---
+
+## 本章习题
+
+<Exercise
+  num="4.1"
+  difficulty="基础"
+  title="指数为 2 的子群必为正规子群"
+  statement={<>设 <MathTex tex="H \le G" /> 且指数 <MathTex tex="[G : H] = 2" />。证明 <MathTex tex="H \trianglelefteq G" />。</>}
+  hint="G 恰好被 H 的左陪集分成 H 和它的补集 G \ H 两块；右陪集同样把 G 分成 H 和 G \ H 两块！"
+>
+  因 $[G : H] = 2$，$G$ 被 $H$ 的左陪集划分为两块：$H$ 与 $G \setminus H$；同样也被 $H$ 的右陪集划分为 $H$ 与 $G \setminus H$ 两块。
+
+  对任意 $g \in G$：
+  - 若 $g \in H$，则 $gH = H = Hg$；
+  - 若 $g \notin H$，则左陪集 $gH$ 与 $H$ 不交，只能等于整个补集 $G \setminus H$；同理右陪集 $Hg$ 也只能等于 $G \setminus H$。因此 $gH = G \setminus H = Hg$。
+
+  综上对所有 $g \in G$ 均有 $gH = Hg$，由命题 4.2 得 $H \trianglelefteq G$。
+</Exercise>
+
+<Exercise
+  num="4.2"
+  difficulty="基础"
+  title="正规性不具备传递性（D₄ 的经典反例）"
+  statement={<>在 8 阶二面体群 <MathTex tex="D_4 = \langle r, s \mid r^4 = e,\; s^2 = e,\; rs = sr^{-1} \rangle" /> 中，取两个子群 <MathTex tex="K = \{e, s\}" /> 与 <MathTex tex="H = \{e, r^2, s, sr^2\}" />。证明：<MathTex tex="K \trianglelefteq H" /> 且 <MathTex tex="H \trianglelefteq D_4" />，但 <MathTex tex="K \not\trianglelefteq D_4" />。</>}
+  hint="利用习题 4.1 瞬间证明前两个正规性；对后一个只需算出 r s r⁻¹ 看它是否落在 K 中。"
+>
+  - **$K \trianglelefteq H$**：$[H : K] = 4 / 2 = 2$，由习题 4.1 立得 $K \trianglelefteq H$（也可因 $H \cong V_4$ 是阿贝尔群直接得出）。
+  - **$H \trianglelefteq D_4$**：$[D_4 : H] = 8 / 4 = 2$，同样由习题 4.1 立得 $H \trianglelefteq D_4$。
+  - **$K \not\trianglelefteq D_4$**：用 $r \in D_4$ 对 $s \in K$ 作共轭：
+    $$r s r^{-1} = (s r^{-1}) r^{-1} = s r^{-2} = s r^2 \notin \{e, s\} = K$$
+    因此 $K$ 在 $D_4$ 中不对共轭封闭，不是 $D_4$ 的正规子群。
+</Exercise>
+
+<Exercise
+  num="4.3"
+  difficulty="基础"
+  title="循环群的自同构群：Aut(ℤₙ) ≅ ℤₙˣ"
+  statement={<>设 <MathTex tex="n \ge 2" />，证明循环群 <MathTex tex="(\mathbb{Z}_n, +)" /> 的自同构群同构于模 <MathTex tex="n" /> 乘法群：
+  <MathTex tex="\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times" display /></>}
+  hint="任意同态 φ : ℤ_n → ℤ_n 完全由 φ(1) = a 决定，即 φ(x) = ax mod n；φ 为双射当且仅当 a 是 ℤ_n 的生成元，即 gcd(a, n) = 1。"
+>
+  对任意群同态 $\varphi : \mathbb{Z}_n \to \mathbb{Z}_n$，记 $\varphi([1]) = [a]$，则对任意 $[k] \in \mathbb{Z}_n$ 必有
+  $$\varphi([k]) = \varphi(k \cdot [1]) = k \cdot \varphi([1]) = [ak]$$
+  反之，对每个 $[a] \in \mathbb{Z}_n$，映射 $\varphi_a([k]) = [ak]$ 是良定义的群同态（因 $k \equiv k' \pmod n \implies ak \equiv ak' \pmod n$）。
+
+  判断 $\varphi_a$ 何时为双射（因 $\mathbb{Z}_n$ 有限，等价于满射）：
+
+  $$
+  \begin{aligned}
+  \varphi_a \text{ 满射} &\iff \operatorname{Im}(\varphi_a) = \langle [a] \rangle = \mathbb{Z}_n \\
+    &\iff \gcd(a, n) = 1 && \text{（循环群生成元判据）} \\
+    &\iff [a] \in \mathbb{Z}_n^\times
+  \end{aligned}
+  $$
+
+  最后定义映射 $\Psi : \mathbb{Z}_n^\times \to \operatorname{Aut}(\mathbb{Z}_n),\; [a] \mapsto \varphi_a$：
+  - **同态**：对任意 $[k] \in \mathbb{Z}_n$，$(\varphi_a \circ \varphi_b)([k]) = \varphi_a([bk]) = [abk] = \varphi_{ab}([k])$，故 $\Psi([a][b]) = \Psi([a]) \circ \Psi([b])$；
+  - **双射**：上面已证每个自同构皆形如 $\varphi_a$（$[a] \in \mathbb{Z}_n^\times$），且 $\varphi_a = \varphi_b \implies \varphi_a([1]) = \varphi_b([1]) \implies [a] = [b]$。
+
+  因此 $\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$，特别地 $|\operatorname{Aut}(\mathbb{Z}_n)| = \varphi(n)$。
+</Exercise>
+
+<Exercise
+  num="4.4"
+  difficulty="进阶"
+  title="G / Z(G) 判别法：商去中心后若为循环群，则原群必为阿贝尔群"
+  statement={<>设 <MathTex tex="Z(G)" /> 为群 <MathTex tex="G" /> 的中心。证明：如果商群 <MathTex tex="G / Z(G)" /> 是<strong>循环群</strong>，则 <MathTex tex="G" /> 必为阿贝尔群（进而 <MathTex tex="G / Z(G)" /> 实际上只能是平凡群！）。</>}
+  hint="设 G / Z(G) 由单个陪集 gZ 生成，则 G 中任意元素都可写成 g^i z（z ∈ Z(G)），直接计算任意两元素的乘积即可。"
+>
+  记 $Z = Z(G)$。假设商群 $G/Z$ 是循环群，设其生成元为某个陪集 $gZ$（$g \in G$）。
+
+  任取 $x, y \in G$，它们在商群中的像 $xZ, yZ$ 必是生成元 $gZ$ 的整数次幂，即存在整数 $i, j \in \mathbb{Z}$ 使 $xZ = (gZ)^i = g^i Z$ 且 $yZ = (gZ)^j = g^j Z$。因此存在中心元素 $z_1, z_2 \in Z$ 使得：
+  $$x = g^i z_1, \qquad y = g^j z_2$$
+
+  利用中心元素 $z_1, z_2$ 与群中一切元素交换以及同底幂 $g^i g^j = g^{i+j} = g^j g^i$，直接展开乘积：
+
+  $$
+  \begin{aligned}
+  xy &= (g^i z_1)(g^j z_2) \\
+     &= g^i g^j z_1 z_2 && \text{（} z_1 \in Z \text{ 与 } g^j \text{ 交换）} \\
+     &= g^j g^i z_2 z_1 && \text{（} g^i, g^j \text{ 交换，} z_1, z_2 \text{ 交换）} \\
+     &= (g^j z_2)(g^i z_1) = yx && \text{（} z_2 \in Z \text{ 与 } g^i \text{ 交换）}
+  \end{aligned}
+  $$
+
+  故 $G$ 是阿贝尔群（因此 $Z(G) = G$，$G/Z(G)$ 必为 1 阶平凡群）。这一结论有一个立竿见影的推论：如果 $G$ 是非交换群，则 $G/Z(G)$ 绝不可能是素数阶循环群（例如 8 阶非交换群 $D_4$ 与 $Q_8$ 的中心只能是 2 阶，商去中心后都是 4 阶非循环群 $V_4$）。
+</Exercise>
+
+<Exercise
+  num="4.5"
+  difficulty="进阶"
+  title="内自同构群与中心商群：Inn(G) ≅ G / Z(G)"
+  statement={<>对群 <MathTex tex="G" /> 中每个元素 <MathTex tex="g \in G" />，定义共轭映射 <MathTex tex="\iota_g : G \to G,\; \iota_g(x) = g x g^{-1}" />。<br />(1) 证明每个 <MathTex tex="\iota_g" /> 都是 <MathTex tex="G" /> 的自同构（称为<strong>内自同构</strong>），且全体内自同构构成 <MathTex tex="\operatorname{Aut}(G)" /> 的子群 <MathTex tex="\operatorname{Inn}(G)" />；<br />(2) 证明 <MathTex tex="\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)" />，且 <MathTex tex="\operatorname{Inn}(G) \cong G / Z(G)" />。</>}
+  hint="(1) 验证 ι_g(xy) = ι_g(x)ι_g(y) 且逆映射为 ι_{g⁻¹}；(2) 构造同态 Φ : G → Aut(G), g ↦ ι_g 求其核，并验证 σ ∘ ι_g ∘ σ⁻¹ = ι_{σ(g)}。"
+>
+  **(1)** 对任意 $g, x, y \in G$：
+  $$\iota_g(xy) = g(xy)g^{-1} = (gxg^{-1})(gyg^{-1}) = \iota_g(x)\iota_g(y)$$
+  且显然 $(\iota_g \circ \iota_{g^{-1}})(x) = g(g^{-1}xg)g^{-1} = x = (\iota_{g^{-1}} \circ \iota_g)(x)$，故 $\iota_g$ 是双射同态，即 $\iota_g \in \operatorname{Aut}(G)$。
+
+  考察映射 $\Phi : G \to \operatorname{Aut}(G),\; g \mapsto \iota_g$：对任意 $g, h, x \in G$，
+  $$\iota_{gh}(x) = (gh)x(gh)^{-1} = g(hxh^{-1})g^{-1} = (\iota_g \circ \iota_h)(x)$$
+  故 $\Phi$ 是群同态，其像集 $\operatorname{Inn}(G) = \operatorname{Im}(\Phi)$ 自动为 $\operatorname{Aut}(G)$ 的子群。
+
+  **(2)** 先求 $\ker(\Phi)$：
+
+  $$
+  \begin{aligned}
+  g \in \ker(\Phi) &\iff \iota_g = \mathrm{id}_G \\
+                   &\iff \forall x \in G,\; gxg^{-1} = x \\
+                   &\iff \forall x \in G,\; gx = xg \iff g \in Z(G)
+  \end{aligned}
+  $$
+
+  由第一同构定理立得 $G / Z(G) \cong \operatorname{Im}(\Phi) = \operatorname{Inn}(G)$。
+
+  再证 $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$：任取 $\sigma \in \operatorname{Aut}(G)$、$\iota_g \in \operatorname{Inn}(G)$ 及 $x \in G$，计算复合：
+
+  $$
+  \begin{aligned}
+  (\sigma \circ \iota_g \circ \sigma^{-1})(x) &= \sigma\bigl(g \sigma^{-1}(x) g^{-1}\bigr) \\
+    &= \sigma(g) \cdot \sigma(\sigma^{-1}(x)) \cdot \sigma(g)^{-1} && \text{（} \sigma \text{ 为群同态）} \\
+    &= \sigma(g) x \sigma(g)^{-1} = \iota_{\sigma(g)}(x)
+  \end{aligned}
+  $$
+
+  故 $\sigma \circ \iota_g \circ \sigma^{-1} = \iota_{\sigma(g)} \in \operatorname{Inn}(G)$，因此 $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$。
+</Exercise>
+
+<Exercise
+  num="4.6"
+  difficulty="挑战"
+  title="换位子群 [G, G] 与最大阿贝尔商群（阿贝尔化）"
+  statement={<>设 <MathTex tex="G" /> 为群，定义元素 <MathTex tex="x, y \in G" /> 的<strong>换位子</strong>为 <MathTex tex="[x, y] = x y x^{-1} y^{-1}" />，记全体换位子生成的子群为<strong>换位子群（导出子群）</strong> <MathTex tex="G' = [G, G] = \langle \{ [x, y] \mid x, y \in G \} \rangle" />。证明：<br />(1) <MathTex tex="G' \trianglelefteq G" />，且商群 <MathTex tex="G / G'" /> 是阿贝尔群；<br />(2) <strong>最小性（泛性质）</strong>：对任意正规子群 <MathTex tex="N \trianglelefteq G" />，商群 <MathTex tex="G / N" /> 为阿贝尔群当且仅当 <MathTex tex="G' \le N" />。</>}
+  hint="(1) 验证 g[x, y]g⁻¹ = [gxg⁻¹, gyg⁻¹]；(2) 注意 (xN)(yN) = (yN)(xN) 等价于 [x, y] ∈ N。"
+>
+  **(1)** 对任意 $g, x, y \in G$，利用共轭映射 $\iota_g$ 为自同构（保运算与保逆元），逐步展开：
+
+  $$
+  \begin{aligned}
+  g [x, y] g^{-1} &= \iota_g(x y x^{-1} y^{-1}) \\
+    &= \iota_g(x)\,\iota_g(y)\,\iota_g(x)^{-1}\,\iota_g(y)^{-1} && \text{（共轭保运算与逆元）} \\
+    &= (gxg^{-1})(gyg^{-1})(gxg^{-1})^{-1}(gyg^{-1})^{-1} \\
+    &= [gxg^{-1},\; gyg^{-1}] \in G'
+  \end{aligned}
+  $$
+
+  由于 $G'$ 中任意元素是换位子及其逆元（注意 $[x, y]^{-1} = [y, x]$ 本身也是换位子）的有限乘积，而共轭保乘积，故对任意 $w \in G'$ 均有 $gwg^{-1} \in G'$，因此 $G' \trianglelefteq G$。
+
+  **(2)** 直接证明充要条件（取 $N = G'$ 立即顺带推出 $G/G'$ 为阿贝尔群）：
+  对任意正规子群 $N \trianglelefteq G$：
+
+  $$
+  \begin{aligned}
+  G / N \text{ 为阿贝尔群} &\iff \forall x, y \in G,\; (xN)(yN) = (yN)(xN) \\
+    &\iff \forall x, y \in G,\; (xy)N = (yx)N \\
+    &\iff \forall x, y \in G,\; (xy)(yx)^{-1} = x y x^{-1} y^{-1} = [x, y] \in N \\
+    &\iff G' \le N \qquad \text{（因 } G' \text{ 由全体换位子生成，而 } N \text{ 为子群）}
+  \end{aligned}
+  $$
+
+  这表明 $G/G'$ 是 $G$ 的“最保真阿贝尔投影”（称为 $G$ 的**阿贝尔化**）：任何把 $G$ 压缩成阿贝尔群的同态，都必然先经过 $G/G'$。（例如当 $n \ge 2$ 时，$S_n' = A_n$，其阿贝尔化为 $S_n / A_n \cong \mathbb{Z}_2$。）
+</Exercise>
