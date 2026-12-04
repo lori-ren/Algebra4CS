@@ -12,7 +12,7 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
 
 在软件工程里，一个状态机接收指令流 $g \in G$ 并驱动状态集合 $X$ 发生跃迁 `apply(g, x) -> x'`。只要遵守两条极自然的契约——空指令不改变状态，且先后执行两条指令等价于执行它们的合成指令——这就是数学上的**群作用（Group Action）**。
 
-<Callout type="theorem" title="📐 定义 5.1（左群作用、轨道、稳定子与不动点）">
+<Definition id="group-action" title="左群作用、轨道、稳定子与不动点">
   设 $G$ 为群，$X$ 为非空集合。映射 $\cdot : G \times X \to X,\; (g, x) \mapsto g \cdot x$ 称为 $G$ 在 $X$ 上的一个**左群作用（Left Group Action）**，若对任意 $g, h \in G$ 与 $x \in X$ 满足：
   1. **单位元律**：$e \cdot x = x$；
   2. **结合律（相容性）**：$(gh) \cdot x = g \cdot (h \cdot x)$。（注意顺序：像函数复合 $g(h(x))$ 一样**从右向左**依次生效——先作用 $h$，再作用 $g$。）
@@ -21,15 +21,15 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
   - **元素 $x$ 的轨道（Orbit）**：$G \cdot x = \{ g \cdot x \mid g \in G \} \subseteq X$（从状态 $x$ 出发能到达的全部状态）；
   - **元素 $x$ 的稳定子（Stabilizer）**：$G_x = \{ g \in G \mid g \cdot x = x \} \le G$（所有保持状态 $x$ 不变的指令构成 $G$ 的子群）；
   - **元素 $g$ 的不动点集（Fixed Points）**：$X^g = \{ x \in X \mid g \cdot x = x \} \subseteq X$（在指令 $g$ 下静止不动的全部状态）。
-</Callout>
+</Definition>
 
-<Callout type="theorem" title="📜 命题 5.1（群作用与置换表示同态等价）">
+<Proposition id="action-perm-rep" title="群作用与置换表示同态等价">
   群 $G$ 在集合 $X$ 上的左作用，与群同态 $\phi : G \to S_X$（其中 $S_X$ 为 $X$ 上全体双射构成的对称群）一一对应。
   - 若 $\ker(\phi) = \{e\}$（即不同群元素引发不同置换），称该作用为**忠实作用（Faithful）**；
   - 若所有元素落在同一条轨道中（$X = G \cdot x$），称该作用为**传递作用（Transitive）**。
-</Callout>
+</Proposition>
 
-<Proof title="展开证明">
+<Proof>
   **思路导航**：给定左作用，把每个群元素 $g$ 冻结成状态变换函数 $\sigma_g(x) = g \cdot x$，只需确认它有逆映射 $\sigma_{g^{-1}}$（因而是双射）且满足 $\sigma_{gh} = \sigma_g \circ \sigma_h$（因而是同态）。反之，给定同态 $\phi : G \to S_X$，直接定义 $g \cdot x := \phi(g)(x)$ 即可逆转。
 
   - **作用 $\Rightarrow$ 同态**：对每个 $g \in G$，定义 $\sigma_g : X \to X,\; \sigma_g(x) = g \cdot x$。对任意 $x \in X$ 逐步验证左逆：
@@ -47,14 +47,14 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
   - **同态 $\Rightarrow$ 作用**：给定同态 $\phi : G \to S_X$，定义 $g \cdot x = \phi(g)(x)$。由同态保单位元得 $e \cdot x = \phi(e)(x) = \mathrm{id}_X(x) = x$；由保运算得 $(gh) \cdot x = \phi(gh)(x) = (\phi(g) \circ \phi(h))(x) = g \cdot (h \cdot x)$。两个方向互为逆过程。
 </Proof>
 
-<Callout type="intuition" title="🔎 例 5.1：贯穿全书的四种经典群作用">
+<Example id="classic-actions" title="贯穿全书的四种经典群作用">
   1. **几何对称作用**：$D_n$ 作用在正 $n$ 边形的顶点集或染色方案集上（Burnside 计数的舞台）。
-  2. **左平移作用（凯莱定理及其推广）**：$G$ 通过 $g \cdot x = gx$ 作用于自身集合 $X = G$；推广到左陪集集合 $X = G/H$ 上的左平移 $g \cdot (aH) = (ga)H$，诱导同态 $G \to S_{[G:H]}$（见习题 5.5）。注意此处 **$H$ 完全无需正规**——$G/H$ 仅作为集合而非商群看待；若 $aH = bH$（即 $a^{-1}b \in H$），则 $(ga)^{-1}(gb) = a^{-1}b \in H$，故 $(ga)H = (gb)H$，左平移天然良定义（只在左边乘 $g$，不涉及把 $H$ 跨过 $b$ 交换位置）。
+  2. **左平移作用（凯莱定理及其推广）**：$G$ 通过 $g \cdot x = gx$ 作用于自身集合 $X = G$；推广到左陪集集合 $X = G/H$ 上的左平移 $g \cdot (aH) = (ga)H$，诱导同态 $G \to S_{[G:H]}$（见 <Ref id="ex-5-5" />）。注意此处 **$H$ 完全无需正规**——$G/H$ 仅作为集合而非商群看待；若 $aH = bH$（即 $a^{-1}b \in H$），则 $(ga)^{-1}(gb) = a^{-1}b \in H$，故 $(ga)H = (gb)H$，左平移天然良定义（只在左边乘 $g$，不涉及把 $H$ 跨过 $b$ 交换位置）。
   3. **共轭作用（类方程的舞台）**：$G$ 通过 $g \cdot x = gxg^{-1}$ 作用于自身 $X = G$（验算：$(gh)x(gh)^{-1} = g(hxh^{-1})g^{-1} = g \cdot (h \cdot x)$ 满足左作用；若改写 $g^{-1}xg$ 则会颠倒顺序成为右作用 $x \cdot (gh) = (x \cdot g) \cdot h$）。此时 $x$ 的轨道即 $x$ 的**共轭类** $\operatorname{Cl}(x) = \{gxg^{-1} \mid g \in G\}$，$x$ 的稳定子正是第 3 章定义的**中心化子** $C_G(x)$！
   4. **在子群族上的共轭作用（西罗定理的舞台）**：因共轭映射 $\iota_g(x) = gxg^{-1}$ 是自同构，任意子群 $H \le G$ 的共轭 $gHg^{-1}$ 仍是与 $H$ 同阶的子群（$|gHg^{-1}| = |H|$）。因此 $G$ 可通过 $g \cdot H = gHg^{-1}$ 作用于全部（或同阶）子群集合。此时 $H$ 的稳定子称为 $H$ 的**正规化子（Normalizer）**：
      $$N_G(H) = \{ g \in G \mid gHg^{-1} = H \}$$
      正规化子满足两条极有用的性质：(a) $H \trianglelefteq N_G(H) \le G$，且 $N_G(H)$ 是“使 $H$ 在其中正规的最大子群”；(b) $H \trianglelefteq G \iff N_G(H) = G$。
-</Callout>
+</Example>
 
 ## 2. 轨道-稳定子定理与 Burnside 计数引理
 
@@ -62,16 +62,16 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
 
 为什么？把整个群 $G$ 按稳定子 $G_x$ 切成左陪集 $g G_x$：同一陪集里的两个元素 $g$ 和 $gh$（$h \in G_x$）作用在 $x$ 上，得到 $(gh) \cdot x = g \cdot (h \cdot x) = g \cdot x$，完全落到同一个目标点；不同陪集则落到不同目标点。于是“目标状态”与“$G_x$ 的左陪集”严格一一对应！
 
-<Callout type="theorem" title="📜 定理 5.1（轨道-稳定子定理 / Orbit-Stabilizer Theorem）">
+<Theorem id="orbit-stabilizer" title="轨道-稳定子定理 / Orbit-Stabilizer Theorem">
   设群 $G$ 左作用于集合 $X$：
   1. 关系 $x \sim y \iff \exists g \in G,\; g \cdot x = y$ 是 $X$ 上的等价关系，因此 $X$ 被不相交地划分为若干条轨道：$X = \bigsqcup_{x_i} (G \cdot x_i)$。
   2. 对任意 $x \in X$，存在稳定子 $G_x$ 的左陪集集合 $G / G_x$ 到轨道 $G \cdot x$ 的双射 $g G_x \mapsto g \cdot x$，故
      $$|G \cdot x| = [G : G_x]$$
      特别地，当 $G$ 有限时，轨道大小整除群阶，且满足：
      $$|G| = |G \cdot x| \cdot |G_x|$$
-</Callout>
+</Theorem>
 
-<Proof title="展开证明" defaultOpen={true}>
+<Proof defaultOpen={true}>
   **思路导航**：验证 $G_x$ 是子群和轨道构成划分均只需直接套用定义；核心步骤是仿照第一同构定理的双向等价链，一次性验证映射 $\Psi(g G_x) = g \cdot x$ 良定义且单射。
 
   1. **稳定子是子群与轨道划分**：因 $e \cdot x = x$，$e \in G_x$；若 $a, b \in G_x$，则 $b \cdot x = x \implies b^{-1} \cdot x = x$，于是 $(ab^{-1}) \cdot x = a \cdot (b^{-1} \cdot x) = a \cdot x = x$，由一步判定法得 $G_x \le G$。等价关系 $x \sim y \iff \exists g \in G,\; g \cdot x = y$ 的自反（$e$）、对称（$g^{-1}$）、传递（$g_2 g_1$）直接由群公理与作用公理给出，其等价类即轨道 $G \cdot x$。
@@ -90,12 +90,12 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
 
 接下来介绍组合计数与算法竞赛中的核心工具——**Burnside 引理**。比如要给正方体 6 个面或项链的 $n$ 颗珠子涂色，旋转翻转后相同的只算一种，问有多少种“本质不同”的方案？本质不同的方案数正是**轨道数 $|X / G|$**。
 
-<Callout type="theorem" title="📜 定理 5.2（Burnside 引理 / Cauchy-Frobenius 引理）">
+<Theorem id="burnside-lemma" title="Burnside 引理 / Cauchy-Frobenius 引理">
   设有限群 $G$ 左作用于有限集 $X$，记轨道总数为 $|X / G|$，每个群元素 $g$ 的不动点集为 $X^g = \{ x \in X \mid g \cdot x = x \}$。则轨道数等于所有群元素不动点个数的**算术平均值**：
   $$|X / G| = \frac{1}{|G|} \sum_{g \in G} |X^g|$$
-</Callout>
+</Theorem>
 
-<Proof title="展开证明（经典的“双向计数 / 换求和次序”技巧）">
+<Proof title="经典的“双向计数 / 换求和次序”技巧">
   **思路导航**：在二维表格 $G \times X$ 中，凡是满足 $g \cdot x = x$ 的格子就打一个勾。按“行”数总勾数得到 $\sum_{g \in G} |X^g|$；按“列”数总勾数得到 $\sum_{x \in X} |G_x|$！把每条轨道里的 $|G_x| = |G| / |G \cdot x|$ 相加，每条轨道恰好贡献一个整份 $|G|$！
 
   考察偶对集合 $S = \{ (g, x) \in G \times X \mid g \cdot x = x \}$，用两种方式统计 $|S|$：
@@ -121,7 +121,7 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
   早在 1845 年，**柯西（Augustin-Louis Cauchy）** 就已经知道这条轨道计数公式；1887 年，**弗罗贝尼乌斯（Ferdinand Georg Frobenius）** 给出了今天教材通用的现代群作用版本与严格证明。英国数学家 **威廉·伯恩赛德（William Burnside）** 在其名著《有限群论》（1897 年第一版与 1911 年第二版）中收录了这一结果，并且本身都注明其源自弗罗贝尼乌斯；然而由于该书在 20 世纪流传极广，后世组合数学文献仍习惯将其直接冠以伯恩赛德之名。为了调侃这一命名乌龙，数学家 Peter Neumann 在 1979 年的论文里幽默地称它为“**不是伯恩赛德的引理**”（The lemma that is not Burnside's），如今严谨文献也常并称为 **Cauchy–Frobenius 引理**。
 </Aside>
 
-<Callout type="intuition" title="🔎 例 5.2：用 Burnside 引理算正四边形 2 色手链有多少种本质不同的涂法">
+<Example id="burnside-square" title="用 Burnside 引理算正四边形 2 色手链有多少种本质不同的涂法">
   4 个顶点用黑/白 2 色涂色，原始方案共 $2^4 = 16$ 种；允许旋转与翻转，对称群为 $D_4$（$|D_4| = 8$）。把一次染色看作顶点到颜色的映射 $f : \{0, 1, 2, 3\} \to \{\text{黑}, \text{白}\}$，染色方案在 $g$ 下不变等价于对每个顶点 $v$ 都有 $f(g(v)) = f(v)$，也就是 **$g$ 的每个顶点轮换内部必须涂同一种颜色**。特别注意：每个不动顶点自成一个 **1-轮换**，可以独立自由选色，因此轮换总数 $c(g)$ **必须计入全部 1-轮换**（切忌套用第 2 章省略 1-轮换的简写而漏算），从而 $|X^g| = 2^{c(g)}$：
   - $e$（4 个 1-轮换）：$2^4 = 16$；
   - $r, r^3$（各 1 个 4-轮换）：各 $2^1 = 2$；
@@ -134,14 +134,14 @@ import { OrbitStabilizerVisualLab } from "./OrbitStabilizerVisualLab";
   手工列出也恰好是 6 种：全白、1黑3白、邻2黑、对2黑、3黑1白、全黑。
 
   推广到一般正 $n$ 边形：旋转 $r^j$（$0 \le j < n$）的每个顶点轮换长度等于 $|r^j| = n / \gcd(n, j)$（第 3 章循环群阶公式），因此 $n$ 个顶点恰好分成 $c(r^j) = \gcd(n, j)$ 个等长轮换；翻转则按 $n$ 奇偶分为 $(n+1)/2$（$n$ 奇）或 $n/2+1$ 与 $n/2$（$n$ 偶）个轮换。
-</Callout>
+</Example>
 
 在下方可视化实验台中直接点击正方形顶点自由切换黑/白配色，同步观察**轨道大小 × 稳定子大小 = 8** 的守恒律，以及每个对称元 $g \in D_4$ 究竟固定了哪些具体染色方案：
 
 <OrbitStabilizerVisualLab />
 
 <Aside kind="case" title="有机化学中的波利亚计数：苯环为何恰好只有邻、间、对 3 种二氯苯？">
-  例 5.2 中的手链染色一旦换上分子外衣，就是有机化学里的**同分异构体计数**。苯环（$\text{C}_6\text{H}_6$）的 6 个碳顶点构成正六边形，在三维空间中自由旋转和翻面的全部刚体对称操作恰好是 12 阶二面体群 $D_6$。如果允许每个碳位上保留氢（H）或替换为氯（Cl），把每个对称元 $g \in D_6$ 的轮换个数代进 Burnside 引理，立刻算出全部氯化苯异构体总数（含未取代到六氯代）：
+  <Ref id="burnside-square" /> 中的手链染色一旦换上分子外衣，就是有机化学里的**同分异构体计数**。苯环（$\text{C}_6\text{H}_6$）的 6 个碳顶点构成正六边形，在三维空间中自由旋转和翻面的全部刚体对称操作恰好是 12 阶二面体群 $D_6$。如果允许每个碳位上保留氢（H）或替换为氯（Cl），把每个对称元 $g \in D_6$ 的轮换个数代进 Burnside 引理，立刻算出全部氯化苯异构体总数（含未取代到六氯代）：
   $$|X / D_6| = \frac{2^6 + 2 \cdot 2^1 + 2 \cdot 2^2 + 2^3 + 3 \cdot 2^4 + 3 \cdot 2^3}{12} = \frac{156}{12} = 13$$
 
   1937 年，匈牙利数学家 **乔治·波利亚（George Pólya）** 为系统计数烷烃、苯环衍生物和树形分子，把 Burnside 引理进一步升级为带权生成函数形式（**Pólya 枚举定理**）：将轮换长度为 $L$ 的每条轨道记作权重多项式 $(1 + x^L)$（代表该轮换要么全填 H，要么全填 Cl）。对 $D_6$ 展开均值多项式：
@@ -278,19 +278,19 @@ countNecklaces n k allowFlip
 
 ## 3. 共轭类、类方程与 $p$-群结构定理
 
-把定理 5.1 应用到“群 $G$ 以共轭作用 $g \cdot x = gxg^{-1}$ 作用于自身 $X = G$”时，会产生一条极有力的恒等式——**类方程（Class Equation）**。
+把 <Ref id="orbit-stabilizer" /> 应用到“群 $G$ 以共轭作用 $g \cdot x = gxg^{-1}$ 作用于自身 $X = G$”时，会产生一条极有力的恒等式——**类方程（Class Equation）**。
 
 注意一个关键观察：元素 $x$ 的共轭类 $\operatorname{Cl}(x)$ 只有 1 个元素（即 $\{x\}$），当且仅当对所有 $g \in G$ 有 $gxg^{-1} = x$，也就是 **$x \in Z(G)$（群的中心）**！把所有长度为 1 的共轭类单拎出来合并成 $|Z(G)|$，其余非中心元素的共轭类长度均严格大于 1 且由轨道-稳定子定理等于 $[G : C_G(x_i)]$：
 
-<Callout type="theorem" title="📜 定理 5.3（类方程与有限 $p$-群基本定理）">
+<Theorem id="class-equation" title="类方程与有限 p-群基本定理">
   1. **类方程（Class Equation）**：设 $G$ 为有限群，$x_1, x_2, \dots, x_r$ 为全体**非中心共轭类**的代表元（各满足 $[G : C_G(x_i)] > 1$），则：
      $$|G| = |Z(G)| + \sum_{i=1}^{r} [G : C_G(x_i)]$$
   2. **$p$-群中心非平凡定理**：设 $p$ 为素数，若有限群 $G$ 的阶为素数幂 $|G| = p^k$（$k \ge 1$，称为**有限 $p$-群**），则中心必非平凡：$|Z(G)| \ge p$（即 $Z(G) \neq \{e\}$）。
   3. **$p^2$ 阶群必为阿贝尔群**：若 $|G| = p^2$（$p$ 为素数），则 $G$ 必为阿贝尔群，且必同构于 $\mathbb{Z}_{p^2}$ 或 $\mathbb{Z}_p \times \mathbb{Z}_p$。
-</Callout>
+</Theorem>
 
-<Proof title="展开证明">
-  **思路导航**：第 2 条是类方程的经典模板——模 $p$ 一眼看出矛盾！在 $|G| = p^k$ 中，左端被 $p$ 整除；右端每个非中心共轭类的大小 $[G : C_G(x_i)]$ 都是 $p^k$ 的严格大于 $1$ 的因数，因此也全被 $p$ 整除！移项立刻迫使 $p \mid |Z(G)|$。第 3 条则完美衔接第 4 章习题 4.4（$G/Z(G)$ 循环判别法）。
+<Proof>
+  **思路导航**：第 2 条是类方程的经典模板——模 $p$ 一眼看出矛盾！在 $|G| = p^k$ 中，左端被 $p$ 整除；右端每个非中心共轭类的大小 $[G : C_G(x_i)]$ 都是 $p^k$ 的严格大于 $1$ 的因数，因此也全被 $p$ 整除！移项立刻迫使 $p \mid |Z(G)|$。第 3 条则完美衔接 <Ref id="ex-4-4" />（$G/Z(G)$ 循环判别法）。
 
   **1. 类方程**：共轭作用将 $G$ 划分为不相交共轭类。长度等于 $1$ 的共轭类恰好对应 $Z(G)$ 中的全部元素，共 $|Z(G)|$ 个；其余每个非中心共轭类 $\operatorname{Cl}(x_i)$ 的大小由轨道-稳定子定理等于 $[G : C_G(x_i)] > 1$，求和即得类方程。
 
@@ -302,24 +302,24 @@ countNecklaces n k allowFlip
 
   因此 $p \mid |Z(G)|$。又因 $e \in Z(G)$ 知 $|Z(G)| \ge 1$，故必有 $|Z(G)| \ge p$。
 
-  **3. $p^2$ 阶群必为阿贝尔群**：由第 2 条知 $|Z(G)| \in \{p, p^2\}$。若 $|Z(G)| = p$，则商群 $G / Z(G)$ 的阶为 $p^2 / p = p$（素数），由第 3 章推论 3.1(2) 知 $G / Z(G)$ 为循环群；然而只要 $G / Z(G) = \langle gZ \rangle$ 循环，群中任意元素均可写作 $g^i z$（$z \in Z(G)$），任意两元素 $(g^i z_1)(g^j z_2) = g^{i+j} z_1 z_2 = (g^j z_2)(g^i z_1)$ 自然交换（详见第 4 章习题 4.4），于是 $G$ 必为阿贝尔群、$|Z(G)| = p^2$，矛盾！故只能 $|Z(G)| = p^2$，即 $G$ 为阿贝尔群。
+  **3. $p^2$ 阶群必为阿贝尔群**：由第 2 条知 $|Z(G)| \in \{p, p^2\}$。若 $|Z(G)| = p$，则商群 $G / Z(G)$ 的阶为 $p^2 / p = p$（素数），由 <Ref id="lagrange-corollaries" sub="(2)" /> 知 $G / Z(G)$ 为循环群；然而只要 $G / Z(G) = \langle gZ \rangle$ 循环，群中任意元素均可写作 $g^i z$（$z \in Z(G)$），任意两元素 $(g^i z_1)(g^j z_2) = g^{i+j} z_1 z_2 = (g^j z_2)(g^i z_1)$ 自然交换（详见 <Ref id="ex-4-4" />），于是 $G$ 必为阿贝尔群、$|Z(G)| = p^2$，矛盾！故只能 $|Z(G)| = p^2$，即 $G$ 为阿贝尔群。
 
-  进一步分类：若 $G$ 中存在 $p^2$ 阶元，则 $G \cong \mathbb{Z}_{p^2}$；若不存在 $p^2$ 阶元，则所有非单位元阶均为 $p$。任取 $a \neq e$ 得 $H = \langle a \rangle$（阶 $p$），再任取 $b \in G \setminus H$ 得 $K = \langle b \rangle$（阶 $p$）。因 $G$ 阿贝尔，$H, K \trianglelefteq G$；因 $H \cap K < H$ 且 $|H| = p$ 为素数，必有 $H \cap K = \{e\}$；由乘积计数公式 $|HK| = p \cdot p / 1 = p^2 = |G|$ 得 $HK = G$。由第 4 章内直积定理（定理 4.5）立得 $G \cong H \times K \cong \mathbb{Z}_p \times \mathbb{Z}_p$。
+  进一步分类：若 $G$ 中存在 $p^2$ 阶元，则 $G \cong \mathbb{Z}_{p^2}$；若不存在 $p^2$ 阶元，则所有非单位元阶均为 $p$。任取 $a \neq e$ 得 $H = \langle a \rangle$（阶 $p$），再任取 $b \in G \setminus H$ 得 $K = \langle b \rangle$（阶 $p$）。因 $G$ 阿贝尔，$H, K \trianglelefteq G$；因 $H \cap K < H$ 且 $|H| = p$ 为素数，必有 $H \cap K = \{e\}$；由乘积计数公式 $|HK| = p \cdot p / 1 = p^2 = |G|$ 得 $HK = G$。由第 4 章内直积定理（<Ref id="internal-direct-product" />）立得 $G \cong H \times K \cong \mathbb{Z}_p \times \mathbb{Z}_p$。
 </Proof>
 
-<Callout type="intuition" title="🔎 微型热身：肉眼看穿 D₄ 的类方程（2-群）">
-  复用第 3 章习题 3.3 的结果：$|D_4| = 8 = 2^3$，中心为 $Z(D_4) = \{e, r^2\}$（2 个 1 元共轭类）。其余 6 个非中心元素分成 3 个长度为 2 的共轭类：$\{r, r^3\}$（$srs^{-1} = r^3$）、$\{s, sr^2\}$（$rsr^{-1} = sr^2$）、$\{sr, sr^3\}$。类方程写成：
+<Callout type="intuition" tag="微型热身" title="肉眼看穿 D₄ 的类方程（2-群）">
+  复用 <Ref id="ex-3-3" /> 的结果：$|D_4| = 8 = 2^3$，中心为 $Z(D_4) = \{e, r^2\}$（2 个 1 元共轭类）。其余 6 个非中心元素分成 3 个长度为 2 的共轭类：$\{r, r^3\}$（$srs^{-1} = r^3$）、$\{s, sr^2\}$（$rsr^{-1} = sr^2$）、$\{sr, sr^3\}$。类方程写成：
   $$8 = \underbrace{2}_{|Z(D_4)|} + 2 + 2 + 2$$
-  每个非中心共轭类大小都是 $2$ 的倍数，左端也是 $2$ 的倍数，于是 $|Z(D_4)|$ 被“夹逼”得也必须是 $2$ 的倍数（绝不可能是 $1$）——这就是定理 5.3(2) 的全部秘密。
+  每个非中心共轭类大小都是 $2$ 的倍数，左端也是 $2$ 的倍数，于是 $|Z(D_4)|$ 被“夹逼”得也必须是 $2$ 的倍数（绝不可能是 $1$）——这就是 <Ref id="class-equation" sub="(2)" /> 的全部秘密。
 </Callout>
 
 作为类方程的另一项直接收获，我们先用阿贝尔群上的归纳法结合类方程，给出**柯西定理（Cauchy's Theorem）**——它为任意有限群保证了素数阶元素的存在：
 
-<Callout type="theorem" title="📜 定理 5.4（柯西定理 / Cauchy's Theorem）">
+<Theorem id="cauchy-theorem" title="柯西定理 / Cauchy's Theorem">
   设 $G$ 为有限群，$p$ 为素数。若 $p \mid |G|$，则 $G$ 中必存在阶为 $p$ 的元素（从而必含 $p$ 阶子群）。
-</Callout>
+</Theorem>
 
-<Proof title="展开证明（对群阶 |G| 施强归纳 + 类方程）">
+<Proof title="对群阶 |G| 施强归纳 + 类方程">
   **思路导航**：如果 $G$ 里某个真子群的阶已经被 $p$ 整除，直接丢给归纳假设就结束了；唯一棘手的情况是**所有真中心化子 $C_G(x_i)$ 的阶都不被 $p$ 整除**——这时 $[G : C_G(x_i)]$ 必然全部被 $p$ 整除，套上类方程立得 $p \mid |Z(G)|$！于是问题直接化归到阿贝尔群 $Z(G)$ 中找 $p$ 阶元。
 
   对 $|G|$ 施加强归纳法（$|G| = 1$ 空真成立）。设 $p \mid |G|$ 且对一切阶严格小于 $|G|$ 的群结论成立：
@@ -328,7 +328,7 @@ countNecklaces n k allowFlip
     - 若 $Z(G) < G$，对真子群 $Z(G)$ 应用归纳假设即得 $p$ 阶元；
     - 若 $Z(G) = G$，说明 **$G$ 本身是阿贝尔群**。任取非单位元 $a \in G$，记 $|a| = m \ge 2$：
       - 若 $p \mid m$，令 $b = a^{m/p}$，则 $|b| = p$，证毕；
-      - 若 $p \nmid m$，取 $N = \langle a \rangle \trianglelefteq G$（阿贝尔群子群必正规），考察商群 $G/N$：其阶为 $|G|/m < |G|$，且因 $p \nmid m$ 仍有 $p \mid |G/N|$。由归纳假设，$G/N$ 中存在 $p$ 阶元 $gN$。记 $g$ 在原群 $G$ 中的阶为 $t = |g|$，因 $(gN)^t = g^t N = N$（或由自然投射与第 4 章命题 4.1(3)），必有 $p = |gN| \mid t$，故元素 $g^{t/p} \in G$ 的阶恰好等于 $p$！
+      - 若 $p \nmid m$，取 $N = \langle a \rangle \trianglelefteq G$（阿贝尔群子群必正规），考察商群 $G/N$：其阶为 $|G|/m < |G|$，且因 $p \nmid m$ 仍有 $p \mid |G/N|$。由归纳假设，$G/N$ 中存在 $p$ 阶元 $gN$。记 $g$ 在原群 $G$ 中的阶为 $t = |g|$，因 $(gN)^t = g^t N = N$（或由自然投射与 <Ref id="homomorphism-properties" sub="(3)" />），必有 $p = |gN| \mid t$，故元素 $g^{t/p} \in G$ 的阶恰好等于 $p$！
 </Proof>
 
 （注：为什么不能跳掉柯西定理直接证下面的西罗第一定理？因为西罗第一定理的归纳证明走到 $p \mid |Z(G)|$ 这一分支时，若恰好 $Z(G) = G$ 即整群阿贝尔，便无法对更小的真子群 $Z(G)$ 使用归纳假设，必须靠柯西定理先从阿贝尔群 $Z(G)$ 中抽出一个 $p$ 阶正规子群 $N$ 来做商降阶。）
@@ -337,11 +337,11 @@ countNecklaces n k allowFlip
 
 第 3 章我们发现 $A_4$ 没有 6 阶子群，说明拉格朗日定理的逆命题对一般合数因数不成立。然而 1872 年挪威数学家 Ludwig Sylow 证明了一条核心结构定理：**只要把注意力锁定在群阶素因数分解中的最高素数幂 $p^k$（即 $p^k \mid |G|$ 且 $p^{k+1} \nmid |G|$），这种极大 $p$-子群不仅必然存在，而且全部彼此共轭，其个数还满足明确的整除与同余约束。**
 
-<Callout type="theorem" title="📐 定义 5.2（西罗 $p$-子群）">
+<Definition id="sylow-subgroup" title="西罗 p-子群">
   设有限群 $G$ 的阶分解为 $|G| = p^k m$，其中 $p$ 为素数、$k \ge 1$ 且 $p \nmid m$。称 $G$ 的任意一个阶为 $p^k$ 的子群为 $G$ 的一个**西罗 $p$-子群（Sylow $p$-subgroup）**，记全体西罗 $p$-子群的集合为 $\operatorname{Syl}_p(G)$，其个数记作 $n_p = |\operatorname{Syl}_p(G)|$。
-</Callout>
+</Definition>
 
-<Callout type="theorem" title="📜 定理 5.5（西罗第一、第二、第三定理）">
+<Theorem id="sylow-theorems" title="西罗第一、第二、第三定理">
   设有限群 $|G| = p^k m$（$p$ 为素数，$k \ge 1$，$p \nmid m$），则：
   1. **西罗第一定理（存在性）**：$G$ 中必存在西罗 $p$-子群（即 $n_p \ge 1$）；更一般地，对每个 $0 \le j \le k$，$G$ 中均存在 $p^j$ 阶子群。
   2. **西罗第二定理（共轭唯一性）**：任意两个西罗 $p$-子群 $P, Q \in \operatorname{Syl}_p(G)$ 必相互共轭（即存在 $g \in G$ 使 $Q = gPg^{-1}$）；更一般地，任意 $p$-子群 $H \le G$ 都包含在某个西罗 $p$-子群内。
@@ -350,15 +350,15 @@ countNecklaces n k allowFlip
      （由第二定理与轨道-稳定子定理，还精确有 $n_p = [G : N_G(P)]$。）
 
   **核心推论（正规性判据）**：$G$ 的西罗 $p$-子群 $P$ 是**正规子群**（$P \trianglelefteq G$），当且仅当 **$n_p = 1$**（唯一性等价于正规性）。
-</Callout>
+</Theorem>
 
-<Callout type="intuition" title="🔎 证明前热身：先在 A₄ 里把西罗三大定理摸一遍">
+<Callout type="intuition" tag="证明前热身" title="先在 A₄ 里把西罗三大定理摸一遍">
   取第 3 章的 12 阶交错群 $|A_4| = 12 = 2^2 \cdot 3$（虽无 6 阶子群，但最高素数幂分别是 $2^2 = 4$ 与 $3^1 = 3$）：
   - **西罗 2-子群（4 阶）**：$n_2 \equiv 1 \pmod 2$ 且 $n_2 \mid 3 \implies n_2 \in \{1, 3\}$。实际上 $V_4 = \{e, (1\;2)(3\;4), (1\;3)(2\;4), (1\;4)(2\;3)\}$ 是**唯一**的 4 阶子群，故 $n_2 = 1$ 且 $V_4 \trianglelefteq A_4$。
   - **西罗 3-子群（3 阶）**：$n_3 \equiv 1 \pmod 3$ 且 $n_3 \mid 4 \implies n_3 \in \{1, 4\}$。$A_4$ 中的 8 个 3-轮换两两成对构成 **4 个** 3 阶子群（$\langle(1\;2\;3)\rangle,\; \langle(1\;2\;4)\rangle,\; \langle(1\;3\;4)\rangle,\; \langle(2\;3\;4)\rangle$），于是 $n_3 = 4 \equiv 1 \pmod 3$ 且 $4 \mid 4$；它们都不正规，却彼此在 $A_4$ 中共轭！
 </Callout>
 
-<Proof title="展开证明（先证核心引理，再依次证明三大定理）">
+<Proof title="先证核心引理，再依次证明三大定理">
   **思路导航**：整套证明围绕“$p$-子群作用在有限集上，不动点数与原集合大小模 $p$ 同余”这一核心引理展开：
   - 第一定理：沿用柯西定理的“类方程 + 归纳法”框架将 $p$ 升幂到 $p^k$；
   - 第二、第三定理：让 $p$-子群 $H$（或 $P$）分别通过左平移作用在陪集空间 $G/P$、以及共轭作用在 $\operatorname{Syl}_p(G)$ 上，模 $p$ 计算不动点个数，由此推出共轭性与 $n_p \equiv 1 \pmod p$。
@@ -370,11 +370,11 @@ countNecklaces n k allowFlip
   **1. 证明西罗第一定理（对 $|G|$ 施强归纳）**：
   $|G| = 1$ 时空真成立。设 $|G| = p^k m$（$k \ge 1,\; p \nmid m$），且对一切阶小于 $|G|$ 的群成立：
   - 若存在真子群 $H < G$ 使 $p \nmid [G : H]$，则 $p^k \mid |H|$，由归纳假设 $H$ 中含 $p^k$ 阶子群，亦为 $G$ 的西罗 $p$-子群。
-  - 否则，对每个非中心元素 $x_i \in G \setminus Z(G)$，$C_G(x_i) < G$ 必满足 $p \mid [G : C_G(x_i)]$。由类方程立得 $p \mid |Z(G)|$。由柯西定理（定理 5.4），中心 $Z(G)$ 中存在 $p$ 阶元素 $z$。因 $z \in Z(G)$，子群 $N = \langle z \rangle$ 必为 $G$ 的正规子群（$N \trianglelefteq G$）。
+  - 否则，对每个非中心元素 $x_i \in G \setminus Z(G)$，$C_G(x_i) < G$ 必满足 $p \mid [G : C_G(x_i)]$。由类方程立得 $p \mid |Z(G)|$。由柯西定理（<Ref id="cauchy-theorem" />），中心 $Z(G)$ 中存在 $p$ 阶元素 $z$。因 $z \in Z(G)$，子群 $N = \langle z \rangle$ 必为 $G$ 的正规子群（$N \trianglelefteq G$）。
   - 考察商群 $G/N$，其阶为 $|G/N| = p^{k-1} m < |G|$：
     - 当 $k = 1$ 时，$N$ 本身即为 $p$ 阶西罗 $p$-子群（对应商群的平凡子群 $\bar{P} = \{e_{G/N}\}$）；
-    - 当 $k \ge 2$ 时，$p^{k-1} \mid |G/N|$ 且 $p \nmid m$，由归纳假设 $G/N$ 存在 $p^{k-1}$ 阶子群 $\bar{P}$。由第四同构定理（第 4 章定理 4.3），$\bar{P} = P/N$ 对应 $G$ 中包含 $N$ 的子群 $P$，其阶为 $|P| = |\bar{P}| \cdot |N| = p^{k-1} \cdot p = p^k$。
-  - **对任意 $0 \le j \le k$ 存在 $p^j$ 阶子群**（对 $k$ 归纳证明）：$j = 0$ 时取平凡子群 $\{e\}$；设 $j \ge 1$ 且已拿到 $p^k$ 阶子群 $P$。由定理 5.3(2) 知 $p \mid |Z(P)|$，再由柯西定理在 $Z(P)$ 中取 $p$ 阶正规子群 $N \trianglelefteq P$；对 $p^{k-1}$ 阶商群 $P/N$ 施归纳得到 $p^{j-1}$ 阶子群 $\bar{Q} \le P/N$，由第四同构定理拉回为包含 $N$ 的子群 $Q \le P$，其阶恰为 $|Q| = |\bar{Q}| \cdot |N| = p^j$。
+    - 当 $k \ge 2$ 时，$p^{k-1} \mid |G/N|$ 且 $p \nmid m$，由归纳假设 $G/N$ 存在 $p^{k-1}$ 阶子群 $\bar{P}$。由第四同构定理（<Ref id="iso-theorems-234" />），$\bar{P} = P/N$ 对应 $G$ 中包含 $N$ 的子群 $P$，其阶为 $|P| = |\bar{P}| \cdot |N| = p^{k-1} \cdot p = p^k$。
+  - **对任意 $0 \le j \le k$ 存在 $p^j$ 阶子群**（对 $k$ 归纳证明）：$j = 0$ 时取平凡子群 $\{e\}$；设 $j \ge 1$ 且已拿到 $p^k$ 阶子群 $P$。由 <Ref id="class-equation" sub="(2)" /> 知 $p \mid |Z(P)|$，再由柯西定理在 $Z(P)$ 中取 $p$ 阶正规子群 $N \trianglelefteq P$；对 $p^{k-1}$ 阶商群 $P/N$ 施归纳得到 $p^{j-1}$ 阶子群 $\bar{Q} \le P/N$，由第四同构定理拉回为包含 $N$ 的子群 $Q \le P$，其阶恰为 $|Q| = |\bar{Q}| \cdot |N| = p^j$。
 
   **2. 证明西罗第二定理**：
   *倒推思路*：我们的目标是找一个 $g \in G$ 使得 $H \le gPg^{-1}$，把它逐元素改写为 $\forall h \in H,\; g^{-1}hg \in P \iff hgP = gP$——这恰好等价于“左陪集 $gP$ 是 $H$ 左平移作用在 $G/P$ 上的**全局不动点**”！
@@ -396,7 +396,7 @@ countNecklaces n k allowFlip
   **3. 证明西罗第三定理与正规推论**：
   - **$n_p \mid m$**：让 $G$ 以共轭作用在 $X = \operatorname{Syl}_p(G)$ 上。由第二定理，整个 $\operatorname{Syl}_p(G)$ 是一条单一轨道！稳定子即正规化子 $N_G(P)$。由轨道-稳定子定理，
     $$n_p = |\operatorname{Syl}_p(G)| = [G : N_G(P)] = \frac{|G|}{|N_G(P)|}$$
-    又因 $P \le N_G(P) \le G$，作阶数分解（亦即第 3 章习题 3.6 的指数塔公式）：
+    又因 $P \le N_G(P) \le G$，作阶数分解（亦即 <Ref id="ex-3-6" /> 的指数塔公式）：
 
     $$
     \begin{aligned}
@@ -419,12 +419,12 @@ countNecklaces n k allowFlip
 
 结合西罗第三定理的整除与同余条件（$n_p \equiv 1 \pmod p$ 且 $n_p \mid m$），可以在若干阶数下确定正规子群，进而限制甚至唯一确定有限群的同构结构。
 
-<Callout type="intuition" title="🔎 例 5.3：有限群结构应用（15 阶群的分类与 12、30、56 阶群的非单性）">
+<Example id="sylow-applications" title="有限群结构应用（15 阶群的分类与 12、30、56 阶群的非单性）">
   1. **任意 15 阶群必为循环群 $\mathbb{Z}_{15}$**：
      - 分解 $|G| = 15 = 3 \times 5$。
      - 对 $p = 3$：$n_3 \equiv 1 \pmod 3$ 且 $n_3 \mid 5 \implies n_3 \in \{1\}$，故有唯一正规 3 阶子群 $P_3 \trianglelefteq G$。
      - 对 $p = 5$：$n_5 \equiv 1 \pmod 5$ 且 $n_5 \mid 3 \implies n_5 \in \{1\}$，故有唯一正规 5 阶子群 $P_5 \trianglelefteq G$。
-     - 因 $P_3 \cap P_5 = \{e\}$（阶同时整除 3 和 5）且 $|P_3 P_5| = 3 \times 5 / 1 = 15 = |G|$，由第 4 章内直积定理（定理 4.5）与例 4.4 立得：
+     - 因 $P_3 \cap P_5 = \{e\}$（阶同时整除 3 和 5）且 $|P_3 P_5| = 3 \times 5 / 1 = 15 = |G|$，由第 4 章内直积定理（<Ref id="internal-direct-product" />）与 <Ref id="direct-product-examples" /> 立得：
        $$G \cong P_3 \times P_5 \cong \mathbb{Z}_3 \times \mathbb{Z}_5 \cong \mathbb{Z}_{15}$$
   2. **不存在 56 阶单群（经典的“元素个数溢出反证法”）**：
      - 分解 $|G| = 56 = 2^3 \times 7$。
@@ -434,10 +434,10 @@ countNecklaces n k allowFlip
      - 剩下的元素总数只有 $56 - 48 = 8$ 个——而任意 Sylow 2-子群中元素的阶均为 2 的幂，必与那 48 个 7 阶元完全不交，只能挤在这剩下的 8 个位置里！这刚刚好只够塞下 **1 个** 8 阶 Sylow 2-子群，因此不可能再容下第二个 8 阶子群，强制 $n_2 = 1$，与单群假设矛盾！故不存在 56 阶单群。
   3. **不存在 12 阶或 30 阶单群**：
      - $|G| = 12 = 2^2 \cdot 3$：若 $n_3 = 4$，则 4 个 3 阶子群贡献 $4 \times 2 = 8$ 个 3 阶元，剩余仅 $12 - 8 = 4$ 个元素，只能容纳唯一 4 阶 Sylow 2-子群（$n_2 = 1$）。
-     - $|G| = 30 = 2 \cdot 3 \cdot 5$：若 $n_5 > 1$ 则 $n_5 = 6$（贡献 $6 \times 4 = 24$ 个 5 阶元）；若同时 $n_3 > 1$ 则 $n_3 = 10$（贡献 $10 \times 2 = 20$ 个 3 阶元）。合计至少 $24 + 20 + 1 = 45 > 30$ 个元素，矛盾！故必有 $n_5 = 1$ 或 $n_3 = 1$（实际上第 5 章习题 5.3 会进一步证明 30 阶群必同时有 15 阶正规子群）。
+     - $|G| = 30 = 2 \cdot 3 \cdot 5$：若 $n_5 > 1$ 则 $n_5 = 6$（贡献 $6 \times 4 = 24$ 个 5 阶元）；若同时 $n_3 > 1$ 则 $n_3 = 10$（贡献 $10 \times 2 = 20$ 个 3 阶元）。合计至少 $24 + 20 + 1 = 45 > 30$ 个元素，矛盾！故必有 $n_5 = 1$ 或 $n_3 = 1$（实际上 <Ref id="ex-5-3" /> 会进一步证明 30 阶群必同时有 15 阶正规子群）。
 
   *计数避坑提醒*：只有**素数阶（$p^1$）** 的 Sylow 子群才因仅含 $\{e\}$ 与自身两个子群而自动保证两两交集为 $\{e\}$，可直接乘以 $n_p(p - 1)$；对**高次素数幂阶（$p^k,\; k \ge 2$）** 的 Sylow 子群（如 56 阶群中的 8 阶 Sylow 2-子群），两个不同子群可能共享 2 阶或 4 阶交集，绝不能直接写成 $n_2(8 - 1)$！
-</Callout>
+</Example>
 
 把西罗第三定理的数论约束（$n_p \equiv 1 \pmod p$ 且 $n_p \mid m$）写成一段自动化推演脚本——下方交互判别器正是以这套算法为核心，先分解 $|G|$、筛出所有合法候选 $n_p$，再自动检验是否必然强制某个 $n_p = 1$（或在单群假设下触发元素计数溢出）：
 
@@ -629,13 +629,13 @@ sylowProvesNotSimple n =
 <SylowConstraintLab />
 
 <Aside kind="history" title="西罗筛法的终点：有限单群分类的“元素周期表”">
-  上面的西罗定理与判别器演示了如何快速把大量合数阶群“筛”成非单群；再把这一套西罗计数与陪集左乘作用（如习题 5.5 用左乘作用排除 $36$ 阶单群，以及利用小指数子群在对称群中的嵌入排除 $24$ 阶、$48$ 阶单群等更精细论证）结合起来，从 $1$ 阶一路排查到 $59$ 阶，所有非素数阶群全部不是单群，直到 $60$ 阶才第一次碰见不可再拆的非交换“基本粒子” $A_5$。顺着这条追问“所有有限单群究竟有哪些？”的线索，20 世纪数学界展开了历时数十年、跨越数百篇论文与上万页证明的宏大协作工程——**有限单群分类定理（CFSG，亦称“宏伟定理” Enormous Theorem）**，最终在 2004 年由 Aschbacher 与 Smith 补齐了最后一块准薄群拼图。
+  上面的西罗定理与判别器演示了如何快速把大量合数阶群“筛”成非单群；再把这一套西罗计数与陪集左乘作用（如 <Ref id="ex-5-5" /> 用左乘作用排除 $36$ 阶单群，以及利用小指数子群在对称群中的嵌入排除 $24$ 阶、$48$ 阶单群等更精细论证）结合起来，从 $1$ 阶一路排查到 $59$ 阶，所有非素数阶群全部不是单群，直到 $60$ 阶才第一次碰见不可再拆的非交换“基本粒子” $A_5$。顺着这条追问“所有有限单群究竟有哪些？”的线索，20 世纪数学界展开了历时数十年、跨越数百篇论文与上万页证明的宏大协作工程——**有限单群分类定理（CFSG，亦称“宏伟定理” Enormous Theorem）**，最终在 2004 年由 Aschbacher 与 Smith 补齐了最后一块准薄群拼图。
 
   结果宛如一张群论版的**元素周期表**：一切有限单群全部归入 **18 个无限家族**（素数阶循环群 $\mathbb{Z}_p$、$n \ge 5$ 的交错群 $A_n$，以及 16 族李型有限单群，如有限域上的射影特殊线性群 $PSL_n(\mathbb{F}_q)$），外加 **26 个无法归入任何无限家族的“散在单群”（Sporadic Groups）**。其中最大的散在单群叫**魔群（Monster Group $M$）**，其阶数高达约 $8.08 \times 10^{53}$（大约比地球上的原子总数还要多出几个数量级），而它竟神奇地与弦论和模形式（“月光猜想”）紧密相连。
 </Aside>
 
 <Quiz
-  question={<>🧪 快速检验：设有限群 <MathTex tex="|G| = 45 = 3^2 \cdot 5" />，依据西罗定理与本章结论，下列哪一项<strong>必然成立</strong>？</>}
+  question={<>设有限群 <MathTex tex="|G| = 45 = 3^2 \cdot 5" />，依据西罗定理与本章结论，下列哪一项<strong>必然成立</strong>？</>}
   options={[
     {
       label: "A. G 必为非交换群",
@@ -658,7 +658,7 @@ sylowProvesNotSimple n =
 ## 本章习题
 
 <Exercise
-  num="5.1"
+  id="ex-5-1"
   difficulty="基础"
   title="Burnside 染色实战：立方体 6 个面的 3 色涂法"
   statement={<>用 3 种颜色给正方体的 6 个面涂色，允许空间任意刚体旋转（不考虑镜像翻转；正方体的旋转群 <MathTex tex="G" /> 阶为 <MathTex tex="|G| = 24" />）。利用 Burnside 引理计算本质不同的涂色方案总数。</>}
@@ -681,38 +681,38 @@ sylowProvesNotSimple n =
 </Exercise>
 
 <Exercise
-  num="5.2"
+  id="ex-5-2"
   difficulty="基础"
   title="pq 阶群（p < q）的分类准则"
   statement={<>设 <MathTex tex="p < q" /> 为两个素数，<MathTex tex="|G| = pq" />。证明：<br />(1) <MathTex tex="G" /> 必有唯一的正规 Sylow <MathTex tex="q" />-子群 <MathTex tex="Q \trianglelefteq G" />；<br />(2) 若 <MathTex tex="p \nmid (q - 1)" />，则 <MathTex tex="G" /> 必为循环群 <MathTex tex="\mathbb{Z}_{pq}" />（例如阶为 <MathTex tex="15, 33, 35, 51, 65" /> 的群皆必为循环群）。</>}
-  hint="用西罗第三定理计算 n_q 与 n_p 的所有合法候选，结合内直积定理（定理 4.5）。"
+  hint={<>用西罗第三定理计算 n_q 与 n_p 的所有合法候选，结合内直积定理（<Ref id="internal-direct-product" />）。</>}
 >
   **(1)** 由西罗第三定理，$n_q \mid p$ 且 $n_q \equiv 1 \pmod q$。因 $p$ 为素数，$n_q \in \{1, p\}$；但 $p < q$ 故 $p \not\equiv 1 \pmod q$，强制 **$n_q = 1$**。于是唯一的 Sylow $q$-子群 $Q$（阶 $q$）必为正规子群（$Q \trianglelefteq G$）。
 
   **(2)** 考察 Sylow $p$-子群个数 $n_p$：$n_p \mid q$ 且 $n_p \equiv 1 \pmod p$，故 $n_p \in \{1, q\}$。若 $p \nmid (q - 1)$，则 $q \not\equiv 1 \pmod p$，强制 **$n_p = 1$**，故唯一的 Sylow $p$-子群 $P$（阶 $p$）亦正规（$P \trianglelefteq G$）。
 
-  因 $P \cap Q = \{e\}$（交集阶同时整除互异素数 $p, q$），且 $|PQ| = pq / 1 = |G|$，由第 4 章内直积定理与例 4.4 得：
+  因 $P \cap Q = \{e\}$（交集阶同时整除互异素数 $p, q$），且 $|PQ| = pq / 1 = |G|$，由第 4 章内直积定理与 <Ref id="direct-product-examples" /> 得：
   $$G \cong P \times Q \cong \mathbb{Z}_p \times \mathbb{Z}_q \cong \mathbb{Z}_{pq}$$
   （注：当 $p \mid (q - 1)$ 时确实存在唯一的非交换 $pq$ 阶群——此时仅 $Q \trianglelefteq G$ 而 $P$ 不正规，$P$ 通过共轭作用于 $Q$ 拧出非交换乘法，称为“半直积”，例如 $p=2, q=3$ 的 $D_3 \cong S_3$ 或 $p=3, q=7$ 的 21 阶非交换群。）
 </Exercise>
 
 <Exercise
-  num="5.3"
+  id="ex-5-3"
   difficulty="进阶"
   title="任意 30 阶群必含唯一 15 阶循环正规子群"
   statement={<>设 <MathTex tex="|G| = 30 = 2 \cdot 3 \cdot 5" />。证明：<MathTex tex="G" /> 中 Sylow 3-子群与 Sylow 5-子群至少有一个唯一（即至少一个正规），并由此进一步证明 <MathTex tex="G" /> 必含唯一的 15 阶循环正规子群 <MathTex tex="H \cong \mathbb{Z}_{15}" />，从而 <MathTex tex="n_3 = n_5 = 1" /> 必然同时成立！</>}
-  hint="先由例 5.3 得 P₃ 或 P₅ 之一正规，于是乘积 H = P₃P₅ 是 15 阶子群；再由指数 [G : H] = 2 得 H 正规，并应用习题 5.2(2) 知 H ≅ ℤ₁₅。"
+  hint={<>先由 <Ref id="sylow-applications" /> 得 P₃ 或 P₅ 之一正规，于是乘积 H = P₃P₅ 是 15 阶子群；再由指数 [G : H] = 2 得 H 正规，并应用 <Ref id="ex-5-2" sub="(2)" /> 知 H ≅ ℤ₁₅。</>}
 >
-  1. **至少一个正规**：设 $P_3 \in \operatorname{Syl}_3(G),\; P_5 \in \operatorname{Syl}_5(G)$。由西罗第三定理，$n_5 \in \{1, 6\}$、$n_3 \in \{1, 10\}$。如例 5.3 所证，若同时 $n_5 = 6$ 且 $n_3 = 10$，则 5 阶元与 3 阶元合计 $6 \times 4 + 10 \times 2 = 44 > 30$，矛盾。故必有 $P_3 \trianglelefteq G$ 或 $P_5 \trianglelefteq G$。
-  2. **构造 15 阶正规子群 $H$**：无论哪一个正规，均有 $P_3 P_5 = P_5 P_3$，故由第 3 章习题 3.5 知 $H := P_3 P_5$ 是 $G$ 的子群；又 $P_3 \cap P_5 = \{e\}$，故 $|H| = 3 \times 5 / 1 = 15$。由于 $[G : H] = 30 / 15 = 2$，由第 4 章习题 4.1 立得 **$H \trianglelefteq G$**。
-  3. **唯一性与循环性**：由习题 5.2(2)（或例 5.3），任意 15 阶群必同构于循环群 $\mathbb{Z}_{15}$，故 $H$ 中恰有唯一的 3 阶子群 $P_3$ 与唯一的 5 阶子群 $P_5$。若 $G$ 中另有任意 3 阶或 5 阶子群 $Q$，由西罗第二定理，$Q = g P_p g^{-1} \le g H g^{-1} = H$（因 $H \trianglelefteq G$），故 $Q$ 必须落在 $H$ 内，从而只能等于 $P_p$！因此 $n_3 = 1$ 且 $n_5 = 1$ 同时成立。进而，若 $H'$ 是 $G$ 的任意 15 阶子群，由西罗第一定理 $H'$ 必含 3 阶与 5 阶子群，它们只能是唯一的 $P_3$ 与 $P_5$，于是 $H = P_3 P_5 \subseteq H'$；因两者同为 15 阶，必有 $H' = H$，即 $H$ 是唯一的 15 阶循环正规子群。
+  1. **至少一个正规**：设 $P_3 \in \operatorname{Syl}_3(G),\; P_5 \in \operatorname{Syl}_5(G)$。由西罗第三定理，$n_5 \in \{1, 6\}$、$n_3 \in \{1, 10\}$。如 <Ref id="sylow-applications" /> 所证，若同时 $n_5 = 6$ 且 $n_3 = 10$，则 5 阶元与 3 阶元合计 $6 \times 4 + 10 \times 2 = 44 > 30$，矛盾。故必有 $P_3 \trianglelefteq G$ 或 $P_5 \trianglelefteq G$。
+  2. **构造 15 阶正规子群 $H$**：无论哪一个正规，均有 $P_3 P_5 = P_5 P_3$，故由 <Ref id="ex-3-5" /> 知 $H := P_3 P_5$ 是 $G$ 的子群；又 $P_3 \cap P_5 = \{e\}$，故 $|H| = 3 \times 5 / 1 = 15$。由于 $[G : H] = 30 / 15 = 2$，由 <Ref id="ex-4-1" /> 立得 **$H \trianglelefteq G$**。
+  3. **唯一性与循环性**：由 <Ref id="ex-5-2" sub="(2)" />（或 <Ref id="sylow-applications" />），任意 15 阶群必同构于循环群 $\mathbb{Z}_{15}$，故 $H$ 中恰有唯一的 3 阶子群 $P_3$ 与唯一的 5 阶子群 $P_5$。若 $G$ 中另有任意 3 阶或 5 阶子群 $Q$，由西罗第二定理，$Q = g P_p g^{-1} \le g H g^{-1} = H$（因 $H \trianglelefteq G$），故 $Q$ 必须落在 $H$ 内，从而只能等于 $P_p$！因此 $n_3 = 1$ 且 $n_5 = 1$ 同时成立。进而，若 $H'$ 是 $G$ 的任意 15 阶子群，由西罗第一定理 $H'$ 必含 3 阶与 5 阶子群，它们只能是唯一的 $P_3$ 与 $P_5$，于是 $H = P_3 P_5 \subseteq H'$；因两者同为 15 阶，必有 $H' = H$，即 $H$ 是唯一的 15 阶循环正规子群。
 </Exercise>
 
 <Exercise
-  num="5.4"
+  id="ex-5-4"
   difficulty="进阶"
   title="共轭类在 Sₙ 中的计数与类方程实算（S₄）"
-  statement={<>利用第 2 章命题 2.4（<MathTex tex="S_n" /> 中两置换共轭当且仅当轮换型相同），写出 <MathTex tex="S_4" />（阶 24）的全部共轭类、每个共轭类的大小及对应代表元的中心化子阶，并验证类方程成立。</>}
+  statement={<>利用 <Ref id="cycle-conjugation" />（<MathTex tex="S_n" /> 中两置换共轭当且仅当轮换型相同），写出 <MathTex tex="S_4" />（阶 24）的全部共轭类、每个共轭类的大小及对应代表元的中心化子阶，并验证类方程成立。</>}
   hint="4 的整数分拆共有 5 种：1+1+1+1, 2+1+1, 2+2, 3+1, 4。分别计数即可。"
 >
   $4$ 的整数分拆恰有 5 种，对应 $S_4$ 的 5 个共轭类：
@@ -728,7 +728,7 @@ sylowProvesNotSimple n =
 </Exercise>
 
 <Exercise
-  num="5.5"
+  id="ex-5-5"
   difficulty="进阶"
   title="小指数子群与对称群嵌入：排除不存在单群的强力引理"
   statement={<>设 <MathTex tex="G" /> 为有限群，<MathTex tex="H \le G" /> 且指数 <MathTex tex="[G : H] = k" />。<br />(1) 让 <MathTex tex="G" /> 左平移作用于左陪集集 <MathTex tex="X = G/H" />，证明诱导同态 <MathTex tex="\phi : G \to S_k" /> 的核满足 <MathTex tex="\ker(\phi) = \bigcap_{g \in G} g H g^{-1} \le H" />（称为 <MathTex tex="H" /> 的正规核 <MathTex tex="\operatorname{Core}_G(H)" />）；<br />(2) 推论：若 <MathTex tex="G" /> 为非平凡单群且含真子群 <MathTex tex="H < G" />（指数 <MathTex tex="k > 1" />），则必有 <MathTex tex="|G| \mid k!" />。据此说明：<strong>若 <MathTex tex="|G| = 36" />，则 <MathTex tex="G" /> 不可能是单群</strong>。</>}
@@ -753,7 +753,7 @@ sylowProvesNotSimple n =
 </Exercise>
 
 <Exercise
-  num="5.6"
+  id="ex-5-6"
   difficulty="挑战"
   title="交错群 A₅（60 阶）是单群的严格证明"
   statement={<>利用 <MathTex tex="A_5" /> 的共轭类大小分布，严格证明 60 阶交错群 <MathTex tex="A_5" /> 是<strong>单群</strong>（它也是阶数最小的非交换单群，将在第 6 章成为不可解群的核心样本，并在第 10 章伽罗瓦理论中直接导致五次方程无一般根式解）。</>}

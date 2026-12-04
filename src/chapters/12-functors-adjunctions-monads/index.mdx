@@ -4,7 +4,7 @@
   本章处于大纲就绪状态，承接第 11 章的范畴与泛性质，进入范畴论最富威力的“结构间高阶映射”：<strong>函子、自然变换、米田引理、伴随与单子</strong>。我们将看到第 4 章的<strong>凯莱定理</strong>原来只是米田引理的一则特例，第 10 章的<strong>伽罗瓦基本定理</strong>是一对反变伴随，而现代函数式编程里广受讨论的 <strong>Functor、Parametricity 与 Monad</strong> 则是同一批代数定理在程序语言中的精确投影。
 </p>
 
-<Callout type="intuition" title="📋 本章核心数学大纲">
+<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
   - **函子（Functor）与反变函子**：范畴间的“同态”——保持恒等态射与复合律；对照纯数学实例（忘却函子 $U : \mathbf{Grp} \to \mathbf{Set}$、自由幺半群函子 $F : \mathbf{Set} \to \mathbf{Mon}$、阿贝尔化函子 $G \mapsto G/[G, G]$、Hom 函子）与现代 FP（Haskell `Functor`、TypeScript / C++ 容器 `map` 与反变谓词 `Contravariant`）。
   - **自然变换（Natural Transformation）与自然性方块**：函子之间的态射 $\alpha : F \Rightarrow G$ 与自然性交换方块 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$；结合多态函数（如 `safeHead :: [a] -> Maybe a`、`reverse :: [a] -> [a]`）理解参数多态（Parametricity）如何自动给出自然性。
   - **米田引理（Yoneda Lemma）与凯莱定理大统一**：完整证明米田引理 $\operatorname{Nat}(\operatorname{Hom}(A, -), F) \cong F(A)$ 与米田嵌入的忠实满性；立刻推出第 4 章**凯莱定理**仅是米田嵌入在单对象群范畴上的特例，并展示它在函数式编程中的直接化身——**延续传递风格（CPS）与差分列表（`DList`）**。
@@ -13,6 +13,6 @@
   - **课后习题与解答**：涵盖验证自然变换方块、用米田引理证明同构判定、推导由自由幺半群伴随诱导的 `List` 单子、检验给定类型构造子是否违反 Functor/Monad 律等分级题。
 </Callout>
 
-<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
+<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
   - **自然性方块与伴随同构验证器**：选取具体函子与自然变换（如 `safeHead`、`reverse`、自由-忘却伴随），交互指定态射 $f : A \to B$ 并同步计算交换方块两条路径的输出，直观核对自然性等式 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$。
 </LabBox>

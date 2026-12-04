@@ -4,14 +4,14 @@
   本章处于大纲就绪状态。学完前十三章严谨的群、环、域、伽罗瓦理论、范畴论与函数式代数抽象之后，这里专门开一扇回望系统与安全工程的窗口，以精确的代数语言串起密码学、编码理论、符号计算与分布式系统背后的数学底座。
 </p>
 
-<Callout type="intuition" title="📋 本章专题蓝图">
+<Callout type="intuition" tag="蓝图" title="本章专题蓝图">
   - **公钥密码与有限群**：模乘群 $\mathbb{Z}_p^\times$ 上的 Diffie-Hellman 与离散对数难题（含 Pohlig–Hellman 与有限阿贝尔群分解联系）；欧拉定理与 RSA 模 $pq$ 环 $\mathbb{Z}/pq\mathbb{Z}$；有限域 $\mathbb{F}_p$ 上椭圆曲线点群 $E(\mathbb{F}_p)$ 的弦切加法法则。
   - **对称加密与有限域**：AES 加密的 `SubBytes`（$GF(2^8)$ 求逆 + 仿射变换）与 `MixColumns`（商环 $\mathbb{F}_{2^8}[x]/(x^4+1)$ 上的多项式乘法）。
   - **纠错码与秘密共享**：$\mathbb{F}_2[x]$ 商环与 CRC 校验；有限域 $\mathbb{F}_q$ 上拉格朗日插值与 Shamir $(k, n)$ 秘密共享；Reed-Solomon 码与线性码的陪集伴随式译码（Syndrome Decoding，直接对应商空间与陪集代表元）。
   - **序代数、符号计算与分布式模型**：布尔代数、格（Lattice）与程序分析数据流格；半格（交换幂等幺半群）与无冲突复制数据类型（CRDT）；半环（Semiring）与广义最短路/动态规划矩阵乘法；Gröbner 基与多项式约束求解。
 </Callout>
 
-<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
+<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
   - **Shamir $(k, n)$ 秘密共享沙盒**：在素域 $\mathbb{F}_p$ 上构造随机多项式生成份额，任意选择 $k$ 份即时拉格朗日插值恢复密钥。
   - **有限域椭圆曲线 $E(\mathbb{F}_p)$ 点群画板**：在离散网格上任选两点 $P, Q$，直观计算并连线展示群加法 $P + Q$ 与标量倍乘 $kP$。
 </LabBox>

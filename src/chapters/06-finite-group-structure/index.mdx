@@ -4,7 +4,7 @@
   本章处于大纲就绪状态，作为 <strong>Part II · 群论</strong> 的收官章。在前五章建立起子群、陪集、同态商群与西罗定理之后，我们将把视角从“局部工具”抬升到“全局结构”：彻底分类一切有限阿贝尔群，构造非交换群的核心拼装方式——<strong>半直积</strong>，并建立通往伽罗瓦理论的最后一块群论基石——<strong>合成列、Jordan–Hölder 定理与可解群</strong>。
 </p>
 
-<Callout type="intuition" title="📋 本章核心数学大纲">
+<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
   - **有限阿贝尔群基本定理（Fundamental Theorem of Finite Abelian Groups）**：
     - **初等因子分解**：任意有限阿贝尔群同构于素数幂阶循环群的直积 $\mathbb{Z}_{p_1^{e_1}} \times \dots \times \mathbb{Z}_{p_r^{e_r}}$，且在不计顺序时唯一（结合西罗定理先拆为 $p$-主分量，再对有限阿贝尔 $p$-群作初等归纳证明）。
     - **不变因子分解**：等价地唯一表为 $\mathbb{Z}_{d_1} \times \mathbb{Z}_{d_2} \times \dots \times \mathbb{Z}_{d_k}$（满足整除链 $1 < d_1 \mid d_2 \mid \dots \mid d_k$），并给出两套分解之间的双向换算算法；顺带应用到模乘法群 $\mathbb{Z}_n^\times$ 的结构分析与同构群计数。
@@ -18,7 +18,7 @@
   - **课后习题与解答**：涵盖给定阶数（如 $72, 100, 360$）的全部有限阿贝尔群分类与计数、构造 $21$ 阶非交换群、验证 $D_4$ 与 $S_4$ 的可解性等经典题。
 </Callout>
 
-<LabBox title="🧪 拟建交互实验规划" tag="Roadmap">
+<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
   - **有限阿贝尔群分类器与双分解对照台**：输入任意正整数 $n$，自动列出全部互不同构的 $n$ 阶阿贝尔群，并同步对照其**初等因子形式**、**不变因子整除链**以及 **元素最高阶（指数）** 与 $\mathbb{Z}_n^\times$ 同构型。
   - **半直积 $N \rtimes_\varphi H$ 乘表构造器**：选定 $N, H$ 与自同构作用 $\varphi : H \to \operatorname{Aut}(N)$，实时生成非交换拼装群的乘法表并检验同构类（直观对比直积与非平凡半直积）。
 </LabBox>
