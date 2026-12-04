@@ -255,9 +255,9 @@ ${scopeGuidance}
 Project Conventions (from AGENTS.md):
 - Language: Chinese for chapter prose, exercises, and user-facing UI labels; English for code comments.
 - Tone: calm, rigorous, intuitive, optional subtle dry humor; strictly NO unnecessary defensive phrasing ("不是...而是...", "并非...而是...", "不再...而是...").
-- Math Formatting: never cram multiple matrices, many relations, or long multi-step derivations into a single overcrowded display line; use aligned multi-line layouts or step-by-step derivations, and place `$$` on its own lines around multi-line `\begin{aligned}` blocks.
-- MDX Emphasis Safety (CommonMark + CJK): never put trailing `：`/`。` or quotes inside `**...**`/`*...*` adjacent to CJK/alphanumeric text (e.g., write `**术语**：说明` instead of `**术语：**说明`, and add spaces outside `**...**` when starting/ending with punctuation or `$` adjacent to text) so raw asterisks never leak into rendered output.
-- Depth: serious undergraduate abstract algebra rigor (definitions, worked examples, counterexamples, proofs, graded <Exercise> 基础/进阶/挑战 with hints & solutions).
+- Math Formatting: never cram multiple matrices, many relations, or long multi-step derivations into a single overcrowded display line; use aligned multi-line layouts or step-by-step derivations, and place $$ on its own lines for multi-line \\begin{aligned} blocks (short single-line $$...$$ equations are fine).
+- MDX Emphasis Safety (CommonMark + CJK): never put trailing ：/。 or quotes inside **...**/*...* adjacent to CJK/alphanumeric text (e.g., write "**术语**：说明" instead of "**术语：**说明", and add spaces outside **...** when starting/ending with punctuation or $ adjacent to text) so raw asterisks never leak into rendered output.
+- Depth & Scaffolding: serious undergraduate abstract algebra rigor (definitions, worked examples, counterexamples, proofs, graded <Exercise> 基础/进阶/挑战 with hints & solutions), paired with clear motivation before major theorems and brief proof-strategy signposts ("思路导航") inside non-trivial proofs so programmers without math-major training can follow why key constructions work.
 - Code & Styling: @/ alias for cross-directory imports (no ../), plain .scss (no .module.scss, no inline style={...}), mathematically accurate algorithms/edge cases.
 
 Course Outline Context:
