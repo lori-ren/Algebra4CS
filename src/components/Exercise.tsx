@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLazyDetails } from "@/hooks/useDisclosure";
 import "./Exercise.scss";
 
 type Difficulty = "基础" | "进阶" | "挑战";
@@ -26,6 +27,9 @@ export function Exercise({
   hint,
   children,
 }: ExerciseProps) {
+  const hintDetails = useLazyDetails(false);
+  const solutionDetails = useLazyDetails(false);
+
   return (
     <div className="exercise">
       <div className="exercise-header">
@@ -39,18 +43,23 @@ export function Exercise({
       <div className="exercise-statement">{statement}</div>
 
       {hint && (
-        <details className="exercise-toggle exercise-toggle--hint">
+        <details className="exercise-toggle exercise-toggle--hint" onToggle={hintDetails.onToggle}>
           <summary>查看提示</summary>
-          <div className="exercise-toggle-body">{hint}</div>
+          {hintDetails.hasOpened && <div className="exercise-toggle-body">{hint}</div>}
         </details>
       )}
 
-      <details className="exercise-toggle exercise-toggle--solution">
+      <details
+        className="exercise-toggle exercise-toggle--solution"
+        onToggle={solutionDetails.onToggle}
+      >
         <summary>查看完整解答</summary>
-        <div className="exercise-toggle-body">
-          {children}
-          <div className="qed">∎</div>
-        </div>
+        {solutionDetails.hasOpened && (
+          <div className="exercise-toggle-body">
+            {children}
+            <div className="qed">∎</div>
+          </div>
+        )}
       </details>
     </div>
   );

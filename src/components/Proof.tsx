@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLazyDetails } from "@/hooks/useDisclosure";
 import "./Proof.scss";
 
 interface ProofProps {
@@ -8,13 +9,17 @@ interface ProofProps {
 }
 
 export function Proof({ title = "展开证明", defaultOpen = false, children }: ProofProps) {
+  const { hasOpened, onToggle } = useLazyDetails(defaultOpen);
+
   return (
-    <details className="proof" open={defaultOpen}>
+    <details className="proof" open={defaultOpen} onToggle={onToggle}>
       <summary>{title}</summary>
-      <div className="proof-body">
-        {children}
-        <div className="qed">∎ Q.E.D.</div>
-      </div>
+      {hasOpened && (
+        <div className="proof-body">
+          {children}
+          <div className="qed">∎ Q.E.D.</div>
+        </div>
+      )}
     </details>
   );
 }
