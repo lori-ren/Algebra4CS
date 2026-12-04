@@ -80,7 +80,7 @@ export function ConjugationPipelineLab() {
   const rowY = (k: number) => 42 + ((k - 1) * 150) / Math.max(1, preset.n - 1);
 
   return (
-    <LabBox title="🧪 证明图解：轮换共轭 τστ⁻¹ = 解码 → 执行 → 重编码流水线" tag="交互证明图解">
+    <LabBox tag="证明图解" title="轮换共轭 τστ⁻¹ = 解码 → 执行 → 重编码流水线">
       <div className="lab-controls lab-controls--tight">
         {CONJ_PRESETS.map((p, idx) => (
           <button

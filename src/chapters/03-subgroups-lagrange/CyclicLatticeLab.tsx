@@ -90,7 +90,7 @@ export function CyclicLatticeLab() {
   };
 
   return (
-    <LabBox title="🔄 交互实验：循环群 ℤₙ 生成轨道与子群格浏览器" tag="子群 ↔ 正因数">
+    <LabBox tag="交互实验" title="循环群 ℤₙ 生成轨道与子群格浏览器" note="子群 ↔ 正因数">
       <div className="lab-controls">
         <span className="lab-field">
           <span>模数 n（群 ℤₙ）：</span>

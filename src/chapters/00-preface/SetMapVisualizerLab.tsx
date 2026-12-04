@@ -147,7 +147,7 @@ export function SetMapVisualizerLab() {
   }, [mapping, preset.codomain.length, u1, u2]);
 
   return (
-    <LabBox title="🧪 交互图示：集合映射、单满双射与像/原像碰撞实验台" tag="交互图示">
+    <LabBox tag="交互图示" title="集合映射、单满双射与像/原像碰撞实验台">
       <div className="lab-controls lab-controls--tight">
         <button
           type="button"

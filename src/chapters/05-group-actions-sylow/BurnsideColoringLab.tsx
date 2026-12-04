@@ -17,7 +17,7 @@ export function BurnsideColoringLab() {
   const totalRaw = BigInt(colors) ** BigInt(n);
 
   return (
-    <LabBox title="🎨 交互实验：Burnside 引理正多边形对称染色计数器" tag="轨道平均不动点">
+    <LabBox tag="交互实验" title="Burnside 引理正多边形对称染色计数器" note="轨道平均不动点">
       <div className="lab-controls">
         <span className="lab-field">
           <span>正多边形顶点数 n：</span>

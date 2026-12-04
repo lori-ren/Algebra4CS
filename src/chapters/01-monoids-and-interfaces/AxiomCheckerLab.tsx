@@ -161,7 +161,7 @@ export function AxiomCheckerLab() {
   const n = (i: number) => names[i];
 
   return (
-    <LabBox title="🔬 交互实验：3 元有限集合公理检测器" tag="点击格子可编辑">
+    <LabBox tag="交互实验" title="3 元有限集合公理检测器" note="点击格子可编辑">
       <div className="lab-controls">
         {Object.entries(PRESETS).map(([key, p]) => (
           <button key={key} className="btn btn-sm" type="button" onClick={() => applyPreset(key)}>

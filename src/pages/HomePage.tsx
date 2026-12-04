@@ -90,7 +90,7 @@ export function HomePage() {
         <div className="chapter-kicker">ALGEBRA FOR PROGRAMMERS · INTERACTIVE COURSE</div>
         <h1>面向程序员的抽象代数</h1>
         <p className="lead lead--flush">
-          这是一份以完整本科抽象代数知识体系为目标的交互式教程。泛型接口、不可变数据结构与交互实验充当直觉脚手架，核心内容忠实覆盖群论、群作用与西罗定理、环论与唯一分解、域扩张、有限域直至伽罗瓦理论，每章配备严格证明与课后习题。
+          这是一份以完整本科抽象代数知识体系为目标的交互式教程。泛型接口、不可变数据结构与交互实验充当直觉脚手架，核心内容忠实覆盖严谨集合论、幺半群、群论与有限群结构、环论与唯一分解、域扩张与伽罗瓦理论，并延伸至范畴论与函数式编程代数抽象，每章配备严格证明与课后习题。
         </p>
         <div className="hero-meta">
           <span className="pill">📚 {CHAPTERS.length} 章完整本科抽象代数容量</span>
@@ -124,7 +124,7 @@ export function HomePage() {
         。每向接口添加一条公理，就能多推导出一批对所有实现类通用的定理与算法。点击下方节点查看各层契约。
       </p>
 
-      <LabBox title="🗺️ 代数结构继承图谱" tag="点击节点查看详情">
+      <LabBox tag="交互图谱" title="代数结构继承图谱" note="点击节点查看详情">
         <div className="lab-controls">
           {STRUCTURES.map((s, idx) => (
             <button
@@ -161,9 +161,14 @@ export function HomePage() {
 
       <h2 id="syllabus">课程大纲与章节目录</h2>
       <p>
-        全书分为 <strong>5 个模块、11 个独立章节</strong>
-        ，涵盖标准本科抽象代数的完整核心脉络（群论 → 西罗定理 → 环与唯一分解 → 域扩张与有限域 →
-        伽罗瓦理论 → 计算机科学专题）。每个章节均配有定理推导、交互验证组件以及分层课后习题。
+        全书分为{" "}
+        <strong>
+          {grouped.length} 个模块、{CHAPTERS.length} 个独立章节
+        </strong>
+        ，涵盖标准本科抽象代数与现代 CS 代数基础的完整核心脉络（集合论与幺半群 →
+        群论、西罗定理与有限群结构 → 环与唯一分解 → 域扩张、有限域与伽罗瓦理论 →
+        范畴论与函数式代数抽象 →
+        计算机科学综合专题）。每个章节均配有定理推导、交互可视化组件以及分层课后习题。
       </p>
 
       {grouped.map((group) => (
@@ -177,7 +182,7 @@ export function HomePage() {
                   <div className="chapter-card-top">
                     <span className="chapter-card-num">CHAPTER {ch.num}</span>
                     {isDone ? (
-                      <span className="nav-status done">✓ 已完成</span>
+                      <span className="nav-status done">✓ 已读</span>
                     ) : ch.status === "planned" ? (
                       <span className="nav-status planned">规划中</span>
                     ) : null}
@@ -206,7 +211,8 @@ export function HomePage() {
         </li>
         <li>
           <strong>推导按需展开：</strong>严格证明统一收纳在{" "}
-          <span className="proof-hint">▶ 展开证明</span> 折叠块中，方便快速通读或逐行核对。
+          <span className="proof-hint">▶ 证明 · 展开完整推导</span>{" "}
+          折叠块中，数学史与工程案例收纳于同风格折叠旁注，方便快速通读或逐行核对。
         </li>
         <li>
           <strong>快速扩展新章：</strong>在 <code>src/chapters/</code> 下编辑对应章节的{" "}

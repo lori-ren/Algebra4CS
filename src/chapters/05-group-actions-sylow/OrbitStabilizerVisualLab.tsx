@@ -156,8 +156,9 @@ export function OrbitStabilizerVisualLab() {
 
   return (
     <LabBox
-      title="🧪 证明图解：D₄ 作用在正方形染色上的轨道-稳定子守恒与 Burnside 双向计数"
-      tag="染色实验"
+      tag="证明图解"
+      title="D₄ 作用在正方形染色上的轨道-稳定子守恒与 Burnside 双向计数"
+      note="染色实验"
     >
       <div className="os-grid">
         <div className="os-card">

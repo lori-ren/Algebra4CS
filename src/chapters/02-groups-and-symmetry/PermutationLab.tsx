@@ -186,7 +186,7 @@ export function PermutationLab() {
   const result = useMemo(() => parseAndEvaluate(expr, n), [expr, n]);
 
   return (
-    <LabBox title="🔀 交互实验：对称群 Sₙ 轮换复合、有向环图与奇偶分解" tag="环图与计算">
+    <LabBox tag="交互实验" title="对称群 Sₙ 轮换复合、有向环图与奇偶分解" note="环图与计算">
       <div className="lab-controls lab-controls--tight">
         {PRESET_EXAMPLES.map((ex) => (
           <button

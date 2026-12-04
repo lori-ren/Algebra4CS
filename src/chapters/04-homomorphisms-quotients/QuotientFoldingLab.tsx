@@ -49,7 +49,7 @@ export function QuotientFoldingLab() {
   };
 
   return (
-    <LabBox title="🧬 交互实验：群同态核折叠与第一同构定理工作台" tag="G / ker(φ) ≅ Im(φ)">
+    <LabBox tag="交互实验" title="群同态核折叠与第一同构定理工作台" note="G / ker(φ) ≅ Im(φ)">
       <div className="lab-controls lab-controls--tight">
         {HOMOMORPHISM_PRESETS.map((p) => (
           <button

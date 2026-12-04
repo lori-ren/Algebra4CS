@@ -124,9 +124,11 @@
 }
 
 .chapter-card-num {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-sans);
+  font-size: $text-badge;
   font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--accent);
 }
 
@@ -137,7 +139,7 @@
 }
 
 .mini-tag {
-  font-size: 11px;
+  font-size: $text-badge;
   font-family: var(--font-mono);
   padding: 2px 7px;
   border-radius: 6px;

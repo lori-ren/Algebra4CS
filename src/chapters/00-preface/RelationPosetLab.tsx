@@ -181,7 +181,7 @@ export function RelationPosetLab() {
   }, [poset]);
 
   return (
-    <LabBox title="🧪 交互图示：偏序哈斯图（极大元 vs 最大元）与商集良定义检验" tag="交互图示">
+    <LabBox tag="交互图示" title="偏序哈斯图（极大元 vs 最大元）与商集良定义检验">
       <div className="lab-controls lab-controls--tight">
         <button
           type="button"

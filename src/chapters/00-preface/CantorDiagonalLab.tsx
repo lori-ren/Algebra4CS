@@ -36,7 +36,7 @@ export function CantorDiagonalLab() {
   };
 
   return (
-    <LabBox title="🧪 证明图解：康托尔对角线法（点击任意格子挑战反证构造 D）" tag="证明实验">
+    <LabBox tag="证明图解" title="康托尔对角线法（点击任意格子挑战反证构造 D）">
       <div className="lab-controls">
         <button type="button" className="btn btn-sm" onClick={randomizeTable}>
           翻牌变换 f(n) 列表

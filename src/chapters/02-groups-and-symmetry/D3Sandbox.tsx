@@ -74,8 +74,9 @@ export function D3Sandbox() {
 
   return (
     <LabBox
-      title="🔺 交互实验：正三角形对称群 D₃ 变换沙盒"
-      tag="非交换群"
+      tag="交互实验"
+      title="正三角形对称群 D₃ 变换沙盒"
+      note="非交换群"
       action={
         <button className="btn btn-sm" type="button" onClick={reset}>
           重置为单位元 e

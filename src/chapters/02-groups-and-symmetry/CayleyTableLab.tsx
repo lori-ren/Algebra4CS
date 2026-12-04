@@ -11,7 +11,7 @@ export function CayleyTableLab() {
   const commutes = ab !== null && ab === ba;
 
   return (
-    <LabBox title="📊 交互式 D₃ 凯莱表（乘法表）" tag="点击或键盘选择单元格">
+    <LabBox tag="交互实验" title="D₃ 凯莱表（乘法表）" note="点击或键盘选择单元格">
       <div className="scroll-x">
         <table className="cayley-table">
           <thead>

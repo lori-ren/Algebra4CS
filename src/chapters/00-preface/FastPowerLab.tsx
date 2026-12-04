@@ -157,12 +157,13 @@ export function FastPowerLab() {
 
   return (
     <LabBox
+      tag="交互实验"
       title={
         <>
-          ⚡ 交互实验：同一套 <code>fastPower</code> 驱动五种代数结构
+          同一套 <code>fastPower</code> 驱动五种代数结构
         </>
       }
-      tag="可运行"
+      note="可运行"
     >
       <div className="lab-controls">
         <span className="lab-field">

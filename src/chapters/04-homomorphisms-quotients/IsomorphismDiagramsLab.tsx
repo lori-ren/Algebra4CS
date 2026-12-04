@@ -40,7 +40,7 @@ export function IsomorphismDiagramsLab() {
   };
 
   return (
-    <LabBox title="📐 交互图示：第一、第二（钻石）与第四（格对应）同构定理几何图解" tag="交互图示">
+    <LabBox tag="交互图示" title="第一、第二（钻石）与第四（格对应）同构定理几何图解">
       <div className="lab-controls">
         <button
           type="button"

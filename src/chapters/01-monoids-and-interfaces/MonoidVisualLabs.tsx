@@ -226,7 +226,7 @@ export function CatalanTreesLab() {
   const allEqual = distinctRoots.size === 1;
 
   return (
-    <LabBox title="🧪 交互图示：n = 4 的全部 5 棵卡特兰加括号二叉树对比" tag="交互树图">
+    <LabBox tag="交互图示" title="n = 4 的全部 5 棵卡特兰加括号二叉树对比">
       <div className="lab-controls">
         <button
           type="button"
@@ -326,7 +326,7 @@ export function FreeMonoidDiagramLab() {
   const evalRes = useMemo(() => spec.evalWord(cleanWord), [spec, cleanWord]);
 
   return (
-    <LabBox title="🧪 交换图图示：自由幺半群 Σ* 的泛性质（foldMap 唯一延拓）" tag="交换图">
+    <LabBox tag="交换图" title="自由幺半群 Σ* 的泛性质（foldMap 唯一延拓）">
       <div className="lab-controls">
         {(Object.keys(TARGET_MONOIDS) as Array<"length" | "countA" | "mod3">).map((key) => (
           <button

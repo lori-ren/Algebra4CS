@@ -169,7 +169,7 @@ export function MapReduceLab() {
   }, [mode, sampleIdx]);
 
   return (
-    <LabBox title="🔀 交互实验：哪些运算支持安全 MapReduce？" tag="结合律检测">
+    <LabBox tag="交互实验" title="哪些运算支持安全 MapReduce？" note="结合律检测">
       <div className="lab-controls">
         <span className="lab-field">
           <span>选择运算：</span>

@@ -40,7 +40,7 @@ export function CosetExplorerLab() {
   };
 
   return (
-    <LabBox title="🧩 交互实验：左陪集 gH 与右陪集 Hg 划分对照浏览器" tag="拉格朗日等分">
+    <LabBox tag="交互实验" title="左陪集 gH 与右陪集 Hg 划分对照浏览器" note="拉格朗日等分">
       <div className="lab-controls lab-controls--tight">
         {COSET_GROUPS.map((g) => (
           <button

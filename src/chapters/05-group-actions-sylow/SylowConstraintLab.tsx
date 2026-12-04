@@ -18,8 +18,9 @@ export function SylowConstraintLab() {
 
   return (
     <LabBox
-      title="🔍 交互实验：西罗（Sylow）子群个数约束与非单群判别器"
-      tag="n_p ≡ 1 (mod p), n_p | m"
+      tag="交互实验"
+      title="西罗（Sylow）子群个数约束与非单群判别器"
+      note="n_p ≡ 1 (mod p), n_p | m"
     >
       <div className="lab-controls lab-controls--tight">
         {PRESET_ORDERS.map((ord) => (
