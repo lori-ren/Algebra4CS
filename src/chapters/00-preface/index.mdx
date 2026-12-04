@@ -1,4 +1,7 @@
 import { FastPowerLab } from "./FastPowerLab";
+import { SetMapVisualizerLab } from "./SetMapVisualizerLab";
+import { CantorDiagonalLab } from "./CantorDiagonalLab";
+import { RelationPosetLab } from "./RelationPosetLab";
 
 # 序章：集合论基础、公理化方法与整数算术
 
@@ -269,6 +272,10 @@ fastPower base n
   取 $f : \mathbb{R} \to \mathbb{R},\; f(x) = x^2$，$U_1 = \{-1\}$，$U_2 = \{1\}$。由于 $U_1 \cap U_2 = \emptyset$，左侧 $f(U_1 \cap U_2) = f(\emptyset) = \emptyset$；而右侧 $f(U_1) \cap f(U_2) = \{1\} \cap \{1\} = \{1\} \neq \emptyset$！根源在于非单射函数可以把两个不相交集合里的不同元素碰撞到同一个像点。相反，原像 $f^{-1}$ 逐点检验“$f(x)$ 是否落进目标集合”，布尔逻辑的与/或/非直接穿透，因此对并、交、补全部严格保等号（命题 0.2 完整证明见 <Ref id="ex-0-2" />）。
 </Callout>
 
+在下方 SVG 实验台中自由改连箭头、切换单/满/双射预设，并在模式 2 中勾选不同子集 $U_1, U_2$ 亲眼观察非单射碰撞如何让 $f(U_1 \cap U_2)$ 与 $f(U_1) \cap f(U_2)$ 产生裂痕：
+
+<SetMapVisualizerLab />
+
 ### 3.2 等势、可数集与不可数集（康托尔对角线法）
 
 有了双射，我们就能严谨比较任意两个集合（包括无限集）的“大小”：
@@ -316,6 +323,10 @@ fastPower base n
 
   故 $\iota(S) \neq \iota(T)$，$\iota$ 严格单射！若 $\mathbb{R}$ 可数，则存在双射（特别地，单射）$g : \mathbb{R} \to \mathbb{N}$（因 $\mathbb{R}$ 无限），复合 $g \circ \iota : \mathcal{P}(\mathbb{N}) \to \mathbb{N}$ 为单射；将其在像集上求逆并延拓至 $\mathbb{N}$（如 <Ref id="ex-0-4" sub="(2)" /> 左逆构造）即得满射 $\mathbb{N} \to \mathcal{P}(\mathbb{N})$，与第 1 步矛盾！因此 $\mathbb{R}$ 必不可数。
 </Proof>
+
+动手在下方对角线构造器里任意点击修改每行子集，感受对角集 $D$ 为什么总能精准躲开列表里的每一行：
+
+<CantorDiagonalLab />
 
 （*CS 共鸣*：把 $A = \mathbb{N}$ 看成全部有限长度程序的集合——程序源码是有限字符序列，因此全体可计算程序**可数**；而所有函数 $\mathbb{N} \to \{0, 1\}$ 一一对应于 $\mathcal{P}(\mathbb{N})$，**不可数**。这仅凭计数就揭示出：**绝大多数数学函数根本无法用任何算法计算**！图灵停机问题的不可判定性证明，底层用的也是同一招对角线自指。）
 
@@ -398,6 +409,10 @@ fastPower base n
 </Definition>
 
 **警惕高频概念混淆（最大元 vs 极大元）**：考察集合 $P = \{2, 3, 4, 6\}$ 上的整除偏序 $a \preceq b \iff a \mid b$。$4$ 与 $6$ 之间互不整除（不可比），两者上方都没有更严格的倍数，因此 **$4$ 和 $6$ 都是极大元**，但整个集合**不存在最大元**！同理，在集合 $\{1, 2, 3\}$ 的真子集偏序集 $\mathcal{P}(\{1, 2, 3\}) \setminus \{\{1, 2, 3\}\}$ 中，$\{1, 2\}, \{1, 3\}, \{2, 3\}$ 三个 2 元子集全都是包含意义下的极大元——这正是第 7 章“极大理想（Maximal Ideal）”名称的直接来源。
+
+在下方双模式图解实验台中，既可点击哈斯图节点区分**极大元、最大元与不可比元素**，也可切换至第二页签对比 $\mathbb{Z}_6$ 商集上的合法运算与良定义冲突：
+
+<RelationPosetLab />
 
 把偏序再往前推一步，就触及了现代数学中支撑无限结构存在性证明的三块等价基石：
 
