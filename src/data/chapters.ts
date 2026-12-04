@@ -139,7 +139,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "伽罗瓦理论导引：对称与方程根式可解性",
     short: "伽罗瓦理论导引",
     part: "Part IV · 域论与伽罗瓦理论",
-    status: "planned",
+    status: "ready",
     summary:
       "域自同构群、可分与伽罗瓦扩张、伽罗瓦基本定理（子域与子群反序对应）、分圆扩张伽罗瓦群、可解群与五次及以上方程无求根公式。",
     tags: ["伽罗瓦基本定理", "可解群", "五次方程"],

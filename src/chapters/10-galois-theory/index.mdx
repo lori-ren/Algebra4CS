@@ -1,21 +1,1043 @@
+import { GaloisDualLatticeLab } from "./GaloisDualLatticeLab";
+
 # 伽罗瓦理论导引：对称与方程根式可解性
 
 <p className="lead">
-  本章处于大纲就绪状态，是整部本科抽象代数课程的皇冠与终点站。伽罗瓦把“解多项式方程”这一古老代数问题，不可思议地转化成了“分析有限群的子群结构”——用<strong>伽罗瓦基本定理</strong>建立子域与子群之间的完美对偶。
+  本章是前十章经典代数（群、环、域）的合流终点。从二次方程求根公式，到十六世纪意大利数学家历尽艰辛求出的三次、四次方程根式解，再到困扰数学界三百年的五次方程困境，埃瓦里斯特·伽罗瓦（Évariste Galois）在二十岁时做出了彻底改写数学史的视角转向：将“求解多项式方程的根”转化为“分析根的对称置换群”。本章系统建立<strong>域自同构群、可分扩张、正规扩张与伽罗瓦扩张</strong>，完整证明<strong>伽罗瓦基本定理（子群格与子域格的反序对偶）</strong>，并依次收割三大经典应用：有限域与分圆扩张的伽罗瓦群、高斯正 $n$ 边形可尺规作图定理，以及<strong>阿贝尔-鲁菲尼定理（一般五次及以上方程不可用根式求解）</strong>。
 </p>
 
-<Callout type="intuition" tag="大纲" title="本章核心数学大纲">
-  - **域自同构与伽罗瓦群 $\operatorname{Gal}(E/F)$**：保持基域 $F$ 逐点不动的 $E$-自同构全体构成群；自同构必将多项式的根映射到同一极小多项式的根（诱导根的置换）。
-  - **可分扩张、正规扩张与伽罗瓦扩张**：利用形式导数判别重根；为什么特征 $0$ 域与有限域上的不可约多项式皆可分；伽罗瓦扩张的等价刻画（$|\operatorname{Gal}(E/F)| = [E:F]$）。
-  - **伽罗瓦基本定理（Fundamental Theorem of Galois Theory）**：
-    - 有限伽罗瓦扩张 $E/F$ 的中间域 $K$ 与伽罗瓦群 $G = \operatorname{Gal}(E/F)$ 的子群 $H$ 存在**反序一一对应**（$K \mapsto \operatorname{Gal}(E/K)$，$H \mapsto E^H$）；
-    - 次数对应 $[E:K] = |H|$、$[K:F] = [G:H]$；
-    - 中间扩张 $K/F$ 是正规（伽罗瓦）扩张 $\iff H \trianglelefteq G$，且 $\operatorname{Gal}(K/F) \cong G/H$。
-  - **有限域与分圆扩张的伽罗瓦群**：证明有限域扩张的伽罗瓦群由 Frobenius 自同构循环生成；证明分圆扩张 $\mathbb{Q}(\zeta_n)/\mathbb{Q}$ 满足 $\operatorname{Gal}(\mathbb{Q}(\zeta_n)/\mathbb{Q}) \cong \mathbb{Z}_n^\times$（并由此回顾高斯正十七边形可尺规作图定理）。
-  - **可解群与阿贝尔-鲁菲尼定理**：直接承接第 6 章的**可解群**与合成列，建立根式扩张塔与可解伽罗瓦群的严格对应；由于 $n \ge 5$ 时 $A_n$ 为非交换单群导致 $S_n$ 不可解，进而证明存在五次有理系数多项式（如 $x^5 - 6x + 3$）无法用根式求解。
-  - **课后习题与解答**：涵盖计算 $x^3 - 2$、$x^4 - 2$、分圆多项式 $\Phi_n(x)$ 在 $\mathbb{Q}$ 上的伽罗瓦群及完整子域-子群对应图。
-</Callout>
+## 1. 域自同构群、固定域与 Artin 引理
 
-<LabBox tag="实验规划" title="拟建交互实验规划" note="Roadmap">
-  - **双格对偶探索器（以 $\mathbb{Q}(\sqrt[3]{2}, \omega)/\mathbb{Q}$ 与 $\mathbb{Q}(\sqrt{2}, \sqrt{3})/\mathbb{Q}$ 为例）**：左侧点击子群节点，右侧同步高亮对应的固定子域及扩张次数，直观呈现反序对应与正规子群对应正规扩张。
-</LabBox>
+考察复数域 $\mathbb{C}$ 相对于实数域 $\mathbb{R}$ 的对称性：复共轭映射 $\sigma(a + bi) = a - bi$ 交换了多项式 $x^2 + 1 = 0$ 的两个根 $+i$ 与 $-i$，同时保持基域 $\mathbb{R}$ 中的每一个实数逐点不动。在基域 $\mathbb{R}$ 的视野里，$+i$ 与 $-i$ 满足完全相同的实系数多项式方程，彼此在代数上完全不可区分——这种“保持基域不动、互换不可区分的根”的对称变换，正是伽罗瓦群的元素。
+
+<Definition id="galois-automorphism-group" title="$F$-自同构群与固定域">
+  设 $E / F$ 为域扩张：
+  1. **$F$-自同构（$F$-Automorphism）**：域同构 $\sigma : E \xrightarrow{\sim} E$ 称为 $E / F$ 的一个 **$F$-自同构**，若它逐点固定基域 $F$，即：
+
+     $$
+     \forall c \in F, \qquad \sigma(c) = c
+     $$
+
+     $E / F$ 的全体 $F$-自同构在映射复合下构成群，记作 **$\operatorname{Aut}(E / F)$**（当 $E / F$ 为伽罗瓦扩张时，习惯记作 **$\operatorname{Gal}(E / F)$**）。
+  2. **固定域（Fixed Field）**：对任意子群 $H \le \operatorname{Aut}(E)$，定义其**固定域**为被 $H$ 中所有自同构同时保持不动的全体元素：
+
+     $$
+     E^H := \{ \alpha \in E \mid \forall \sigma \in H,\; \sigma(\alpha) = \alpha \}
+     $$
+
+     直接验证可知 $E^H$ 是 $E$ 的一个子域（含 $0, 1$，且对加减乘除封闭，例如 $\sigma(\alpha\beta^{-1}) = \sigma(\alpha)\sigma(\beta)^{-1} = \alpha\beta^{-1}$）；特别地，若 $H \le \operatorname{Aut}(E / F)$，则 $F \subseteq E^H \subseteq E$。
+</Definition>
+
+$F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质给出核心桥梁：
+
+<Proposition id="aut-permutes-roots" title="自同构置换多项式的根及单扩张的自同构计数上界">
+  设 $E / F$ 为域扩张，$\sigma \in \operatorname{Aut}(E / F)$：
+  1. **保根性**：若 $f(x) = \sum_{k=0}^d c_k x^k \in F[x]$ 且 $\alpha \in E$ 是 $f$ 的根，则 $\sigma(\alpha)$ 也是 $f(x)$ 的根。特别地，若 $f(x) \in F[x]$ 在 $E$ 中有根集 $R_f \subseteq E$，则限制映射 $\sigma \mapsto \sigma|_{R_f}$ 给出群同态 $\operatorname{Aut}(E / F) \to S_{R_f}$；当 $E = F(R_f)$ 是 $f$ 的分裂域时，该同态为**单射**（即 $\operatorname{Aut}(E / F)$ 可忠实嵌入根的对称群 $S_n$）。
+  2. **有限扩张的自同构个数上界**：若 $E / F$ 为有限扩张，则：
+
+     $$
+     |\operatorname{Aut}(E / F)| \le [E : F]
+     $$
+</Proposition>
+
+<Proof title="环同态计算 + 强归纳延拓计数">
+  **思路导航**：第 1 条只需将 $\sigma$ 逐项送进 $f(\alpha) = 0$，利用 $\sigma(c_k) = c_k$ 即可；第 2 条通过逐次添加生成元、每一步用第 9 章同构延拓引理（<Ref id="iso-extension-lemma" />）计算延拓上界来归纳完成（之所以把 $\operatorname{id}_F$ 推广为一般基域同构 $\varphi : F \xrightarrow{\sim} F'$，是因为归纳第一步可能把 $F(\alpha)$ 映到另一个共轭子域 $F(\beta)$，必须让归纳假设形式对不同基域封闭）。
+
+  1. 对 $f(\alpha) = \sum_{k=0}^d c_k \alpha^k = 0$ 两边作用 $\sigma \in \operatorname{Aut}(E / F)$：
+
+     $$
+     \begin{aligned}
+     0 = \sigma(0)
+     &= \sigma\left(\sum_{k=0}^d c_k \alpha^k\right) && \text{（已知 } f(\alpha) = 0 \text{）} \\
+     &= \sum_{k=0}^d \sigma(c_k)\,\sigma(\alpha)^k && \text{（}\sigma\text{ 为环同态）} \\
+     &= \sum_{k=0}^d c_k\,\sigma(\alpha)^k = f(\sigma(\alpha)) && \text{（}\sigma\text{ 固定基域系数 } c_k \in F \text{）}
+     \end{aligned}
+     $$
+
+     故 $\sigma(\alpha) \in R_f$。因为 $\sigma$ 是双射且逆映射 $\sigma^{-1} \in \operatorname{Aut}(E/F)$ 也把 $R_f$ 映入 $R_f$，$\sigma|_{R_f}$ 是 $R_f$ 上的双射（置换）。若 $E = F(R_f)$ 且 $\sigma|_{R_f} = \operatorname{id}_{R_f}$，则 $E$ 的生成元（$F \cup R_f$）全部被 $\sigma$ 固定，从而 $\sigma = \operatorname{id}_E$，故同态 $\operatorname{Aut}(E / F) \hookrightarrow S_{R_f}$ 为单射。
+  2. 证明一条稍强、便于归纳的断言：**设 $\varphi : F \xrightarrow{\sim} F'$ 为域同构，$E / F$ 为有限扩张，$E' / F'$ 为任意域扩张，则将 $\varphi$ 延拓为域嵌入（单同态）$\sigma : E \hookrightarrow E'$ 的方案数至多为 $[E : F]$**。对 $n = [E : F]$ 施强归纳：
+     - 当 $n = 1$ 时，$E = F$，唯一延拓为 $\sigma = \varphi$，方案数为 $1 = [E : F]$。
+     - 当 $n > 1$ 时，任取 $\alpha \in E \setminus F$，记其极小多项式 $p(x) = m_{\alpha, F}(x) \in F[x]$，次数 $d = [F(\alpha) : F] \ge 2$。任何延拓 $\sigma : E \hookrightarrow E'$ 在 $F(\alpha)$ 上的限制 $\tau = \sigma|_{F(\alpha)}$ 必将 $\alpha$ 映为 $p^\varphi(x)$ 在 $E'$ 中的某个根 $\beta$；由 <Ref id="poly-division-ed" />，$p^\varphi$ 在 $E'$ 中至多有 $d$ 个不同根，而由 <Ref id="iso-extension-lemma" />，每个根 $\beta$ 唯一决定一个延拓 $\tau : F(\alpha) \xrightarrow{\sim} F'(\beta) \subseteq E'$。故 $\varphi$ 延拓到 $F(\alpha)$ 至多有 $d$ 种方式。
+     - 固定其中任一种延拓 $\tau : F(\alpha) \xrightarrow{\sim} F'(\beta)$。由塔定理 $[E : F(\alpha)] = n / d < n$，按归纳假设，每个 $\tau$ 延拓到 $E \hookrightarrow E'$ 至多有 $[E : F(\alpha)]$ 种方式。
+     - 乘法原理给出总延拓数至多为 $d \cdot [E : F(\alpha)] = [E : F]$。特别地，令 $F' = F,\; E' = E,\; \varphi = \operatorname{id}_F$，且注意任意 $F$-单同态 $\sigma : E \hookrightarrow E$ 作为有限维 $F$-向量空间上的单射线性变换自动满射（故为 $F$-自同构），立得 $|\operatorname{Aut}(E / F)| \le [E : F]$。
+</Proof>
+
+> **关键转折（何时等号成立？）**：考察两个同样 3 次或 4 次的扩张：
+> - 对于 $E = \mathbb{Q}(\sqrt[3]{2}) / \mathbb{Q}$（次数 $3$），任意 $\sigma \in \operatorname{Aut}(E / \mathbb{Q})$ 必把 $\sqrt[3]{2}$ 映为 $x^3 - 2$ 在 $E \subset \mathbb{R}$ 中的根——但 $x^3 - 2$ 在实域 $E$ 中只有唯一实根 $\sqrt[3]{2}$！因此 $\operatorname{Aut}(\mathbb{Q}(\sqrt[3]{2}) / \mathbb{Q}) = \{\operatorname{id}\}$，大小仅 $1 < 3$。原因在于 **$E$ 里没装全 $x^3 - 2$ 的根**（缺少**正规性**）。
+> - 在特征 $p$ 的有理函数域 $F = \mathbb{F}_p(t)$ 上，考虑多项式 $x^p - t$ 的分裂域 $E = F(\alpha)$（其中 $\alpha^p = t$，将 $\mathbb{F}_p[t]$ 视作 UFD 并取素元 $t$，由艾森斯坦判别法与高斯引理知 $x^p - t$ 在 $\mathbb{F}_p(t)[x]$ 中不可约，故 $[E : F] = p$）。在 $E[x]$ 中由特征 $p$ 恒等式有 $x^p - t = x^p - \alpha^p = (x - \alpha)^p$——全部 $p$ 个根坍缩成了同一个重根 $\alpha$。于是任何自同构只能把 $\alpha \mapsto \alpha$，同样得到 $|\operatorname{Aut}(E / F)| = 1 < p$。原因在于 **极小多项式出现了重根**（缺少**可分性**）。
+
+在正式刻画“正规性”与“可分性”之前，先证明伽罗瓦理论的另一根定海神针——**Emil Artin 定理**，它反过来从群出发，锁定任意有限自同构子群的固定域扩张次数：
+
+<Theorem id="artin-theorem" title="Artin 定理（有限自同构群的固定域扩张次数）">
+  设 $E$ 为任意域，$G \le \operatorname{Aut}(E)$ 为 $E$ 的一个**有限**自同构子群，记固定域 $F = E^G$。则：
+
+  $$
+  [E : E^G] = |G|
+  $$
+
+  并且 $G = \operatorname{Aut}(E / E^G)$。
+</Theorem>
+
+<Proof title="齐次线性方程组极小非零解反证法（Artin 经典短证）">
+  **思路导航**：由 <Ref id="aut-permutes-roots" sub="(2)" /> 已知只要 $[E : F] < \infty$ 就有 $|G| \le |\operatorname{Aut}(E / F)| \le [E : F]$。因此只需证反方向不等式 **$[E : F] \le |G|$**（即任意 $n + 1$ 个元素 $u_1, \dots, u_{n+1} \in E$ 在 $F$ 上必线性相关，其中 $n = |G|$），两边夹逼即同时得到 $[E : F] = |G|$ 与 $G = \operatorname{Aut}(E / F)$。
+  直接只在小域 $F$ 里找线性关系 $\sum a_j u_j = 0$ 很困难，于是放宽到大域 $E$ 中求解；但为了逼迫解系数落回 $F$，我们把如果 $a_j \in F$ 时理应同时成立的全部 $n$ 条共轭方程 $\sum \sigma_i(u_j) a_j = 0$ 联立起来——未知数比方程多 $1$ 个必有非零解，再取非零分量最少、首非零元归一为 $1$ 的极小解，群对称性就会迫使全部系数落回固定域 $F = E^G$。
+
+  记 $G = \{\sigma_1, \dots, \sigma_n\}$（不妨令 $\sigma_1 = \operatorname{id}_E$）与 $F = E^G$。先证 **$[E : F] \le n$**。
+  反设存在 $n + 1$ 个元素 $u_1, \dots, u_{n+1} \in E$ 在 $F$ 上线性无关。在域 $E$ 上考虑关于未知数 $(x_1, \dots, x_{n+1}) \in E^{n+1}$ 的 $n$ 个齐次线性方程组：
+
+  $$
+  \sum_{j=1}^{n+1} \sigma_i(u_j)\, x_j = 0 \qquad (i = 1, 2, \dots, n)
+  $$
+
+  因未知数个数 $n + 1$ 严格大于方程个数 $n$，该齐次系统在 $E^{n+1}$ 中必有非零解。在所有非零解中，选取一个**非零分量个数 $r$ 达到最小**的解 $\mathbf{a} = (a_1, \dots, a_{n+1}) \in E^{n+1}$（$1 \le r \le n + 1$）。不妨重排下标，使 $a_1, \dots, a_r \neq 0$ 且 $a_{r+1} = \dots = a_{n+1} = 0$；再将整条向量同除以 $a_1 \neq 0$，可得归一化极小解满足 $a_1 = 1$ 且：
+
+  $$
+  \sum_{j=1}^{r} \sigma_i(u_j)\, a_j = 0 \qquad (i = 1, 2, \dots, n)
+  $$
+
+  先看 $i = 1$（即 $\sigma_1 = \operatorname{id}_E$）的那条方程：$\sum_{j=1}^r u_j a_j = 0$。若全部系数 $a_1, \dots, a_r$ 都落在固定域 $F$ 中，这就是 $u_1, \dots, u_r$ 在 $F$ 上的非平凡线性关系（因 $a_1 = 1 \neq 0$），与假设矛盾！
+
+  因此必存在某个系数 $a_k \notin F = E^G$（$2 \le k \le r$），从而存在某个自同构 $\tau \in G$ 使 **$\tau(a_k) \neq a_k$**。
+  现在对上面 $n$ 条方程两边同时作用 $\tau$：
+
+  $$
+  \sum_{j=1}^{r} (\tau \circ \sigma_i)(u_j)\, \tau(a_j) = 0 \qquad (i = 1, 2, \dots, n)
+  $$
+
+  因为 $G$ 是群，当 $\sigma_i$ 遍历整个 $G$ 时，左平移 $\tau \circ \sigma_i$ 也恰好无重复地遍历整个 $G$！这说明向量 $\tau(\mathbf{a}) = (1, \tau(a_2), \dots, \tau(a_r), 0, \dots, 0)$ **同样是原齐次方程组的解**（注意 $\tau(a_1) = \tau(1) = 1$）。
+
+  将两个解相减，构造新解 $\mathbf{b} := \mathbf{a} - \tau(\mathbf{a})$：
+  - 第 $1$ 个分量为 $a_1 - \tau(a_1) = 1 - 1 = 0$，第 $r + 1$ 至 $n + 1$ 个分量仍为 $0$，因此 $\mathbf{b}$ 的非零分量个数**严格小于 $r$**；
+  - 但第 $k$ 个分量为 $a_k - \tau(a_k) \neq 0$，故 $\mathbf{b} \neq \mathbf{0}$！
+
+  这与 $\mathbf{a}$ 是非零分量最少的非零解矛盾！由此证毕 $[E : F] \le n = |G|$。
+  结合 <Ref id="aut-permutes-roots" sub="(2)" /> 与 $G \le \operatorname{Aut}(E / F)$，得到链式不等式：
+
+  $$
+  |G| \le |\operatorname{Aut}(E / F)| \le [E : F] \le |G|
+  $$
+
+  两端相等迫使全部取等：$[E : E^G] = |G|$ 且 $G = \operatorname{Aut}(E / E^G)$。
+</Proof>
+
+---
+
+## 2. 可分扩张、正规扩张与伽罗瓦扩张
+
+刚才的两个反例（$\mathbb{Q}(\sqrt[3]{2})/\mathbb{Q}$ 缺根、$\mathbb{F}_p(t^{1/p})/\mathbb{F}_p(t)$ 重根）精准指出了使 $|\operatorname{Aut}(E / F)| = [E : F]$ 成立所需的两条结构公理：**可分性（无重根）** 与 **正规性（全收根）**。
+
+<Definition id="separable-normal-galois" title="可分多项式、可分扩张、正规扩张与伽罗瓦扩张">
+  设 $E / F$ 为代数域扩张（本节主要关注有限扩张）：
+  1. **可分多项式与可分扩张（Separable）**：
+     - 非常数多项式 $f(x) \in F[x]$ 称为**可分的（Separable）**，若它在自己的分裂域中**没有重根**（由 <Ref id="formal-derivative-roots" />，等价于 $\gcd(f, f') = 1$；等价地，$f$ 无平方因子且其每个不可约因子在分裂域中皆无重根）。特别地，不可约多项式 $p(x) \in F[x]$ 可分当且仅当 $p'(x) \neq 0$（因 $p$ 不可约时 $\gcd(p, p') \in \{1, p\}$，而 $\deg(p') < \deg(p)$ 迫使 $p \mid p' \iff p' = 0$）。
+     - 元素 $\alpha \in E$ 称为在 $F$ 上**可分的**，若其极小多项式 $m_{\alpha, F}(x)$ 可分；扩张 $E / F$ 称为**可分扩张**，若 $E$ 中每个元素都在 $F$ 上可分。
+  2. **正规扩张（Normal Extension）**：称代数扩张 $E / F$ 为**正规扩张**，若 $F[x]$ 中任意在 $E$ 内**至少有一个根**的不可约多项式 $p(x)$，都必在 $E$ 中**完全分裂**（即“要么一根不收，要么全根尽收”）。
+  3. **伽罗瓦扩张（Galois Extension）**：称有限扩张 $E / F$ 为**伽罗瓦扩张**，若它既是**正规的**又是**可分的**。此时将 $\operatorname{Aut}(E / F)$ 记作 **$\operatorname{Gal}(E / F)$**，称为 $E / F$ 的**伽罗瓦群**。
+</Definition>
+
+好消息是：在程序员和本科代数最常打交道的两大基域世界——**特征 $0$ 域（$\mathbb{Q}, \mathbb{R}, \mathbb{C}$）与所有有限域 $\mathbb{F}_{p^n}$** 上，“可分性”是自动成立的：
+
+<Proposition id="char0-finite-perfect" title="特征 $0$ 域与有限域上一切代数扩张皆可分（完美域 / Perfect Field）">
+  若域 $F$ 的特征为 $0$，或者 $F$ 是有限域 $\mathbb{F}_{p^n}$，则 $F[x]$ 中的**每个不可约多项式都是可分的**，从而 $F$ 的**任意代数扩张皆为可分扩张**。
+</Proposition>
+
+<Proof title="形式导数零化条件 + 有限域 Frobenius 满射">
+  **思路导航**：不可约多项式 $p(x)$ 不可分等价于形式导数 $p'(x) = 0$。在特征 $0$ 里，次数 $\ge 1$ 的多项式求导绝不为 $0$；在特征 $p$ 里，$p'(x) = 0$ 迫使 $p(x)$ 只含 $x^p$ 的幂次，而在有限域中每个系数都是 $p$ 次幂，这会直接把 $p(x)$ 拆成一个多项式的 $p$ 次方，破坏不可约性！
+
+  设 $f(x) = \sum_{k=0}^d a_k x^k \in F[x]$ 不可约（$d \ge 1,\; a_d \neq 0$）。若 $f$ 不可分，由定义知 $f'(x) = \sum_{k=1}^d (k \cdot a_k) x^{k-1} = 0$。
+  - **情形 1：$\operatorname{char}(F) = 0$**。首项导系数 $d \cdot a_d \neq 0$（因为 $d \ge 1$ 且 $a_d \neq 0$），与 $f'(x) = 0$ 直接矛盾。
+  - **情形 2：$F = \mathbb{F}_{p^n}$ 为有限域（$\operatorname{char}(F) = p$）**。$f'(x) = 0$ 意味着对一切 $p \nmid k$ 均有 $a_k = 0$，即 $f(x)$ 只能含 $x^{pj}$ 项：
+
+    $$
+    f(x) = \sum_{j=0}^{m} a_{pj}\, x^{pj} \qquad (d = pm)
+    $$
+
+    由第 9 章 <Ref id="frobenius-and-subfields" sub="(1)" />，有限域上的 Frobenius 映射 $\sigma(c) = c^p$ 是自同构（特别地**满射**），故每个系数 $a_{pj} \in F$ 都存在唯一 $p$ 次根 $b_j \in F$ 满足 $b_j^p = a_{pj}$。令 $g(x) = \sum_{j=0}^m b_j x^j \in F[x]$（$\deg(g) = m \ge 1$），由特征 $p$ 的 Frobenius 恒等式（<Ref id="char-domain-frobenius" sub="(2)" />）得：
+
+    $$
+    \big(g(x)\big)^p = \left(\sum_{j=0}^m b_j x^j\right)^p = \sum_{j=0}^m b_j^p x^{pj} = \sum_{j=0}^m a_{pj} x^{pj} = f(x)
+    $$
+
+    这说明 $f(x)$ 可分解为 $p$ 个非常数因子之积，与 $f$ 不可约矛盾！
+</Proof>
+
+接下来把“分裂域”、“正规 + 可分”、“固定域”与“自同构数等于扩张次数”四件看似不同的事合为一体，给出**有限伽罗瓦扩张的四大等价刻画**（同时给出一个极具实用价值的副产品——**本原元定理**）：
+
+<Theorem id="galois-equiv-char" title="有限伽罗瓦扩张的四大等价刻画">
+  设 $E / F$ 为有限域扩张。以下四个条件**两两等价**：
+  1. $E / F$ 是**伽罗瓦扩张**（即既正规又可分）；
+  2. $E$ 是某个**可分多项式** $f(x) \in F[x]$ 在 $F$ 上的分裂域；
+  3. **$|\operatorname{Aut}(E / F)| = [E : F]$**；
+  4. 固定域满足 **$E^{\operatorname{Aut}(E / F)} = F$**。
+</Theorem>
+
+<Proof title="环形等价证明：(1) ⇒ (2) ⇒ (3) ⇒ (4) ⇒ (1)">
+  **思路导航**：沿着 $(1) \Rightarrow (2) \Rightarrow (3) \Rightarrow (4) \Rightarrow (1)$ 走一圈严丝合缝的闭环：
+  - $(1) \Rightarrow (2)$：把 $E / F$ 的一组有限基的所有极小多项式去重相乘；
+  - $(2) \Rightarrow (3)$：回看 <Ref id="aut-permutes-roots" sub="(2)" /> 的延拓计数——当多项式既在 $E$ 中完全分裂又无重根时，每一步的延拓数**精确取到上界**（不掉根、不并根）！
+  - $(3) \Rightarrow (4)$：直接套用 Artin 定理（<Ref id="artin-theorem" />）比较次数；
+  - $(4) \Rightarrow (1)$：对任意 $\alpha \in E$，把它在 $G = \operatorname{Aut}(E / F)$ 下的**去重轨道**全部乘成 $g(x) = \prod_{\beta \in G \cdot \alpha} (x - \beta)$——它的系数被 $G$ 固定而落回 $E^G = F$，同时自带“全在 $E$ 中分裂”和“根两两互异”双重属性！
+
+  - **$(1) \Rightarrow (2)$**：因 $[E : F] < \infty$，取有限生成元 $E = F(\alpha_1, \dots, \alpha_k)$。令 $m_i(x) = m_{\alpha_i, F}(x) \in F[x]$，并令 $f(x)$ 为 $\{m_1, \dots, m_k\}$ 中**互异**的不可约多项式之积。
+    因 $E / F$ 可分，每个 $m_i$ 无重根，且互异不可约多项式两两互素（无公共根），故 $f(x)$ 无重根（可分）。因 $E / F$ 正规且每个 $m_i$ 在 $E$ 中有根 $\alpha_i$，每个 $m_i$ 都在 $E$ 中完全分裂，故 $f(x)$ 在 $E$ 中完全分裂；又 $E$ 由 $F$ 与 $\alpha_1, \dots, \alpha_k$（皆为 $f$ 的根）生成，故 $E$ 是可分多项式 $f(x)$ 在 $F$ 上的分裂域。
+  - **$(2) \Rightarrow (3)$**：采用与 <Ref id="splitting-field-exist-unique" sub="(2)" /> 完全对称的强化归纳：证明“若 $\varphi : F \xrightarrow{\sim} F'$ 为域同构，$E$ 是可分多项式 $f \in F[x]$ 的分裂域，$E'$ 是 $f^\varphi \in F'[x]$ 的分裂域，则延拓 $\varphi$ 为域同构 $\sigma : E \xrightarrow{\sim} E'$ 的方案数**恰好等于 $[E : F]$**”。对 $[E : F]$ 施强归纳：
+    - $[E : F] = 1$ 时，$E = F,\; E' = F'$，唯一方案为 $\sigma = \varphi$，个数为 $1$。
+    - $[E : F] > 1$ 时，$f$ 在 $F[x]$ 中必有一个次数 $d \ge 2$ 的不可约因子 $p(x)$（否则 $f$ 已在 $F$ 上完全分裂，$E = F$）。因 $f$ 可分，$p(x)$ 无重根，故 $p^\varphi(x)$ 在 $E'$ 中恰有 **$d$ 个互异根** $\beta_1, \dots, \beta_d \in E'$。取 $p(x)$ 在 $E$ 中的一个根 $\alpha$（$[F(\alpha) : F] = d$）。由引理 <Ref id="iso-extension-lemma" />，$\varphi$ 延拓为 $F(\alpha) \xrightarrow{\sim} F'(\beta_j)$ 恰有 **$d$ 种**不同选择 $\tau_1, \dots, \tau_d$。
+    - 对固定的 $\tau_j$，$E$ 仍是可分多项式 $f$ 在 $F(\alpha)$ 上的分裂域，$E'$ 是 $f^{\tau_j} = f^\varphi$ 在 $F'(\beta_j)$ 上的分裂域，且 $[E : F(\alpha)] = [E : F]/d < [E : F]$。由归纳假设，每个 $\tau_j$ 恰有 $[E : F(\alpha)]$ 种延拓至 $E \xrightarrow{\sim} E'$。
+    - 总计恰有 $d \cdot [E : F(\alpha)] = [E : F]$ 种延拓。取 $F' = F,\; E' = E,\; \varphi = \operatorname{id}_F$，即得 $|\operatorname{Aut}(E / F)| = [E : F]$。
+  - **$(3) \Rightarrow (4)$**：令 $G = \operatorname{Aut}(E / F)$。显然 $F \subseteq E^G \subseteq E$。由 Artin 定理（<Ref id="artin-theorem" />），$[E : E^G] = |G|$；再结合条件 (3) 与塔定理得 $[E : E^G] = |G| = [E : F] = [E : E^G][E^G : F]$，迫使 $[E^G : F] = 1$，故 $E^G = F$。
+  - **$(4) \Rightarrow (1)$**：记 $G = \operatorname{Aut}(E / F)$，由 <Ref id="aut-permutes-roots" sub="(2)" /> 知 $G$ 有限，且已知 $E^G = F$。任取 $\alpha \in E$，考虑 $\alpha$ 在 $G$ 作用下的**轨道** $\{\alpha_1, \dots, \alpha_r\} = \{\sigma(\alpha) \mid \sigma \in G\}$（列举为互异元素，令 $\alpha_1 = \alpha$），构造多项式：
+
+    $$
+    g(x) := \prod_{j=1}^{r} (x - \alpha_j) \in E[x]
+    $$
+
+    对任意 $\tau \in G$，映射 $\alpha_j \mapsto \tau(\alpha_j)$ 只是把轨道 $\{\alpha_1, \dots, \alpha_r\}$ 做了一次重排，故 $g^\tau(x) = \prod_{j=1}^r (x - \tau(\alpha_j)) = g(x)$。这意味着 $g(x)$ 的每个系数都被所有 $\tau \in G$ 固定，从而全部落在 $E^G = F$ 中，即 $g(x) \in F[x]$！
+    因 $g(\alpha) = 0$，极小多项式 $m_{\alpha, F}(x)$ 整除 $g(x)$。而 $g(x)$ 的全部根 $\alpha_1, \dots, \alpha_r$ 既**全落在 $E$ 中**又**两两互异**，作为其因子的 $m_{\alpha, F}(x)$ 自然也在 $E$ 中完全分裂且无重根！
+    - 这直接证明了任意 $\alpha \in E$ 在 $F$ 上可分（$E / F$ 可分）；
+    - 对任意在 $E$ 中有根 $\alpha$ 的不可约多项式 $p(x) \in F[x]$，$p$ 与 $m_{\alpha, F}$ 仅差常数倍，故 $p(x)$ 在 $E$ 中完全分裂（$E / F$ 正规）。因此 $E / F$ 为伽罗瓦扩张。
+</Proof>
+
+> **顺手收获两个关键推论**：
+> 1. **有限正规扩张 $\iff$ 分裂域**：若去掉可分性条件，类似 $(1) \Leftrightarrow (2)$ 可见：有限扩张 $E / F$ 是正规扩张，当且仅当 $E$ 是某个多项式 $f(x) \in F[x]$ 在 $F$ 上的分裂域。
+> 2. **提升原理**：若 $E / F$ 是伽罗瓦扩张且 $K$ 是任意中间域（$F \subseteq K \subseteq E$），则 **$E / K$ 自动仍是伽罗瓦扩张**！（理由：由刻画 (2)，$E$ 是可分多项式 $f \in F[x]$ 在 $F$ 上的分裂域；把 $f$ 看作 $K[x]$ 中的多项式，它依然无重根，且 $E = F(\text{根}) \subseteq K(\text{根}) \subseteq E$，故 $E$ 仍是 $f$ 在 $K$ 上的分裂域！）注意：**反过来 $K / F$ 未必是正规扩张**（例如 $K = \mathbb{Q}(\sqrt[3]{2}) \subset E = \mathbb{Q}(\sqrt[3]{2}, \omega)$），什么条件恰好控制 $K / F$ 正规，正是下一节伽罗瓦基本定理的高潮！
+
+---
+
+## 3. 伽罗瓦基本定理（Fundamental Theorem of Galois Theory）
+
+我们现在建立域论与群论之间的核心对应定理。它在两个代数结构之间架起了一座精确的**反序字典**：一边是有限伽罗瓦扩张 $E / F$ 内部的**全部中间域 $K$**，另一边是有限群 $G = \operatorname{Gal}(E / F)$ 的**全部子群 $H$**（前文第 3–6 章已经系统建立了有限群子群格的分析工具）。
+
+<Theorem id="fundamental-theorem-galois" title="伽罗瓦基本定理（Fundamental Theorem of Galois Theory）">
+  设 $E / F$ 为有限伽罗瓦扩张，记其伽罗瓦群为 $G = \operatorname{Gal}(E / F)$。定义如下两个互逆映射：
+
+  $$
+  \begin{aligned}
+  \Phi : \{\text{中间域 } K \mid F \subseteq K \subseteq E\} &\longrightarrow \{\text{子群 } H \le G\}, & K &\longmapsto \operatorname{Gal}(E / K) \\
+  \Psi : \{\text{子群 } H \le G\} &\longrightarrow \{\text{中间域 } K \mid F \subseteq K \subseteq E\}, & H &\longmapsto E^H
+  \end{aligned}
+  $$
+
+  则满足以下五条核心性质：
+  1. **反序双射**：$\Phi$ 与 $\Psi$ 互为逆映射，即对一切中间域 $K$ 与子群 $H \le G$ 有
+
+     $$
+     E^{\operatorname{Gal}(E / K)} = K, \qquad \operatorname{Gal}(E / E^H) = H
+     $$
+
+     并且**反转包含关系**：$K_1 \subseteq K_2 \iff \operatorname{Gal}(E / K_1) \supseteq \operatorname{Gal}(E / K_2)$（子域越大，要固定的元素越多，允许的自同构子群反而越小）。
+  2. **次数与阶、指数精确对应**：对任意对应对 $H = \operatorname{Gal}(E / K) \leftrightarrow K = E^H$：
+
+     $$
+     [E : K] = |H|, \qquad [K : F] = [G : H] = \frac{|G|}{|H|}
+     $$
+
+  3. **共轭子群对应共轭子域**：对任意 $\sigma \in G$，子域 $\sigma(K)$ 对应的子群恰好是共轭子群：
+
+     $$
+     \operatorname{Gal}(E / \sigma(K)) = \sigma \operatorname{Gal}(E / K) \sigma^{-1}
+     $$
+
+  4. **正规扩张 $\iff$ 正规子群**：中间扩张 $K / F$ 是**正规扩张**（从而是**伽罗瓦扩张**，因 $E / F$ 可分自动蕴含 $K / F$ 可分），当且仅当对应子群 $H = \operatorname{Gal}(E / K)$ 是 $G$ 的**正规子群**（$H \trianglelefteq G$）。
+  5. **商群同构定理**：当 $H \trianglelefteq G$（即 $K / F$ 为伽罗瓦扩张）时，限制映射 $\operatorname{res} : G \to \operatorname{Gal}(K / F),\; \sigma \mapsto \sigma|_K$ 是满群同态且 $\ker(\operatorname{res}) = H$，从而诱导典范群同构：
+
+     $$
+     \operatorname{Gal}(K / F) \;\cong\; G / H = \operatorname{Gal}(E / F) / \operatorname{Gal}(E / K)
+     $$
+</Theorem>
+
+<Proof title="Artin 定理 + 四大等价刻画 + 群论第一同构定理">
+  **思路导航**：借助前两节的 Artin 定理（<Ref id="artin-theorem" />）与伽罗瓦扩张四大等价刻画（<Ref id="galois-equiv-char" />），五条结论可以依次直接导出：
+  - 第 1、2 条：由提升原理（$E / K$ 仍为伽罗瓦扩张）结合 <Ref id="galois-equiv-char" sub="(4)" /> 与 Artin 定理即可得到互逆双射与次数公式；
+  - 第 3 条：直接检验 $\tau$ 固定 $\sigma(K)$ 等价于共轭元素 $\sigma^{-1}\tau\sigma$ 固定 $K$；
+  - 第 4、5 条：先证“$K / F$ 正规 $\iff$ 任意 $\sigma \in G$ 均满足 $\sigma(K) = K$”，结合第 3 条即等价于 $H \trianglelefteq G$，再对限制同态套用群论第一同构定理得到商群同构。
+
+  1. **互逆双射与反序性**：
+     - 任取中间域 $K$。由上节提升原理，$E / K$ 也是有限伽罗瓦扩张；由 <Ref id="galois-equiv-char" sub="(4)" /> 立得 $\Psi(\Phi(K)) = E^{\operatorname{Gal}(E / K)} = K$。
+     - 任取子群 $H \le G$。因 $G$ 有限，故 $H$ 有限；直接套用 Artin 定理（<Ref id="artin-theorem" />）立得 $\Phi(\Psi(H)) = \operatorname{Gal}(E / E^H) = H$。
+     - 反序性显然：若 $K_1 \subseteq K_2$，固定 $K_2$ 的自同构必固定 $K_1$，故 $\operatorname{Gal}(E / K_2) \subseteq \operatorname{Gal}(E / K_1)$；反之若 $H_1 \subseteq H_2$，被更大群 $H_2$ 固定的元素必被 $H_1$ 固定，故 $E^{H_2} \subseteq E^{H_1}$。
+  2. **次数对应**：由 Artin 定理直接得 $[E : K] = [E : E^H] = |H|$。再由塔定理（<Ref id="tower-law" />）与 $|G| = [E : F]$ 得：
+
+     $$
+     [K : F] = \frac{[E : F]}{[E : K]} = \frac{|G|}{|H|} = [G : H]
+     $$
+
+  3. **共轭对应**：对任意 $\tau \in G$ 与 $\sigma \in G$：
+
+     $$
+     \begin{aligned}
+     \tau \in \operatorname{Gal}(E / \sigma(K))
+     &\iff \forall x \in K,\; \tau(\sigma(x)) = \sigma(x) \\
+     &\iff \forall x \in K,\; (\sigma^{-1} \tau \sigma)(x) = x \\
+     &\iff \sigma^{-1} \tau \sigma \in \operatorname{Gal}(E / K) \\
+     &\iff \tau \in \sigma \operatorname{Gal}(E / K) \sigma^{-1}
+     \end{aligned}
+     $$
+
+  4. **正规性对应**：因 $E / F$ 可分，子扩张 $K / F$ 中每个元素的极小多项式依然可分，故 $K / F$ 是伽罗瓦扩张当且仅当 $K / F$ 是正规扩张。先证核心等价：**$K / F$ 正规 $\iff \forall \sigma \in G,\; \sigma(K) = K$**。
+     - **$(\Rightarrow)$**：设 $K / F$ 正规，任取 $\alpha \in K$ 与 $\sigma \in G$。因 $\sigma(\alpha)$ 仍是 $m_{\alpha, F}(x)$ 的根，而 $m_{\alpha, F}(x)$ 在正规扩张 $K$ 中完全分裂，故 $\sigma(\alpha) \in K$。由此 $\sigma(K) \subseteq K$；比较 $F$-维数 $\dim_F(\sigma(K)) = \dim_F(K) < \infty$，得 $\sigma(K) = K$。
+     - **$(\Leftarrow)$**：设对所有 $\sigma \in G$ 均有 $\sigma(K) = K$。任取在 $K$ 中有根 $\alpha \in K$ 的不可约多项式 $p(x) \in F[x]$（不妨设 $p = m_{\alpha, F}$）。因为 $E / F$ 正规，$p(x)$ 在 $E$ 中完全分裂；任取 $p(x)$ 在 $E$ 中的任意另一个根 $\beta \in E$。由引理 <Ref id="iso-extension-lemma" />，存在 $F$-同构 $\tau : F(\alpha) \xrightarrow{\sim} F(\beta)$ 把 $\alpha \mapsto \beta$；因 $E$ 是某多项式在 $F(\alpha)$ 及 $F(\beta)$ 上的分裂域，由 <Ref id="splitting-field-exist-unique" sub="(2)" />，$\tau$ 可延拓为自同构 $\sigma \in G = \operatorname{Gal}(E / F)$。从而 $\beta = \sigma(\alpha) \in \sigma(K) = K$！故 $p(x)$ 的全部根都落在 $K$ 中，$K / F$ 正规。
+
+     结合第 1 条（双射）与第 3 条（共轭对应）：
+
+     $$
+     \begin{aligned}
+     K / F \text{ 正规}
+     &\Longleftrightarrow \forall \sigma \in G,\; \sigma(K) = K \\
+     &\Longleftrightarrow \forall \sigma \in G,\; \sigma H \sigma^{-1} = H \\
+     &\Longleftrightarrow H \trianglelefteq G
+     \end{aligned}
+     $$
+
+  5. **商群同构**：当 $H \trianglelefteq G$ 时，由刚才的证明，对每个 $\sigma \in G$ 均有 $\sigma(K) = K$，故限制映射 $\sigma|_K$ 落在 $\operatorname{Gal}(K / F)$ 中，从而定义群同态：
+
+     $$
+     \operatorname{res} : G \longrightarrow \operatorname{Gal}(K / F), \qquad \sigma \longmapsto \sigma|_K
+     $$
+
+     - **核**：$\ker(\operatorname{res}) = \{\sigma \in G \mid \sigma|_K = \operatorname{id}_K\} = \operatorname{Gal}(E / K) = H$。
+     - **满射**：任取 $\tau \in \operatorname{Gal}(K / F)$，因 $E$ 是某多项式 $f \in F[x]$ 在 $K$ 上的分裂域且 $f^\tau = f$，由 <Ref id="splitting-field-exist-unique" sub="(2)" />，$\tau$ 必可延拓为 $\sigma \in \operatorname{Gal}(E / F) = G$ 使 $\sigma|_K = \tau$（或者直接比阶：由第一同构定理 $|\operatorname{im}(\operatorname{res})| = |G / H| = [K : F] = |\operatorname{Gal}(K / F)|$，有限集等势立得满射！）。
+
+     由群论第一同构定理（<Ref id="first-isomorphism" />），立得 $\operatorname{Gal}(K / F) \cong G / H$。
+</Proof>
+
+> **顺带收获：本原元定理（Primitive Element Theorem）的干净证明！**
+> 第 9 章读者曾好奇：为什么 $\mathbb{Q}(\sqrt{2}, \sqrt{3}) = \mathbb{Q}(\sqrt{2}+\sqrt{3})$、$\mathbb{Q}(\sqrt{2}, \sqrt[3]{2}) = \mathbb{Q}(\sqrt[6]{2})$——有限扩张似乎总能压缩成单扩张？利用伽罗瓦基本定理与一条 3 行线性代数引理，我们立刻证得：
+>
+> **定理**：若 $K / F$ 是**有限可分扩张**（特别地，特征 $0$ 或有限域上的任意有限扩张），则 $K / F$ 必有**有限个中间域**，且必为**单扩张** $K = F(\theta)$！
+>
+> **证明要点**：（有限域情形在第 9 章已由 $\mathbb{F}_q^\times$ 循环直接证过，以下设 $F$ 无限。）取包含 $K$ 的有限伽罗瓦扩张 $E / F$（把 $K$ 生成元的极小多项式之积作分裂域即可）。因 $G = \operatorname{Gal}(E / F)$ 有限，子群个数有限，由伽罗瓦基本定理，$E / F$（从而 $K / F$）只有**有限多个中间域**！任取 $K = F(\alpha, \beta)$，考察无穷族中间域 $\{F(\alpha + c\beta) \mid c \in F\}$。由鸽巢原理，必存在两个不同元素 $c_1 \neq c_2 \in F$ 给出同一个中间域 $L = F(\alpha + c_1\beta) = F(\alpha + c_2\beta)$。两元素相减得 $(c_1 - c_2)\beta \in L \implies \beta \in L \implies \alpha \in L$，故 $F(\alpha, \beta) = F(\alpha + c_1\beta)$！对生成元个数归纳即得 $K = F(\theta)$。
+
+<Example id="worked-x3-2-galois" title="手算范例：完整确定 $x^3 - 2$ 分裂域 $E = \mathbb{Q}(\sqrt[3]{2}, \omega)$ 的伽罗瓦群与双格对应">
+  在进入交互探索器前，先完整手算一个非交换伽罗瓦群：第 9 章 <Ref id="splitting-field-examples" /> 已求得 $f(x) = x^3 - 2$ 在 $\mathbb{Q}$ 上的分裂域为 $E = \mathbb{Q}(\sqrt[3]{2}, \omega)$（$\omega = e^{2\pi i/3}$），且 $[E : \mathbb{Q}] = 6$。
+  1. **确定伽罗瓦群为 $S_3$**：因特征 $0$ 下 $x^3 - 2$ 可分，$E / \mathbb{Q}$ 是伽罗瓦扩张，故 $|G| = [E : \mathbb{Q}] = 6$。另一方面，由 <Ref id="aut-permutes-roots" sub="(1)" />，$G$ 忠实嵌入 3 个根 $\{\sqrt[3]{2},\; \omega\sqrt[3]{2},\; \omega^2\sqrt[3]{2}\}$ 的对称群 $S_3$（阶同为 $6$），因此必有 **$G \cong S_3$**。
+  2. **显式生成元**：
+     - 取复共轭限制到 $E$ 得 2 阶自同构 $s : \sqrt[3]{2} \mapsto \sqrt[3]{2},\; \omega \mapsto \omega^2$；
+     - 在 $\mathbb{Q}(\omega)$ 上，$[E : \mathbb{Q}(\omega)] = 6 / 2 = 3$，故 $x^3 - 2$ 在 $\mathbb{Q}(\omega)[x]$ 中不可约，由 <Ref id="iso-extension-lemma" /> 存在 3 阶 $\mathbb{Q}(\omega)$-自同构 $r : \sqrt[3]{2} \mapsto \omega\sqrt[3]{2},\; \omega \mapsto \omega$。
+     - 验证 $srs^{-1}(\sqrt[3]{2}) = \omega^2\sqrt[3]{2} = r^{-1}(\sqrt[3]{2})$ 且 $srs^{-1}(\omega) = \omega = r^{-1}(\omega)$，故 $G = \langle r, s \rangle \cong D_3 \cong S_3$。
+  3. **查表对应中间域**：$S_3$ 共有 6 个子群——除了 $\{e\} \leftrightarrow E$ 与 $S_3 \leftrightarrow \mathbb{Q}$ 外，唯一 3 阶正规子群 $A_3 = \langle r \rangle$ 固定 $\mathbb{Q}(\omega)$（2 次正规扩张），而 3 个互共轭的 2 阶非正规子群 $\langle s \rangle, \langle rs \rangle, \langle r^2s \rangle$ 分别对应 3 个 3 次非正规子域 $\mathbb{Q}(\sqrt[3]{2}),\; \mathbb{Q}(\omega^2\sqrt[3]{2}),\; \mathbb{Q}(\omega\sqrt[3]{2})$。
+</Example>
+
+在下面的双格对偶探索器中，分别切换到 $x^3 - 2$（$S_3$，6 阶非交换）、$\mathbb{Q}(\sqrt{2}, \sqrt{3})$（$V_4$，4 阶阿贝尔）与 $x^4 - 2$（$D_4$，8 阶二面体群），点击任意节点感受**子群越大 $\leftrightarrow$ 子域越小**、**正规子群（实线）$\leftrightarrow$ 正规扩张**的精准镜像：
+
+<GaloisDualLatticeLab />
+
+---
+
+## 4. 三大经典计算：有限域、分圆扩张与高斯正 $n$ 边形定理
+
+伽罗瓦基本定理把具体域扩张的计算变成了极其透亮的群论分析。下面我们立即把它应用到三类最重要的伽罗瓦扩张，并兑现第 9 章留下的两项承诺：尺规作图的充要判据与高斯正多边形定理。
+
+<Theorem id="finite-cyclotomic-galois" title="有限域扩张与分圆扩张的伽罗瓦群">
+  1. **有限域扩张**：对任意素数幂 $q = p^r$ 与正整数 $n \ge 1$，有限域扩张 $\mathbb{F}_{q^n} / \mathbb{F}_q$ 是有限伽罗瓦扩张，其伽罗瓦群是由相对 Frobenius 自同构 $\tau_q(a) = a^q$ 生成的 $n$ 阶**循环群**：
+
+     $$
+     \operatorname{Gal}(\mathbb{F}_{q^n} / \mathbb{F}_q) = \langle \tau_q \rangle \cong C_n
+     $$
+
+     由伽罗瓦基本定理，这再次独立解释了为什么 $\mathbb{F}_{q^n} / \mathbb{F}_q$ 的中间子域与 $C_n$ 的子群（即 $n$ 的正因子 $d \mid n$）一一对应！
+  2. **分圆扩张**：对任意正整数 $n \ge 1$，记 $\zeta_n = e^{2\pi i / n}$ 为 $n$ 次本原单位根。分圆扩张 $\mathbb{Q}(\zeta_n) / \mathbb{Q}$ 是有限伽罗瓦扩张，且其伽罗瓦群同构于模 $n$ 乘法可逆元群：
+
+     $$
+     \operatorname{Gal}(\mathbb{Q}(\zeta_n) / \mathbb{Q}) \;\xrightarrow{\;\sim\;}\; (\mathbb{Z}/n\mathbb{Z})^\times = \mathbb{Z}_n^\times
+     $$
+
+     具体地，每个整数 $k \in \mathbb{Z}_n^\times$（$\gcd(k, n) = 1$）唯一对应一个自同构 $\sigma_k : \zeta_n \mapsto \zeta_n^k$。特别地，**所有分圆扩张的伽罗瓦群都是阿贝尔群**。
+</Theorem>
+
+<Proof title="相对 Frobenius 生成元 + 分圆多项式不可约性定阶">
+  **思路导航**：第 1 条只需将第 9 章 <Ref id="frobenius-and-subfields" /> 的 $\mathbb{F}_p$ 换成 $\mathbb{F}_q$；第 2 条非常干脆——每个自同构 $\sigma$ 必须把本原单位根 $\zeta_n$ 映成另一个本原单位根 $\zeta_n^k$（$\gcd(k, n) = 1$），这就造出了从伽罗瓦群到 $\mathbb{Z}_n^\times$ 的单射同态；而第 9 章已经证明了分圆多项式 $\Phi_n(x)$ 不可约，故伽罗瓦群阶数恰为 $\varphi(n) = |\mathbb{Z}_n^\times|$，单射自动满射！
+
+  1. 记 $E = \mathbb{F}_{q^n},\; F = \mathbb{F}_q$。$E$ 是无重根多项式 $x^{q^n} - x \in F[x]$ 在 $F$ 上的分裂域，故 $E / F$ 是伽罗瓦扩张且 $|\operatorname{Gal}(E / F)| = [E : F] = n$。
+     因 $\tau_q(a) = a^q = \sigma^r(a)$ 是 Frobenius 自同构的 $r$ 次迭代，它仍是 $E$ 的自同构，且由 $F = \{a \in E \mid a^q = a\}$ 知 $\tau_q \in \operatorname{Gal}(E / F)$。又对 $1 \le k < n$，多项式 $x^{q^k} - x$ 至多有 $q^k < q^n$ 个根，故 $\tau_q^k \neq \operatorname{id}_E$，从而 $\operatorname{ord}(\tau_q) = n = |\operatorname{Gal}(E / F)|$。因此 $\operatorname{Gal}(E / F) = \langle \tau_q \rangle \cong C_n$。
+  2. $\mathbb{Q}(\zeta_n)$ 是可分多项式 $x^n - 1 \in \mathbb{Q}[x]$ 在 $\mathbb{Q}$ 上的分裂域（因全部根为 $1, \zeta_n, \dots, \zeta_n^{n-1}$），故 $\mathbb{Q}(\zeta_n) / \mathbb{Q}$ 是有限伽罗瓦扩张。
+     由第 9 章 <Ref id="cyclotomic-properties" sub="(3)" />，$\Phi_n(x)$ 在 $\mathbb{Q}[x]$ 中不可约，故：
+
+     $$
+     |\operatorname{Gal}(\mathbb{Q}(\zeta_n) / \mathbb{Q})| = [\mathbb{Q}(\zeta_n) : \mathbb{Q}] = \deg(\Phi_n) = \varphi(n) = |\mathbb{Z}_n^\times|
+     $$
+
+     对任意 $\sigma \in \operatorname{Gal}(\mathbb{Q}(\zeta_n) / \mathbb{Q})$，$\sigma(\zeta_n)$ 必仍是 $n$ 次本原单位根（因 $\sigma$ 保元素乘法阶），故存在唯一的剩余类 $[k]_n \in \mathbb{Z}_n^\times$ 使 $\sigma(\zeta_n) = \zeta_n^k$。定义映射：
+
+     $$
+     \chi : \operatorname{Gal}(\mathbb{Q}(\zeta_n) / \mathbb{Q}) \longrightarrow \mathbb{Z}_n^\times, \qquad \sigma \longmapsto [k]_n
+     $$
+
+     - **同态性**：若 $\sigma(\zeta_n) = \zeta_n^k$ 且 $\tau(\zeta_n) = \zeta_n^m$，则 $(\sigma \circ \tau)(\zeta_n) = \sigma(\zeta_n^m) = (\sigma(\zeta_n))^m = \zeta_n^{km}$，故 $\chi(\sigma \circ \tau) = [km]_n = \chi(\sigma)\chi(\tau)$。
+     - **单射性**：若 $\chi(\sigma) = [1]_n$，则 $\sigma(\zeta_n) = \zeta_n$；因 $\zeta_n$ 生成整个扩域，故 $\sigma = \operatorname{id}$。
+     - **满射性**：两端有限群阶数同为 $\varphi(n)$，单射自动为双射！故 $\chi$ 为群同构。
+</Proof>
+
+现在我们可以一次性补全第 9 章尺规作图的**充分必要条件**，并推导年轻的高斯在 19 岁时发现的著名奇迹——**正十七边形可尺规作图**！
+
+<Corollary id="gauss-wantzel-polygon" title="尺规可作图的伽罗瓦充要判据与高斯-万策尔正 $n$ 边形定理">
+  1. **尺规可作图的充要判据**：设 $\alpha \in \mathbb{R}$ 在 $\mathbb{Q}$ 上代数，$E$ 为 $m_{\alpha, \mathbb{Q}}(x)$ 在 $\mathbb{Q}$ 上的分裂域（即 $\mathbb{Q}(\alpha)$ 的正规闭包）。则 $\alpha$ 可尺规作图，当且仅当 **$[E : \mathbb{Q}] = |\operatorname{Gal}(E / \mathbb{Q})|$ 是 $2$ 的非负整数次幂**（即 $\operatorname{Gal}(E / \mathbb{Q})$ 是一个有限 $2$-群）。
+  2. **高斯-万策尔定理（Gauss–Wantzel Theorem）**：正 $n$ 边形（$n \ge 3$）可用直尺与圆规作出，当且仅当 **$\varphi(n)$ 是 $2$ 的幂**，等价于 $n$ 的素因子分解形如：
+
+     $$
+     n = 2^a \cdot p_1 p_2 \cdots p_r \qquad (a \ge 0,\; r \ge 0)
+     $$
+
+     其中 $p_1, \dots, p_r$ 是**两两互异的费马素数**（即形如 $2^{2^t} + 1$ 的素数，已知仅有 $3, 5, 17, 257, 65537$）。特别地，因 $17 = 2^{2^2} + 1$ 是费马素数，$\varphi(17) = 16 = 2^4$，**正十七边形可尺规作图**！
+</Corollary>
+
+<Proof title="有限 $2$-群的指数 $2$ 子群链 + 分圆伽罗瓦群阶数">
+  **思路导航**：第 1 条的充分性来自第 5 章学过的**有限 $p$-群中心非平凡**（<Ref id="class-equation" />）——任何 $2^m$ 阶群都能拆出一条逐层指数为 $2$ 的子群链，经伽罗瓦基本定理翻转后正好就是一条逐层次数为 $2$ 的二次扩张塔！（另外，尺规本身可以用相似三角形实现四则运算、用半圆直径上的高 $\sqrt{ab}$ 实现正实数开平方，因此每步实二次扩张皆可尺规构造。）
+
+  1. **充要判据**：
+     - **$(\Leftarrow)$**：设 $|G| = [E : \mathbb{Q}] = 2^m$（其中 $G = \operatorname{Gal}(E / \mathbb{Q})$）。因 $m_{\alpha, \mathbb{Q}}(x) \in \mathbb{Q}[x] \subset \mathbb{R}[x]$ 为实系数多项式，其非实复根成对共轭，故复共轭映射把 $m_{\alpha, \mathbb{Q}}$ 的根集映回自身，从而保持分裂域 $E \subset \mathbb{C}$ 不变，限制后给出自同构 $\tau \in G$（阶为 $1$ 或 $2$），且固定域 $E^{\langle \tau \rangle} = E \cap \mathbb{R}$ 包含实数 $\alpha$。记 $H = \langle \tau \rangle \le G$，则 $[E \cap \mathbb{R} : \mathbb{Q}] = |G| / |H| = 2^s$。
+       下面用对 $|G|$ 的数学归纳法直接证明：**对任意有限 $2$-群 $G$ 与任意真子群 $H < G$，存在子群 $H_1 \le G$ 满足 $H < H_1$ 且 $[H_1 : H] = 2$**（反复应用即得逐层指数 $2$ 的子群链 $H = H_0 \subset H_1 \subset \dots \subset H_s = G$）：
+       - 由第 5 章 <Ref id="class-equation" />，非平凡有限 $2$-群的中心 $Z(G)$ 非平凡（阶为 $2$ 的正幂），由柯西定理含 $2$ 阶中心元。
+       - 若 $Z(G) \not\subseteq H$，在 $Z(G) \setminus H$ 中取阶最小的（或不断平方直到平方落入 $H$ 的）元素 $z \in Z(G) \setminus H$ 满足 $z^2 \in H$；因 $z$ 与 $H$ 中元素全部交换，子群 $H_1 := \langle H, z \rangle = H \cup zH$ 恰好满足 $[H_1 : H] = 2$。
+       - 若 $Z(G) \subseteq H$，则 $H / Z(G)$ 是更小 $2$-群 $G / Z(G)$ 的真子群；由归纳假设存在指数 $2$ 的中间子群，经第四同构定理（<Ref id="iso-theorems-234" sub="(3)" />）拉回 $G$ 即得满足 $[H_1 : H] = 2$ 的子群 $H_1$。
+
+       将子群链 $H = H_0 \subset H_1 \subset \dots \subset H_s = G$ 经伽罗瓦基本定理反序对应为一条**完全落在实数域 $E \cap \mathbb{R}$ 内**的域扩张塔：
+
+       $$
+       \mathbb{Q} = E^{H_s} \subset E^{H_{s-1}} \subset \dots \subset E^{H_0} = E \cap \mathbb{R} \ni \alpha
+       $$
+
+       每步扩张次数为 $2$（由一元二次求根公式，$E^{H_{i-1}} = E^{H_i}(\sqrt{c_i})$，其中 $c_i \in E^{H_i}$ 且因落在实域内必有 $c_i > 0$）。因为尺规可实现已有实数的四则运算（平行线相似三角形）与正实数开平方（以 $1 + c$ 为直径作半圆，交界处垂线段长为 $\sqrt{c}$），故 $\alpha$ 可尺规作图。
+     - **$(\Rightarrow)$**：若 $\alpha$ 可尺规作图，则由 <Ref id="constructible-numbers" /> 存在二次扩张塔 $\mathbb{Q} = F_0 \subset F_1 \subset \dots \subset F_k \ni \alpha$，其中每步 $F_i = F_{i-1}(\sqrt{c_i})$（$c_i \in F_{i-1}$）。下面对 $i = 0, 1, \dots, k$ 归纳构造一列 $\mathbb{Q}$ 上的有限**伽罗瓦**扩域 $K_0 \subseteq K_1 \subseteq \dots \subseteq K_k$，使每层满足 $F_i \subseteq K_i$ 且 $[K_i : \mathbb{Q}]$ 为 $2$ 的幂：
+       - 基例取 $K_0 = \mathbb{Q}$。
+       - 设已构造出含 $F_{i-1}$ 的有限伽罗瓦扩张 $K_{i-1} / \mathbb{Q}$（次数为 $2^{N_{i-1}}$）。令 $K_i$ 为多项式 $g_i(x) := \prod_{\sigma \in \operatorname{Gal}(K_{i-1}/\mathbb{Q})} (x^2 - \sigma(c_i))$ 在 $K_{i-1}$ 上的分裂域（实际上 $K_i$ 是将所有 $\sqrt{\sigma(c_i)}$ 依次添入 $K_{i-1}$ 所得的扩域）。
+       - 一方面，每次添入一个 $\sqrt{\sigma(c_i)}$ 至多使次数乘 $2$，故 $[K_i : K_{i-1}]$ 是 $2$ 的幂，由塔定理 $[K_i : \mathbb{Q}]$ 仍是 $2$ 的幂；另一方面，设 $K_{i-1}$ 是某多项式 $P_{i-1} \in \mathbb{Q}[x]$ 的分裂域，且 $g_i(x)$ 的系数被整个 $\operatorname{Gal}(K_{i-1}/\mathbb{Q})$ 固定从而落在 $\mathbb{Q}[x]$ 中，故 $K_i$ 是 $P_{i-1}(x)g_i(x) \in \mathbb{Q}[x]$ 在 $\mathbb{Q}$ 上的分裂域，从而 **$K_i / \mathbb{Q}$ 正规（伽罗瓦）**，且显然包含 $F_{i-1}(\sqrt{c_i}) = F_i$。
+
+       最终 $K := K_k$ 是包含 $\alpha$ 的 $\mathbb{Q}$-正规扩域且 $[K : \mathbb{Q}] = 2^N$。因 $K / \mathbb{Q}$ 正规且含 $\alpha$，必包含 $m_{\alpha, \mathbb{Q}}$ 的分裂域 $E$；由塔定理 $[E : \mathbb{Q}] \mid [K : \mathbb{Q}] = 2^N$，故 $[E : \mathbb{Q}]$ 必为 $2$ 的幂。
+  2. **正 $n$ 边形定理**：作出正 $n$ 边形等价于作出 $\alpha = 2\cos(2\pi / n) = \zeta_n + \zeta_n^{-1} \in \mathbb{R}$。记 $L = \mathbb{Q}(\zeta_n)$，由 <Ref id="finite-cyclotomic-galois" sub="(2)" /> 知 $L / \mathbb{Q}$ 是阿贝尔伽罗瓦扩张（次数 $\varphi(n)$），故其每个中间域（特别地 $\mathbb{Q}(\alpha)$）都是正规的！因此 $\mathbb{Q}(\alpha)$ 自身就是 $m_{\alpha, \mathbb{Q}}$ 的分裂域。
+     又因 $n \ge 3$ 时 $\zeta_n \notin \mathbb{R}$ 且 $\zeta_n^2 - \alpha\zeta_n + 1 = 0$，故 $[L : \mathbb{Q}(\alpha)] = 2$，从而 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = \varphi(n) / 2$。由第 1 条充要判据：
+
+     $$
+     \text{正 } n \text{ 边形可尺规作图} \;\Longleftrightarrow\; \frac{\varphi(n)}{2} \text{ 是 } 2 \text{ 的幂} \;\Longleftrightarrow\; \varphi(n) \text{ 是 } 2 \text{ 的幂}
+     $$
+
+     将 $n = 2^a p_1^{e_1} \cdots p_r^{e_r}$（$p_i$ 为互异奇素数，$e_i \ge 1$）代入欧拉函数乘性公式：
+
+     $$
+     \varphi(n) = \varphi(2^a) \prod_{i=1}^r p_i^{e_i - 1}(p_i - 1)
+     $$
+
+     $\varphi(n)$ 是 $2$ 的幂当且仅当每个奇素数因子满足：$e_i = 1$（否则奇素数 $p_i \mid \varphi(n)$）且 $p_i - 1 = 2^{k_i}$（即 $p_i = 2^{k_i} + 1$）。最后，若 $k_i$ 含奇因子 $m > 1$（写 $k_i = m u$），则 $2^u + 1$ 整除 $(2^u)^m + 1 = p_i$ 导致 $p_i$ 为合数，故 $k_i$ 本身必为 $2$ 的幂 $2^t$，即 $p_i = 2^{2^t} + 1$ 为费马素数！
+</Proof>
+
+---
+
+## 5. 可解群与阿贝尔-鲁菲尼定理：五次方程为何无求根公式
+
+现在我们迎来整段代数史最负盛名的终极问题：**给定一个有理系数多项式 $f(x) \in \mathbb{Q}[x]$，什么时候它的根能由系数经过有限次加、减、乘、除与开 $m$ 次根号（$\sqrt[m]{\cdot}$）表示出来？**
+
+先用代数语言精确定义“能用根式求解”：每开一次 $m$ 次根号 $\sqrt[m]{a}$，本质上就是给当前域 $F_i$ 添入多项式 $x^m - a$ 的一个根，把域扩宽一层 $F_{i+1} = F_i(\alpha)$（满足 $\alpha^m \in F_i$）。
+
+<Definition id="radical-extension-solvable" title="根式扩张塔与多项式的根式可解性">
+  设 $F$ 为特征 $0$ 的域（本节全程设 $\operatorname{char}(F) = 0$，例如 $F = \mathbb{Q}$）：
+  1. **纯根式单扩张**：若 $K = F(\alpha)$ 满足存在正整数 $m \ge 1$ 使 $\alpha^m \in F$，称 $K / F$ 为一次**纯根式扩张**。
+  2. **根式扩张塔（Radical Extension）**：称扩域 $R / F$ 为**根式扩张**，若存在有限扩张塔
+
+     $$
+     F = F_0 \subseteq F_1 \subseteq F_2 \subseteq \dots \subseteq F_t = R
+     $$
+
+     使得每一步都是纯根式扩张 $F_i = F_{i-1}(\alpha_i)$（其中 $\alpha_i^{m_i} \in F_{i-1}$）。（注意：将合数次开方 $\sqrt[ab]{c} = \sqrt[a]{\sqrt[b]{c}}$ 逐步拆开，不失一般性可要求每步指数 $m_i$ 全为**素数**。）
+  3. **根式可解（Solvable by Radicals）**：称多项式 $f(x) \in F[x]$ 在 $F$ 上**可用根式求解**，若 $f(x)$ 在 $F$ 上的分裂域 $E$ 可以嵌入到某个根式扩张 $R / F$ 中（即 $F \subseteq E \subseteq R$，意味着 $f$ 的全部根都能通过有限次四则运算与开根号表达）。
+</Definition>
+
+为什么单次开素数次根号 $F(\sqrt[p]{a}) / F$ 会对应到第 6 章定义的**可解群（Solvable Group，<Ref id="solvable-group" />）**？答案在于：**只要基域里先备齐 $p$ 次单位根 $\zeta_p$，开 $p$ 次方扩张的伽罗瓦群必定是循环群（从而是阿贝尔群）！**
+
+<Lemma id="kummer-cyclic-lemma" title="库默尔引理（Kummer Lemma）：含单位根时的纯根式扩张必为循环扩张">
+  设 $\operatorname{char}(F) = 0$，$n \ge 2$，且域 $F$ 已包含一个 $n$ 次本原单位根 $\zeta_n \in F$。对任意 $a \in F^\times$，令 $K$ 为多项式 $x^n - a$ 在 $F$ 上的分裂域（即 $K = F(\alpha)$，其中 $\alpha$ 为任意一个满足 $\alpha^n = a$ 的根）。则 $K / F$ 是伽罗瓦扩张，且其伽罗瓦群 $\operatorname{Gal}(K / F)$ 同构于 $\mathbb{Z}_n$ 的一个子群（特别地，**必为循环群、必为阿贝尔群**）。
+</Lemma>
+
+<Proof title="自同构的单位根比值给出群嵌入">
+  **思路导航**：在 $F$ 已含 $\zeta_n$ 的前提下，$x^n - a$ 的全部根就是 $\alpha, \zeta_n\alpha, \dots, \zeta_n^{n-1}\alpha$，都在 $F(\alpha)$ 里；任何自同构 $\sigma$ 只能把 $\alpha$ 乘上一个单位根 $\zeta_n^{c(\sigma)}$——验证 $\sigma \mapsto \sigma(\alpha)/\alpha$ 是群同态，就立刻把伽罗瓦群嵌进了循环群 $\mu_n \cong \mathbb{Z}_n$！
+
+  因 $a \neq 0$ 且 $\operatorname{char}(F) = 0$，$(x^n - a)' = n x^{n-1}$ 与 $x^n - a$ 互素，故 $x^n - a$ 无重根。它的全部 $n$ 个互异根恰为 $\zeta_n^k \alpha$（$0 \le k \le n - 1$），因 $\zeta_n \in F$，全部根都落在 $K = F(\alpha)$ 中，故 $K$ 是可分多项式 $x^n - a$ 的分裂域，从而 $K / F$ 是伽罗瓦扩张。
+
+  对每个 $\sigma \in \operatorname{Gal}(K / F)$，$\sigma(\alpha)$ 仍是 $x^n - a$ 的根，故 $\sigma(\alpha) / \alpha \in \mu_n = \langle \zeta_n \rangle \subseteq F^\times$。定义映射：
+
+  $$
+  \psi : \operatorname{Gal}(K / F) \longrightarrow \mu_n, \qquad \sigma \longmapsto \frac{\sigma(\alpha)}{\alpha}
+  $$
+
+  验证它是群同态：对任意 $\sigma, \tau \in \operatorname{Gal}(K / F)$，因 $\tau(\alpha)/\alpha \in \mu_n \subseteq F$ 被 $\sigma$ 固定：
+
+  $$
+  \begin{aligned}
+  \psi(\sigma \circ \tau)
+  &= \frac{\sigma(\tau(\alpha))}{\alpha} \\
+  &= \frac{\sigma\!\left(\frac{\tau(\alpha)}{\alpha}\cdot \alpha\right)}{\alpha} \\
+  &= \frac{\tau(\alpha)}{\alpha} \cdot \frac{\sigma(\alpha)}{\alpha}
+   = \psi(\sigma)\,\psi(\tau)
+  \end{aligned}
+  $$
+
+  若 $\psi(\sigma) = 1$，则 $\sigma(\alpha) = \alpha$，因 $K = F(\alpha)$ 故 $\sigma = \operatorname{id}_K$，即 $\psi$ 为单射。因此 $\operatorname{Gal}(K / F)$ 同构于 $n$ 阶循环群 $\mu_n$ 的子群；循环群的子群必循环（<Ref id="cyclic-classification" />），从而是阿贝尔群！
+</Proof>
+
+把库默尔引理与伽罗瓦基本定理、第 6 章可解群封闭性定理（<Ref id="solvable-closure" />）拼接起来，即得到**伽罗瓦方程可解性大定理**的必要方向（实际上也是充分方向，即“根式可解 $\iff$ 伽罗瓦群可解”）：
+
+<Theorem id="galois-solvability-criterion" title="伽罗瓦方程可解性定理（根式可解必有可解伽罗瓦群）">
+  设 $\operatorname{char}(F) = 0$，多项式 $f(x) \in F[x]$ 在 $F$ 上的分裂域为 $E$。若 $f(x)$ 在 $F$ 上**可用根式求解**，则其伽罗瓦群 **$\operatorname{Gal}(E / F)$ 必为可解群**（<Ref id="solvable-group" />）。
+</Theorem>
+
+<Proof title="正规化根式塔 + 提前添入单位根 + 伽罗瓦基本定理反序对应可解列">
+  **思路导航**：手头有一条包含 $E$ 的根式塔 $F = F_0 \subset F_1 \subset \dots \subset F_t = R$，直接做有两个小麻烦：(a) 塔顶 $R / F$ 本身未必是正规（伽罗瓦）扩张；(b) 每步开方 $F_i = F_{i-1}(\alpha_i)$（$\alpha_i^{m_i} \in F_{i-1}$）时，$F_{i-1}$ 里可能缺 $m_i$ 次单位根，没法直接套库默尔引理。
+  **破解只需两步预处理**：
+  1. 先把整个 $R$ 扩大成它在 $F$ 上的**正规闭包 $\widetilde{R}$**（并且确认 $\widetilde{R} / F$ 依然是一座根式塔！）；
+  2. 设塔中所有开方次数的最小公倍数为 $M$，先把 $M$ 次本原单位根 $\zeta_M$ **一次性塞到塔底** $L_0 = F(\zeta_M)$——这一步的伽罗瓦群是分圆阿贝尔群，之后每一步开方都有单位根护航，由库默尔引理全是阿贝尔扩张！于是整条伽罗瓦群正规列相邻商群全为阿贝尔群，从而大群可解；最后 $E \subseteq \widetilde{R}(\zeta_M)$ 的伽罗瓦群是可解群的商群，由 <Ref id="solvable-closure" /> 必可解！
+
+  1. **将根式塔提升为正规根式塔**：设 $F = F_0 \subseteq F_1 \subseteq \dots \subseteq F_t = R$ 是包含 $E$ 的根式塔，其中 $F_i = F_{i-1}(\alpha_i),\; \alpha_i^{m_i} \in F_{i-1}$。（直觉热身：以非正规根式扩张 $R = \mathbb{Q}(\sqrt[3]{2})$ 为例，将其在正规闭包 $E = \mathbb{Q}(\sqrt[3]{2}, \omega)$ 中经自同构搬运得到共轭塔 $\mathbb{Q} \subset \mathbb{Q}(\omega\sqrt[3]{2})$，把原塔与共轭塔首尾串联即得正规根式塔 $\mathbb{Q} \subset \mathbb{Q}(\sqrt[3]{2}) \subset \mathbb{Q}(\sqrt[3]{2}, \omega\sqrt[3]{2}) = \widetilde{R}$。）
+     一般地，取 $R$ 的一组生成元 $\alpha_1, \dots, \alpha_t$ 在 $F$ 上极小多项式的乘积 $P(x) = \prod_{i=1}^t m_{\alpha_i, F}(x) \in F[x]$，令 $\widetilde{R}$ 为 $P(x)$ 在 $F$ 上的分裂域（即 $R / F$ 的正规闭包，故 $\widetilde{R} / F$ 是有限伽罗瓦扩张）。记 $H = \operatorname{Gal}(\widetilde{R} / F) = \{\sigma_1, \dots, \sigma_s\}$。
+     - 对每个 $\sigma \in H$，将 $\sigma$ 逐层作用到原塔得到同构的根式塔 $F = \sigma(F_0) \subseteq \sigma(F_1) \subseteq \dots \subseteq \sigma(F_t) = \sigma(R)$，其中 $(\sigma(\alpha_i))^{m_i} = \sigma(\alpha_i^{m_i}) \in \sigma(F_{i-1})$。
+     - 将这 $s$ 条共轭塔依次串联：从 $F$ 出发，先依次添入 $\sigma_1(\alpha_1), \dots, \sigma_1(\alpha_t)$，再依次添入 $\sigma_2(\alpha_1), \dots, \sigma_2(\alpha_t)$，……，直到 $\sigma_s(\alpha_t)$。注意在第 $j$ 轮添加 $\sigma_j(\alpha_i)$ 之前，当前大域已包含 $\sigma_j(F_{i-1})$（因为 $\sigma_j(F_0) = F$ 且 $\sigma_j(\alpha_1), \dots, \sigma_j(\alpha_{i-1})$ 均已添入），故 $\sigma_j(\alpha_i)^{m_i} \in \sigma_j(F_{i-1})$ 落在当前大域中，每一步皆为合法的纯根式扩张。
+     - 确认串联终点 $C := \sigma_1(R)\cdots\sigma_s(R)$ 恰好等于 $\widetilde{R}$：一方面显然 $C \subseteq \widetilde{R}$；另一方面，对任意 $i$ 及 $m_{\alpha_i, F}(x)$ 在 $\widetilde{R}$ 中的任意根 $\gamma$，由引理 <Ref id="iso-extension-lemma" /> 及分裂域延拓定理（<Ref id="splitting-field-exist-unique" sub="(2)" />）存在 $\sigma \in H$ 使 $\gamma = \sigma(\alpha_i) \in \sigma(R) \subseteq C$，故 $C$ 包含 $P(x)$ 的全部根，迫使 $\widetilde{R} \subseteq C$，因此 $C = \widetilde{R}$。重命名记号，我们已经得到一条**正规（伽罗瓦）根式塔** $F = K_0 \subseteq K_1 \subseteq \dots \subseteq K_N = \widetilde{R}$。
+  2. **在塔底添入公共单位根**：令 $M$ 为每步开方次数 $n_1, \dots, n_N$ 的最小公倍数，令总大域 $L$ 为多项式 $P(x)(x^M - 1) \in F[x]$ 在 $F$ 上的分裂域（故 $L = \widetilde{R}(\zeta_M)$ 是包含 $\widetilde{R}$ 与 $M$ 次本原单位根 $\zeta_M$ 的公共有限伽罗瓦扩张），记 $G_L := \operatorname{Gal}(L / F)$。
+     - 沿原塔同步添入 $\zeta_M$，得到新扩张塔：
+
+       $$
+       F \subseteq L_0 := F(\zeta_M) \subseteq L_1 := K_1(\zeta_M) \subseteq \dots \subseteq L_N := K_N(\zeta_M) = L
+       $$
+
+     - **检验每一层相邻扩张都是阿贝尔伽罗瓦扩张**：
+       - **底层 $L_0 / F = F(\zeta_M) / F$**：是 $x^M - 1$ 的分裂域，故为伽罗瓦扩张；同定理 <Ref id="finite-cyclotomic-galois" sub="(2)" /> 的单射 $\chi : \operatorname{Gal}(F(\zeta_M)/F) \hookrightarrow \mathbb{Z}_M^\times$（即使 $F$ 大于 $\mathbb{Q}$，$\chi$ 依然是群单同态！），故 $\operatorname{Gal}(L_0 / F)$ 是阿贝尔群 $\mathbb{Z}_M^\times$ 的子群，必为**阿贝尔群**。
+       - **每一上层 $L_i / L_{i-1}$**：写 $K_i = K_{i-1}(\beta_i)$，其中 $\beta_i^{n_i} \in K_{i-1} \subseteq L_{i-1}$。因为 $n_i \mid M$，本原 $n_i$ 次单位根 $\zeta_M^{M/n_i}$ 已落在 $L_0 \subseteq L_{i-1}$ 中！若 $\beta_i = 0$ 则 $L_i = L_{i-1}$ 平凡；若 $\beta_i \neq 0$，由库默尔引理（<Ref id="kummer-cyclic-lemma" />），$L_i = L_{i-1}(\beta_i)$ 是 $L_{i-1}$ 上的伽罗瓦扩张且 $\operatorname{Gal}(L_i / L_{i-1})$ 为**阿贝尔（循环）群**！
+  3. **反序翻译成可解列并压回 $\operatorname{Gal}(E / F)$**：
+     对域塔 $F \subseteq L_0 \subseteq L_1 \subseteq \dots \subseteq L_N = L$ 施伽罗瓦基本定理（<Ref id="fundamental-theorem-galois" />），记 $G_i := \operatorname{Gal}(L / L_i) \le G_L$，得到反转的子群链：
+
+     $$
+     \{e\} = G_N \trianglelefteq G_{N-1} \trianglelefteq \dots \trianglelefteq G_1 \trianglelefteq G_0 \trianglelefteq G_L
+     $$
+
+     因每一相邻域扩张 $L_i / L_{i-1}$ 都是伽罗瓦扩张，由伽罗瓦基本定理第 4、5 条：
+     - $G_0 \trianglelefteq G_L$ 且 $G_L / G_0 \cong \operatorname{Gal}(L_0 / F)$ 为阿贝尔群；
+     - 对每个 $1 \le i \le N$，把基本定理施于伽罗瓦扩张 $L / L_{i-1}$ 及其正规中间域 $L_i$，得 $G_i \trianglelefteq G_{i-1}$ 且商群 $G_{i-1} / G_i \cong \operatorname{Gal}(L_i / L_{i-1})$ 为阿贝尔群！
+
+     按第 6 章可解群等价定义（<Ref id="solvable-equiv" />），$G_L = \operatorname{Gal}(L / F)$ 存在相邻商群全为阿贝尔群的次正规列，故 **$G_L$ 是可解群**！
+     最后，因 $F \subseteq E \subseteq R \subseteq \widetilde{R} \subseteq L$ 且 $E / F$ 是伽罗瓦扩张，由伽罗瓦基本定理第 5 条，$\operatorname{Gal}(E / F) \cong G_L / \operatorname{Gal}(L / E)$ 是可解群 $G_L$ 的商群；由第 6 章可解群封闭性定理（<Ref id="solvable-closure" />），可解群的商群必可解，故 **$\operatorname{Gal}(E / F)$ 是可解群**！
+</Proof>
+
+> **注记（逆命题与低次方程为何皆有求根公式）**：借助拉格朗日预解式（Lagrange Resolvent）可进一步证得逆命题同样成立：**在特征 $0$ 下，多项式 $f(x)$ 可用根式求解 $\iff \operatorname{Gal}(E / F)$ 为可解群**。由此立即说明低次与高次方程的根本分界：
+> - **2、3、4 次方程**：其分裂域的伽罗瓦群是 $S_2, S_3, S_4$ 的子群；第 6 章已证明 **$S_2, S_3, S_4$ 全是可解群**（<Ref id="solvable-closure" />），因此任意 2、3、4 次多项式方程都可用根式求解。
+> - **5 次及以上方程**：第 5、6 章已严格证明 $A_5$ 是 $60$ 阶非交换单群（<Ref id="ex-5-6" />），故 **$S_5$ 不是可解群**（<Ref id="solvable-closure" />）。只要在 $\mathbb{Q}[x]$ 中构造出一个伽罗瓦群同构于 $S_5$ 的具体五次多项式，即严格证明存在无法用根式求解的五次方程。
+
+下面结合一条群论生成元引理，给出一个具体的有理系数五次方程，并证明其根不能用有理系数经有限次加、减、乘、除与开根号表出：
+
+<Theorem id="abel-ruffini-concrete" title="阿贝尔-鲁菲尼定理（具体不可根式求解五次方程 $x^5 - 6x + 3 = 0$）">
+  多项式 $f(x) = x^5 - 6x + 3 \in \mathbb{Q}[x]$ 的伽罗瓦群同构于对称群 **$S_5$**（阶为 $120$）。因为 $S_5$ 不是可解群，由伽罗瓦可解性定理（<Ref id="galois-solvability-criterion" />），方程 **$x^5 - 6x + 3 = 0$ 的根不能用有理系数经有限次加、减、乘、除与开根号表出**。
+</Theorem>
+
+<Proof title="素数次不可约给出 5-轮换 + 微积分定实根数给出对换 + $S_p$ 生成元引理">
+  **思路导航**：怎么不动用海量计算就证明一个五次多项式的伽罗瓦群 $G \le S_5$ 等于整个 $S_5$？只需要三个极其轻巧的零件：
+  1. **不可约性**（艾森斯坦 $p = 3$）$\implies 5 \mid |G| \implies$ 由柯西定理，$G$ 中必含一个 **$5$-轮换**；
+  2. **大一微积分求极值点** $\implies f(x)$ 恰有 **3 个实根与 1 对共轭非实复根** $\implies$ 复共轭自同构固定 3 个实根、互换 2 个复根，在 $G$ 中就是一个**对换**（$2$-轮换）！
+  3. **群论短引理**：对任意素数 $p$，对称群 $S_p$ 中**任意一个 $p$-轮换与任意一个对换联合生成整个 $S_p$**！
+
+  1. **步骤一（证明 $S_p$ 生成引理）**：设 $p$ 为素数，$H \le S_p$ 同时含一个对换 $\tau = (a\;b)$ 与一个 $p$-轮换 $\sigma$。因 $\sigma$ 是 $p$-轮换，其幂次 $\sigma^k$ 在 $\{1, \dots, p\}$ 上传递且任意非零幂 $\sigma^k$（$1 \le k < p$）仍是 $p$-轮换（因 $p$ 是素数）。选 $k$ 使 $\sigma^k(a) = b$，重命名记号不妨设 $a = 1,\; b = 2$，且 $\sigma^k = (1\;2\;3\;\dots\;p)$（记作 $\rho$）。
+     反复用 $\rho$ 对对换 $(1\;2)$ 做共轭（由第 2 章共轭公式 <Ref id="cycle-conjugation" />）：
+
+     $$
+     \rho(1\;2)\rho^{-1} = (2\;3), \quad \rho(2\;3)\rho^{-1} = (3\;4), \quad \dots, \quad \rho(p-1\;p)\rho^{-1} = (p\;1)
+     $$
+
+     因此所有相邻对换 $(1\;2), (2\;3), \dots, (p-1\;p)$ 全部落在 $H$ 中。由第 2 章 <Ref id="ex-2-6" />，相邻对换生成整个对称群 $S_p$，故 **$H = S_p$**！
+  2. **步骤二（$G$ 含 $5$-轮换）**：取素数 $p = 3$ 检验 $f(x) = x^5 - 6x + 3$：$3 \nmid 1$、$3 \mid (-6)$、$3 \mid 3$ 且 $9 \nmid 3$，由艾森斯坦判别法（<Ref id="irreducibility-criteria" sub="(3)" />），$f(x)$ 在 $\mathbb{Q}[x]$ 中不可约。
+     记 $E \subset \mathbb{C}$ 为 $f(x)$ 的分裂域，$G = \operatorname{Gal}(E / \mathbb{Q}) \hookrightarrow S_5$（由 <Ref id="aut-permutes-roots" sub="(1)" /> 视作 5 个互异根的置换群）。任取 $f$ 的一个根 $\alpha \in E$，则 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 5$；由塔定理 $5 \mid [E : \mathbb{Q}] = |G|$。由柯西定理（<Ref id="cauchy-theorem" />），$G$ 必含一个 $5$ 阶元。在 $S_5$ 中，唯一可能的 $5$ 阶元就是 **$5$-轮换**！
+  3. **步骤三（$G$ 含对换）**：把 $f(x) = x^5 - 6x + 3$ 视为实函数求导得 $f'(x) = 5x^4 - 6$，恰有两个实临界点 $x_{\pm} = \pm \sqrt[4]{6/5} \approx \pm 1.0466$：
+     - $f(-\infty) = -\infty$；
+     - 在极小值左侧 $x = -2$ 处 $f(-2) = -32 + 12 + 3 = -17 < 0$，而在 $x = -1$（接近极大值点 $x_-$）处 $f(-1) = -1 + 6 + 3 = 8 > 0$，极大值 $f(x_-) \ge f(-1) > 0$；
+     - 在 $x = 1$（接近极小值点 $x_+$）处 $f(1) = 1 - 6 + 3 = -2 < 0$，极小值 $f(x_+) \le f(1) < 0$；
+     - 在 $x = 2$ 处 $f(2) = 32 - 12 + 3 = 23 > 0$。
+
+     因为 $f$ 在 $(-\infty, x_-)$ 严格递增、在 $(x_-, x_+)$ 严格递减、在 $(x_+, +\infty)$ 严格递增，结合三个区间端点的正负号与介值定理，$f(x)$ 在实轴上**恰好有 $3$ 个互异实根**（分别落在 $(-2, -1)$、$(-1, 1)$ 与 $(1, 2)$ 内），从而余下 **2 个非实复根**必互为复共轭 $z, \bar{z}$。
+     复共轭映射 $\tau : z \mapsto \bar{z}$ 限制到分裂域 $E \subset \mathbb{C}$ 上是 $\mathbb{Q}$-自同构（它将 $f$ 的根集映回自身，故保持 $E$ 不变），它固定 3 个实根、互换 2 个非实复根，因此在 $G \le S_5$ 中恰好是一个**对换**！
+  4. **收尾**：由步骤一，$G \le S_5$ 同时含一个 $5$-轮换与一个对换，故 **$G = S_5$**。因 $S_5$ 不可解（<Ref id="solvable-closure" />），由定理 <Ref id="galois-solvability-criterion" />，$x^5 - 6x + 3 = 0$ 不可用根式求解！
+</Proof>
+
+<Aside kind="history" title="从鲁菲尼、阿贝尔到伽罗瓦：1832 年的遗书与群论起点">
+  1799 年，意大利医生兼数学家 **Paolo Ruffini** 率先发表长篇论证，试图证明一般五次方程无根式解，但其中存在一处关键假设漏洞；1824 年，22 岁的挪威数学家 **Niels Henrik Abel** 补全了严密证明，史称**阿贝尔-鲁菲尼定理**——但它回答的是“不存在适用于一般五次方程的统一根式公式”，尚未给出判定**具体某一个给定方程**（如 $x^5 - 2 = 0$ 可解，而 $x^5 - 6x + 3 = 0$ 不可解）何时可解的通用准则。
+
+  1829–1831 年间，年仅十几岁的 **Évariste Galois** 陆续提交多篇论文，系统发展了置换“群（groupe）”与“正规分解（后来称为正规子群）”的思想，给出了判定任意具体多项式方程可否根式求解的**充要判据**，但论文先后遗失或遭拒。1832 年 5 月 29 日夜，在决斗前夕，伽罗瓦给挚友 Auguste Chevalier 写下长信，仓促整理并总结了此前已经完成的核心成果与后续研究提纲。5 月 30 日清晨他在决斗中腹部中弹，次日（5 月 31 日）去世，年仅 20 岁。1846 年，刘维尔（Joseph Liouville）整理发表了伽罗瓦的论文与遗稿，这些工作成为现代群论与域论的直接源头。
+</Aside>
+
+> **CS 算法延伸（计算机代数系统中的两类伽罗瓦群筛选证据）**：计算机代数系统（SageMath、PARI/GP、Magma）在分析首一整系数多项式 $f(x) \in \mathbb{Z}[x]$ 的伽罗瓦群时，常先使用两类纯代数快速筛选证据（对于素数次 $S_p$ 情形，结合前文的 $p$-轮换与对换生成引理即可完成认证；对一般情形精确确定伽罗瓦群，还需配合预解式或进一步子群判定步骤）：
+> 1. **Dedekind 模素数分解定理**（代数数论工具定理，此处作为可调用结论）：设 $f(x) \in \mathbb{Z}[x]$ 为**首一**整系数多项式（一般整系数多项式则需额外要求 $p$ 不整除首项系数以保证约简后次数不降），且素数 $p$ 不整除判别式 $\operatorname{disc}(f)$（保证 $\bar{f}$ 在 $\mathbb{F}_p[x]$ 中无重根）。若 $\bar{f}(x) \in \mathbb{F}_p[x]$ 分解为次数分别为 $d_1, \dots, d_k$ 的不可约多项式之积，则 $\operatorname{Gal}(f / \mathbb{Q}) \le S_n$ 中**必然存在一个轮换型为 $(d_1, \dots, d_k)$ 的置换**。（直观来源：在有限域 $\mathbb{F}_p$ 上，每个 $d_i$ 次不可约因子的全部根在 Frobenius 自同构 $a \mapsto a^p$ 下正好构成一条长度为 $d_i$ 的循环轨道；当 $p \nmid \operatorname{disc}(f)$ 无重根分歧时，这一局部 Frobenius 置换可以提升为全局伽罗瓦群 $\operatorname{Gal}(f / \mathbb{Q})$ 中的一个同轮换型元素。）
+>    - 例如对上面的 $f(x) = x^5 - 6x + 3$：模 $p = 7$ 时 $\bar{f}$ 在 $\mathbb{F}_7[x]$ 中不可约（给出 $5$-轮换），模 $p = 11$ 时分解为 $(2, 3)$-型（该置换的立方即为单个对换），模 $p = 17$ 时分解为 $(1, 1, 1, 2)$-型（直接给出对换）——结合 $S_5$ 生成引理，无需实分析即可认证 $\operatorname{Gal}(f / \mathbb{Q}) = S_5$。
+> 2. **判别式与交错群 $A_n$ 判别法**：设特征不为 $2$ 的域 $F$ 上首一可分多项式 $f(x) = \prod_{i=1}^n (x - r_i)$ 的 $n$ 个根 $r_1, \dots, r_n$ 两两互异。其**判别式** $\Delta = \prod_{i < j} (r_i - r_j)^2 \in F^\times$ 满足：任意置换 $\sigma \in \operatorname{Gal}(f / F)$ 把 $\sqrt{\Delta} = \prod_{i < j}(r_i - r_j)$ 映为 $\operatorname{sgn}(\sigma)\sqrt{\Delta}$，因此：
+>
+>    $$
+>    \operatorname{Gal}(f / F) \le A_n \;\Longleftrightarrow\; \Delta \text{ 是 } F \text{ 中的完全平方数}
+>    $$
+
+下面用三语言教学代码分工展示 **Dedekind 模 $p$ 采样与 $S_p$ 群论认证流程**——TypeScript 实现上游的 $\mathbb{F}_p[x]$ 无重根检验与分次分解采样器（运用第 9 章 <Ref id="ex-9-5" /> 的 $x^{p^d} - x$ 分解定理提取不可约因子次数列表），C++20 与 Haskell 则展示下游如何从采样轮换型中检测 $p$-轮换与对换以认证 $\operatorname{Gal}(f / \mathbb{Q}) = S_p$：
+
+<CodeTabs title="算法落点：Dedekind 模 $p$ 轮换型探测器（自动采样伽罗瓦群元素轮换型）">
+  <CodeTab label="TypeScript" note="通过 $\mathbb{F}_p[x]$ 上的无平方因子检验与分次分解（依次计算 $\gcd(h, x^{p^d} - x)$）输出 $\bar{f}(x)$ 的不可约因子次数列表。">
+
+```typescript
+// Dedekind cycle-type sampler over F_p[x] using distinct-degree factorization:
+// gcd(h(x), x^{p^d} - x) extracts the product of all monic irreducible factors of degree d.
+type Poly = number[]; // ascending coeffs in [0, p-1], trimmed; assumes small prime p (p <= 1000)
+
+const modP = (a: number, p: number) => ((a % p) + p) % p;
+
+function trim(a: Poly, p: number): Poly {
+  const out = a.map((c) => modP(c, p));
+  while (out.length > 0 && out[out.length - 1] === 0) out.pop();
+  return out;
+}
+
+function modInv(a: number, p: number): number {
+  let oldR = modP(a, p), r = p, oldS = 1, s = 0;
+  while (r !== 0) {
+    const q = Math.trunc(oldR / r);
+    [oldR, r] = [r, oldR - q * r];
+    [oldS, s] = [s, oldS - q * s];
+  }
+  if (oldR !== 1) throw new RangeError("Not invertible mod p");
+  return modP(oldS, p);
+}
+
+function polySub(a: Poly, b: Poly, p: number): Poly {
+  const n = Math.max(a.length, b.length);
+  const res: Poly = [];
+  for (let i = 0; i < n; i++) res.push(modP((a[i] ?? 0) - (b[i] ?? 0), p));
+  return trim(res, p);
+}
+
+function polyMul(a: Poly, b: Poly, p: number): Poly {
+  if (a.length === 0 || b.length === 0) return [];
+  const res = new Array<number>(a.length + b.length - 1).fill(0);
+  for (let i = 0; i < a.length; i++) {
+    for (let j = 0; j < b.length; j++) res[i + j] = (res[i + j] + a[i] * b[j]) % p;
+  }
+  return trim(res, p);
+}
+
+function polyDivMod(a: Poly, b: Poly, p: number): { q: Poly; r: Poly } {
+  const div = trim(b, p), rem = trim(a, p);
+  const degB = div.length - 1, invLc = modInv(div[degB], p);
+  const quot = new Array<number>(Math.max(0, rem.length - degB)).fill(0);
+  while (rem.length > 0 && rem.length - 1 >= degB) {
+    const shift = rem.length - 1 - degB;
+    const coef = (rem[rem.length - 1] * invLc) % p;
+    quot[shift] = coef;
+    for (let i = 0; i <= degB; i++) rem[shift + i] = modP(rem[shift + i] - coef * div[i], p);
+    while (rem.length > 0 && rem[rem.length - 1] === 0) rem.pop();
+  }
+  return { q: trim(quot, p), r: rem };
+}
+
+function polyGcd(a: Poly, b: Poly, p: number): Poly {
+  let x = trim(a, p), y = trim(b, p);
+  while (y.length > 0) [x, y] = [y, polyDivMod(x, y, p).r];
+  if (x.length === 0) return [];
+  const invLc = modInv(x[x.length - 1], p);
+  return trim(x.map((c) => (c * invLc) % p), p);
+}
+
+function polyDeriv(a: Poly, p: number): Poly {
+  const out: Poly = [];
+  for (let i = 1; i < a.length; i++) out.push((a[i] * i) % p);
+  return trim(out, p);
+}
+
+function polyPowMod(base: Poly, exp: number, mod: Poly, p: number): Poly {
+  let res: Poly = [1], b = polyDivMod(base, mod, p).r, e = exp;
+  while (e > 0) {
+    if ((e & 1) === 1) res = polyDivMod(polyMul(res, b, p), mod, p).r;
+    b = polyDivMod(polyMul(b, b, p), mod, p).r;
+    e >>>= 1;
+  }
+  return res;
+}
+
+/** Return sorted irreducible factor degrees mod p, or null if degree drops or f mod p has a repeated root. */
+function dedekindCycleType(fInt: Poly, p: number): number[] | null {
+  let h = trim(fInt, p);
+  // Reject if leading coefficient vanishes mod p (degree drop invalidates Dedekind cycle type)
+  if (h.length !== fInt.length) return null;
+  if (h.length <= 1) return [];
+  // Require square-free mod p (i.e. p does not divide disc(f))
+  if (polyGcd(h, polyDeriv(h, p), p).length > 1) return null;
+
+  const degrees: number[] = [];
+  let xPow: Poly = [0, 1]; // tracks x^{p^d} mod h
+  // Any composite remainder has a factor of degree <= deg(h) / 2; h shrinks as factors are removed
+  for (let d = 1; d <= Math.floor((h.length - 1) / 2); d++) {
+    xPow = polyPowMod(xPow, p, h, p);
+    const g = polyGcd(polySub(xPow, [0, 1], p), h, p);
+    const degG = g.length - 1;
+    if (degG > 0) {
+      for (let k = 0; k < degG / d; k++) degrees.push(d);
+      h = polyDivMod(h, g, p).q;
+      xPow = polyDivMod(xPow, h, p).r;
+    }
+  }
+  // Any remaining non-constant h has no factor <= deg(h)/2, so it is itself irreducible
+  if (h.length > 1) degrees.push(h.length - 1);
+  return degrees.sort((a, b) => a - b);
+}
+// Example for f(x) = x^5 - 6x + 3 (ascending: [3, -6, 0, 0, 0, 1]):
+// p = 2 -> [1, 4], p = 7 -> [5] (5-cycle), p = 11 -> [2, 3] (cube is a 2-cycle), p = 17 -> [1, 1, 1, 2] (transposition)
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="基于第 2 章与本节引理的纯粹群论判定器：接收若干通过 Dedekind 采样得到的素数次多项式轮换型，检测是否同时命中 $p$-轮换与对换（或能导出对换的 $(2, \text{奇数})$-轮换型）。">
+
+```cpp
+#include <algorithm>
+#include <numeric>
+#include <vector>
+
+struct PrimeDegreeGaloisWitness {
+  bool has_p_cycle = false;
+  bool has_transposition = false; // directly (2,1,...,1) or via odd power of (2, odd...)
+
+  // Inspect a Dedekind cycle type (list of factor degrees summing to prime p)
+  void observe(const std::vector<int>& cycle_type, int p) {
+    if (cycle_type.size() == 1 && cycle_type[0] == p) {
+      has_p_cycle = true;
+    }
+    // If there is exactly one 2-cycle and all other cycle lengths are odd,
+    // raising that permutation to the lcm of the odd lengths yields a single transposition
+    // (this also handles p = 2 where [2] is simultaneously a 2-cycle and a transposition).
+    int count_two = 0;
+    bool all_others_odd = true;
+    for (int d : cycle_type) {
+      if (d == 2) {
+        ++count_two;
+      } else if (d % 2 == 0) {
+        all_others_odd = false;
+      }
+    }
+    if (count_two == 1 && all_others_odd) {
+      has_transposition = true;
+    }
+  }
+
+  // By the S_p generation lemma (for prime p), a p-cycle + a transposition generate all of S_p.
+  bool certifies_full_Sp() const { return has_p_cycle && has_transposition; }
+};
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="将上述“从轮换型导出对换与 $p$-轮换”的纯代数逻辑写成无副作用的声明式判定函数，直观呈现如何由 $(2, 3)$-型置换的 $3$ 次方提取出单个对换。">
+
+```haskell
+module DedekindWitness (certifiesFullSp, yieldsTransposition) where
+
+-- A cycle type of a permutation in S_p yields a pure transposition as a power
+-- whenever it contains exactly one 2-cycle and all remaining cycles have odd lengths
+-- (e.g., (2, 3) in S_5 raised to the 3rd power gives a single 2-cycle).
+yieldsTransposition :: [Int] -> Bool
+yieldsTransposition ds =
+  length (filter (== 2) ds) == 1 && all odd (filter (/= 2) ds)
+
+-- Given sampled Dedekind cycle types for an irreducible degree-p polynomial (p prime),
+-- verify whether the observed cycle types certify Gal(f/Q) == S_p.
+certifiesFullSp :: Int -> [[Int]] -> Bool
+certifiesFullSp p samples =
+  any (== [p]) samples && any yieldsTransposition samples
+```
+
+  </CodeTab>
+</CodeTabs>
+
+<Quiz question="关于伽罗瓦基本定理与多项式根式可解性，下列哪项判断**完全正确**？">
+  <QuizOption label="A. 在有限伽罗瓦扩张 $E / F$ 中，若中间域满足 $K_1 \subseteq K_2$，则对应子群满足 $\operatorname{Gal}(E / K_1) \subseteq \operatorname{Gal}(E / K_2)$">
+    错误：伽罗瓦基本定理是**反序**对应！子域 $K_2$ 更大意味着要求固定更多元素，施加了更强的约束，因此能保持 $K_2$ 逐点不动的自同构更少，故 $\operatorname{Gal}(E / K_2) \subseteq \operatorname{Gal}(E / K_1)$。
+  </QuizOption>
+  <QuizOption label="B. 在 $x^3 - 2$ 的分裂域 $E = \mathbb{Q}(\sqrt[3]{2}, \omega) / \mathbb{Q}$ 中，因为 $\operatorname{Gal}(E / \mathbb{Q}) \cong S_3$ 仅含唯一非平凡真正规子群 $A_3$，所以 $E$ 在 $\mathbb{Q}$ 上恰好只有唯一一个真非平凡正规中间域 $\mathbb{Q}(\omega)$" correct>
+    正确：由伽罗瓦基本定理第 4 条（<Ref id="fundamental-theorem-galois" />），正规中间扩张 $K / \mathbb{Q}$ 与正规子群 $H \trianglelefteq S_3$ 一一对应。$S_3$ 的唯一非平凡真正规子群是 $A_3 = \langle r \rangle$，对应二次正规子域 $\mathbb{Q}(\omega)$；而 3 个 2 阶子群均不正规，对应 3 个互相同构但非正规的三次子域 $\mathbb{Q}(\sqrt[3]{2}),\; \mathbb{Q}(\omega\sqrt[3]{2}),\; \mathbb{Q}(\omega^2\sqrt[3]{2})$。
+  </QuizOption>
+  <QuizOption label="C. 只要多项式次数 $\ge 5$（例如 $x^5 - 2 = 0$ 或 $x^5 - 1 = 0$），该方程就必然不可用根式求解">
+    错误：阿贝尔-鲁菲尼定理说的是“**不存在适用于一般五次方程的统一根式公式**（因为存在伽罗瓦群为不可解群 $S_5$ 的具体五次方程）”，并不排斥**特定**高次方程可解。事实上 $x^5 - 2 = 0$（根直接是 $\zeta_5^k \sqrt[5]{2}$，伽罗瓦群为 20 阶可解弗罗贝尼乌斯群 $F_{20} \cong \mathbb{Z}_5 \rtimes \mathbb{Z}_4$）与 $x^5 - 1 = 0$（伽罗瓦群 $\mathbb{Z}_5^\times \cong C_4$ 阿贝尔可解）均可用根式求解！
+  </QuizOption>
+</Quiz>
+
+---
+
+## 本章习题
+
+<Exercise id="ex-10-1" difficulty="基础" title="分圆扩张 $\mathbb{Q}(\zeta_8) / \mathbb{Q}$ 的伽罗瓦群与完整子域格">
+  <ExercisePrompt>
+    记 $\zeta_8 = e^{2\pi i / 8} = \frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2} i$，考察分圆扩张 $E = \mathbb{Q}(\zeta_8) / \mathbb{Q}$。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      求 $\operatorname{Gal}(\mathbb{Q}(\zeta_8) / \mathbb{Q})$ 的群结构，并写出全部 $4$ 个自同构在 $\zeta_8$ 上的作用。
+    </ExercisePrompt>
+    <ExerciseHint>
+      直接套用定理 <Ref id="finite-cyclotomic-galois" sub="(2)" /> 计算 $\mathbb{Z}_8^\times$ 的群结构。
+    </ExerciseHint>
+    <ExerciseSolution>
+      由 <Ref id="finite-cyclotomic-galois" sub="(2)" />，$\operatorname{Gal}(\mathbb{Q}(\zeta_8) / \mathbb{Q}) \cong \mathbb{Z}_8^\times = \{[1], [3], [5], [7]\}$。因 $3^2 \equiv 5^2 \equiv 7^2 \equiv 1 \pmod 8$，群中三个非单位元阶全为 $2$，故：
+
+      $$
+      \operatorname{Gal}(\mathbb{Q}(\zeta_8) / \mathbb{Q}) \;\cong\; V_4 = C_2 \times C_2
+      $$
+
+      四个自同构依次为 $\sigma_k(\zeta_8) = \zeta_8^k$（$k \in \{1, 3, 5, 7\}$）：
+      - $\sigma_1 = \operatorname{id}$：$\zeta_8 \mapsto \zeta_8$；
+      - $\sigma_3$：$\zeta_8 \mapsto \zeta_8^3 = -\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}i$；
+      - $\sigma_5$：$\zeta_8 \mapsto \zeta_8^5 = -\zeta_8$；
+      - $\sigma_7$：$\zeta_8 \mapsto \zeta_8^7 = \zeta_8^{-1} = \overline{\zeta_8}$（复共轭）。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      利用伽罗瓦基本定理，找出 $\mathbb{Q}(\zeta_8) / \mathbb{Q}$ 的**全部中间子域**（指明每个 2 阶子群对应的固定子域），并验证 $\mathbb{Q}(\zeta_8) = \mathbb{Q}(\sqrt{2}, i)$。
+    </ExercisePrompt>
+    <ExerciseHint>
+      $V_4$ 恰有 $3$ 个 2 阶子群 $\langle \sigma_3 \rangle, \langle \sigma_5 \rangle, \langle \sigma_7 \rangle$；利用 $i = \zeta_8^2$、$\sqrt{2} = \zeta_8 + \zeta_8^{-1}$、$i\sqrt{2} = \zeta_8 - \zeta_8^{-1}$ 检验各子群的不动元素！
+    </ExerciseHint>
+    <ExerciseSolution>
+      $V_4$ 恰有 $3$ 个非平凡真子群（阶均为 $2$，故对应的固定子域次数均为 $[4 : 2] = 2$）：
+      1. **$H_7 = \{\sigma_1, \sigma_7\}$（复共轭）**：$\sigma_7(\zeta_8 + \zeta_8^{-1}) = \zeta_8^{-1} + \zeta_8$ 不变，而 $\zeta_8 + \zeta_8^{-1} = 2\cos(\pi/4) = \sqrt{2} \notin \mathbb{Q}$，故固定域为 **$E^{H_7} = \mathbb{Q}(\sqrt{2})$**。
+      2. **$H_5 = \{\sigma_1, \sigma_5\}$**：考察 $i = \zeta_8^2$，计算 $\sigma_5(i) = \sigma_5(\zeta_8)^2 = (-\zeta_8)^2 = \zeta_8^2 = i$，故固定域为 **$E^{H_5} = \mathbb{Q}(i)$**。
+      3. **$H_3 = \{\sigma_1, \sigma_3\}$**：考察 $\zeta_8 + \zeta_8^3 = (\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}i) + (-\frac{\sqrt{2}}{2} + \frac{\sqrt{2}}{2}i) = i\sqrt{2}$，验证 $\sigma_3(\zeta_8 + \zeta_8^3) = \zeta_8^3 + \zeta_8^9 = \zeta_8^3 + \zeta_8$，故固定域为 **$E^{H_3} = \mathbb{Q}(i\sqrt{2})$**。
+
+      因 $\sqrt{2}, i \in \mathbb{Q}(\zeta_8)$，有 $\mathbb{Q}(\sqrt{2}, i) \subseteq \mathbb{Q}(\zeta_8)$；且两者次数均为 $4$（$\sqrt{2} \in \mathbb{R},\; i \notin \mathbb{R}$），故 $\mathbb{Q}(\zeta_8) = \mathbb{Q}(\sqrt{2}, i)$，全部中间域为 $\mathbb{Q},\; \mathbb{Q}(\sqrt{2}),\; \mathbb{Q}(i),\; \mathbb{Q}(i\sqrt{2}),\; \mathbb{Q}(\zeta_8)$（共 5 个，全为正规扩张）。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-10-2" difficulty="基础" title="三次多项式的判别式与伽罗瓦群分类（$S_3$ vs. $A_3$）">
+  <ExercisePrompt>
+    设 $f(x) \in \mathbb{Q}[x]$ 是不可约三次多项式，分裂域为 $E$。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      证明：$\operatorname{Gal}(E / \mathbb{Q})$ 只能同构于 **$S_3$**（6 阶）或 **$A_3 \cong C_3$**（3 阶）；且同构于 $A_3$ 当且仅当其判别式 $\Delta = \prod_{1 \le i < j \le 3} (r_i - r_j)^2$ 是 $\mathbb{Q}$ 中的完全平方数（对于缺二次项的 $x^3 + px + q$，已知 $\Delta = -4p^3 - 27q^2$）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      由不可约性得 $3 \mid |G|$ 且 $G \le S_3$，只能是 3 阶的 $A_3$ 或 6 阶的 $S_3$；再观察 $\delta = (r_1 - r_2)(r_1 - r_3)(r_2 - r_3)$ 在置换作用下的符号变化 $\sigma(\delta) = \operatorname{sgn}(\sigma)\delta$。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. 因 $f$ 不可约且次数为 $3$，$f$ 的根 $\alpha$ 满足 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 3$，由塔定理 $3 \mid [E : \mathbb{Q}] = |G|$。又 $G$ 忠实嵌入 $S_3$（阶为 $6$），故 $|G| \in \{3, 6\}$。在 $S_3$ 中唯一的 $3$ 阶子群是 $A_3$，故 $G = A_3$ 或 $G = S_3$。
+      2. 令 $\delta := (r_1 - r_2)(r_1 - r_3)(r_2 - r_3) \in E$，则 $\delta^2 = \Delta \in \mathbb{Q}^\times$（因 $f$ 无重根，故 $\delta \neq 0$）。对任意 $\sigma \in G \le S_3$，直接验证知对换变号、偶置换保号，即 $\sigma(\delta) = \operatorname{sgn}(\sigma)\,\delta$。
+         - 若 $G = A_3$，所有 $\sigma \in G$ 皆为偶置换，故 $\sigma(\delta) = \delta$，由伽罗瓦基本定理 $\delta \in E^G = \mathbb{Q}$，即 $\Delta = \delta^2$ 是有理完全平方数；
+         - 反之若 $\Delta = c^2$（$c \in \mathbb{Q}$），则 $\delta = \pm c \in \mathbb{Q}$，故所有 $\sigma \in G$ 都固定 $\delta$，迫使 $\operatorname{sgn}(\sigma) = +1$（注意特征 $0$ 中 $\delta \neq -\delta$），从而 $G \le A_3$，故 $G = A_3$。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      据此分别判定以下两个三次多项式在 $\mathbb{Q}$ 上的伽罗瓦群：
+      1. $f_1(x) = x^3 - 3x + 1$；
+      2. $f_2(x) = x^3 - 2x + 2$。
+    </ExercisePrompt>
+    <ExerciseHint>
+      先验证二者在 $\mathbb{Q}[x]$ 中不可约，再代入 $\Delta = -4p^3 - 27q^2$ 判断是否为有理平方数。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **$f_1(x) = x^3 - 3x + 1$**（$p = -3,\; q = 1$）：有理根仅可能为 $\pm 1$，而 $f_1(1) = -1,\; f_1(-1) = 3$ 皆非零，故不可约。计算判别式：
+
+         $$
+         \Delta_1 = -4(-3)^3 - 27(1)^2 = 108 - 27 = 81 = 9^2
+         $$
+
+         $\Delta_1$ 是有理完全平方数，故 **$\operatorname{Gal}(f_1 / \mathbb{Q}) \cong A_3 \cong C_3$**（事实上它的三个根恰是 $2\cos(2\pi/9),\, 2\cos(4\pi/9),\, 2\cos(8\pi/9)$，落在分圆域 $\mathbb{Q}(\zeta_9)$ 内！）。
+      2. **$f_2(x) = x^3 - 2x + 2$**（$p = -2,\; q = 2$）：由艾森斯坦判别法（取 $p = 2$）不可约。计算判别式：
+
+         $$
+         \Delta_2 = -4(-2)^3 - 27(2)^2 = 32 - 108 = -76 < 0
+         $$
+
+         $\Delta_2$ 为负数，绝不是 $\mathbb{Q}$ 中的平方数，故 **$\operatorname{Gal}(f_2 / \mathbb{Q}) \cong S_3$**。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-10-3" difficulty="进阶" title="计算 $x^4 - 2$ 的伽罗瓦群 $D_4$ 并验证正规性的不可传递性">
+  <ExercisePrompt>
+    记 $E = \mathbb{Q}(\sqrt[4]{2}, i)$ 为 $x^4 - 2$ 在 $\mathbb{Q}$ 上的分裂域（第 9 章 <Ref id="ex-9-1" sub="(3)" /> 已证 $[E : \mathbb{Q}] = 8$）。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      严格证明 $\operatorname{Gal}(E / \mathbb{Q}) \cong D_4$（生成元 $r(\sqrt[4]{2}) = i\sqrt[4]{2},\; r(i) = i$ 与复共轭 $s(\sqrt[4]{2}) = \sqrt[4]{2},\; s(i) = -i$）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      先用同构延拓定理说明 $r, s \in \operatorname{Gal}(E / \mathbb{Q})$ 确实存在，再验证 $r^4 = s^2 = e$ 与 $srs^{-1} = r^{-1}$，由群阶同为 $8$ 锁定同构。
+    </ExerciseHint>
+    <ExerciseSolution>
+      因 $E$ 是可分多项式 $x^4 - 2$ 的分裂域，故 $E / \mathbb{Q}$ 是伽罗瓦扩张且 $|G| = [E : \mathbb{Q}] = 8$。
+      1. **构造 $r$**：在 $\mathbb{Q}(i)$ 上，$[E : \mathbb{Q}(i)] = 8 / 2 = 4$，故 $x^4 - 2$ 在 $\mathbb{Q}(i)[x]$ 中依然不可约。因 $\sqrt[4]{2}$ 与 $i\sqrt[4]{2}$ 皆是 $x^4 - 2$ 的根，由 <Ref id="iso-extension-lemma" />，存在 $\mathbb{Q}(i)$-自同构 $r \in \operatorname{Gal}(E / \mathbb{Q}(i)) \le G$ 满足 $r(\sqrt[4]{2}) = i\sqrt[4]{2}$ 且 $r(i) = i$。显然 $r^k(\sqrt[4]{2}) = i^k \sqrt[4]{2}$，故 $\operatorname{ord}(r) = 4$。
+      2. **构造 $s$**：取复共轭限制到 $E$ 上，得 $s \in G$ 满足 $s(\sqrt[4]{2}) = \sqrt[4]{2}$ 且 $s(i) = -i$，显然 $\operatorname{ord}(s) = 2$ 且 $s \notin \langle r \rangle$（因 $\langle r \rangle$ 固定 $i$）。
+      3. **核对关系**：在生成元 $\sqrt[4]{2}$ 与 $i$ 上检验 $srs$ 与 $r^{-1}$：
+
+         $$
+         \begin{aligned}
+         (srs)(\sqrt[4]{2}) &= s(r(\sqrt[4]{2})) = s(i\sqrt[4]{2}) = -i\sqrt[4]{2} = r^3(\sqrt[4]{2}) = r^{-1}(\sqrt[4]{2}) \\
+         (srs)(i) &= s(r(-i)) = s(-i) = i = r^{-1}(i)
+         \end{aligned}
+         $$
+
+         故 $srs^{-1} = r^{-1}$。子群 $\langle r, s \rangle$ 满足 $D_4$ 的全部生成关系且阶至少为 $8 = |G|$（4 个固定 $i$，4 个翻转 $i$），故 $G = \langle r, s \rangle \cong D_4$。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      利用 $D_4$ 的子群链 $\{e\} \subset \langle s \rangle \subset \langle r^2, s \rangle \subset D_4$，构造一条显式域扩张塔 $\mathbb{Q} \subset K_1 \subset K_2$，展示“$K_1 / \mathbb{Q}$ 正规、$K_2 / K_1$ 正规，但 $K_2 / \mathbb{Q}$ **不是**正规扩张”（对照第 4 章正规子群不可传递性 <Ref id="ex-4-2" />）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      分别算出 $\langle r^2, s \rangle$ 与 $\langle s \rangle$ 的固定域（也可以在上方双格探索器里切到 $x^4 - 2$ 核对！）。
+    </ExerciseHint>
+    <ExerciseSolution>
+      按伽罗瓦基本定理反序取固定域：
+      - $K_1 = E^{\langle r^2, s \rangle} = \mathbb{Q}(\sqrt{2})$（$2$ 次扩张）：因为 $\langle r^2, s \rangle$ 在 $D_4$ 中指数为 $2$ 必正规，故 **$K_1 / \mathbb{Q}$ 正规**；
+      - $K_2 = E^{\langle s \rangle} = \mathbb{Q}(\sqrt[4]{2})$（在 $K_1$ 上为 $2$ 次扩张）：因为 $\langle s \rangle$ 在 $\langle r^2, s \rangle \cong V_4$ 中指数为 $2$ 必正规，故 **$K_2 / K_1$ 正规**（也是 $x^2 - \sqrt{2}$ 在 $\mathbb{Q}(\sqrt{2})$ 上的分裂域）；
+      - 然而计算 $r s r^{-1} = r^2 s \notin \langle s \rangle$，故 $\langle s \rangle \not\trianglelefteq D_4$。对应地，**$K_2 / \mathbb{Q} = \mathbb{Q}(\sqrt[4]{2}) / \mathbb{Q}$ 不是正规扩张**（$x^4 - 2$ 在实域 $K_2$ 中只有 2 个实根 $\pm\sqrt[4]{2}$，缺失复根 $\pm i\sqrt[4]{2}$）。这正是群论“正规子群不可传递性”在域论中的精确镜像！
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-10-4" difficulty="进阶" title="用分圆伽罗瓦群显式展开高斯正十七边形的二次扩张塔">
+  <ExercisePrompt>
+    记 $\zeta = e^{2\pi i / 17}$，已知 $3$ 是乘法群 $\mathbb{Z}_{17}^\times \cong C_{16}$ 的生成元（$3$ 的幂次模 $17$ 依次为 $1, 3, 9, 10, 13, 5, 15, 11, 16, 14, 8, 7, 4, 12, 2, 6$）。令 $\sigma \in \operatorname{Gal}(\mathbb{Q}(\zeta) / \mathbb{Q})$ 为生成元 $\sigma(\zeta) = \zeta^3$。
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      写出 $G = \langle \sigma \rangle \cong C_{16}$ 的唯一降子群链 $G = H_0 \supset H_1 \supset H_2 \supset H_3 \supset H_4 = \{e\}$（每层指数为 $2$），并指明其中哪一层对应的固定域是实子域 $\mathbb{Q}(\cos(2\pi / 17))$。
+    </ExercisePrompt>
+    <ExerciseHint>
+      循环群 $C_{16}$ 对每个因子 $16, 8, 4, 2, 1$ 有唯一子群 $\langle \sigma^{2^k} \rangle$；注意复共轭 $\zeta \mapsto \zeta^{-1} = \zeta^{16} = \zeta^{3^8}$ 正是唯一的 2 阶元 $\sigma^8$！
+    </ExerciseHint>
+    <ExerciseSolution>
+      16 阶循环群 $G = \langle \sigma \rangle$ 的全部子群形成唯一全序链：
+
+      $$
+      G = \langle \sigma \rangle \;\supset\; H_1 = \langle \sigma^2 \rangle \;\supset\; H_2 = \langle \sigma^4 \rangle \;\supset\; H_3 = \langle \sigma^8 \rangle \;\supset\; H_4 = \{e\}
+      $$
+
+      其中 $|H_k| = 2^{4-k}$，相邻指数均为 $2$。
+      因 $3^8 \equiv 16 \equiv -1 \pmod{17}$，自同构 $\sigma^8$ 把 $\zeta \mapsto \zeta^{-1} = \bar{\zeta}$，恰好是**复共轭**！因此其固定域 $E^{H_3}$ 正是最大实子域 $\mathbb{Q}(\zeta + \zeta^{-1}) = \mathbb{Q}(\cos(2\pi / 17))$（扩张次数 $[\mathbb{Q}(\cos(2\pi/17)) : \mathbb{Q}] = [G : H_3] = 8 = 2^3$）。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      （高斯周期）利用 $H_1 = \langle \sigma^2 \rangle$ 将 $16$ 个非平凡单位根分成两组 $8$ 项和：
+
+      $$
+      \begin{aligned}
+      \eta_0 &:= \sum_{k=0}^{7} \zeta^{3^{2k}} \\
+             &= \zeta + \zeta^9 + \zeta^{13} + \zeta^{15} + \zeta^{16} + \zeta^8 + \zeta^4 + \zeta^2 \\
+      \eta_1 &:= \sigma(\eta_0)
+      \end{aligned}
+      $$
+
+      直接验证 $\eta_0 + \eta_1 = -1$ 且 $\eta_0 \eta_1 = -4$，从而求出第一个二次中间域 $E^{H_1} = \mathbb{Q}(\eta_0) = \mathbb{Q}(\sqrt{17})$！
+    </ExercisePrompt>
+    <ExerciseHint>
+      $\eta_0 + \eta_1$ 是全部 $16$ 个非 $1$ 的 $17$ 次单位根之和（利用 $\Phi_{17}(\zeta) = 0$）；计算 $\eta_0 \eta_1$ 时，统计乘积中出现 $1$ 的次数（注意 $\eta_0$ 对取逆封闭，因为 $-1 = 3^8$ 是偶数次幂！）以及其余 $16$ 个非 $1$ 单位根的对称出现次数。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **和**：$\eta_0$ 包含 $3$ 的全部偶数次幂（模 17），$\eta_1$ 包含全部奇数次幂，二者不交且并集恰为 $\{1, 2, \dots, 16\}$。由 $\Phi_{17}(\zeta) = 1 + \sum_{j=1}^{16} \zeta^j = 0$ 立得：
+
+         $$
+         \eta_0 + \eta_1 = \sum_{j=1}^{16} \zeta^j = -1
+         $$
+
+      2. **积**：展开 $\eta_0 \eta_1$ 共有 $8 \times 8 = 64$ 项 $\zeta^u \cdot \zeta^v = \zeta^{u+v}$，其中 $u \in \text{偶幂集}$、$v \in \text{奇幂集}$。
+         - 能否出现 $\zeta^0 = 1$（即 $u + v \equiv 0 \pmod{17}$）？因 $-1 \equiv 3^8$ 是偶数次幂，若 $u$ 是偶幂则 $-u$ 仍是偶幂，不可能等于奇幂 $v$！故乘积展开中**不含常数项 $1$**。
+         - 又因 $\sigma$ 交换 $\eta_0$ 与 $\eta_1$，乘积 $\eta_0 \eta_1$ 被整个 $G$ 固定（落在 $\mathbb{Q}$ 中），这意味着全部 $16$ 个非 $1$ 单位根 $\zeta^1, \dots, \zeta^{16}$ 在 64 项中出现的**次数完全相等**，每个恰好出现 $64 / 16 = 4$ 次！因此：
+
+           $$
+           \eta_0 \eta_1 = 4 \sum_{j=1}^{16} \zeta^j = 4(-1) = -4
+           $$
+
+      3. **解二次方程**：$\eta_0, \eta_1$ 是二次方程 $t^2 + t - 4 = 0$ 的两根，即 $\eta_0 = \frac{-1 + \sqrt{17}}{2}$（由余弦符号估算知 $\eta_0 > 0$）。故第一个二次中间域恰好为 $E^{H_1} = \mathbb{Q}(\eta_0) = \mathbb{Q}(\sqrt{17})$。按完全相同的周期拆分继续走完 $H_2, H_3$，即得到高斯关于 $\cos(2\pi / 17)$ 的显式嵌套平方根公式！
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-10-5" difficulty="进阶" title="判定另一批具体五次方程的可解性（含 Dedekind 模 $p$ 技巧）">
+  <ExercisePrompt>
+    分别判定以下两个五次多项式在 $\mathbb{Q}$ 上是否可用根式求解，并给出严格证明：
+  </ExercisePrompt>
+  <ExercisePart>
+    <ExercisePrompt>
+      $f_1(x) = x^5 - 4x + 2$。
+    </ExercisePrompt>
+    <ExerciseHint>
+      完全仿照定理 <Ref id="abel-ruffini-concrete" />：艾森斯坦判别法（$p = 2$）+ 求导定实根个数。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **不可约性**：取素数 $p = 2$，$2 \nmid 1,\; 2 \mid (-4),\; 2 \mid 2$ 且 $4 \nmid 2$，由艾森斯坦判别法知 $f_1$ 在 $\mathbb{Q}[x]$ 中不可约，故 $5 \mid |\operatorname{Gal}(f_1 / \mathbb{Q})|$，伽罗瓦群含 $5$-轮换。
+      2. **实根个数**：求导 $f_1'(x) = 5x^4 - 4$，临界点为 $x_{\pm} = \pm (4/5)^{1/4} \approx \pm 0.946$。检验关键点符号：
+         - $f_1(-2) = -32 + 8 + 2 = -22 < 0$；
+         - $f_1(-1) = -1 + 4 + 2 = 5 > 0 \implies f_1(x_-) > 0$；
+         - $f_1(1) = 1 - 4 + 2 = -1 < 0 \implies f_1(x_+) < 0$；
+         - $f_1(2) = 32 - 8 + 2 = 26 > 0$。
+
+         故 $f_1$ 恰有 $3$ 个实根与 $1$ 对共轭非实复根，复共轭在伽罗瓦群中给出一个对换。
+      3. 由 $S_5$ 生成引理，$\operatorname{Gal}(f_1 / \mathbb{Q}) \cong S_5$ 不可解，故 **$x^5 - 4x + 2 = 0$ 不可用根式求解**。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      $f_2(x) = x^5 - x - 1$（提示：此多项式在实轴上只有 $1$ 个实根，无法直接用复共轭得到单个对换；可援引本节的 Dedekind 模 $p$ 分解定理，分别在 $\mathbb{F}_2[x]$ 与 $\mathbb{F}_3[x]$ 中分解 $f_2(x)$ 来认证 $\operatorname{Gal}(f_2 / \mathbb{Q}) \cong S_5$）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      分两步采样：先在 $\mathbb{F}_2[x]$ 中将 $x^5 + x + 1$ 试除唯一二次不可约多项式 $x^2 + x + 1$，得到 $(2, 3)$-型无重根分解（其置换的立方即为一个对换）；再在 $\mathbb{F}_3[x]$ 中验证无根且 $\gcd(f_2, x^9 - x) = 1$，从而既推出 $f_2$ 在 $\mathbb{Q}[x]$ 不可约又得到一个 $5$-轮换。
+    </ExerciseHint>
+    <ExerciseSolution>
+      1. **模 $2$ 分解**：在 $\mathbb{F}_2[x]$ 中，$f_2(x) = x^5 + x + 1$ 无根（$f_2(0) = f_2(1) = 1$）。试除 $\mathbb{F}_2[x]$ 中唯一的二次不可约多项式 $x^2 + x + 1$：
+
+         $$
+         x^5 + x + 1 = (x^2 + x + 1)(x^3 + x^2 + 1) \quad \text{在 } \mathbb{F}_2[x] \text{ 中}
+         $$
+
+         两个因子皆不可约且互异（无重根，故 $2 \nmid \operatorname{disc}(f_2)$）。由 Dedekind 模 $p$ 定理，$\operatorname{Gal}(f_2 / \mathbb{Q}) \le S_5$ 含有一个 $(2, 3)$-型置换 $\sigma = (a\;b)(c\;d\;e)$！对其取立方立得 $\sigma^3 = (a\;b)$——**伽罗瓦群包含一个对换**！
+      2. **模 $3$ 不可约性**：在 $\mathbb{F}_3[x]$ 中，$f_2(x) = x^5 - x - 1$ 无根（$f_2(0) = 2,\; f_2(1) = 2,\; f_2(2) = 32 - 2 - 1 = 29 \equiv 2 \pmod 3$）。
+         再检验是否有二次不可约因子（即验证 $\gcd(f_2, x^9 - x) = 1$）：在 $\mathbb{F}_3[x]/(f_2)$ 中利用 $x^5 \equiv x + 1$，计算：
+
+         $$
+         \begin{aligned}
+         x^9 &= x^4 \cdot x^5 \equiv x^4(x + 1) = x^5 + x^4 \equiv x^4 + x + 1 \\
+         x^9 - x &\equiv x^4 + 1 \pmod{f_2}
+         \end{aligned}
+         $$
+
+         再算 $\gcd(x^5 - x - 1,\; x^4 + 1)$：$x^5 - x - 1 = x(x^4 + 1) + (x - 1)$（模 3 中 $-2x = x$），而 $x^4 + 1$ 在 $x = 1$ 处取 $2 \neq 0$，故 $\gcd(f_2, x^9 - x) = 1$！因此 $f_2(x)$ 在 $\mathbb{F}_3[x]$ 中**无 1 次和 2 次因子，从而不可约**。
+      3. **合龙**：由模 $3$ 不可约性，既知 $f_2(x)$ 在 $\mathbb{Q}[x]$ 中不可约（<Ref id="irreducibility-criteria" sub="(2)" />），又由 Dedekind 定理知伽罗瓦群含一个 **$5$-轮换**。结合第 1 步得到的**对换**，由 $S_5$ 生成引理即证 $\operatorname{Gal}(f_2 / \mathbb{Q}) \cong S_5$ 不可解，故 **$x^5 - x - 1 = 0$ 不可用根式求解**！
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-10-6" difficulty="挑战" title="用伽罗瓦理论给出代数基本定理的纯代数（近乎零分析）证明">
+  <ExercisePrompt>
+    只允许使用两条来自微积分的基本实分析事实：
+    - **(A1)** 任意奇次实系数多项式在 $\mathbb{R}$ 中至少有一个实根（介值定理）；
+    - **(A2)** 任意复数在 $\mathbb{C}$ 中都有平方根（等价于 $\mathbb{C}$ 没有 $2$ 次扩域）。
+
+    利用本章的**伽罗瓦基本定理**与第 5 章的**西罗定理（<Ref id="sylow-theorems" />）**，证明**代数基本定理**：$\mathbb{C}$ 是代数闭域（即 $\mathbb{C}$ 不存在任何非平凡有限扩域）。
+  </ExercisePrompt>
+  <ExerciseHint>
+    设 $K / \mathbb{C}$ 为任意有限扩域，先将 $K$ 扩大为实数域 $\mathbb{R}$ 上的有限伽罗瓦扩张 $E / \mathbb{R}$（注意 $\mathbb{R} \subset \mathbb{C} \subseteq K \subseteq E$）。记 $G = \operatorname{Gal}(E / \mathbb{R})$，写 $|G| = 2^m \cdot u$（$u$ 为奇数），取 $G$ 的一个 Sylow $2$-子群 $P$！考察固定域 $E^P$ 在 $\mathbb{R}$ 上的次数 $u$（奇数），用 (A1) 强迫 $u = 1$；再看 $2$-群 $H = \operatorname{Gal}(E / \mathbb{C}) \le P$，若 $H \neq \{e\}$ 则由 $2$-群性质必含指数为 $2$ 的子群，与 (A2) 矛盾！
+  </ExerciseHint>
+  <ExerciseSolution>
+    设 $K / \mathbb{C}$ 为任意有限扩域，我们要证 $K = \mathbb{C}$。
+    1. **提升到 $\mathbb{R}$ 上的有限伽罗瓦扩张**：因 $[\mathbb{C} : \mathbb{R}] = 2$，$K / \mathbb{R}$ 是特征 $0$（自动可分）的有限扩张。取 $K / \mathbb{R}$ 的正规闭包 $E$（即将 $K / \mathbb{R}$ 一组有限生成元的极小多项式之积作分裂域），则 $\mathbb{R} \subset \mathbb{C} \subseteq K \subseteq E$ 且 $E / \mathbb{R}$ 是有限伽罗瓦扩张。记 $G = \operatorname{Gal}(E / \mathbb{R})$，写出群阶的 $2$-因子分解：
+
+       $$
+       |G| = [E : \mathbb{R}] = 2^m \cdot u \qquad (m \ge 1,\; u \text{ 为奇数})
+       $$
+
+    2. **消灭奇数因子 $u$（西罗定理 + 事实 A1）**：由西罗第一定理（<Ref id="sylow-theorems" />），$G$ 存在阶为 $2^m$ 的 Sylow $2$-子群 $P \le G$。令 $L := E^P$ 为其固定域。由伽罗瓦基本定理：
+
+       $$
+       [L : \mathbb{R}] = [G : P] = u \quad \text{（奇数）}
+       $$
+
+       由本原元定理（特征 $0$ 有限扩张必单扩张），写 $L = \mathbb{R}(\alpha)$，其中极小多项式 $m_{\alpha, \mathbb{R}}(x) \in \mathbb{R}[x]$ 是次数为奇数 $u$ 的不可约多项式。但由实分析事实 (A1)，奇次实多项式在 $\mathbb{R}$ 中必有实根，若 $u > 1$ 则它必含一次因式而可约，矛盾！因此必有 **$u = 1$**，即 $|G| = 2^m$，$G$ 是一个有限 **$2$-群**！
+    3. **消灭 $2$-幂部分（$2$-群极大子群 + 事实 A2）**：令 $H := \operatorname{Gal}(E / \mathbb{C}) \le G$。作为 $2$-群的子群，$H$ 也是 $2$-群，记 $|H| = 2^r$。
+       反设 $r \ge 1$（即 $E \neq \mathbb{C}$）。由有限 $p$-群性质（利用 <Ref id="class-equation" /> 对群阶施归纳：取 $H$ 中心 $Z(H)$ 中的 $2$ 阶正规子群 $N$，对 $H/N$ 取指数 $2$ 子群再经第四同构定理拉回），任何非平凡有限 $2$-群 $H$ 必存在一个**指数为 $2$ 的子群** $H' < H$（$|H'| = 2^{r-1}$）。
+       由伽罗瓦基本定理，对应固定域 $M := E^{H'}$ 满足 $\mathbb{C} \subset M \subseteq E$ 且：
+
+       $$
+       [M : \mathbb{C}] = [H : H'] = 2
+       $$
+
+       于是 $M = \mathbb{C}(\beta)$ 是 $\mathbb{C}$ 的一个 $2$ 次扩域，即存在 $\mathbb{C}[x]$ 中的不可约二次多项式 $x^2 + bx + c$。但由配方 $(x + b/2)^2 = b^2/4 - c$ 及事实 (A2)（任意复数在 $\mathbb{C}$ 中有平方根），该二次多项式在 $\mathbb{C}$ 中必有根而可约，矛盾！
+    4. **结论**：必有 $r = 0$，即 $H = \{e\}$，从而 $E = \mathbb{C}$，进而 $\mathbb{C} \subseteq K \subseteq E = \mathbb{C}$ 迫使 $K = \mathbb{C}$。因此 $\mathbb{C}$ 没有任何非平凡有限扩域，即为代数闭域！
+  </ExerciseSolution>
+</Exercise>
