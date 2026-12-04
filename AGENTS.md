@@ -1,0 +1,52 @@
+# AGENTS.md — Repository Guide for AI Agents
+
+Guidance for coding agents contributing to **Algebra4CS** (Vite + React + TypeScript + MDX + Sass + offline KaTeX).
+
+## Placement Rules
+
+- `src/chapters/<chapter-id>/` — Self-contained chapter folders: prose (`index.mdx`) plus chapter-specific interactive lab components (`*.tsx`), math helpers (`*.ts`), and styles (`*.scss`).
+- `src/components/` — Reusable layout and pedagogical UI components with co-located `.scss` files. Pedagogical blocks (`Callout`, `Proof`, `Exercise`, `LabBox`, `Quiz`, `MathTex`, `CodeBlock`) are globally provided to MDX via `src/components/mdxComponents.ts`.
+- `src/hooks/` — Reusable custom React hooks for any shared stateful or effectful logic.
+- `src/styles/` — Shared Sass partials (`_tokens.scss`, `_mixins.scss`, `_base.scss`, `_labs.scss`) and global entry (`main.scss`).
+- `src/data/` — Course registry (`chapters.ts`) and global state providers (`AppProvider.tsx`, `appContext.ts`).
+- `src/pages/` — Top-level route views (`HomePage`, `ChapterPage`).
+
+## Coding & Architecture Conventions
+
+- **Package Manager:** Always use `pnpm`.
+- **Path Aliases:** Always use `@/` (mapped to `src/`) for cross-directory imports in both TypeScript and Sass (`@use "@/styles/tokens" as *`). Parent relative imports (`../`) are forbidden and enforced by ESLint (`no-restricted-imports`).
+- **Styling:**
+  - Never use inline `style={...}` attributes in TSX/MDX.
+  - Use plain modular `.scss` files (do not use `.module.scss`).
+  - Leverage shared Sass variables/mixins in `@/styles/_tokens.scss`, `@/styles/_mixins.scss`, and `@/styles/_labs.scss`.
+- **Hooks:** Extract reusable stateful/effectful patterns into dedicated hooks under `src/hooks/` rather than duplicating logic inside components.
+- **Formatting & Linting:** Double quotes, 2-space indentation, and trailing semicolons (`.prettierrc` + `eslint.config.js`). Run `pnpm format:check && pnpm lint && pnpm build` after changes.
+
+## Content & Language Policy
+
+- **Language Split:**
+  - **Chinese:** Chapter prose (`*.mdx`), theorems, proofs, exercises, interactive lab copy, and user-facing UI labels.
+  - **English:** Code comments, TypeScript/ESLint/tool configuration messages, and repository documentation (`README.md`, `AGENTS.md`).
+- **Pedagogical Tone & Depth:**
+  - Keep prose calm, clear, rigorous, and intuitive; subtle dry humor is welcome, while overly cutesy or forced lively phrasing should be avoided.
+  - **Never use unnecessary defensive framing** (e.g., avoid "不是 A 而是 B" / "并非 A 而是 B"). State concepts directly.
+  - Treat programming analogies and interactive sandboxes as intuition scaffolds, not substitutes for the mathematics. Cover serious undergraduate abstract algebra depth (definitions, formal theorems, collapsible `<Proof>` derivations, counterexamples).
+  - End every completed chapter with graded `<Exercise>` problems (`基础` / `进阶` / `挑战`) containing collapsed hints and full solutions.
+
+## Git Workflow & Commit Convention
+
+- **Commit Format:**
+  - Title: `<type>: <short message>`, where `<type>` is one of `feat`, `chore`, `chapter`, `doc`, `refactor`, `fix`.
+  - Body/description is optional; if included, keep it concise (1–3 sentences, no long walls of text).
+  - Never add AI `Co-Authored-By` or AI attribution trailers to commit messages or PR descriptions.
+- **Branching Strategy:**
+  - Create a feature/chapter branch off `main` for development, then merge it back into `main`.
+  - Local development merges directly into `main` without a PR workflow; external contributions merge via PR.
+
+## Authoring a New Chapter
+
+1. Write the chapter prose in `src/chapters/<chapter-id>/index.mdx` using Markdown, `$...$` / `$$...$$` LaTeX math, and fenced code blocks.
+2. Use globally injected MDX components directly without importing: `<Callout>`, `<Proof>`, `<Exercise>`, `<Quiz>`, `<LabBox>`, `<MathTex>`.
+3. Place chapter-specific interactive labs and `.scss` stylesheets in the same chapter folder, importing shared modules via `@/`.
+4. Update the chapter's `status` from `"planned"` to `"ready"` in `src/data/chapters.ts`.
+5. Verify with `pnpm format:check && pnpm lint && pnpm build`.
