@@ -30,8 +30,17 @@ import { AxiomCheckerLab } from "./AxiomCheckerLab";
   3. **自映射复合 $(\operatorname{End}(X), \circ, \mathrm{id}_X)$**：设 $X$ 为非空集合，记 $\operatorname{End}(X) = \{ f \mid f : X \to X \}$ 为全体自映射，运算为函数复合 $(f \circ g)(x) = f(g(x))$。对任意 $f, g, h$ 与 $x \in X$：
      $$((f \circ g) \circ h)(x) = (f \circ g)(h(x)) = f(g(h(x))) = (f \circ (g \circ h))(x)$$
      因此函数复合**天然满足结合律**，恒等映射 $\mathrm{id}_X$ 是单位元。当 $|X| \ge 2$ 时（取两个分别映到不同常值的常映射 $c_a, c_b$，有 $(c_a \circ c_b)(x) = a \neq b = (c_b \circ c_a)(x)$），$\operatorname{End}(X)$ 构成典型的**非交换幺半群**（当 $|X| = 1$ 时它退化为单元素交换幺半群）。
-  4. **区间最大子段和的线段树摘要（耦合状态的非交换幺半群）**：对于非空实数数组，仅记录标量“最大子段和”存在**摘要信息不足**问题——相同摘要无法唯一决定拼接后的摘要（例如 `[2, -2]` 与 `[-2, 2]` 的最大子段和同为 `2`，分别在右侧拼接 `[2]` 后答案变为 `2` 与 `4`）。将任意非空区间 $A$ 的摘要扩充为四元组 $m(A) = (s, p, q, b)$，分别记录总和、最大非空前缀和、最大非空后缀和、最大非空子段和，定义相邻区间合并运算：
-     $$(s_1, p_1, q_1, b_1) \bullet (s_2, p_2, q_2, b_2) = \bigl(s_1 + s_2,\; \max(p_1, s_1 + p_2),\; \max(q_2, q_1 + s_2),\; \max(b_1, b_2, q_1 + p_2)\bigr)$$
+  4. **区间最大子段和的线段树摘要（耦合状态的非交换幺半群）**：对于非空实数数组，仅记录标量“最大子段和”存在**摘要信息不足**问题——相同摘要无法唯一决定拼接后的摘要（例如 `[2, -2]` 与 `[-2, 2]` 的最大子段和同为 `2`，分别在右侧拼接 `[2]` 后答案变为 `2` 与 `4`）。将任意非空区间 $A$ 的摘要扩充为四元组 $m(A) = (s, p, q, b)$，分别记录总和、最大非空前缀和、最大非空后缀和、最大非空子段和，定义相邻区间合并 $(s_1, p_1, q_1, b_1) \bullet (s_2, p_2, q_2, b_2) = (s, p, q, b)$，其中：
+
+     $$
+     \begin{aligned}
+     s &= s_1 + s_2, \\
+     p &= \max(p_1,\; s_1 + p_2), \\
+     q &= \max(q_2,\; q_1 + s_2), \\
+     b &= \max(b_1,\; b_2,\; q_1 + p_2)
+     \end{aligned}
+     $$
+
      由于 $m(A \mathbin{\Vert} B) = m(A) \bullet m(B)$ 忠实反映数组串联（本身满足结合律），该运算在合法摘要集合上构成半群；再借助习题 1.5 外挂一个表示空区间的单位元 $\varepsilon$，即构成支持 $O(\log n)$ 区间查询与单点修改的非交换幺半群。
   5. **反例一：减法 $(\mathbb{Z}, -)$**：$(10 - 4) - 2 = 4 \neq 10 - (4 - 2) = 8$，破坏结合律，仅为原群。
   6. **反例二：IEEE-754 binary64 浮点数加法**：在双精度浮点数默认舍入规则下，$10^{16} + 1$ 与 $-10^{16} + 1$ 的低位 $1$ 均会被截断舍去，于是
@@ -59,9 +68,11 @@ import { AxiomCheckerLab } from "./AxiomCheckerLab";
 4. $a((bc)d) = (a(bc))d = ((ab)c)d$（先对外层 3 元用结合律把 $d$ 剥出来，再对内层用结合律）；
 5. $a(b(cd)) = a((bc)d) = ((ab)c)d$（先化简右子树，再转回第 4 种）。
 
-规律一眼可见：**只要把任何一棵二叉语法树的右子树先化简成 `(其余) ∘ a_n`，再用一次 3 元结合律把最后元素 $a_n$ 剥离到最外层右侧，问题规模就从 $n$ 降到了 $n - 1$！**
+规律一眼可见：用数据结构视角看，整个过程就是对表达式 AST 做**递归规范化**——若根节点的右子树已经是单个叶子 $a_n$，直接递归规范化左子树即可；若右子树包含至少 $2$ 个元素，则先把它递归规范化为 `Y ∘ a_n`，再在根节点做一次 3 元结合律“**左旋**”得到 `(Q1 ∘ Y) ∘ a_n`（把最右叶子 $a_n$ 剥离出来），最后递归规范化包含 $n - 1$ 个元素的新左子树 `Q1 ∘ Y`，直至整棵树拉直为标准左结合链 `(((a_1 ∘ a_2) ∘ a_3) ∘ ...) ∘ a_n`。
 
 <Proof title="展开完整证明（对元素个数 n 作强数学归纳）">
+  **思路导航**：强归纳法在这里的作用相当于递归处理子树——因为左右子树各自的叶子数都严格小于 $n$，可以直接假设它们都已经被“拉直”为标准左结合链表，我们只需把这两条链表拼接后再做一次 3 元结合律旋转。
+
   对序列长度 $n$ 施加强归纳法。
 
   - **基础情形**：$n = 1, 2$ 仅有唯一写法；$n = 3$ 即结合律公理本身。
@@ -99,10 +110,23 @@ import { AxiomCheckerLab } from "./AxiomCheckerLab";
 </Callout>
 
 <Proof title="展开证明" defaultOpen={true}>
-  **1.** 考察乘积 $e_L \bullet e_R$：利用 $e_L$ 的左单位元性质得 $e_L \bullet e_R = e_R$；利用 $e_R$ 的右单位元性质得 $e_L \bullet e_R = e_L$。由等号传递性立得 $e_L = e_R$。
+  **思路导航**：当手里同时有“一个左条件”和“一个右条件”想证明两者相等时，标准套路是**把两个待比较对象直接放到同一个乘积里**——让左条件化简一边，右条件化简另一边。第 1 条让 $e_L$ 与 $e_R$ 相遇（$e_L \bullet e_R$）；第 2 条把共享的元素 $a$ 夹在 $b$ 和 $c$ 中间（$b \bullet a \bullet c$），通过移动括号让两边的逆元条件分别生效。
+
+  **1.** 考察乘积 $e_L \bullet e_R$：
+  - 把 $e_R$ 当作普通元素、使用 $e_L$ 的左单位元性质，得 $e_L \bullet e_R = e_R$；
+  - 把 $e_L$ 当作普通元素、使用 $e_R$ 的右单位元性质，得 $e_L \bullet e_R = e_L$。
+  - 由等号传递性立得 $e_L = e_R$。
 
   **2.** 利用结合律对三元乘积 $b \bullet a \bullet c$ 施加两种加括号方式：
-  $$b = b \bullet e = b \bullet (a \bullet c) = (b \bullet a) \bullet c = e \bullet c = c$$
+
+  $$
+  \begin{aligned}
+  b &= b \bullet e && \text{（单位元公理）} \\
+    &= b \bullet (a \bullet c) && \text{（代入右逆元 } a \bullet c = e \text{）} \\
+    &= (b \bullet a) \bullet c && \text{（结合律）} \\
+    &= e \bullet c = c && \text{（代入左逆元 } b \bullet a = e \text{）}
+  \end{aligned}
+  $$
 </Proof>
 
 <Callout type="warning" title="⚠️ 反例：仅有左单位元时可以有无穷多个！">
@@ -118,10 +142,27 @@ import { AxiomCheckerLab } from "./AxiomCheckerLab";
 </Callout>
 
 <Proof title="展开证明">
+  **思路导航**：最容易踩坑的地方是直觉以为 $(a \bullet b)^{-1}$ 等于 $a^{-1} \bullet b^{-1}$。在非交换世界里，撤销“先执行 $b$、再执行 $a$”的复合操作，必须像**栈（LIFO）回滚事务日志**一样先撤销后发生的，也就是按反序 $b^{-1} \bullet a^{-1}$ 逐层对消。
+
   - **含单位元**：因 $e \bullet e = e$，故 $e \in M^\times$ 且 $e^{-1} = e$。
-  - **对运算封闭**：任取 $a, b \in M^\times$，记它们的逆元为 $a^{-1}, b^{-1}$。直接验证 $b^{-1} \bullet a^{-1}$ 为 $a \bullet b$ 的双边逆元：
-    $$(a \bullet b) \bullet (b^{-1} \bullet a^{-1}) = a \bullet (b \bullet b^{-1}) \bullet a^{-1} = a \bullet e \bullet a^{-1} = a \bullet a^{-1} = e$$
-    $$(b^{-1} \bullet a^{-1}) \bullet (a \bullet b) = b^{-1} \bullet (a^{-1} \bullet a) \bullet b = b^{-1} \bullet e \bullet b = b^{-1} \bullet b = e$$
+  - **对运算封闭**：任取 $a, b \in M^\times$，记它们的逆元为 $a^{-1}, b^{-1}$。验证 $b^{-1} \bullet a^{-1}$ 为 $a \bullet b$ 的双边逆元（由内向外逐层消去）：
+
+    $$
+    \begin{aligned}
+    (a \bullet b) \bullet (b^{-1} \bullet a^{-1}) &= a \bullet (b \bullet b^{-1}) \bullet a^{-1} && \text{（结合律）} \\
+      &= a \bullet e \bullet a^{-1} && \text{（} b \bullet b^{-1} = e \text{）} \\
+      &= a \bullet a^{-1} = e && \text{（单位元与逆元）}
+    \end{aligned}
+    $$
+
+    $$
+    \begin{aligned}
+    (b^{-1} \bullet a^{-1}) \bullet (a \bullet b) &= b^{-1} \bullet (a^{-1} \bullet a) \bullet b && \text{（结合律）} \\
+      &= b^{-1} \bullet e \bullet b && \text{（} a^{-1} \bullet a = e \text{）} \\
+      &= b^{-1} \bullet b = e && \text{（单位元与逆元）}
+    \end{aligned}
+    $$
+
     因此 $a \bullet b \in M^\times$，且 $(a \bullet b)^{-1} = b^{-1} \bullet a^{-1}$。
   - **对逆元封闭**：若 $a \in M^\times$，由对称性 $a$ 本身即为 $a^{-1}$ 的双边逆元，故 $a^{-1} \in M^\times$。
 </Proof>
@@ -153,7 +194,9 @@ import { AxiomCheckerLab } from "./AxiomCheckerLab";
   - **反例（为什么必须显式要求保单位元）**：考虑 $\varphi : (\mathbb{N}, \times, 1) \to (\mathbb{N}, \times, 1)$ 定义为常零映射 $\varphi(n) = 0$。它满足 $\varphi(ab) = 0 = 0 \cdot 0 = \varphi(a)\varphi(b)$，但 $\varphi(1) = 0 \neq 1$！在幺半群中由于缺少逆元，保运算无法自动推出保单位元，所以定义 1.2 必须把第二条单独列出（到下一章的群同态时，第二条将可以由第一条自动推出）。
 </Callout>
 
-有了幺半群同态的正式定义，我们就可以精确阐述**自由幺半群**为什么在代数和计算机科学（自动机、编译器、函数式编程）中占据基础地位：
+有了幺半群同态的正式定义，我们来看一个在工程架构（如事件溯源 Event Sourcing、编译器词法流、函数式归约）与代数中完全同源的概念——**自由幺半群**。
+
+先想一个程序员熟悉的场景：为什么系统常常先保存**原始事件列表** `Event[]`（只按发生顺序追加，不做任何压缩或提前求和），再由下游按需派生出“事件总数”“金额总和”“最大延迟”等各种聚合指标？因为只要指定“单条事件怎么转成某个目标幺半群的值”（映射 $f : \Sigma \to M$），整段日志怎么归约就被唯一确定了（即 `foldMap`）。数学家把这种“零额外约束、可唯一映射到任意目标结构”的特征提炼为**泛性质（Universal Property）**：
 
 <Callout type="theorem" title="📐 定义 1.3 与命题 1.4（自由幺半群及其泛性质）">
   设 $\Sigma$ 为任意集合（字母表）。由 $\Sigma$ 中元素构成的全体有限序列（含空序列 $\varepsilon$）记作 $\Sigma^*$，在串联运算下构成**自由幺半群** $(\Sigma^*, \cdot, \varepsilon)$。
@@ -162,15 +205,17 @@ import { AxiomCheckerLab } from "./AxiomCheckerLab";
 </Callout>
 
 <Proof title="展开证明（泛性质的存在性与唯一性）">
-  - **唯一性**：设 $\tilde{f} : \Sigma^* \to M$ 是满足条件的幺半群同态。由保单位元必有 $\tilde{f}(\varepsilon) = e$；对任意长度为 $k \ge 1$ 的序列 $w = c_1 c_2 \cdots c_k$，反复利用保运算性质并结合 $\tilde{f}(c_i) = f(c_i)$ 强制得出：
+  **思路导航**：在代数中证明“存在且唯一”有一个非常顺手的反向顺序——**先假定它存在来推唯一性**，推导过程往往会直接把唯一可能的显式公式“逼出来”；随后再拿这个公式去验证**存在性**（确认它确实满足同态公理）。
+
+  - **唯一性（先逼出唯一公式）**：设 $\tilde{f} : \Sigma^* \to M$ 是满足条件的幺半群同态。由保单位元必有 $\tilde{f}(\varepsilon) = e$；对任意长度为 $k \ge 1$ 的序列 $w = c_1 c_2 \cdots c_k$，反复利用保运算性质并结合 $\tilde{f}(c_i) = f(c_i)$ 强制得出：
     $$\tilde{f}(c_1 c_2 \cdots c_k) = \tilde{f}(c_1) \bullet \tilde{f}(c_2) \bullet \dots \bullet \tilde{f}(c_k) = f(c_1) \bullet f(c_2) \bullet \dots \bullet f(c_k)$$
     因此 $\tilde{f}$ 在 $\Sigma^*$ 每一点上的取值被完全锁死，若存在则必唯一。
-  - **存在性**：直接按上述公式定义 $\tilde{f}(\varepsilon) = e$ 及 $\tilde{f}(c_1 \cdots c_k) = f(c_1) \bullet \dots \bullet f(c_k)$。由广义结合律（定理 1.1），对任意 $u = c_1 \cdots c_k$ 与 $v = d_1 \cdots d_m$，有
-    $$\tilde{f}(uv) = f(c_1) \bullet \dots \bullet f(c_k) \bullet f(d_1) \bullet \dots \bullet f(d_m) = \tilde{f}(u) \bullet \tilde{f}(v)$$
+  - **存在性（验证该公式确实保运算）**：直接按上述公式定义 $\tilde{f}(\varepsilon) = e$ 及 $\tilde{f}(c_1 \cdots c_k) = f(c_1) \bullet \dots \bullet f(c_k)$。由广义结合律（定理 1.1），对任意 $u = c_1 \cdots c_k$ 与 $v = d_1 \cdots d_m$，把两段拼接后的连乘拆成前后两半：
+    $$\tilde{f}(uv) = \bigl(f(c_1) \bullet \dots \bullet f(c_k)\bigr) \bullet \bigl(f(d_1) \bullet \dots \bullet f(d_m)\bigr) = \tilde{f}(u) \bullet \tilde{f}(v)$$
     当 $u$ 或 $v$ 为空串 $\varepsilon$ 时由单位元公理显然成立。故 $\tilde{f}$ 是合法的幺半群同态。
 </Proof>
 
-用程序员的话翻译命题 1.4：$\tilde{f}$ 正是函数式编程里的 `foldMap(f, M)`——先把列表 `List<A>` 里的每个元素经 `f: A -> M` 映射进目标幺半群，再用 `M.op` 与 `M.empty` 归约成一个值。**自由幺半群之所以“自由”，是因为它只保留了元素的先后次序，没有丢失任何信息；任何具体幺半群的批量求值，都可以唯一地表示为自由幺半群上的一个同态！**
+回到代码视角，上述唯一诱导出的同态 $\tilde{f}$ 正是函数式编程里的 `foldMap(list, f, M)`——先把列表中的每个元素经 `f: A -> M` 映射进目标幺半群，再用 `M.op` 与 `M.empty` 归约。例如取 $M = (\mathbb{N}, +, 0)$ 且 $f(c) = 1$，唯一同态 $\tilde{f}$ 立即还原出例 1.2 的字符串长度函数 `len`；取 $M = (\mathbb{N}, +, 0)$ 且 $f(c) = [c == \text{'a'}]$，就得到字符 `'a'` 的计数函数。
 
 ```typescript
 // Universal property of Free Monoid (Array<A>) implemented as foldMap
@@ -269,7 +314,7 @@ function foldMap<A, M>(
   - 若 $y = 1$：$(x \cdot 1)z = xz = x(1 \cdot z)$。
   - 若 $z = 1$：$(xy) \cdot 1 = xy = x(y \cdot 1)$。
 
-  全部情形均成立，故 $(S^1, \bullet, 1)$ 为幺半群。（对应 Rust/Haskell 代码：对任意实现 `Semigroup` 的类型 `T`，`Option<T>` 以 `None` 为单位元自动成为 `Monoid`，且当遇到非空值时用内部运算合并，无需为类型强行伪造极值哨兵如 `-Infinity`。）
+  全部情形均成立，故 $(S^1, \bullet, 1)$ 为幺半群。（编程对照：在 Haskell 标准库中，`Semigroup a => Monoid (Maybe a)` 直接内置了这一实例，以 `Nothing` 为单位元、`Just x <> Just y = Just (x <> y)`；在 Rust 中标准库未内置 `Semigroup` / `Monoid` trait，但可通过自定义 trait 或相关 crate 为 `Option<T>` 实现同样规则——以 `None` 为单位元、遇到两个 `Some` 时调用内部半群运算合并，无需为类型强行伪造极值哨兵如 `-Infinity`。）
 </Exercise>
 
 <Exercise
