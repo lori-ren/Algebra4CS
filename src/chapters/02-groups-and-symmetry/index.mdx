@@ -727,16 +727,32 @@ isEvenPerm = even . minSwaps
   options={[
     {
       label: "A. 阶为 8，偶置换",
-      explain: "两个不相交轮换的阶等于各长度的最小公倍数 lcm(5, 3) = 15（而非相加 5 + 3 = 8）。",
+      explain: (
+        <>
+          两个不相交轮换的阶等于各长度的最小公倍数 <MathTex tex="\operatorname{lcm}(5, 3) = 15" />
+          （而非相加 <MathTex tex="5 + 3 = 8" />）。
+        </>
+      ),
     },
     {
       label: "B. 阶为 15，偶置换",
       correct: true,
-      explain: "正确。不相交轮换长度为 5 和 3，故阶为 lcm(5, 3) = 15；5-轮换需 4 个对换（偶），3-轮换需 2 个对换（偶），总计 6 个对换，故为偶置换。",
+      explain: (
+        <>
+          正确。不相交轮换长度为 5 和 3，故阶为 <MathTex tex="\operatorname{lcm}(5, 3) = 15" />
+          ；5-轮换需 4 个对换（偶），3-轮换需 2 个对换（偶），总计 6 个对换，故为偶置换。
+        </>
+      ),
     },
     {
       label: "C. 阶为 15，奇置换",
-      explain: "阶确实是 lcm(5, 3) = 15，但注意 k-轮换的奇偶性与 k - 1 相同：奇数长度的 5-轮换与 3-轮换都是偶置换，乘积仍为偶置换。",
+      explain: (
+        <>
+          阶确实是 <MathTex tex="\operatorname{lcm}(5, 3) = 15" />，但注意{" "}
+          <MathTex tex="k" />-轮换的奇偶性与 <MathTex tex="k - 1" />{" "}
+          相同：奇数长度的 5-轮换与 3-轮换都是偶置换，乘积仍为偶置换。
+        </>
+      ),
     },
   ]}
 />
@@ -745,135 +761,258 @@ isEvenPerm = even . minSwaps
 
 ## 本章习题
 
-<Exercise
-  id="ex-2-1"
-  difficulty="基础"
-  title="反例构造：左单位元加右逆元不足以构成群"
-  statement={<>构造一个有限半群 <MathTex tex="(S, \bullet)" />（<MathTex tex="|S| \ge 2" />），使得它存在左单位元 <MathTex tex="e" />，且每个元素都有关于 <MathTex tex="e" /> 的右逆元（<MathTex tex="\forall a,\; \exists a',\; aa' = e" />），但 <MathTex tex="(S, \bullet)" /> <strong>不是群</strong>。</>}
-  hint="利用第 1 章的右投影运算 a ∘ b = b。"
->
-  取 $S = \{e, x\}$，定义右投影运算 $\forall a, b \in S,\; a \bullet b = b$。
-  - **结合律**：$(a \bullet b) \bullet c = b \bullet c = c = a \bullet (b \bullet c)$。
-  - **左单位元**：$\forall a \in S,\; e \bullet a = a$。
-  - **右逆元**：对每个 $a \in S$ 取 $a' = e$，满足 $a \bullet e = e$。
-  - **非群**：$x \bullet e = e \neq x$，且任意 $u$ 都无法充当右单位元，故 $(S, \bullet)$ 不构成群。
+<Exercise id="ex-2-1" difficulty="基础" title="反例构造：左单位元加右逆元不足以构成群">
+  <ExercisePrompt>
+    构造一个有限半群 $(S, \bullet)$（$|S| \ge 2$），使得它存在左单位元 $e$，且每个元素都有关于 $e$ 的右逆元（$\forall a,\; \exists a',\; aa' = e$），但 $(S, \bullet)$ **不是群**。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    利用第 1 章的右投影运算 $a \bullet b = b$。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    取 $S = \{e, x\}$，定义右投影运算 $\forall a, b \in S,\; a \bullet b = b$。
+    - **结合律**：$(a \bullet b) \bullet c = b \bullet c = c = a \bullet (b \bullet c)$。
+    - **左单位元**：$\forall a \in S,\; e \bullet a = a$。
+    - **右逆元**：对每个 $a \in S$ 取 $a' = e$，满足 $a \bullet e = e$。
+    - **非群**：$x \bullet e = e \neq x$，且任意 $u$ 都无法充当右单位元，故 $(S, \bullet)$ 不构成群。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-2-2"
-  difficulty="基础"
-  title="计算操练：ℤ₁₅ˣ、D₆ 与 S₆ 中的元素运算与阶"
-  statement={<>完成以下三项具体计算：<br />(1) 列出 <MathTex tex="\mathbb{Z}_{15}^\times" /> 的全部元素并计算每个元素的阶；判断 <MathTex tex="\mathbb{Z}_{15}^\times" /> 中是否存在 8 阶元素；<br />(2) 在二面体群 <MathTex tex="D_6" />（<MathTex tex="r^6 = e,\; s^2 = e,\; rs = sr^{-1}" />）中，将 <MathTex tex="w = r^4 s r^5 s r^3 s" /> 化简为标准形式 <MathTex tex="s^i r^j" />（<MathTex tex="i \in \{0,1\},\; 0 \le j < 6" />）并求 <MathTex tex="|w|" />；<br />(3) 在 <MathTex tex="S_6" /> 中，将 <MathTex tex="\sigma = (1\; 4\; 2)(2\; 5\; 6)(1\; 3\; 4)" /> 写成不相交轮换之积，求出 <MathTex tex="|\sigma|" />、<MathTex tex="\sigma^{-1}" /> 与 <MathTex tex="\operatorname{sgn}(\sigma)" />。</>}
-  hint="(1) 与 15 互质的数即不能被 3 或 5 整除的数；(2) 利用 r^k s = s r^{-k} 逐步把 s 推向左侧；(3) 从右向左追踪 1, 2, 3, 4, 5, 6。"
->
-  **(1)** $\mathbb{Z}_{15}^\times = \{1, 2, 4, 7, 8, 11, 13, 14\}$，阶为 $\varphi(15) = 8$。逐个算幂次（模 15）：
-  - $|1| = 1$；
-  - $4^2 = 16 \equiv 1$，$11^2 = 121 \equiv 1$，$14^2 = (-1)^2 \equiv 1$，故 $|4| = |11| = |14| = 2$；
-  - $2^2 = 4,\; 2^3 = 8,\; 2^4 = 16 \equiv 1$，故 $|2| = 4$；同理 $|8| = |2^3| = 4$；
-  - $7^2 = 49 \equiv 4,\; 7^4 \equiv 16 \equiv 1$，由 <Ref id="element-order-laws" sub="(1)" /> 知 $|7| \mid 4$ 且 $7^1, 7^2 \not\equiv 1$，故 $|7| = 4$；又 $7 \times 13 = 91 \equiv 1 \pmod{15}$（即 $13 = 7^{-1} = 7^3$），由 <Ref id="element-order-laws" sub="(3)" /> 立得 $|13| = |7^3| = 4 / \gcd(4, 3) = 4$。
-  最大元素阶仅为 $4$，**不存在 8 阶元素**（这说明 $\mathbb{Z}_{15}^\times$ 不是循环群）。
+<Exercise id="ex-2-2" difficulty="基础" title="计算操练：ℤ₁₅ˣ、D₆ 与 S₆ 中的元素运算与阶">
+  <ExercisePrompt>
+    完成以下三项具体计算：
+  </ExercisePrompt>
 
-  **(2)** 逐步将 $r$ 的幂跨过右侧的 $s$（注意指数模 $6$）：
-  $$
-  \begin{aligned}
-  w &= (r^4 s) r^5 s r^3 s \\
-    &= (s r^{-4}) r^5 s r^3 s = s r s r^3 s \\
-    &= s (s r^{-1}) r^3 s = s^2 r^2 s = r^2 s \\
-    &= s r^{-2} = s r^4
-  \end{aligned}
-  $$
-  所有形如 $s r^j$ 的反射元素平方均为 $(s r^j)(s r^j) = s(r^j s)r^j = s^2 r^{-j} r^j = e$，故 $|w| = 2$。
+  <ExercisePart>
+    <ExercisePrompt>
+      列出 $\mathbb{Z}_{15}^\times$ 的全部元素并计算每个元素的阶；判断 $\mathbb{Z}_{15}^\times$ 中是否存在 8 阶元素。
+    </ExercisePrompt>
 
-  **(3)** 从右向左追踪 $\sigma = (1\; 4\; 2)(2\; 5\; 6)(1\; 3\; 4)$：
-  - $1 \to 3 \to 3 \to 3$；$3 \to 4 \to 4 \to 2$；$2 \to 2 \to 5 \to 5$；$5 \to 5 \to 6 \to 6$；$6 \to 6 \to 2 \to 1$（闭环 $(1\; 3\; 2\; 5\; 6)$）；
-  - $4 \to 1 \to 1 \to 4$（不动点）。
-  因此 $\sigma = (1\; 3\; 2\; 5\; 6)$ 是一个 5-轮换：$|\sigma| = 5$，$\sigma^{-1} = (1\; 6\; 5\; 2\; 3)$，对换个数为 $5 - 1 = 4$（偶数），故 $\operatorname{sgn}(\sigma) = +1$（偶置换）。
+    <ExerciseHint>
+      与 $15$ 互质的数即不能被 $3$ 或 $5$ 整除的数，逐一计算模 $15$ 幂次并借助 <Ref id="element-order-laws" /> 加速。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      $\mathbb{Z}_{15}^\times = \{1, 2, 4, 7, 8, 11, 13, 14\}$，阶为 $\varphi(15) = 8$。逐个算幂次（模 15）：
+      - $|1| = 1$；
+      - $4^2 = 16 \equiv 1$，$11^2 = 121 \equiv 1$，$14^2 = (-1)^2 \equiv 1$，故 $|4| = |11| = |14| = 2$；
+      - $2^2 = 4,\; 2^3 = 8,\; 2^4 = 16 \equiv 1$，故 $|2| = 4$；同理 $|8| = |2^3| = 4$；
+      - $7^2 = 49 \equiv 4,\; 7^4 \equiv 16 \equiv 1$，由 <Ref id="element-order-laws" sub="(1)" /> 知 $|7| \mid 4$ 且 $7^1, 7^2 \not\equiv 1$，故 $|7| = 4$；又 $7 \times 13 = 91 \equiv 1 \pmod{15}$（即 $13 = 7^{-1} = 7^3$），由 <Ref id="element-order-laws" sub="(3)" /> 立得 $|13| = |7^3| = 4 / \gcd(4, 3) = 4$。
+
+      最大元素阶仅为 $4$，**不存在 8 阶元素**（这说明 $\mathbb{Z}_{15}^\times$ 不是循环群）。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      在二面体群 $D_6$（$r^6 = e,\; s^2 = e,\; rs = sr^{-1}$）中，将 $w = r^4 s r^5 s r^3 s$ 化简为标准形式 $s^i r^j$（$i \in \{0,1\},\; 0 \le j < 6$）并求 $|w|$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      利用 $r^k s = s r^{-k}$ 逐步把 $s$ 推向左侧（注意 $r$ 的指数模 $6$）。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      逐步将 $r$ 的幂跨过右侧的 $s$（注意指数模 $6$）：
+
+      $$
+      \begin{aligned}
+      w &= (r^4 s) r^5 s r^3 s \\
+        &= (s r^{-4}) r^5 s r^3 s = s r s r^3 s \\
+        &= s (s r^{-1}) r^3 s = s^2 r^2 s = r^2 s \\
+        &= s r^{-2} = s r^4
+      \end{aligned}
+      $$
+
+      所有形如 $s r^j$ 的反射元素平方均为 $(s r^j)(s r^j) = s(r^j s)r^j = s^2 r^{-j} r^j = e$，故 $|w| = 2$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      在 $S_6$ 中，将 $\sigma = (1\; 4\; 2)(2\; 5\; 6)(1\; 3\; 4)$ 写成不相交轮换之积，求出 $|\sigma|$、$\sigma^{-1}$ 与 $\operatorname{sgn}(\sigma)$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      按函数复合约定从右向左依次追踪 $1, 2, 3, 4, 5, 6$ 的像。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      从右向左追踪 $\sigma = (1\; 4\; 2)(2\; 5\; 6)(1\; 3\; 4)$：
+      - $1 \to 3 \to 3 \to 3$；$3 \to 4 \to 4 \to 2$；$2 \to 2 \to 5 \to 5$；$5 \to 5 \to 6 \to 6$；$6 \to 6 \to 2 \to 1$（闭环 $(1\; 3\; 2\; 5\; 6)$）；
+      - $4 \to 1 \to 1 \to 4$（不动点）。
+
+      因此 $\sigma = (1\; 3\; 2\; 5\; 6)$ 是一个 5-轮换：$|\sigma| = 5$，$\sigma^{-1} = (1\; 6\; 5\; 2\; 3)$，对换个数为 $5 - 1 = 4$（偶数），故 $\operatorname{sgn}(\sigma) = +1$（偶置换）。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-2-3"
-  difficulty="基础"
-  title="自逆群必为阿贝尔群"
-  statement={<>设 <MathTex tex="G" /> 为群，满足对所有 <MathTex tex="g \in G" /> 均有 <MathTex tex="g^2 = e" />（例如位向量异或群与克莱因四元群 <MathTex tex="V_4" />）。证明 <MathTex tex="G" /> 必为阿贝尔群。</>}
-  hint="由 g² = e 知每个元素等于自身的逆元，再对乘积 ab 施加相同性质并与反序逆元律对比。"
->
-  由 $g^2 = e$ 知对任意 $g \in G$ 有 $g^{-1} = g$。任取 $a, b \in G$，一方面 $(ab)^{-1} = ab$，另一方面由反序逆元律 $(ab)^{-1} = b^{-1}a^{-1} = ba$。两式相等即得 $ab = ba$，故 $G$ 为阿贝尔群。
+<Exercise id="ex-2-3" difficulty="基础" title="自逆群必为阿贝尔群">
+  <ExercisePrompt>
+    设 $G$ 为群，满足对所有 $g \in G$ 均有 $g^2 = e$（例如位向量异或群与克莱因四元群 $V_4$）。证明 $G$ 必为阿贝尔群。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    由 $g^2 = e$ 知每个元素等于自身的逆元，再对乘积 $ab$ 施加相同性质并与反序逆元律对比。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    由 $g^2 = e$ 知对任意 $g \in G$ 有 $g^{-1} = g$。任取 $a, b \in G$，一方面 $(ab)^{-1} = ab$，另一方面由反序逆元律 $(ab)^{-1} = b^{-1}a^{-1} = ba$。两式相等即得 $ab = ba$，故 $G$ 为阿贝尔群。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-2-4"
-  difficulty="进阶"
-  title="共轭保持元素的阶与 |ab| = |ba|"
-  statement={<>设 <MathTex tex="G" /> 为任意群，<MathTex tex="a, b, g \in G" />。证明：<br />(1) 共轭保持元素的阶：<MathTex tex="|gag^{-1}| = |a|" />；<br />(2) 即使在非交换群中，<MathTex tex="|ab| = |ba|" /> 恒成立；<br />(3) 给出反例说明：即使 <MathTex tex="a, b" /> 都是有限阶元素，在非交换群中 <MathTex tex="ab" /> 却可以是<strong>无限阶</strong>元素！</>}
-  hint="(1) 先归纳证 (gag⁻¹)^k = g a^k g⁻¹；(2) 把 ba 写成 a⁻¹(ab)a；(3) 考虑实数轴上的两个反射变换 f(x) = -x 与 g(x) = 1 - x。"
->
-  **(1)** 对任意 $k \in \mathbb{Z}^+$，相邻的 $g^{-1}g$ 逐一抵消得 $(gag^{-1})^k = g a^k g^{-1}$。因此 $(gag^{-1})^k = e \iff g a^k g^{-1} = e \iff a^k = g^{-1}eg = e$，两者使幂次等于 $e$ 的正整数集合相同，故 $|gag^{-1}| = |a|$。
+<Exercise id="ex-2-4" difficulty="进阶" title="共轭保持元素的阶与 |ab| = |ba|">
+  <ExercisePrompt>
+    设 $G$ 为任意群，$a, b, g \in G$。证明：
+  </ExercisePrompt>
 
-  **(2)** 因为 $ba = a^{-1}(ab)a = a^{-1}(ab)(a^{-1})^{-1}$ 是 $ab$ 的共轭元素，直接套用 (1) 即得 $|ba| = |ab|$。
+  <ExercisePart>
+    <ExercisePrompt>
+      共轭保持元素的阶：$|gag^{-1}| = |a|$。
+    </ExercisePrompt>
 
-  **(3)** 在实数轴双射群 $S_{\mathbb{R}}$（或矩阵群 $GL_2(\mathbb{R})$）中，取两个反射函数：$f(x) = -x$ 与 $g(x) = 1 - x$。显然 $f(f(x)) = x$ 且 $g(g(x)) = 1 - (1 - x) = x$，故 $|f| = |g| = 2$。但它们的复合为平移：
-  $$(g \circ f)(x) = 1 - (-x) = x + 1 \implies (g \circ f)^n(x) = x + n$$
-  对任意正整数 $n$ 均有 $(g \circ f)^n \neq \mathrm{id}$，故 $|g \circ f| = \infty$！若写成 $GL_2(\mathbb{R})$ 矩阵反例，可取：
+    <ExerciseHint>
+      先归纳证明 $(gag^{-1})^k = g a^k g^{-1}$，再对比使幂次等于 $e$ 的正整数集合。
+    </ExerciseHint>
 
-  $$
-  \begin{aligned}
-  A &= \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}, \\[6pt]
-  B &= \begin{pmatrix} -1 & 1 \\ 0 & 1 \end{pmatrix}
-  \end{aligned}
-  $$
+    <ExerciseSolution>
+      对任意 $k \in \mathbb{Z}^+$，相邻的 $g^{-1}g$ 逐一抵消得 $(gag^{-1})^k = g a^k g^{-1}$。因此 $(gag^{-1})^k = e \iff g a^k g^{-1} = e \iff a^k = g^{-1}eg = e$，两者使幂次等于 $e$ 的正整数集合相同，故 $|gag^{-1}| = |a|$。
+    </ExerciseSolution>
+  </ExercisePart>
 
-  它们满足 $A^2 = B^2 = I$，但乘积的 $n$ 次幂为：
+  <ExercisePart>
+    <ExercisePrompt>
+      即使在非交换群中，$|ab| = |ba|$ 恒成立。
+    </ExercisePrompt>
 
-  $$
-  (BA)^n = \begin{pmatrix} 1 & n \\ 0 & 1 \end{pmatrix} \neq I \quad (\forall n \ge 1)
-  $$
+    <ExerciseHint>
+      把 $ba$ 改写成 $a^{-1}(ab)a$，直接套用 (1)。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      因为 $ba = a^{-1}(ab)a = a^{-1}(ab)(a^{-1})^{-1}$ 是 $ab$ 的共轭元素，直接套用 (1) 即得 $|ba| = |ab|$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      给出反例说明：即使 $a, b$ 都是有限阶元素，在非交换群中 $ab$ 却可以是**无限阶**元素！
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      考虑实数轴上的两个反射变换 $f(x) = -x$ 与 $g(x) = 1 - x$（或 $GL_2(\mathbb{R})$ 中的对应矩阵）。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      在实数轴双射群 $S_{\mathbb{R}}$（或矩阵群 $GL_2(\mathbb{R})$）中，取两个反射函数：$f(x) = -x$ 与 $g(x) = 1 - x$。显然 $f(f(x)) = x$ 且 $g(g(x)) = 1 - (1 - x) = x$，故 $|f| = |g| = 2$。但它们的复合为平移：
+
+      $$
+      (g \circ f)(x) = 1 - (-x) = x + 1 \implies (g \circ f)^n(x) = x + n
+      $$
+
+      对任意正整数 $n$ 均有 $(g \circ f)^n \neq \mathrm{id}$，故 $|g \circ f| = \infty$！若写成 $GL_2(\mathbb{R})$ 矩阵反例，可取：
+
+      $$
+      \begin{aligned}
+      A &= \begin{pmatrix} -1 & 0 \\ 0 & 1 \end{pmatrix}, \\[6pt]
+      B &= \begin{pmatrix} -1 & 1 \\ 0 & 1 \end{pmatrix}
+      \end{aligned}
+      $$
+
+      它们满足 $A^2 = B^2 = I$，但乘积的 $n$ 次幂为：
+
+      $$
+      (BA)^n = \begin{pmatrix} 1 & n \\ 0 & 1 \end{pmatrix} \neq I \quad (\forall n \ge 1)
+      $$
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-2-5"
-  difficulty="进阶"
-  title="偶数阶有限群必含 2 阶元素"
-  statement={<>设 <MathTex tex="G" /> 为偶数阶有限群。仅凭“逆元配对”论证（不使用后续的拉格朗日定理或柯西定理），证明 <MathTex tex="G" /> 中必存在奇数个 2 阶元素（特别地，至少存在一个）。</>}
-  hint="把满足 g ≠ g⁻¹ 的元素两两配对，考察剩余集合 S = { g ∈ G | g = g⁻¹ } 的基数奇偶性。"
->
-  令 $S = \{ g \in G \mid g = g^{-1} \}$。在补集 $G \setminus S$ 中，每个元素 $g$ 与互异的 $g^{-1}$ 成对出现，故 $|G \setminus S|$ 为偶数。因 $|G| = |S| + |G \setminus S|$ 为偶数，必有 $|S|$ 为偶数。
+<Exercise id="ex-2-5" difficulty="进阶" title="偶数阶有限群必含 2 阶元素">
+  <ExercisePrompt>
+    设 $G$ 为偶数阶有限群。仅凭“逆元配对”论证（不使用后续的拉格朗日定理或柯西定理），证明 $G$ 中必存在奇数个 2 阶元素（特别地，至少存在一个）。
+  </ExercisePrompt>
 
-  而 $S$ 恰好由单位元 $e$（1 个）与全体 2 阶元素组成，即 $|S| = 1 + \#\{\text{2 阶元素}\}$。偶数减 $1$ 必为正奇数，故 $G$ 中恰有奇数个（至少 1 个）2 阶元素。
+  <ExerciseHint>
+    把满足 $g \neq g^{-1}$ 的元素两两配对，考察剩余集合 $S = \{ g \in G \mid g = g^{-1} \}$ 的基数奇偶性。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    令 $S = \{ g \in G \mid g = g^{-1} \}$。在补集 $G \setminus S$ 中，每个元素 $g$ 与互异的 $g^{-1}$ 成对出现，故 $|G \setminus S|$ 为偶数。因 $|G| = |S| + |G \setminus S|$ 为偶数，必有 $|S|$ 为偶数。
+
+    而 $S$ 恰好由单位元 $e$（1 个）与全体 2 阶元素组成，即 $|S| = 1 + \#\{\text{2 阶元素}\}$。偶数减 $1$ 必为正奇数，故 $G$ 中恰有奇数个（至少 1 个）2 阶元素。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-2-6"
-  difficulty="进阶"
-  title="相邻对换生成 Sₙ，以及 3-轮换生成 Aₙ"
-  statement={<>证明对称群与交错群的两条经典生成定理（某子集“生成”群指群中每个元素均可写成该集合中元素及其逆元的有限乘积；注意此处对换自逆，3-轮换的逆仍为 3-轮换）：<br />(1) 对任意 <MathTex tex="n \ge 2" />，<strong>相邻对换</strong>集合 <MathTex tex="\{(1\;2), (2\;3), \dots, (n-1\;n)\}" /> 生成整个 <MathTex tex="S_n" />（提示：这就是冒泡排序能够排好任何数组的群论本质）；<br />(2) 对任意 <MathTex tex="n \ge 3" />，全体 <strong>3-轮换</strong>生成整个交错群 <MathTex tex="A_n" />。</>}
-  hint="(1) 只需把任意对换 (i j) (i < j) 写成相邻对换的共轭链；(2) 把任意偶置换两两配对成“两个对换之积”，分有公共元和无公共元两种情形改写成 3-轮换之积。"
->
-  **(1)** 已知每个置换是对换之积，故只需证明任意对换 $(i\; j)$（$i < j$）可由相邻对换表出。对差值 $d = j - i$ 归纳：
-  - $d = 1$ 时 $(i\; i+1)$ 本身即为相邻对换。
-  - 设对差值 $d - 1$ 成立。利用轮换共轭公式（<Ref id="cycle-conjugation" />），令 $\tau = (j-1\; j)$，则
-    $$(j-1\; j)(i\; j-1)(j-1\; j) = (i\; j)$$
-    左侧中间的 $(i\; j-1)$ 差值为 $d - 1$，由归纳假设可由相邻对换表出，故 $(i\; j)$ 亦可由相邻对换表出。
+<Exercise id="ex-2-6" difficulty="进阶" title="相邻对换生成 Sₙ，以及 3-轮换生成 Aₙ">
+  <ExercisePrompt>
+    证明对称群与交错群的两条经典生成定理（某子集“生成”群指群中每个元素均可写成该集合中元素及其逆元的有限乘积；注意此处对换自逆，3-轮换的逆仍为 3-轮换）：
+  </ExercisePrompt>
 
-  **(2)** 任取 $\sigma \in A_n$，可将 $\sigma$ 写成偶数个对换之积，按每两个一组配对：$\sigma = (\tau_1 \tau_2)(\tau_3 \tau_4)\cdots(\tau_{2m-1}\tau_{2m})$。因此只需证明**任意两个对换的乘积**都能写成 3-轮换之积（设 $a, b, c, d$ 互不相同）：
-  - **两对换完全相同**：$(a\; b)(a\; b) = e$（空积，或写成 $(a\;b\;c)^3$）；
-  - **恰有一个公共元素**：直接从右向左复合得 $(a\; b)(a\; c) = (a\; c\; b)$，本身即为一个 3-轮换；
-  - **两对换不相交**：在中间插入 $(a\; c)(a\; c) = e$，按从右向左复合化为两个 3-轮换之积：
-    $$(a\; b)(c\; d) = (a\; b)(a\; c)(a\; c)(c\; d) = (a\; c\; b)(a\; c\; d)$$
-    逐点验算右端 $(a\; c\; b)(a\; c\; d)$：$a \mapsto c \mapsto b$、$b \mapsto b \mapsto a$、$c \mapsto d \mapsto d$、$d \mapsto a \mapsto c$，严格等于 $(a\; b)(c\; d)$！
-  两种非平凡情形均化为 1 个或 2 个 3-轮换之积，证毕。
+  <ExercisePart>
+    <ExercisePrompt>
+      对任意 $n \ge 2$，**相邻对换**集合 $\{(1\;2), (2\;3), \dots, (n-1\;n)\}$ 生成整个 $S_n$（这就是冒泡排序能够排好任何数组的群论本质）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      只需把任意对换 $(i\; j)$（$i < j$）按差值 $j - i$ 归纳写成相邻对换的共轭链。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      已知每个置换是对换之积，故只需证明任意对换 $(i\; j)$（$i < j$）可由相邻对换表出。对差值 $d = j - i$ 归纳：
+      - $d = 1$ 时 $(i\; i+1)$ 本身即为相邻对换。
+      - 设对差值 $d - 1$ 成立。利用轮换共轭公式（<Ref id="cycle-conjugation" />），令 $\tau = (j-1\; j)$，则
+
+        $$
+        (j-1\; j)(i\; j-1)(j-1\; j) = (i\; j)
+        $$
+
+        左侧中间的 $(i\; j-1)$ 差值为 $d - 1$，由归纳假设可由相邻对换表出，故 $(i\; j)$ 亦可由相邻对换表出。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      对任意 $n \ge 3$，全体 **3-轮换**生成整个交错群 $A_n$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      把任意偶置换两两配对成“两个对换之积”，分有公共元和无公共元两种情形改写成 3-轮换之积。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      任取 $\sigma \in A_n$，可将 $\sigma$ 写成偶数个对换之积，按每两个一组配对：$\sigma = (\tau_1 \tau_2)(\tau_3 \tau_4)\cdots(\tau_{2m-1}\tau_{2m})$。因此只需证明**任意两个对换的乘积**都能写成 3-轮换之积（设 $a, b, c, d$ 互不相同）：
+      - **两对换完全相同**：$(a\; b)(a\; b) = e$（空积，或写成 $(a\;b\;c)^3$）；
+      - **恰有一个公共元素**：直接从右向左复合得 $(a\; b)(a\; c) = (a\; c\; b)$，本身即为一个 3-轮换；
+      - **两对换不相交**：在中间插入 $(a\; c)(a\; c) = e$，按从右向左复合化为两个 3-轮换之积：
+
+        $$
+        (a\; b)(c\; d) = (a\; b)(a\; c)(a\; c)(c\; d) = (a\; c\; b)(a\; c\; d)
+        $$
+
+        逐点验算右端 $(a\; c\; b)(a\; c\; d)$：$a \mapsto c \mapsto b$、$b \mapsto b \mapsto a$、$c \mapsto d \mapsto d$、$d \mapsto a \mapsto c$，严格等于 $(a\; b)(c\; d)$！
+
+      两种非平凡情形均化为 1 个或 2 个 3-轮换之积，证毕。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-2-7"
-  difficulty="挑战"
-  title="4 阶群的完全分类（仅凭凯莱表与群公理）"
-  statement={<>证明：在同构意义下，4 阶群只有且仅有<strong>两种</strong>——循环群 <MathTex tex="C_4 \cong \mathbb{Z}_4" /> 与克莱因四元群 <MathTex tex="V_4 \cong \mathbb{Z}_2 \times \mathbb{Z}_2" />。特别地，所有 4 阶群皆为阿贝尔群。</>}
-  hint={<>设 G = &#123;e, a, b, c&#125;。利用 <Ref id="latin-square" />（拉丁方性质）排除 3 阶元的存在，再按是否存在 4 阶元分两种情况唯一填满凯莱表。</>}
->
-  设 $G = \{e, a, b, c\}$。
-  - **确认元素阶的可能取值**：对任意 $g \in G$，五个幂 $e, g, g^2, g^3, g^4$ 全部落在 4 元集合 $G$ 中，由鸽巢原理必存在 $0 \le i < j \le 4$ 使 $g^i = g^j$，两边消去 $g^i$ 得 $g^{j-i} = e$（$1 \le j - i \le 4$）。因此每个元素的阶有限且属于 $\{1, 2, 3, 4\}$；其中非单位元阶不为 $1$，只能取 $2, 3$ 或 $4$。
-  - **排除 3 阶元**：假设 $|a| = 3$，则 $e, a, a^2$ 互异，不妨令 $b = a^2$，剩余元素为 $c$。考察乘积 $ac$：由拉丁方性质，$ac \neq c$（否则 $a = e$），且第 $a$ 行中 $ae = a,\; aa = b,\; ab = a^3 = e$ 已占满 $\{a, b, e\}$，导致 $ac$ 无处可放（只能等于 $c$），矛盾！故 $G$ 中不可能有 3 阶元。
-  - **情形 1：存在 4 阶元（记作 $a$）**。此时 $G = \{e, a, a^2, a^3\}$，乘法规则由 $a^i a^j = a^{(i+j) \bmod 4}$ 完全锁定，映射 $a^k \mapsto [k]_4$ 给出同构 $G \cong (\mathbb{Z}_4, +)$。
-  - **情形 2：不存在 4 阶元**。结合上述范围，全部非单位元的阶只能为 $2$，即 $a^2 = b^2 = c^2 = e$。由拉丁方性质，第 $a$ 行已有 $ae = a$ 与 $aa = e$，且 $ab \neq b$（否则 $a=e$），故必有 $ab = c$、$ac = b$；同理 $ba = c$、$bc = a$、$ca = b$、$cb = a$。整张凯莱表唯一确定，且显式双射 $e \mapsto (0, 0),\; a \mapsto (1, 0),\; b \mapsto (0, 1),\; c \mapsto (1, 1)$ 保持全部乘积，给出 $G \cong \mathbb{Z}_2 \times \mathbb{Z}_2 = V_4$（借由已知成群的 $\mathbb{Z}_2 \times \mathbb{Z}_2$ 也同时确认了该凯莱表满足结合律、真实存在），且为阿贝尔群。
-  - **互不同构**：因群同构保持元素阶，$\mathbb{Z}_4$ 含 4 阶元而 $V_4$ 不含，故 $\mathbb{Z}_4 \not\cong V_4$。综上，4 阶群在同构意义下有且仅有这两种。
+<Exercise id="ex-2-7" difficulty="挑战" title="4 阶群的完全分类（仅凭凯莱表与群公理）">
+  <ExercisePrompt>
+    证明：在同构意义下，4 阶群只有且仅有**两种**——循环群 $C_4 \cong \mathbb{Z}_4$ 与克莱因四元群 $V_4 \cong \mathbb{Z}_2 \times \mathbb{Z}_2$。特别地，所有 4 阶群皆为阿贝尔群。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    设 $G = \{e, a, b, c\}$。利用 <Ref id="latin-square" />（拉丁方性质）排除 3 阶元的存在，再按是否存在 4 阶元分两种情况唯一填满凯莱表。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    设 $G = \{e, a, b, c\}$。
+    - **确认元素阶的可能取值**：对任意 $g \in G$，五个幂 $e, g, g^2, g^3, g^4$ 全部落在 4 元集合 $G$ 中，由鸽巢原理必存在 $0 \le i < j \le 4$ 使 $g^i = g^j$，两边消去 $g^i$ 得 $g^{j-i} = e$（$1 \le j - i \le 4$）。因此每个元素的阶有限且属于 $\{1, 2, 3, 4\}$；其中非单位元阶不为 $1$，只能取 $2, 3$ 或 $4$。
+    - **排除 3 阶元**：假设 $|a| = 3$，则 $e, a, a^2$ 互异，不妨令 $b = a^2$，剩余元素为 $c$。考察乘积 $ac$：由拉丁方性质，$ac \neq c$（否则 $a = e$），且第 $a$ 行中 $ae = a,\; aa = b,\; ab = a^3 = e$ 已占满 $\{a, b, e\}$，导致 $ac$ 无处可放（只能等于 $c$），矛盾！故 $G$ 中不可能有 3 阶元。
+    - **情形 1：存在 4 阶元（记作 $a$）**。此时 $G = \{e, a, a^2, a^3\}$，乘法规则由 $a^i a^j = a^{(i+j) \bmod 4}$ 完全锁定，映射 $a^k \mapsto [k]_4$ 给出同构 $G \cong (\mathbb{Z}_4, +)$。
+    - **情形 2：不存在 4 阶元**。结合上述范围，全部非单位元的阶只能为 $2$，即 $a^2 = b^2 = c^2 = e$。由拉丁方性质，第 $a$ 行已有 $ae = a$ 与 $aa = e$，且 $ab \neq b$（否则 $a=e$），故必有 $ab = c$、$ac = b$；同理 $ba = c$、$bc = a$、$ca = b$、$cb = a$。整张凯莱表唯一确定，且显式双射 $e \mapsto (0, 0),\; a \mapsto (1, 0),\; b \mapsto (0, 1),\; c \mapsto (1, 1)$ 保持全部乘积，给出 $G \cong \mathbb{Z}_2 \times \mathbb{Z}_2 = V_4$（借由已知成群的 $\mathbb{Z}_2 \times \mathbb{Z}_2$ 也同时确认了该凯莱表满足结合律、真实存在），且为阿贝尔群。
+    - **互不同构**：因群同构保持元素阶，$\mathbb{Z}_4$ 含 4 阶元而 $V_4$ 不含，故 $\mathbb{Z}_4 \not\cong V_4$。综上，4 阶群在同构意义下有且仅有这两种。
+  </ExerciseSolution>
 </Exercise>

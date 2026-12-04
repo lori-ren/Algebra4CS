@@ -638,17 +638,54 @@ sylowProvesNotSimple n =
   question={<>设有限群 <MathTex tex="|G| = 45 = 3^2 \cdot 5" />，依据西罗定理与本章结论，下列哪一项<strong>必然成立</strong>？</>}
   options={[
     {
-      label: "A. G 必为非交换群",
-      explain: "45 阶群的 Sylow 3-子群（阶 3² = 9，必阿贝尔）和 Sylow 5-子群（阶 5，必阿贝尔）都唯一正规，故 G 必为两阿贝尔群的直积，反而是阿贝尔群。",
+      label: (
+        <>
+          A. <MathTex tex="G" /> 必为非交换群
+        </>
+      ),
+      explain: (
+        <>
+          45 阶群的 Sylow 3-子群（阶 <MathTex tex="3^2 = 9" />
+          ，必阿贝尔）和 Sylow 5-子群（阶 5，必阿贝尔）都唯一正规，故 <MathTex tex="G" />{" "}
+          必为两阿贝尔群的直积，反而是阿贝尔群。
+        </>
+      ),
     },
     {
-      label: "B. G 必为阿贝尔群，且同构于 ℤ₄₅ 或 ℤ₃ × ℤ₁₅",
+      label: (
+        <>
+          B. <MathTex tex="G" /> 必为阿贝尔群，且同构于 <MathTex tex="\mathbb{Z}_{45}" /> 或{" "}
+          <MathTex tex="\mathbb{Z}_3 \times \mathbb{Z}_{15}" />
+        </>
+      ),
       correct: true,
-      explain: "正确！n₅ ≡ 1 (mod 5) 且 n₅ | 9 迫使 n₅ = 1；n₃ ≡ 1 (mod 3) 且 n₃ | 5 迫使 n₃ = 1。故 G ≅ P₉ × P₅；而 9 = 3² 阶群必同构于 ℤ₉ 或 ℤ₃ × ℤ₃（定理 5.3），与 ℤ₅ 作直积即得 ℤ₉ × ℤ₅ ≅ ℤ₄₅ 或 (ℤ₃ × ℤ₃) × ℤ₅ ≅ ℤ₃ × (ℤ₃ × ℤ₅) ≅ ℤ₃ × ℤ₁₅。",
+      explain: (
+        <>
+          正确！<MathTex tex="n_5 \equiv 1 \pmod 5" /> 且 <MathTex tex="n_5 \mid 9" /> 迫使{" "}
+          <MathTex tex="n_5 = 1" />；<MathTex tex="n_3 \equiv 1 \pmod 3" /> 且{" "}
+          <MathTex tex="n_3 \mid 5" /> 迫使 <MathTex tex="n_3 = 1" />。故{" "}
+          <MathTex tex="G \cong P_9 \times P_5" />；而 <MathTex tex="9 = 3^2" /> 阶群必同构于{" "}
+          <MathTex tex="\mathbb{Z}_9" /> 或 <MathTex tex="\mathbb{Z}_3 \times \mathbb{Z}_3" />（
+          <Ref id="class-equation" />），与 <MathTex tex="\mathbb{Z}_5" /> 作直积即得{" "}
+          <MathTex tex="\mathbb{Z}_9 \times \mathbb{Z}_5 \cong \mathbb{Z}_{45}" /> 或{" "}
+          <MathTex tex="(\mathbb{Z}_3 \times \mathbb{Z}_3) \times \mathbb{Z}_5 \cong \mathbb{Z}_3 \times (\mathbb{Z}_3 \times \mathbb{Z}_5) \cong \mathbb{Z}_3 \times \mathbb{Z}_{15}" />
+          。
+        </>
+      ),
     },
     {
-      label: "C. G 是单群，因为 45 是奇数",
-      explain: "n₅ = 1 且 n₃ = 1，两个西罗子群都是真非平凡正规子群，绝非单群。（实际上 Feit-Thompson 奇阶定理指出一切奇数阶非素数群都不是单群。）",
+      label: (
+        <>
+          C. <MathTex tex="G" /> 是单群，因为 45 是奇数
+        </>
+      ),
+      explain: (
+        <>
+          <MathTex tex="n_5 = 1" /> 且 <MathTex tex="n_3 = 1" />
+          ，两个西罗子群都是真非平凡正规子群，绝非单群。（实际上 Feit-Thompson
+          奇阶定理指出一切奇数阶非素数群都不是单群。）
+        </>
+      ),
     },
   ]}
 />
@@ -657,130 +694,201 @@ sylowProvesNotSimple n =
 
 ## 本章习题
 
-<Exercise
-  id="ex-5-1"
-  difficulty="基础"
-  title="Burnside 染色实战：立方体 6 个面的 3 色涂法"
-  statement={<>用 3 种颜色给正方体的 6 个面涂色，允许空间任意刚体旋转（不考虑镜像翻转；正方体的旋转群 <MathTex tex="G" /> 阶为 <MathTex tex="|G| = 24" />）。利用 Burnside 引理计算本质不同的涂色方案总数。</>}
-  hint="将正方体的 24 个旋转按旋转轴分类：恒等 (1)、过对面中心的 90°/270° (6) 与 180° (3)、过对顶点的 120°/240° (8)、过对棱中点的 180° (6)，数出每类在 6 个面上的轮换数。"
->
-  记正方体的 6 个面集合为 $F$，全部 3 色涂色方案的集合为 $X = \{1, 2, 3\}^F$（$|X| = 3^6$）。旋转群 $G$ 诱导 $X$ 上的作用：某个涂色方案在 $g$ 下不变，当且仅当 $g$ 在面集 $F$ 上的每个轮换内部涂同一种颜色，故 $|X^g| = 3^{c(g)}$，其中 $c(g)$ 为 $g$ 在 $F$ 上分解出的不相交轮换数。将 24 个旋转分类如下：
-  1. **恒等变换（1 个）**：6 个面全不动，$c = 6$，贡献 $1 \times 3^6 = 729$；
-  2. **过 3 对对面中心的 $\pm 90^\circ$ 旋转（$3 \times 2 = 6$ 个）**：轴穿过的 2 个面不动，其余 4 个面组成 1 个 4-轮换，共 $c = 3$，贡献 $6 \times 3^3 = 162$；
-  3. **过 3 对对面中心的 $180^\circ$ 旋转（3 个）**：轴穿过的 2 个面不动，其余 4 个面分成 2 个 2-轮换，共 $c = 4$，贡献 $3 \times 3^4 = 243$；
-  4. **过 4 对对顶点的 $\pm 120^\circ$ 旋转（$4 \times 2 = 8$ 个）**：6 个面按围绕两个顶点的 3 个相邻面分成 2 个 3-轮换，$c = 2$，贡献 $8 \times 3^2 = 72$；
-  5. **过 6 对对棱中点的 $180^\circ$ 旋转（6 个）**：6 个面两两对调形成 3 个 2-轮换，$c = 3$，贡献 $6 \times 3^3 = 162$。
+<Exercise id="ex-5-1" difficulty="基础" title="Burnside 染色实战：立方体 6 个面的 3 色涂法">
+  <ExercisePrompt>
+    用 3 种颜色给正方体的 6 个面涂色，允许空间任意刚体旋转（不考虑镜像翻转；正方体的旋转群 $G$ 阶为 $|G| = 24$）。利用 Burnside 引理计算本质不同的涂色方案总数。
+  </ExercisePrompt>
 
-  核对旋转总数：$1 + 6 + 3 + 8 + 6 = 24$。对染色集合 $X$ 应用 Burnside 引理：
+  <ExerciseHint>
+    将正方体的 24 个旋转按旋转轴分类：恒等 (1)、过对面中心的 $90^\circ/270^\circ$ (6) 与 $180^\circ$ (3)、过对顶点的 $120^\circ/240^\circ$ (8)、过对棱中点的 $180^\circ$ (6)，数出每类在 6 个面上的轮换数。
+  </ExerciseHint>
 
-  $$
-  |X / G| = \frac{729 + 162 + 243 + 72 + 162}{24} = \frac{1368}{24} = 57
-  $$
+  <ExerciseSolution>
+    记正方体的 6 个面集合为 $F$，全部 3 色涂色方案的集合为 $X = \{1, 2, 3\}^F$（$|X| = 3^6$）。旋转群 $G$ 诱导 $X$ 上的作用：某个涂色方案在 $g$ 下不变，当且仅当 $g$ 在面集 $F$ 上的每个轮换内部涂同一种颜色，故 $|X^g| = 3^{c(g)}$，其中 $c(g)$ 为 $g$ 在 $F$ 上分解出的不相交轮换数。将 24 个旋转分类如下：
+    1. **恒等变换（1 个）**：6 个面全不动，$c = 6$，贡献 $1 \times 3^6 = 729$；
+    2. **过 3 对对面中心的 $\pm 90^\circ$ 旋转（$3 \times 2 = 6$ 个）**：轴穿过的 2 个面不动，其余 4 个面组成 1 个 4-轮换，共 $c = 3$，贡献 $6 \times 3^3 = 162$；
+    3. **过 3 对对面中心的 $180^\circ$ 旋转（3 个）**：轴穿过的 2 个面不动，其余 4 个面分成 2 个 2-轮换，共 $c = 4$，贡献 $3 \times 3^4 = 243$；
+    4. **过 4 对对顶点的 $\pm 120^\circ$ 旋转（$4 \times 2 = 8$ 个）**：6 个面按围绕两个顶点的 3 个相邻面分成 2 个 3-轮换，$c = 2$，贡献 $8 \times 3^2 = 72$；
+    5. **过 6 对对棱中点的 $180^\circ$ 旋转（6 个）**：6 个面两两对调形成 3 个 2-轮换，$c = 3$，贡献 $6 \times 3^3 = 162$。
 
-  因此共有 **57 种**本质不同的 3 色立方体涂法。
+    核对旋转总数：$1 + 6 + 3 + 8 + 6 = 24$。对染色集合 $X$ 应用 Burnside 引理：
+
+    $$
+    |X / G| = \frac{729 + 162 + 243 + 72 + 162}{24} = \frac{1368}{24} = 57
+    $$
+
+    因此共有 **57 种**本质不同的 3 色立方体涂法。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-5-2"
-  difficulty="基础"
-  title="pq 阶群（p < q）的分类准则"
-  statement={<>设 <MathTex tex="p < q" /> 为两个素数，<MathTex tex="|G| = pq" />。证明：<br />(1) <MathTex tex="G" /> 必有唯一的正规 Sylow <MathTex tex="q" />-子群 <MathTex tex="Q \trianglelefteq G" />；<br />(2) 若 <MathTex tex="p \nmid (q - 1)" />，则 <MathTex tex="G" /> 必为循环群 <MathTex tex="\mathbb{Z}_{pq}" />（例如阶为 <MathTex tex="15, 33, 35, 51, 65" /> 的群皆必为循环群）。</>}
-  hint={<>用西罗第三定理计算 n_q 与 n_p 的所有合法候选，结合内直积定理（<Ref id="internal-direct-product" />）。</>}
->
-  **(1)** 由西罗第三定理，$n_q \mid p$ 且 $n_q \equiv 1 \pmod q$。因 $p$ 为素数，$n_q \in \{1, p\}$；但 $p < q$ 故 $p \not\equiv 1 \pmod q$，强制 **$n_q = 1$**。于是唯一的 Sylow $q$-子群 $Q$（阶 $q$）必为正规子群（$Q \trianglelefteq G$）。
+<Exercise id="ex-5-2" difficulty="基础" title="pq 阶群（p < q）的分类准则">
+  <ExercisePrompt>
+    设 $p < q$ 为两个素数，$|G| = pq$。证明：
+  </ExercisePrompt>
 
-  **(2)** 考察 Sylow $p$-子群个数 $n_p$：$n_p \mid q$ 且 $n_p \equiv 1 \pmod p$，故 $n_p \in \{1, q\}$。若 $p \nmid (q - 1)$，则 $q \not\equiv 1 \pmod p$，强制 **$n_p = 1$**，故唯一的 Sylow $p$-子群 $P$（阶 $p$）亦正规（$P \trianglelefteq G$）。
+  <ExercisePart>
+    <ExercisePrompt>
+      $G$ 必有唯一的正规 Sylow $q$-子群 $Q \trianglelefteq G$。
+    </ExercisePrompt>
 
-  因 $P \cap Q = \{e\}$（交集阶同时整除互异素数 $p, q$），且 $|PQ| = pq / 1 = |G|$，由第 4 章内直积定理与 <Ref id="direct-product-examples" /> 得：
-  $$G \cong P \times Q \cong \mathbb{Z}_p \times \mathbb{Z}_q \cong \mathbb{Z}_{pq}$$
-  （注：当 $p \mid (q - 1)$ 时确实存在唯一的非交换 $pq$ 阶群——此时仅 $Q \trianglelefteq G$ 而 $P$ 不正规，$P$ 通过共轭作用于 $Q$ 拧出非交换乘法，称为“半直积”，例如 $p=2, q=3$ 的 $D_3 \cong S_3$ 或 $p=3, q=7$ 的 21 阶非交换群。）
+    <ExerciseHint>
+      用西罗第三定理写出 $n_q \mid p$ 且 $n_q \equiv 1 \pmod q$，结合 $p < q$ 排除 $n_q = p$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      由西罗第三定理，$n_q \mid p$ 且 $n_q \equiv 1 \pmod q$。因 $p$ 为素数，$n_q \in \{1, p\}$；但 $p < q$ 故 $p \not\equiv 1 \pmod q$，强制 **$n_q = 1$**。于是唯一的 Sylow $q$-子群 $Q$（阶 $q$）必为正规子群（$Q \trianglelefteq G$）。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      若 $p \nmid (q - 1)$，则 $G$ 必为循环群 $\mathbb{Z}_{pq}$（例如阶为 $15, 33, 35, 51, 65$ 的群皆必为循环群）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      同样计算 $n_p$ 的合法候选迫使 Sylow $p$-子群 $P$ 也正规，再套用内直积定理（<Ref id="internal-direct-product" />）。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      考察 Sylow $p$-子群个数 $n_p$：$n_p \mid q$ 且 $n_p \equiv 1 \pmod p$，故 $n_p \in \{1, q\}$。若 $p \nmid (q - 1)$，则 $q \not\equiv 1 \pmod p$，强制 **$n_p = 1$**，故唯一的 Sylow $p$-子群 $P$（阶 $p$）亦正规（$P \trianglelefteq G$）。
+
+      因 $P \cap Q = \{e\}$（交集阶同时整除互异素数 $p, q$），且 $|PQ| = pq / 1 = |G|$，由第 4 章内直积定理与 <Ref id="direct-product-examples" /> 得：
+
+      $$
+      G \cong P \times Q \cong \mathbb{Z}_p \times \mathbb{Z}_q \cong \mathbb{Z}_{pq}
+      $$
+
+      （注：当 $p \mid (q - 1)$ 时确实存在唯一的非交换 $pq$ 阶群——此时仅 $Q \trianglelefteq G$ 而 $P$ 不正规，$P$ 通过共轭作用于 $Q$ 拧出非交换乘法，称为“半直积”，例如 $p=2, q=3$ 的 $D_3 \cong S_3$ 或 $p=3, q=7$ 的 21 阶非交换群。）
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-5-3"
-  difficulty="进阶"
-  title="任意 30 阶群必含唯一 15 阶循环正规子群"
-  statement={<>设 <MathTex tex="|G| = 30 = 2 \cdot 3 \cdot 5" />。证明：<MathTex tex="G" /> 中 Sylow 3-子群与 Sylow 5-子群至少有一个唯一（即至少一个正规），并由此进一步证明 <MathTex tex="G" /> 必含唯一的 15 阶循环正规子群 <MathTex tex="H \cong \mathbb{Z}_{15}" />，从而 <MathTex tex="n_3 = n_5 = 1" /> 必然同时成立！</>}
-  hint={<>先由 <Ref id="sylow-applications" /> 得 P₃ 或 P₅ 之一正规，于是乘积 H = P₃P₅ 是 15 阶子群；再由指数 [G : H] = 2 得 H 正规，并应用 <Ref id="ex-5-2" sub="(2)" /> 知 H ≅ ℤ₁₅。</>}
->
-  1. **至少一个正规**：设 $P_3 \in \operatorname{Syl}_3(G),\; P_5 \in \operatorname{Syl}_5(G)$。由西罗第三定理，$n_5 \in \{1, 6\}$、$n_3 \in \{1, 10\}$。如 <Ref id="sylow-applications" /> 所证，若同时 $n_5 = 6$ 且 $n_3 = 10$，则 5 阶元与 3 阶元合计 $6 \times 4 + 10 \times 2 = 44 > 30$，矛盾。故必有 $P_3 \trianglelefteq G$ 或 $P_5 \trianglelefteq G$。
-  2. **构造 15 阶正规子群 $H$**：无论哪一个正规，均有 $P_3 P_5 = P_5 P_3$，故由 <Ref id="ex-3-5" /> 知 $H := P_3 P_5$ 是 $G$ 的子群；又 $P_3 \cap P_5 = \{e\}$，故 $|H| = 3 \times 5 / 1 = 15$。由于 $[G : H] = 30 / 15 = 2$，由 <Ref id="ex-4-1" /> 立得 **$H \trianglelefteq G$**。
-  3. **唯一性与循环性**：由 <Ref id="ex-5-2" sub="(2)" />（或 <Ref id="sylow-applications" />），任意 15 阶群必同构于循环群 $\mathbb{Z}_{15}$，故 $H$ 中恰有唯一的 3 阶子群 $P_3$ 与唯一的 5 阶子群 $P_5$。若 $G$ 中另有任意 3 阶或 5 阶子群 $Q$，由西罗第二定理，$Q = g P_p g^{-1} \le g H g^{-1} = H$（因 $H \trianglelefteq G$），故 $Q$ 必须落在 $H$ 内，从而只能等于 $P_p$！因此 $n_3 = 1$ 且 $n_5 = 1$ 同时成立。进而，若 $H'$ 是 $G$ 的任意 15 阶子群，由西罗第一定理 $H'$ 必含 3 阶与 5 阶子群，它们只能是唯一的 $P_3$ 与 $P_5$，于是 $H = P_3 P_5 \subseteq H'$；因两者同为 15 阶，必有 $H' = H$，即 $H$ 是唯一的 15 阶循环正规子群。
+<Exercise id="ex-5-3" difficulty="进阶" title="任意 30 阶群必含唯一 15 阶循环正规子群">
+  <ExercisePrompt>
+    设 $|G| = 30 = 2 \cdot 3 \cdot 5$。证明：$G$ 中 Sylow 3-子群与 Sylow 5-子群至少有一个唯一（即至少一个正规），并由此进一步证明 $G$ 必含唯一的 15 阶循环正规子群 $H \cong \mathbb{Z}_{15}$，从而 $n_3 = n_5 = 1$ 必然同时成立！
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    先由 <Ref id="sylow-applications" /> 得 $P_3$ 或 $P_5$ 之一正规，于是乘积 $H = P_3 P_5$ 是 15 阶子群；再由指数 $[G : H] = 2$ 得 $H$ 正规，并应用 <Ref id="ex-5-2" sub="(2)" /> 知 $H \cong \mathbb{Z}_{15}$。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    1. **至少一个正规**：设 $P_3 \in \operatorname{Syl}_3(G),\; P_5 \in \operatorname{Syl}_5(G)$。由西罗第三定理，$n_5 \in \{1, 6\}$、$n_3 \in \{1, 10\}$。如 <Ref id="sylow-applications" /> 所证，若同时 $n_5 = 6$ 且 $n_3 = 10$，则 5 阶元与 3 阶元合计 $6 \times 4 + 10 \times 2 = 44 > 30$，矛盾。故必有 $P_3 \trianglelefteq G$ 或 $P_5 \trianglelefteq G$。
+    2. **构造 15 阶正规子群 $H$**：无论哪一个正规，均有 $P_3 P_5 = P_5 P_3$，故由 <Ref id="ex-3-5" /> 知 $H := P_3 P_5$ 是 $G$ 的子群；又 $P_3 \cap P_5 = \{e\}$，故 $|H| = 3 \times 5 / 1 = 15$。由于 $[G : H] = 30 / 15 = 2$，由 <Ref id="ex-4-1" /> 立得 **$H \trianglelefteq G$**。
+    3. **唯一性与循环性**：由 <Ref id="ex-5-2" sub="(2)" />（或 <Ref id="sylow-applications" />），任意 15 阶群必同构于循环群 $\mathbb{Z}_{15}$，故 $H$ 中恰有唯一的 3 阶子群 $P_3$ 与唯一的 5 阶子群 $P_5$。若 $G$ 中另有任意 3 阶或 5 阶子群 $Q$，由西罗第二定理，$Q = g P_p g^{-1} \le g H g^{-1} = H$（因 $H \trianglelefteq G$），故 $Q$ 必须落在 $H$ 内，从而只能等于 $P_p$！因此 $n_3 = 1$ 且 $n_5 = 1$ 同时成立。进而，若 $H'$ 是 $G$ 的任意 15 阶子群，由西罗第一定理 $H'$ 必含 3 阶与 5 阶子群，它们只能是唯一的 $P_3$ 与 $P_5$，于是 $H = P_3 P_5 \subseteq H'$；因两者同为 15 阶，必有 $H' = H$，即 $H$ 是唯一的 15 阶循环正规子群。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-5-4"
-  difficulty="进阶"
-  title="共轭类在 Sₙ 中的计数与类方程实算（S₄）"
-  statement={<>利用 <Ref id="cycle-conjugation" />（<MathTex tex="S_n" /> 中两置换共轭当且仅当轮换型相同），写出 <MathTex tex="S_4" />（阶 24）的全部共轭类、每个共轭类的大小及对应代表元的中心化子阶，并验证类方程成立。</>}
-  hint="4 的整数分拆共有 5 种：1+1+1+1, 2+1+1, 2+2, 3+1, 4。分别计数即可。"
->
-  $4$ 的整数分拆恰有 5 种，对应 $S_4$ 的 5 个共轭类：
-  1. **$(1,1,1,1)$（单位元 $e$）**：类大小 $1$（即 $Z(S_4) = \{e\}$），$|C_{S_4}(e)| = 24$；
-  2. **$(2,1,1)$（对换，如 $(1\;2)$）**：个数 $\binom{4}{2} = 6$，中心化子阶 $24 / 6 = 4$；
-  3. **$(2,2)$（两不相交对换，如 $(1\;2)(3\;4)$）**：个数 $\frac{1}{2}\binom{4}{2} = 3$，中心化子阶 $24 / 3 = 8$；
-  4. **$(3,1)$（3-轮换，如 $(1\;2\;3)$）**：个数 $\binom{4}{3} \cdot 2! = 8$，中心化子阶 $24 / 8 = 3$；
-  5. **$(4)$（4-轮换，如 $(1\;2\;3\;4)$）**：个数 $3! = 6$，中心化子阶 $24 / 6 = 4$。
+<Exercise id="ex-5-4" difficulty="进阶" title="共轭类在 Sₙ 中的计数与类方程实算（S₄）">
+  <ExercisePrompt>
+    利用 <Ref id="cycle-conjugation" />（$S_n$ 中两置换共轭当且仅当轮换型相同），写出 $S_4$（阶 24）的全部共轭类、每个共轭类的大小及对应代表元的中心化子阶，并验证类方程成立。
+  </ExercisePrompt>
 
-  代入类方程验证：
-  $$|S_4| = 24 = 1 + 6 + 3 + 8 + 6$$
-  同时注意到：任何正规子群 $N \trianglelefteq S_4$ 都必须是若干个完整共轭类的并集（且包含单位元类 $1$，总阶数整除 $24$）。注意这只是**必要条件**（不自动保证乘法封闭），但足以快速筛出全部可能候选：从 $\{6, 3, 8, 6\}$ 中挑选子集与 $1$ 相加能整除 $24$ 的组合仅有 $1$、$1 + 3 = 4$、$1 + 3 + 8 = 12$ 与 $24$，再对应确认 $\{e\}$、$V_4$、$A_4$、$S_4$ 确实对乘法封闭，便穷尽了 $S_4$ 的全部正规子群！
+  <ExerciseHint>
+    $4$ 的整数分拆共有 5 种：$1+1+1+1$、$2+1+1$、$2+2$、$3+1$、$4$。分别计数即可。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    $4$ 的整数分拆恰有 5 种，对应 $S_4$ 的 5 个共轭类：
+    1. **$(1,1,1,1)$（单位元 $e$）**：类大小 $1$（即 $Z(S_4) = \{e\}$），$|C_{S_4}(e)| = 24$；
+    2. **$(2,1,1)$（对换，如 $(1\;2)$）**：个数 $\binom{4}{2} = 6$，中心化子阶 $24 / 6 = 4$；
+    3. **$(2,2)$（两不相交对换，如 $(1\;2)(3\;4)$）**：个数 $\frac{1}{2}\binom{4}{2} = 3$，中心化子阶 $24 / 3 = 8$；
+    4. **$(3,1)$（3-轮换，如 $(1\;2\;3)$）**：个数 $\binom{4}{3} \cdot 2! = 8$，中心化子阶 $24 / 8 = 3$；
+    5. **$(4)$（4-轮换，如 $(1\;2\;3\;4)$）**：个数 $3! = 6$，中心化子阶 $24 / 6 = 4$。
+
+    代入类方程验证：
+
+    $$
+    |S_4| = 24 = 1 + 6 + 3 + 8 + 6
+    $$
+
+    同时注意到：任何正规子群 $N \trianglelefteq S_4$ 都必须是若干个完整共轭类的并集（且包含单位元类 $1$，总阶数整除 $24$）。注意这只是**必要条件**（不自动保证乘法封闭），但足以快速筛出全部可能候选：从 $\{6, 3, 8, 6\}$ 中挑选子集与 $1$ 相加能整除 $24$ 的组合仅有 $1$、$1 + 3 = 4$、$1 + 3 + 8 = 12$ 与 $24$，再对应确认 $\{e\}$、$V_4$、$A_4$、$S_4$ 确实对乘法封闭，便穷尽了 $S_4$ 的全部正规子群！
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-5-5"
-  difficulty="进阶"
-  title="小指数子群与对称群嵌入：排除不存在单群的强力引理"
-  statement={<>设 <MathTex tex="G" /> 为有限群，<MathTex tex="H \le G" /> 且指数 <MathTex tex="[G : H] = k" />。<br />(1) 让 <MathTex tex="G" /> 左平移作用于左陪集集 <MathTex tex="X = G/H" />，证明诱导同态 <MathTex tex="\phi : G \to S_k" /> 的核满足 <MathTex tex="\ker(\phi) = \bigcap_{g \in G} g H g^{-1} \le H" />（称为 <MathTex tex="H" /> 的正规核 <MathTex tex="\operatorname{Core}_G(H)" />）；<br />(2) 推论：若 <MathTex tex="G" /> 为非平凡单群且含真子群 <MathTex tex="H < G" />（指数 <MathTex tex="k > 1" />），则必有 <MathTex tex="|G| \mid k!" />。据此说明：<strong>若 <MathTex tex="|G| = 36" />，则 <MathTex tex="G" /> 不可能是单群</strong>。</>}
-  hint="(1) g ∈ ker(φ) 当且仅当对所有 x ∈ G 有 gxH = xH，化简得 g ∈ xHx⁻¹；(2) 若 |G| = 36 = 2²·3²，考察 Sylow 3-子群（指数为 4），对比 36 与 4! = 24。"
->
-  **(1)** 令 $G$ 左平移作用于 $X = G/H$：$g \cdot (xH) = (gx)H$。诱导同态 $\phi : G \to S_X \cong S_k$ 的核为：
+<Exercise id="ex-5-5" difficulty="进阶" title="小指数子群与对称群嵌入：排除不存在单群的强力引理">
+  <ExercisePrompt>
+    设 $G$ 为有限群，$H \le G$ 且指数 $[G : H] = k$。
+  </ExercisePrompt>
 
-  $$
-  \begin{aligned}
-  g \in \ker(\phi) &\iff \forall x \in G,\; (gx)H = xH \\
-                   &\iff \forall x \in G,\; x^{-1} g x \in H \\
-                   &\iff \forall x \in G,\; g \in x H x^{-1} \\
-                   &\iff g \in \bigcap_{x \in G} x H x^{-1}
-  \end{aligned}
-  $$
+  <ExercisePart>
+    <ExercisePrompt>
+      让 $G$ 左平移作用于左陪集集 $X = G/H$，证明诱导同态 $\phi : G \to S_k$ 的核满足 $\ker(\phi) = \bigcap_{g \in G} g H g^{-1} \le H$（称为 $H$ 的正规核 $\operatorname{Core}_G(H)$）。
+    </ExercisePrompt>
 
-  取 $x = e$ 即知 $\ker(\phi) \le H$，且作为同态核必有 $\ker(\phi) \trianglelefteq G$。
+    <ExerciseHint>
+      $g \in \ker(\phi)$ 当且仅当对所有 $x \in G$ 有 $gxH = xH$，把陪集相等改写为 $g \in xHx^{-1}$。
+    </ExerciseHint>
 
-  **(2)** 若 $G$ 是单群且 $H < G$（$k = [G : H] > 1$），因 $\ker(\phi) \trianglelefteq G$ 且 $\ker(\phi) \le H < G$，故只能 $\ker(\phi) = \{e\}$。于是 $\phi : G \to S_k$ 是单同态，$G \cong \operatorname{Im}(\phi) \le S_k$。由拉格朗日定理，$|G| \mid |S_k| = k!$。
+    <ExerciseSolution>
+      令 $G$ 左平移作用于 $X = G/H$：$g \cdot (xH) = (gx)H$。诱导同态 $\phi : G \to S_X \cong S_k$ 的核为：
 
-  **应用到 $|G| = 36 = 2^2 \cdot 3^2$**：由西罗第一定理，$G$ 存在 9 阶 Sylow 3-子群 $P$，其指数为 $k = [G : P] = 36 / 9 = 4$。若 $G$ 为单群，则必须满足 $36 \mid 4! = 24$，显然不可能！故不存在 36 阶单群。
+      $$
+      \begin{aligned}
+      g \in \ker(\phi) &\iff \forall x \in G,\; (gx)H = xH \\
+                       &\iff \forall x \in G,\; x^{-1} g x \in H \\
+                       &\iff \forall x \in G,\; g \in x H x^{-1} \\
+                       &\iff g \in \bigcap_{x \in G} x H x^{-1}
+      \end{aligned}
+      $$
+
+      取 $x = e$ 即知 $\ker(\phi) \le H$，且作为同态核必有 $\ker(\phi) \trianglelefteq G$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart title="单群排除推论">
+    <ExercisePrompt>
+      若 $G$ 为非平凡单群且含真子群 $H < G$（指数 $k > 1$），则必有 $|G| \mid k!$。据此说明：**若 $|G| = 36$，则 $G$ 不可能是单群**。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      由单群定义迫使 $\ker(\phi) = \{e\}$ 从而 $G$ 嵌入 $S_k$；对 $|G| = 36 = 2^2 \cdot 3^2$，取 Sylow 3-子群（指数为 $4$），对比 $36$ 与 $4! = 24$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      若 $G$ 是单群且 $H < G$（$k = [G : H] > 1$），因 $\ker(\phi) \trianglelefteq G$ 且 $\ker(\phi) \le H < G$，故只能 $\ker(\phi) = \{e\}$。于是 $\phi : G \to S_k$ 是单同态，$G \cong \operatorname{Im}(\phi) \le S_k$。由拉格朗日定理，$|G| \mid |S_k| = k!$。
+
+      **应用到 $|G| = 36 = 2^2 \cdot 3^2$**：由西罗第一定理，$G$ 存在 9 阶 Sylow 3-子群 $P$，其指数为 $k = [G : P] = 36 / 9 = 4$。若 $G$ 为单群，则必须满足 $36 \mid 4! = 24$，显然不可能！故不存在 36 阶单群。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-5-6"
-  difficulty="挑战"
-  title="交错群 A₅（60 阶）是单群的严格证明"
-  statement={<>利用 <MathTex tex="A_5" /> 的共轭类大小分布，严格证明 60 阶交错群 <MathTex tex="A_5" /> 是<strong>单群</strong>（它也是阶数最小的非交换单群，将在第 6 章成为不可解群的核心样本，并在第 10 章伽罗瓦理论中直接导致五次方程无一般根式解）。</>}
-  hint="先列出 A₅ 的 5 个共轭类大小：1, 15, 20, 12, 12（注意 S₅ 中的 24 个 5-轮换在 A₅ 中分裂为两个各含 12 个元素的共轭类），再验证除 1 和 60 外，包含 1 的任何类大小之和都不能整除 60。"
->
-  **第一步：计算 $A_5$ 的共轭类大小**。先说明一条通用判据（限制符号同态 $\operatorname{sgn} : S_5 \to \{\pm 1\}$ 到中心化子 $C_{S_5}(\sigma)$ 上，其核恰好是偶置换部分 $C_{A_5}(\sigma) = C_{S_5}(\sigma) \cap A_5$）：
-  - 若 $C_{S_5}(\sigma)$ 含至少一个奇置换，则该限制同态满射到 2 阶群 $\{\pm 1\}$，由第一同构定理立得 $|C_{A_5}(\sigma)| = \frac{1}{2}|C_{S_5}(\sigma)|$，从而 $\sigma$ 在 $A_5$ 中的共轭类大小 $\frac{|A_5|}{|C_{A_5}(\sigma)|} = \frac{|S_5|/2}{|C_{S_5}(\sigma)|/2} = \frac{|S_5|}{|C_{S_5}(\sigma)|}$ 保持不变（不分裂）；
-  - 若 $C_{S_5}(\sigma) \subseteq A_5$（不含任何奇置换），则 $C_{A_5}(\sigma) = C_{S_5}(\sigma)$，共轭类大小减半，该 $S_5$ 共轭类在 $A_5$ 中精准分裂成两个等大共轭类。
+<Exercise id="ex-5-6" difficulty="挑战" title="交错群 A₅（60 阶）是单群的严格证明">
+  <ExercisePrompt>
+    利用 $A_5$ 的共轭类大小分布，严格证明 60 阶交错群 $A_5$ 是**单群**（它也是阶数最小的非交换单群，将在第 6 章成为不可解群的核心样本，并在第 10 章伽罗瓦理论中直接导致五次方程无一般根式解）。
+  </ExercisePrompt>
 
-  按轮换型逐一盘点 $A_5$ 全部 $5!/2 = 60$ 个偶置换：
-  - **单位元 $e$**：$1$ 个（自成 1 元共轭类）。
-  - **两不相交对换（如 $\alpha = (1\;2)(3\;4)$）**：共有 $\frac{1}{2}\binom{5}{2}\binom{3}{2} = 15$ 个。在 $S_5$ 中中心化子阶为 $120/15 = 8$，且包含奇置换 $(1\;2)$，故由上 $|C_{A_5}(\alpha)| = 4$，在 $A_5$ 中仍合并为单一共轭类，大小 $60 / 4 = 15$。
-  - **3-轮换（如 $\beta = (1\;2\;3)$）**：共有 $\binom{5}{3} \cdot 2! = 20$ 个。在 $S_5$ 中中心化子阶为 $120/20 = 6$，且包含奇置换 $(4\;5)$，故 $|C_{A_5}(\beta)| = 3$，在 $A_5$ 中仍合并为单一共轭类，大小 $60 / 3 = 20$。
-  - **5-轮换（如 $\gamma = (1\;2\;3\;4\;5)$）**：共有 $4! = 24$ 个。在 $S_5$ 中中心化子阶为 $120/24 = 5$；因 5 阶子群 $\langle \gamma \rangle \le C_{S_5}(\gamma)$，两者同阶必相等，即 $C_{S_5}(\gamma) = \langle \gamma \rangle \subseteq A_5$（不含任何奇置换）。因此 $|C_{A_5}(\gamma)| = 5$，每个 5-轮换在 $A_5$ 中的共轭类大小为 $60 / 5 = 12$——24 个 5-轮换在 $A_5$ 中精准分裂成**两个各含 12 个元素的共轭类**。
+  <ExerciseHint>
+    先列出 $A_5$ 的 5 个共轭类大小：$1, 15, 20, 12, 12$（注意 $S_5$ 中的 24 个 5-轮换在 $A_5$ 中分裂为两个各含 12 个元素的共轭类），再验证除 $1$ 和 $60$ 外，包含 $1$ 的任何类大小之和都不能整除 $60$。
+  </ExerciseHint>
 
-  综上，$A_5$ 的类方程为：
-  $$60 = 1 + 15 + 20 + 12 + 12$$
+  <ExerciseSolution>
+    **第一步：计算 $A_5$ 的共轭类大小**。先说明一条通用判据（限制符号同态 $\operatorname{sgn} : S_5 \to \{\pm 1\}$ 到中心化子 $C_{S_5}(\sigma)$ 上，其核恰好是偶置换部分 $C_{A_5}(\sigma) = C_{S_5}(\sigma) \cap A_5$）：
+    - 若 $C_{S_5}(\sigma)$ 含至少一个奇置换，则该限制同态满射到 2 阶群 $\{\pm 1\}$，由第一同构定理立得 $|C_{A_5}(\sigma)| = \frac{1}{2}|C_{S_5}(\sigma)|$，从而 $\sigma$ 在 $A_5$ 中的共轭类大小 $\frac{|A_5|}{|C_{A_5}(\sigma)|} = \frac{|S_5|/2}{|C_{S_5}(\sigma)|/2} = \frac{|S_5|}{|C_{S_5}(\sigma)|}$ 保持不变（不分裂）；
+    - 若 $C_{S_5}(\sigma) \subseteq A_5$（不含任何奇置换），则 $C_{A_5}(\sigma) = C_{S_5}(\sigma)$，共轭类大小减半，该 $S_5$ 共轭类在 $A_5$ 中精准分裂成两个等大共轭类。
 
-  **第二步：检验所有可能的正规子群阶数**。
-  设 $N \trianglelefteq A_5$。因 $N$ 对 $A_5$ 内共轭封闭且必含单位元 $e$，$N$ 必为若干个完整共轭类的并集，因此 $|N|$ 必等于 $1$ 加上 $\{15, 20, 12, 12\}$ 中某个子集的和，同时由拉格朗日定理还必须整除 $60$（60 的正因数为 $1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60$）。
+    按轮换型逐一盘点 $A_5$ 全部 $5!/2 = 60$ 个偶置换：
+    - **单位元 $e$**：$1$ 个（自成 1 元共轭类）。
+    - **两不相交对换（如 $\alpha = (1\;2)(3\;4)$）**：共有 $\frac{1}{2}\binom{5}{2}\binom{3}{2} = 15$ 个。在 $S_5$ 中中心化子阶为 $120/15 = 8$，且包含奇置换 $(1\;2)$，故由上 $|C_{A_5}(\alpha)| = 4$，在 $A_5$ 中仍合并为单一共轭类，大小 $60 / 4 = 15$。
+    - **3-轮换（如 $\beta = (1\;2\;3)$）**：共有 $\binom{5}{3} \cdot 2! = 20$ 个。在 $S_5$ 中中心化子阶为 $120/20 = 6$，且包含奇置换 $(4\;5)$，故 $|C_{A_5}(\beta)| = 3$，在 $A_5$ 中仍合并为单一共轭类，大小 $60 / 3 = 20$。
+    - **5-轮换（如 $\gamma = (1\;2\;3\;4\;5)$）**：共有 $4! = 24$ 个。在 $S_5$ 中中心化子阶为 $120/24 = 5$；因 5 阶子群 $\langle \gamma \rangle \le C_{S_5}(\gamma)$，两者同阶必相等，即 $C_{S_5}(\gamma) = \langle \gamma \rangle \subseteq A_5$（不含任何奇置换）。因此 $|C_{A_5}(\gamma)| = 5$，每个 5-轮换在 $A_5$ 中的共轭类大小为 $60 / 5 = 12$——24 个 5-轮换在 $A_5$ 中精准分裂成**两个各含 12 个元素的共轭类**。
 
-  逐一枚举包含单位元类 $1$ 的所有不同类大小之和：
-  - 仅选 $1$：$|N| = 1$（平凡子群 $\{e\}$）；
-  - 加 1 个类：$1 + 12 = 13$、$1 + 15 = 16$、$1 + 20 = 21$（全不整除 60）；
-  - 加 2 个类：$1 + 12 + 12 = 25$、$1 + 12 + 15 = 28$、$1 + 12 + 20 = 33$、$1 + 15 + 20 = 36$（全不整除 60）；
-  - 加 3 个类：$1 + 12 + 12 + 15 = 40$、$1 + 12 + 12 + 20 = 45$、$1 + 12 + 15 + 20 = 48$（全不整除 60）；
-  - 全选：$|N| = 60$（整群 $A_5$）。
+    综上，$A_5$ 的类方程为：
 
-  没有任何真非平凡组合能整除 $60$。因此 $A_5$ 的正规子群只有 $\{e\}$ 与 $A_5$，即 **$A_5$ 是单群**。
+    $$
+    60 = 1 + 15 + 20 + 12 + 12
+    $$
+
+    **第二步：检验所有可能的正规子群阶数**。
+    设 $N \trianglelefteq A_5$。因 $N$ 对 $A_5$ 内共轭封闭且必含单位元 $e$，$N$ 必为若干个完整共轭类的并集，因此 $|N|$ 必等于 $1$ 加上 $\{15, 20, 12, 12\}$ 中某个子集的和，同时由拉格朗日定理还必须整除 $60$（60 的正因数为 $1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60$）。
+
+    逐一枚举包含单位元类 $1$ 的所有不同类大小之和：
+    - 仅选 $1$：$|N| = 1$（平凡子群 $\{e\}$）；
+    - 加 1 个类：$1 + 12 = 13$、$1 + 15 = 16$、$1 + 20 = 21$（全不整除 60）；
+    - 加 2 个类：$1 + 12 + 12 = 25$、$1 + 12 + 15 = 28$、$1 + 12 + 20 = 33$、$1 + 15 + 20 = 36$（全不整除 60）；
+    - 加 3 个类：$1 + 12 + 12 + 15 = 40$、$1 + 12 + 12 + 20 = 45$、$1 + 12 + 15 + 20 = 48$（全不整除 60）；
+    - 全选：$|N| = 60$（整群 $A_5$）。
+
+    没有任何真非平凡组合能整除 $60$。因此 $A_5$ 的正规子群只有 $\{e\}$ 与 $A_5$，即 **$A_5$ 是单群**。
+  </ExerciseSolution>
 </Exercise>

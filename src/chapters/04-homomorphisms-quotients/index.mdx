@@ -721,16 +721,46 @@ verifyCayleyEmbedding elems mul =
   options={[
     {
       label: "A. 该映射甚至不是良定义的群同态",
-      explain: "检验良定义需看 18 · [4]₁₂ = [72]₁₂ = [0]₁₂ 是否成立：12 整除 72，因此 φ([k]₁₈) = [4k]₁₂ 严格良定义且保加法。",
+      explain: (
+        <>
+          检验良定义需看 <MathTex tex="18 \cdot [4]_{12} = [72]_{12} = [0]_{12}" /> 是否成立：12
+          整除 72，因此 <MathTex tex="\varphi([k]_{18}) = [4k]_{12}" /> 严格良定义且保加法。
+        </>
+      ),
     },
     {
-      label: "B. |ker(φ)| = 6 且 Im(φ) ≅ ℤ₃",
+      label: (
+        <>
+          B. <MathTex tex="|\ker(\varphi)| = 6" /> 且{" "}
+          <MathTex tex="\operatorname{Im}(\varphi) \cong \mathbb{Z}_3" />
+        </>
+      ),
       correct: true,
-      explain: "正确！在 ℤ₁₂ 中 |[4]₁₂| = 12 / gcd(12, 4) = 3，故 Im(φ) = ⟨[4]₁₂⟩ = {0, 4, 8} ≅ ℤ₃。由第一同构定理，|ker(φ)| = |ℤ₁₈| / |Im(φ)| = 18 / 3 = 6（即 ⟨[3]₁₈⟩）。",
+      explain: (
+        <>
+          正确！在 <MathTex tex="\mathbb{Z}_{12}" /> 中{" "}
+          <MathTex tex="|[4]_{12}| = 12 / \gcd(12, 4) = 3" />，故{" "}
+          <MathTex tex="\operatorname{Im}(\varphi) = \langle [4]_{12} \rangle = \{0, 4, 8\} \cong \mathbb{Z}_3" />
+          。由第一同构定理，
+          <MathTex tex="|\ker(\varphi)| = |\mathbb{Z}_{18}| / |\operatorname{Im}(\varphi)| = 18 / 3 = 6" />
+          （即 <MathTex tex="\langle [3]_{18} \rangle" />）。
+        </>
+      ),
     },
     {
-      label: "C. |ker(φ)| = 3 且 Im(φ) ≅ ℤ₆",
-      explain: "把核的阶和像的阶弄反了：像由 [4]₁₂ 生成，只有 {0, 4, 8} 共 3 个元素；核是满足 12 | 4k 即 3 | k 的元素 {0, 3, 6, 9, 12, 15}，共 6 个元素。",
+      label: (
+        <>
+          C. <MathTex tex="|\ker(\varphi)| = 3" /> 且{" "}
+          <MathTex tex="\operatorname{Im}(\varphi) \cong \mathbb{Z}_6" />
+        </>
+      ),
+      explain: (
+        <>
+          把核的阶和像的阶弄反了：像由 <MathTex tex="[4]_{12}" /> 生成，只有{" "}
+          <MathTex tex="\{0, 4, 8\}" /> 共 3 个元素；核是满足 <MathTex tex="12 \mid 4k" /> 即{" "}
+          <MathTex tex="3 \mid k" /> 的元素 <MathTex tex="\{0, 3, 6, 9, 12, 15\}" />，共 6 个元素。
+        </>
+      ),
     },
   ]}
 />
@@ -739,162 +769,245 @@ verifyCayleyEmbedding elems mul =
 
 ## 本章习题
 
-<Exercise
-  id="ex-4-1"
-  difficulty="基础"
-  title="指数为 2 的子群必为正规子群"
-  statement={<>设 <MathTex tex="H \le G" /> 且指数 <MathTex tex="[G : H] = 2" />。证明 <MathTex tex="H \trianglelefteq G" />。</>}
-  hint="G 恰好被 H 的左陪集分成 H 和它的补集 G \ H 两块；右陪集同样把 G 分成 H 和 G \ H 两块！"
->
-  因 $[G : H] = 2$，$G$ 被 $H$ 的左陪集划分为两块：$H$ 与 $G \setminus H$；同样也被 $H$ 的右陪集划分为 $H$ 与 $G \setminus H$ 两块。
+<Exercise id="ex-4-1" difficulty="基础" title="指数为 2 的子群必为正规子群">
+  <ExercisePrompt>
+    设 $H \le G$ 且指数 $[G : H] = 2$。证明 $H \trianglelefteq G$。
+  </ExercisePrompt>
 
-  对任意 $g \in G$：
-  - 若 $g \in H$，则 $gH = H = Hg$；
-  - 若 $g \notin H$，则左陪集 $gH$ 与 $H$ 不交，只能等于整个补集 $G \setminus H$；同理右陪集 $Hg$ 也只能等于 $G \setminus H$。因此 $gH = G \setminus H = Hg$。
+  <ExerciseHint>
+    $G$ 恰好被 $H$ 的左陪集分成 $H$ 和它的补集 $G \setminus H$ 两块；右陪集同样把 $G$ 分成 $H$ 和 $G \setminus H$ 两块！
+  </ExerciseHint>
 
-  综上对所有 $g \in G$ 均有 $gH = Hg$，由 <Ref id="normal-subgroup-equiv" /> 得 $H \trianglelefteq G$。
+  <ExerciseSolution>
+    因 $[G : H] = 2$，$G$ 被 $H$ 的左陪集划分为两块：$H$ 与 $G \setminus H$；同样也被 $H$ 的右陪集划分为 $H$ 与 $G \setminus H$ 两块。
+
+    对任意 $g \in G$：
+    - 若 $g \in H$，则 $gH = H = Hg$；
+    - 若 $g \notin H$，则左陪集 $gH$ 与 $H$ 不交，只能等于整个补集 $G \setminus H$；同理右陪集 $Hg$ 也只能等于 $G \setminus H$。因此 $gH = G \setminus H = Hg$。
+
+    综上对所有 $g \in G$ 均有 $gH = Hg$，由 <Ref id="normal-subgroup-equiv" /> 得 $H \trianglelefteq G$。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-4-2"
-  difficulty="基础"
-  title="正规性不具备传递性（D₄ 的经典反例）"
-  statement={<>在 8 阶二面体群 <MathTex tex="D_4 = \langle r, s \mid r^4 = e,\; s^2 = e,\; rs = sr^{-1} \rangle" /> 中，取两个子群 <MathTex tex="K = \{e, s\}" /> 与 <MathTex tex="H = \{e, r^2, s, sr^2\}" />。证明：<MathTex tex="K \trianglelefteq H" /> 且 <MathTex tex="H \trianglelefteq D_4" />，但 <MathTex tex="K \not\trianglelefteq D_4" />。</>}
-  hint={<>利用 <Ref id="ex-4-1" /> 瞬间证明前两个正规性；对后一个只需算出 r s r⁻¹ 看它是否落在 K 中。</>}
->
-  - **$K \trianglelefteq H$**：$[H : K] = 4 / 2 = 2$，由 <Ref id="ex-4-1" /> 立得 $K \trianglelefteq H$（也可因 $H \cong V_4$ 是阿贝尔群直接得出）。
-  - **$H \trianglelefteq D_4$**：$[D_4 : H] = 8 / 4 = 2$，同样由 <Ref id="ex-4-1" /> 立得 $H \trianglelefteq D_4$。
-  - **$K \not\trianglelefteq D_4$**：用 $r \in D_4$ 对 $s \in K$ 作共轭：
-    $$r s r^{-1} = (s r^{-1}) r^{-1} = s r^{-2} = s r^2 \notin \{e, s\} = K$$
-    因此 $K$ 在 $D_4$ 中不对共轭封闭，不是 $D_4$ 的正规子群。
+<Exercise id="ex-4-2" difficulty="基础" title="正规性不具备传递性（D₄ 的经典反例）">
+  <ExercisePrompt>
+    在 8 阶二面体群 $D_4 = \langle r, s \mid r^4 = e,\; s^2 = e,\; rs = sr^{-1} \rangle$ 中，取两个子群 $K = \{e, s\}$ 与 $H = \{e, r^2, s, sr^2\}$。证明：$K \trianglelefteq H$ 且 $H \trianglelefteq D_4$，但 $K \not\trianglelefteq D_4$。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    利用 <Ref id="ex-4-1" /> 瞬间证明前两个正规性；对后一个只需算出 $r s r^{-1}$ 看它是否落在 $K$ 中。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    - **$K \trianglelefteq H$**：$[H : K] = 4 / 2 = 2$，由 <Ref id="ex-4-1" /> 立得 $K \trianglelefteq H$（也可因 $H \cong V_4$ 是阿贝尔群直接得出）。
+    - **$H \trianglelefteq D_4$**：$[D_4 : H] = 8 / 4 = 2$，同样由 <Ref id="ex-4-1" /> 立得 $H \trianglelefteq D_4$。
+    - **$K \not\trianglelefteq D_4$**：用 $r \in D_4$ 对 $s \in K$ 作共轭：
+
+      $$
+      r s r^{-1} = (s r^{-1}) r^{-1} = s r^{-2} = s r^2 \notin \{e, s\} = K
+      $$
+
+      因此 $K$ 在 $D_4$ 中不对共轭封闭，不是 $D_4$ 的正规子群。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-4-3"
-  difficulty="基础"
-  title="循环群的自同构群：Aut(ℤₙ) ≅ ℤₙˣ"
-  statement={<>设 <MathTex tex="n \ge 2" />，证明循环群 <MathTex tex="(\mathbb{Z}_n, +)" /> 的自同构群同构于模 <MathTex tex="n" /> 乘法群：
-  <MathTex tex="\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times" block /></>}
-  hint="任意同态 φ : ℤ_n → ℤ_n 完全由 φ(1) = a 决定，即 φ(x) = ax mod n；φ 为双射当且仅当 a 是 ℤ_n 的生成元，即 gcd(a, n) = 1。"
->
-  对任意群同态 $\varphi : \mathbb{Z}_n \to \mathbb{Z}_n$，记 $\varphi([1]) = [a]$，则对任意 $[k] \in \mathbb{Z}_n$ 必有
-  $$\varphi([k]) = \varphi(k \cdot [1]) = k \cdot \varphi([1]) = [ak]$$
-  反之，对每个 $[a] \in \mathbb{Z}_n$，映射 $\varphi_a([k]) = [ak]$ 是良定义的群同态（因 $k \equiv k' \pmod n \implies ak \equiv ak' \pmod n$）。
+<Exercise id="ex-4-3" difficulty="基础" title="循环群的自同构群：Aut(ℤₙ) ≅ ℤₙˣ">
+  <ExercisePrompt>
+    设 $n \ge 2$，证明循环群 $(\mathbb{Z}_n, +)$ 的自同构群同构于模 $n$ 乘法群：
 
-  判断 $\varphi_a$ 何时为双射（因 $\mathbb{Z}_n$ 有限，等价于满射）：
+    $$
+    \operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times
+    $$
+  </ExercisePrompt>
 
-  $$
-  \begin{aligned}
-  \varphi_a \text{ 满射} &\iff \operatorname{Im}(\varphi_a) = \langle [a] \rangle = \mathbb{Z}_n \\
-    &\iff \gcd(a, n) = 1 && \text{（循环群生成元判据）} \\
-    &\iff [a] \in \mathbb{Z}_n^\times
-  \end{aligned}
-  $$
+  <ExerciseHint>
+    任意同态 $\varphi : \mathbb{Z}_n \to \mathbb{Z}_n$ 完全由 $\varphi([1]) = [a]$ 决定，即 $\varphi([k]) = [ak]$；$\varphi$ 为双射当且仅当 $[a]$ 是 $\mathbb{Z}_n$ 的生成元，即 $\gcd(a, n) = 1$。
+  </ExerciseHint>
 
-  最后定义映射 $\Psi : \mathbb{Z}_n^\times \to \operatorname{Aut}(\mathbb{Z}_n),\; [a] \mapsto \varphi_a$：
-  - **同态**：对任意 $[k] \in \mathbb{Z}_n$，$(\varphi_a \circ \varphi_b)([k]) = \varphi_a([bk]) = [abk] = \varphi_{ab}([k])$，故 $\Psi([a][b]) = \Psi([a]) \circ \Psi([b])$；
-  - **双射**：上面已证每个自同构皆形如 $\varphi_a$（$[a] \in \mathbb{Z}_n^\times$），且 $\varphi_a = \varphi_b \implies \varphi_a([1]) = \varphi_b([1]) \implies [a] = [b]$。
+  <ExerciseSolution>
+    对任意群同态 $\varphi : \mathbb{Z}_n \to \mathbb{Z}_n$，记 $\varphi([1]) = [a]$，则对任意 $[k] \in \mathbb{Z}_n$ 必有
 
-  因此 $\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$，特别地 $|\operatorname{Aut}(\mathbb{Z}_n)| = \varphi(n)$。
+    $$
+    \varphi([k]) = \varphi(k \cdot [1]) = k \cdot \varphi([1]) = [ak]
+    $$
+
+    反之，对每个 $[a] \in \mathbb{Z}_n$，映射 $\varphi_a([k]) = [ak]$ 是良定义的群同态（因 $k \equiv k' \pmod n \implies ak \equiv ak' \pmod n$）。
+
+    判断 $\varphi_a$ 何时为双射（因 $\mathbb{Z}_n$ 有限，等价于满射）：
+
+    $$
+    \begin{aligned}
+    \varphi_a \text{ 满射} &\iff \operatorname{Im}(\varphi_a) = \langle [a] \rangle = \mathbb{Z}_n \\
+      &\iff \gcd(a, n) = 1 && \text{（循环群生成元判据）} \\
+      &\iff [a] \in \mathbb{Z}_n^\times
+    \end{aligned}
+    $$
+
+    最后定义映射 $\Psi : \mathbb{Z}_n^\times \to \operatorname{Aut}(\mathbb{Z}_n),\; [a] \mapsto \varphi_a$：
+    - **同态**：对任意 $[k] \in \mathbb{Z}_n$，$(\varphi_a \circ \varphi_b)([k]) = \varphi_a([bk]) = [abk] = \varphi_{ab}([k])$，故 $\Psi([a][b]) = \Psi([a]) \circ \Psi([b])$；
+    - **双射**：上面已证每个自同构皆形如 $\varphi_a$（$[a] \in \mathbb{Z}_n^\times$），且 $\varphi_a = \varphi_b \implies \varphi_a([1]) = \varphi_b([1]) \implies [a] = [b]$。
+
+    因此 $\operatorname{Aut}(\mathbb{Z}_n) \cong \mathbb{Z}_n^\times$，特别地 $|\operatorname{Aut}(\mathbb{Z}_n)| = \varphi(n)$。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-4-4"
-  difficulty="进阶"
-  title="G / Z(G) 判别法：商去中心后若为循环群，则原群必为阿贝尔群"
-  statement={<>设 <MathTex tex="Z(G)" /> 为群 <MathTex tex="G" /> 的中心。证明：如果商群 <MathTex tex="G / Z(G)" /> 是<strong>循环群</strong>，则 <MathTex tex="G" /> 必为阿贝尔群（进而 <MathTex tex="G / Z(G)" /> 实际上只能是平凡群！）。</>}
-  hint="设 G / Z(G) 由单个陪集 gZ 生成，则 G 中任意元素都可写成 g^i z（z ∈ Z(G)），直接计算任意两元素的乘积即可。"
->
-  记 $Z = Z(G)$。假设商群 $G/Z$ 是循环群，设其生成元为某个陪集 $gZ$（$g \in G$）。
+<Exercise id="ex-4-4" difficulty="进阶" title="G / Z(G) 判别法：商去中心后若为循环群，则原群必为阿贝尔群">
+  <ExercisePrompt>
+    设 $Z(G)$ 为群 $G$ 的中心。证明：如果商群 $G / Z(G)$ 是**循环群**，则 $G$ 必为阿贝尔群（进而 $G / Z(G)$ 实际上只能是平凡群！）。
+  </ExercisePrompt>
 
-  任取 $x, y \in G$，它们在商群中的像 $xZ, yZ$ 必是生成元 $gZ$ 的整数次幂，即存在整数 $i, j \in \mathbb{Z}$ 使 $xZ = (gZ)^i = g^i Z$ 且 $yZ = (gZ)^j = g^j Z$。因此存在中心元素 $z_1, z_2 \in Z$ 使得：
-  $$x = g^i z_1, \qquad y = g^j z_2$$
+  <ExerciseHint>
+    设 $G / Z(G)$ 由单个陪集 $gZ$ 生成，则 $G$ 中任意元素都可写成 $g^i z$（$z \in Z(G)$），直接计算任意两元素的乘积即可。
+  </ExerciseHint>
 
-  利用中心元素 $z_1, z_2$ 与群中一切元素交换以及同底幂 $g^i g^j = g^{i+j} = g^j g^i$，直接展开乘积：
+  <ExerciseSolution>
+    记 $Z = Z(G)$。假设商群 $G/Z$ 是循环群，设其生成元为某个陪集 $gZ$（$g \in G$）。
 
-  $$
-  \begin{aligned}
-  xy &= (g^i z_1)(g^j z_2) \\
-     &= g^i g^j z_1 z_2 && \text{（} z_1 \in Z \text{ 与 } g^j \text{ 交换）} \\
-     &= g^j g^i z_2 z_1 && \text{（} g^i, g^j \text{ 交换，} z_1, z_2 \text{ 交换）} \\
-     &= (g^j z_2)(g^i z_1) = yx && \text{（} z_2 \in Z \text{ 与 } g^i \text{ 交换）}
-  \end{aligned}
-  $$
+    任取 $x, y \in G$，它们在商群中的像 $xZ, yZ$ 必是生成元 $gZ$ 的整数次幂，即存在整数 $i, j \in \mathbb{Z}$ 使 $xZ = (gZ)^i = g^i Z$ 且 $yZ = (gZ)^j = g^j Z$。因此存在中心元素 $z_1, z_2 \in Z$ 使得：
 
-  故 $G$ 是阿贝尔群（因此 $Z(G) = G$，$G/Z(G)$ 必为 1 阶平凡群）。这一结论有一个立竿见影的推论：如果 $G$ 是非交换群，则 $G/Z(G)$ 绝不可能是素数阶循环群——例如任何 8 阶非交换群（如 $D_4$ 与 $Q_8$）的中心绝不可能是 4 阶（否则商群为 2 阶循环群，矛盾）；结合第 3 章已算出的 $|Z(D_4)| = |Z(Q_8)| = 2$，立即免计算推出 $D_4/Z(D_4) \cong Q_8/Z(Q_8) \cong V_4$（绝不可能同构于循环群 $\mathbb{Z}_4$）。
+    $$
+    x = g^i z_1, \qquad y = g^j z_2
+    $$
+
+    利用中心元素 $z_1, z_2$ 与群中一切元素交换以及同底幂 $g^i g^j = g^{i+j} = g^j g^i$，直接展开乘积：
+
+    $$
+    \begin{aligned}
+    xy &= (g^i z_1)(g^j z_2) \\
+       &= g^i g^j z_1 z_2 && \text{（} z_1 \in Z \text{ 与 } g^j \text{ 交换）} \\
+       &= g^j g^i z_2 z_1 && \text{（} g^i, g^j \text{ 交换，} z_1, z_2 \text{ 交换）} \\
+       &= (g^j z_2)(g^i z_1) = yx && \text{（} z_2 \in Z \text{ 与 } g^i \text{ 交换）}
+    \end{aligned}
+    $$
+
+    故 $G$ 是阿贝尔群（因此 $Z(G) = G$，$G/Z(G)$ 必为 1 阶平凡群）。这一结论有一个立竿见影的推论：如果 $G$ 是非交换群，则 $G/Z(G)$ 绝不可能是素数阶循环群——例如任何 8 阶非交换群（如 $D_4$ 与 $Q_8$）的中心绝不可能是 4 阶（否则商群为 2 阶循环群，矛盾）；结合第 3 章已算出的 $|Z(D_4)| = |Z(Q_8)| = 2$，立即免计算推出 $D_4/Z(D_4) \cong Q_8/Z(Q_8) \cong V_4$（绝不可能同构于循环群 $\mathbb{Z}_4$）。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-4-5"
-  difficulty="进阶"
-  title="内自同构群与中心商群：Inn(G) ≅ G / Z(G)"
-  statement={<>对群 <MathTex tex="G" /> 中每个元素 <MathTex tex="g \in G" />，定义共轭映射 <MathTex tex="\iota_g : G \to G,\; \iota_g(x) = g x g^{-1}" />。<br />(1) 证明每个 <MathTex tex="\iota_g" /> 都是 <MathTex tex="G" /> 的自同构（称为<strong>内自同构</strong>），且全体内自同构构成 <MathTex tex="\operatorname{Aut}(G)" /> 的子群 <MathTex tex="\operatorname{Inn}(G)" />；<br />(2) 证明 <MathTex tex="\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)" />，且 <MathTex tex="\operatorname{Inn}(G) \cong G / Z(G)" />。</>}
-  hint="(1) 验证 ι_g(xy) = ι_g(x)ι_g(y) 且逆映射为 ι_{g⁻¹}；(2) 构造同态 Φ : G → Aut(G), g ↦ ι_g 求其核，并验证 σ ∘ ι_g ∘ σ⁻¹ = ι_{σ(g)}。"
->
-  **(1)** 对任意 $g, x, y \in G$：
-  $$\iota_g(xy) = g(xy)g^{-1} = (gxg^{-1})(gyg^{-1}) = \iota_g(x)\iota_g(y)$$
-  且显然 $(\iota_g \circ \iota_{g^{-1}})(x) = g(g^{-1}xg)g^{-1} = x = (\iota_{g^{-1}} \circ \iota_g)(x)$，故 $\iota_g$ 是双射同态，即 $\iota_g \in \operatorname{Aut}(G)$。
+<Exercise id="ex-4-5" difficulty="进阶" title="内自同构群与中心商群：Inn(G) ≅ G / Z(G)">
+  <ExercisePrompt>
+    对群 $G$ 中每个元素 $g \in G$，定义共轭映射 $\iota_g : G \to G,\; \iota_g(x) = g x g^{-1}$。
+  </ExercisePrompt>
 
-  考察映射 $\Phi : G \to \operatorname{Aut}(G),\; g \mapsto \iota_g$：对任意 $g, h, x \in G$，
-  $$\iota_{gh}(x) = (gh)x(gh)^{-1} = g(hxh^{-1})g^{-1} = (\iota_g \circ \iota_h)(x)$$
-  故 $\Phi$ 是群同态，其像集 $\operatorname{Inn}(G) = \operatorname{Im}(\Phi)$ 自动为 $\operatorname{Aut}(G)$ 的子群。
+  <ExercisePart>
+    <ExercisePrompt>
+      证明每个 $\iota_g$ 都是 $G$ 的自同构（称为**内自同构**），且全体内自同构构成 $\operatorname{Aut}(G)$ 的子群 $\operatorname{Inn}(G)$。
+    </ExercisePrompt>
 
-  **(2)** 先求 $\ker(\Phi)$：
+    <ExerciseHint>
+      验证 $\iota_g(xy) = \iota_g(x)\iota_g(y)$ 且逆映射为 $\iota_{g^{-1}}$；再证明映射 $\Phi : G \to \operatorname{Aut}(G),\; g \mapsto \iota_g$ 是群同态，从而其像集自动成子群。
+    </ExerciseHint>
 
-  $$
-  \begin{aligned}
-  g \in \ker(\Phi) &\iff \iota_g = \mathrm{id}_G \\
-                   &\iff \forall x \in G,\; gxg^{-1} = x \\
-                   &\iff \forall x \in G,\; gx = xg \iff g \in Z(G)
-  \end{aligned}
-  $$
+    <ExerciseSolution>
+      对任意 $g, x, y \in G$：
 
-  由第一同构定理立得 $G / Z(G) \cong \operatorname{Im}(\Phi) = \operatorname{Inn}(G)$。
+      $$
+      \iota_g(xy) = g(xy)g^{-1} = (gxg^{-1})(gyg^{-1}) = \iota_g(x)\iota_g(y)
+      $$
 
-  再证 $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$：任取 $\sigma \in \operatorname{Aut}(G)$、$\iota_g \in \operatorname{Inn}(G)$ 及 $x \in G$，计算复合：
+      且显然 $(\iota_g \circ \iota_{g^{-1}})(x) = g(g^{-1}xg)g^{-1} = x = (\iota_{g^{-1}} \circ \iota_g)(x)$，故 $\iota_g$ 是双射同态，即 $\iota_g \in \operatorname{Aut}(G)$。
 
-  $$
-  \begin{aligned}
-  (\sigma \circ \iota_g \circ \sigma^{-1})(x) &= \sigma\bigl(g \sigma^{-1}(x) g^{-1}\bigr) \\
-    &= \sigma(g) \cdot \sigma(\sigma^{-1}(x)) \cdot \sigma(g)^{-1} && \text{（} \sigma \text{ 为群同态）} \\
-    &= \sigma(g) x \sigma(g)^{-1} = \iota_{\sigma(g)}(x)
-  \end{aligned}
-  $$
+      考察映射 $\Phi : G \to \operatorname{Aut}(G),\; g \mapsto \iota_g$：对任意 $g, h, x \in G$，
 
-  故 $\sigma \circ \iota_g \circ \sigma^{-1} = \iota_{\sigma(g)} \in \operatorname{Inn}(G)$，因此 $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$。
+      $$
+      \iota_{gh}(x) = (gh)x(gh)^{-1} = g(hxh^{-1})g^{-1} = (\iota_g \circ \iota_h)(x)
+      $$
+
+      故 $\Phi$ 是群同态，其像集 $\operatorname{Inn}(G) = \operatorname{Im}(\Phi)$ 自动为 $\operatorname{Aut}(G)$ 的子群。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      证明 $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$，且 $\operatorname{Inn}(G) \cong G / Z(G)$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      求同态 $\Phi : G \to \operatorname{Aut}(G),\; g \mapsto \iota_g$ 的核并套用第一同构定理；验证正规性只需计算 $\sigma \circ \iota_g \circ \sigma^{-1} = \iota_{\sigma(g)}$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      先求 $\ker(\Phi)$：
+
+      $$
+      \begin{aligned}
+      g \in \ker(\Phi) &\iff \iota_g = \mathrm{id}_G \\
+                       &\iff \forall x \in G,\; gxg^{-1} = x \\
+                       &\iff \forall x \in G,\; gx = xg \iff g \in Z(G)
+      \end{aligned}
+      $$
+
+      由第一同构定理立得 $G / Z(G) \cong \operatorname{Im}(\Phi) = \operatorname{Inn}(G)$。
+
+      再证 $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$：任取 $\sigma \in \operatorname{Aut}(G)$、$\iota_g \in \operatorname{Inn}(G)$ 及 $x \in G$，计算复合：
+
+      $$
+      \begin{aligned}
+      (\sigma \circ \iota_g \circ \sigma^{-1})(x) &= \sigma\bigl(g \sigma^{-1}(x) g^{-1}\bigr) \\
+        &= \sigma(g) \cdot \sigma(\sigma^{-1}(x)) \cdot \sigma(g)^{-1} && \text{（} \sigma \text{ 为群同态）} \\
+        &= \sigma(g) x \sigma(g)^{-1} = \iota_{\sigma(g)}(x)
+      \end{aligned}
+      $$
+
+      故 $\sigma \circ \iota_g \circ \sigma^{-1} = \iota_{\sigma(g)} \in \operatorname{Inn}(G)$，因此 $\operatorname{Inn}(G) \trianglelefteq \operatorname{Aut}(G)$。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-4-6"
-  difficulty="挑战"
-  title="换位子群 [G, G] 与最大阿贝尔商群（阿贝尔化）"
-  statement={<>设 <MathTex tex="G" /> 为群，定义元素 <MathTex tex="x, y \in G" /> 的<strong>换位子</strong>为 <MathTex tex="[x, y] = x y x^{-1} y^{-1}" />，记全体换位子生成的子群为<strong>换位子群（导出子群）</strong> <MathTex tex="G' = [G, G] = \langle \{ [x, y] \mid x, y \in G \} \rangle" />。证明：<br />(1) <MathTex tex="G' \trianglelefteq G" />，且商群 <MathTex tex="G / G'" /> 是阿贝尔群；<br />(2) <strong>最小性（泛性质）</strong>：对任意正规子群 <MathTex tex="N \trianglelefteq G" />，商群 <MathTex tex="G / N" /> 为阿贝尔群当且仅当 <MathTex tex="G' \le N" />。</>}
-  hint="(1) 验证 g[x, y]g⁻¹ = [gxg⁻¹, gyg⁻¹]；(2) 注意 (xN)(yN) = (yN)(xN) 等价于 [x, y] ∈ N。"
->
-  **(1)** 对任意 $g, x, y \in G$，利用共轭映射 $\iota_g$ 为自同构（保运算与保逆元），逐步展开：
+<Exercise id="ex-4-6" difficulty="挑战" title="换位子群 [G, G] 与最大阿贝尔商群（阿贝尔化）">
+  <ExercisePrompt>
+    设 $G$ 为群，定义元素 $x, y \in G$ 的**换位子**为 $[x, y] = x y x^{-1} y^{-1}$，记全体换位子生成的子群为**换位子群（导出子群）** $G' = [G, G] = \langle \{ [x, y] \mid x, y \in G \} \rangle$。证明：
+  </ExercisePrompt>
 
-  $$
-  \begin{aligned}
-  g [x, y] g^{-1} &= \iota_g(x y x^{-1} y^{-1}) \\
-    &= \iota_g(x)\,\iota_g(y)\,\iota_g(x)^{-1}\,\iota_g(y)^{-1} && \text{（共轭保运算与逆元）} \\
-    &= (gxg^{-1})(gyg^{-1})(gxg^{-1})^{-1}(gyg^{-1})^{-1} \\
-    &= [gxg^{-1},\; gyg^{-1}] \in G'
-  \end{aligned}
-  $$
+  <ExercisePart>
+    <ExercisePrompt>
+      $G' \trianglelefteq G$，且商群 $G / G'$ 是阿贝尔群。
+    </ExercisePrompt>
 
-  由于 $G'$ 中任意元素是换位子及其逆元（注意 $[x, y]^{-1} = [y, x]$ 本身也是换位子）的有限乘积，而共轭保乘积，故对任意 $w \in G'$ 均有 $gwg^{-1} \in G'$，因此 $G' \trianglelefteq G$。
+    <ExerciseHint>
+      利用共轭映射 $\iota_g$ 为自同构，验证 $g[x, y]g^{-1} = [gxg^{-1}, gyg^{-1}]$；再验证任意两陪集满足 $(xG')(yG') = (yG')(xG')$。
+    </ExerciseHint>
 
-  **(2)** 直接证明充要条件（取 $N = G'$ 立即顺带推出 $G/G'$ 为阿贝尔群）：
-  对任意正规子群 $N \trianglelefteq G$：
+    <ExerciseSolution>
+      对任意 $g, x, y \in G$，利用共轭映射 $\iota_g$ 为自同构（保运算与保逆元），逐步展开：
 
-  $$
-  \begin{aligned}
-  G / N \text{ 为阿贝尔群} &\iff \forall x, y \in G,\; (xN)(yN) = (yN)(xN) \\
-    &\iff \forall x, y \in G,\; (xy)N = (yx)N \\
-    &\iff \forall x, y \in G,\; (xy)(yx)^{-1} = x y x^{-1} y^{-1} = [x, y] \in N \\
-    &\iff G' \le N \qquad \text{（因 } G' \text{ 由全体换位子生成，而 } N \text{ 为子群）}
-  \end{aligned}
-  $$
+      $$
+      \begin{aligned}
+      g [x, y] g^{-1} &= \iota_g(x y x^{-1} y^{-1}) \\
+        &= \iota_g(x)\,\iota_g(y)\,\iota_g(x)^{-1}\,\iota_g(y)^{-1} && \text{（共轭保运算与逆元）} \\
+        &= (gxg^{-1})(gyg^{-1})(gxg^{-1})^{-1}(gyg^{-1})^{-1} \\
+        &= [gxg^{-1},\; gyg^{-1}] \in G'
+      \end{aligned}
+      $$
 
-  这表明 $G/G'$ 是 $G$ 的“最保真阿贝尔投影”（称为 $G$ 的**阿贝尔化**）：任何把 $G$ 压缩成阿贝尔群的同态，都必然先经过 $G/G'$。例如对 $n \ge 2$ 有 $S_n' = A_n$，其阿贝尔化为 $S_n / A_n \cong \mathbb{Z}_2$：一方面 $S_n / A_n \cong \mathbb{Z}_2$ 阿贝尔直接给出 $S_n' \le A_n$（$n = 2$ 时 $A_2 = \{e\}$，立即相等）；另一方面当 $n \ge 3$ 时，按从右向左复合，任意 3-轮换 $(a\;b\;c)$ 均可写成两个对换的换位子 $[(b\;c),\; (a\;b)] = (b\;c)(a\;b)(b\;c)(a\;b) = (a\;b\;c) \in S_n'$，而 $A_n$ 中任意偶置换为偶数个对换之积，相邻两对换满足 $(a\;b)(a\;c) = (a\;c\;b)$ 与 $(a\;b)(c\;d) = (a\;b\;c)(b\;c\;d)$，故全部 3-轮换生成 $A_n$，从而 $A_n \le S_n'$，得 $S_n' = A_n$。
+      由于 $G'$ 中任意元素是换位子及其逆元（注意 $[x, y]^{-1} = [y, x]$ 本身也是换位子）的有限乘积，而共轭保乘积，故对任意 $w \in G'$ 均有 $gwg^{-1} \in G'$，因此 $G' \trianglelefteq G$。
+
+      又对任意 $x, y \in G$，因 $(xy)(yx)^{-1} = x y x^{-1} y^{-1} = [x, y] \in G'$，有 $(xG')(yG') = (xy)G' = (yx)G' = (yG')(xG')$，故商群 $G / G'$ 是阿贝尔群。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart title="最小性（泛性质）">
+    <ExercisePrompt>
+      对任意正规子群 $N \trianglelefteq G$，商群 $G / N$ 为阿贝尔群当且仅当 $G' \le N$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      把商群中的交换条件 $(xN)(yN) = (yN)(xN)$ 逐步改写为换位子成员条件 $[x, y] \in N$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      对任意正规子群 $N \trianglelefteq G$：
+
+      $$
+      \begin{aligned}
+      G / N \text{ 为阿贝尔群} &\iff \forall x, y \in G,\; (xN)(yN) = (yN)(xN) \\
+        &\iff \forall x, y \in G,\; (xy)N = (yx)N \\
+        &\iff \forall x, y \in G,\; (xy)(yx)^{-1} = x y x^{-1} y^{-1} = [x, y] \in N \\
+        &\iff G' \le N \qquad \text{（因 } G' \text{ 由全体换位子生成，而 } N \text{ 为子群）}
+      \end{aligned}
+      $$
+
+      这表明 $G/G'$ 是 $G$ 的“最保真阿贝尔投影”（称为 $G$ 的**阿贝尔化**）：任何把 $G$ 压缩成阿贝尔群的同态，都必然先经过 $G/G'$。例如对 $n \ge 2$ 有 $S_n' = A_n$，其阿贝尔化为 $S_n / A_n \cong \mathbb{Z}_2$：一方面 $S_n / A_n \cong \mathbb{Z}_2$ 阿贝尔直接给出 $S_n' \le A_n$（$n = 2$ 时 $A_2 = \{e\}$，立即相等）；另一方面当 $n \ge 3$ 时，按从右向左复合，任意 3-轮换 $(a\;b\;c)$ 均可写成两个对换的换位子 $[(b\;c),\; (a\;b)] = (b\;c)(a\;b)(b\;c)(a\;b) = (a\;b\;c) \in S_n'$，而 $A_n$ 中任意偶置换为偶数个对换之积，相邻两对换满足 $(a\;b)(a\;c) = (a\;c\;b)$ 与 $(a\;b)(c\;d) = (a\;b\;c)(b\;c\;d)$，故全部 3-轮换生成 $A_n$，从而 $A_n \le S_n'$，得 $S_n' = A_n$。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>

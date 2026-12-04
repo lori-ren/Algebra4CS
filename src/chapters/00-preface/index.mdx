@@ -636,169 +636,319 @@ modInverse a n
 
 ## 本章习题
 
-<Exercise
-  id="ex-0-1"
-  difficulty="基础"
-  title="Kuratowski 有序对的良定义性"
-  statement={<>按照 <MathTex tex="(a, b) := \{\{a\}, \{a, b\}\}" /> 的定义，严格证明：对任意对象 <MathTex tex="a, b, c, d" />，有 <MathTex tex="(a, b) = (c, d) \iff (a = c \text{ 且 } b = d)" />。</>}
-  hint="反向平凡；正向分 a = b 与 a ≠ b 两种情形讨论，观察两集合中 1 元子集与 2 元子集的个数。"
->
-  **$(\Leftarrow)$** 若 $a = c$ 且 $b = d$，直接由外延原则得 $\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$。
+<Exercise id="ex-0-1" difficulty="基础" title="Kuratowski 有序对的良定义性">
+  <ExercisePrompt>
+    按照 $(a, b) := \{\{a\}, \{a, b\}\}$ 的定义，严格证明：对任意对象 $a, b, c, d$，有 $(a, b) = (c, d) \iff (a = c \text{ 且 } b = d)$。
+  </ExercisePrompt>
 
-  **$(\Rightarrow)$** 设 $\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$。分两种情形讨论：
-  - **情形 1：$a = b$**。左侧化简为单元素集合 $\{\{a\}\}$，因此右侧也必须只含唯一元素 $\{a\}$，即 $\{c\} = \{a\}$ 且 $\{c, d\} = \{a\}$。由此立得 $c = a$ 且 $d = a = b$。
-  - **情形 2：$a \neq b$**。左侧恰含一个 1 元集合 $\{a\}$ 与一个 2 元集合 $\{a, b\}$。由集合相等，右侧也必恰含一个 1 元集合与一个 2 元集合，从而必有 $c \neq d$，且 1 元集合对应相等、2 元集合对应相等：
-    $$\{a\} = \{c\}, \qquad \{a, b\} = \{c, d\}$$
-    由第一式得 $a = c$；代入第二式 $\{a, b\} = \{a, d\}$，结合 $a \neq b$ 与 $a \neq d$，立即推出 $b = d$。
+  <ExerciseHint>
+    反向平凡；正向分 $a = b$ 与 $a \neq b$ 两种情形讨论，观察两集合中 $1$ 元子集与 $2$ 元子集的个数。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    **$(\Leftarrow)$** 若 $a = c$ 且 $b = d$，直接由外延原则得 $\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$。
+
+    **$(\Rightarrow)$** 设 $\{\{a\}, \{a, b\}\} = \{\{c\}, \{c, d\}\}$。分两种情形讨论：
+    - **情形 1：$a = b$**。左侧化简为单元素集合 $\{\{a\}\}$，因此右侧也必须只含唯一元素 $\{a\}$，即 $\{c\} = \{a\}$ 且 $\{c, d\} = \{a\}$。由此立得 $c = a$ 且 $d = a = b$。
+    - **情形 2：$a \neq b$**。左侧恰含一个 1 元集合 $\{a\}$ 与一个 2 元集合 $\{a, b\}$。由集合相等，右侧也必恰含一个 1 元集合与一个 2 元集合，从而必有 $c \neq d$，且 1 元集合对应相等、2 元集合对应相等：
+
+      $$
+      \{a\} = \{c\}, \qquad \{a, b\} = \{c, d\}
+      $$
+
+      由第一式得 $a = c$；代入第二式 $\{a, b\} = \{a, d\}$，结合 $a \neq b$ 与 $a \neq d$，立即推出 $b = d$。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-0-2"
-  difficulty="基础"
-  title="像与原像的集合运算律"
-  statement={<>设 <MathTex tex="f : A \to B" /> 为映射，<MathTex tex="U, U_1, U_2 \subseteq A" />，<MathTex tex="V, V_1, V_2 \subseteq B" />。完整证明 <Ref id="image-preimage-laws" /> 的全部结论：<br />(1) 原像保并、交、补：<MathTex tex="f^{-1}(V_1 \cup V_2) = f^{-1}(V_1) \cup f^{-1}(V_2)" />，<MathTex tex="f^{-1}(V_1 \cap V_2) = f^{-1}(V_1) \cap f^{-1}(V_2)" />，<MathTex tex="f^{-1}(B \setminus V) = A \setminus f^{-1}(V)" />；<br />(2) 像保并、对交仅一般包含：<MathTex tex="f(U_1 \cup U_2) = f(U_1) \cup f(U_2)" />，<MathTex tex="f(U_1 \cap U_2) \subseteq f(U_1) \cap f(U_2)" />，且后者对一切 <MathTex tex="U_1, U_2" /> 取等号当且仅当 <MathTex tex="f" /> 单射；<br />(3) 往返包含：恒有 <MathTex tex="U \subseteq f^{-1}(f(U))" /> 与 <MathTex tex="f(f^{-1}(V)) \subseteq V" />，前者对一切 <MathTex tex="U" /> 取等号当且仅当 <MathTex tex="f" /> 单射，后者对一切 <MathTex tex="V" /> 取等号当且仅当 <MathTex tex="f" /> 满射。</>}
-  hint="第 (1) 问逐层展开 x ∈ f⁻¹(...) 的成员定义即可一步双向连通；第 (2) 问与第 (3) 问的“等号 ⇒ 单射/满射”分别可取单点集 U₁ = {x₁}, U₂ = {x₂} 与 V = B（或 V = {y}）。"
->
-  **(1) 原像保并、交、补**：对任意 $x \in A$，按原像定义逐行等价展开：
+<Exercise id="ex-0-2" difficulty="基础" title="像与原像的集合运算律">
+  <ExercisePrompt>
+    设 $f : A \to B$ 为映射，$U, U_1, U_2 \subseteq A$，$V, V_1, V_2 \subseteq B$。完整证明 <Ref id="image-preimage-laws" /> 的全部结论：
+  </ExercisePrompt>
 
-  $$
-  \begin{aligned}
-  x \in f^{-1}(V_1 \cup V_2) &\iff f(x) \in V_1 \cup V_2 \\
-                             &\iff f(x) \in V_1 \text{ 或 } f(x) \in V_2 \\
-                             &\iff x \in f^{-1}(V_1) \cup f^{-1}(V_2)
-  \end{aligned}
-  $$
+  <ExercisePart title="原像保并、交、补">
+    <ExercisePrompt>
+      证明 $f^{-1}(V_1 \cup V_2) = f^{-1}(V_1) \cup f^{-1}(V_2)$，$f^{-1}(V_1 \cap V_2) = f^{-1}(V_1) \cap f^{-1}(V_2)$，$f^{-1}(B \setminus V) = A \setminus f^{-1}(V)$。
+    </ExercisePrompt>
 
-  $$
-  \begin{aligned}
-  x \in f^{-1}(V_1 \cap V_2) &\iff f(x) \in V_1 \cap V_2 \\
-                             &\iff f(x) \in V_1 \text{ 且 } f(x) \in V_2 \\
-                             &\iff x \in f^{-1}(V_1) \cap f^{-1}(V_2)
-  \end{aligned}
-  $$
+    <ExerciseHint>
+      逐层展开 $x \in f^{-1}(\cdots)$ 的成员定义即可一步双向连通。
+    </ExerciseHint>
 
-  $$
-  \begin{aligned}
-  x \in f^{-1}(B \setminus V) &\iff f(x) \in B \setminus V \\
-                              &\iff f(x) \notin V \\
-                              &\iff x \notin f^{-1}(V) \iff x \in A \setminus f^{-1}(V)
-  \end{aligned}
-  $$
+    <ExerciseSolution>
+      对任意 $x \in A$，按原像定义逐行等价展开：
 
-  由外延原则三式均成立。
+      $$
+      \begin{aligned}
+      x \in f^{-1}(V_1 \cup V_2) &\iff f(x) \in V_1 \cup V_2 \\
+                                 &\iff f(x) \in V_1 \text{ 或 } f(x) \in V_2 \\
+                                 &\iff x \in f^{-1}(V_1) \cup f^{-1}(V_2)
+      \end{aligned}
+      $$
 
-  **(2) 像对并集与交集的行为**：
-  - **并集等式**：对任意 $y \in B$：
+      $$
+      \begin{aligned}
+      x \in f^{-1}(V_1 \cap V_2) &\iff f(x) \in V_1 \cap V_2 \\
+                                 &\iff f(x) \in V_1 \text{ 且 } f(x) \in V_2 \\
+                                 &\iff x \in f^{-1}(V_1) \cap f^{-1}(V_2)
+      \end{aligned}
+      $$
 
-    $$
-    \begin{aligned}
-    y \in f(U_1 \cup U_2) &\iff \exists x \in U_1 \cup U_2,\; f(x) = y \\
-                          &\iff (\exists x \in U_1,\; f(x) = y) \text{ 或 } (\exists x \in U_2,\; f(x) = y) \\
-                          &\iff y \in f(U_1) \cup f(U_2)
-    \end{aligned}
-    $$
+      $$
+      \begin{aligned}
+      x \in f^{-1}(B \setminus V) &\iff f(x) \in B \setminus V \\
+                                  &\iff f(x) \notin V \\
+                                  &\iff x \notin f^{-1}(V) \iff x \in A \setminus f^{-1}(V)
+      \end{aligned}
+      $$
 
-  - **交集包含**：任取 $y \in f(U_1 \cap U_2)$，存在 $x \in U_1 \cap U_2$ 使 $f(x) = y$。因 $x \in U_1$ 故 $y \in f(U_1)$，同理 $x \in U_2 \implies y \in f(U_2)$，故 $y \in f(U_1) \cap f(U_2)$。
-  - **交集取等号 $\iff f$ 单射**：
-    - $(\Leftarrow)$ 设 $f$ 单射。任取 $y \in f(U_1) \cap f(U_2)$，存在 $x_1 \in U_1$ 与 $x_2 \in U_2$ 使 $f(x_1) = y = f(x_2)$。由单射性得 $x_1 = x_2 \in U_1 \cap U_2$，故 $y = f(x_1) \in f(U_1 \cap U_2)$。
-    - $(\Rightarrow)$ 设 $f(x_1) = f(x_2)$。若 $x_1 \neq x_2$，取 $U_1 = \{x_1\}$、$U_2 = \{x_2\}$，则 $U_1 \cap U_2 = \emptyset$，从而 $f(U_1 \cap U_2) = \emptyset$；然而 $f(x_1) \in f(U_1) \cap f(U_2)$，右侧非空，矛盾！故 $x_1 = x_2$，$f$ 单射。
+      由外延原则三式均成立。
+    </ExerciseSolution>
+  </ExercisePart>
 
-  **(3) 往返包含与单满射刻画**：
-  - **$U \subseteq f^{-1}(f(U))$ 及其取等充要条件**：任取 $x \in U$，有 $f(x) \in f(U)$，即 $x \in f^{-1}(f(U))$。
-    - $(\Leftarrow)$ 若 $f$ 单射，任取 $x \in f^{-1}(f(U))$，则 $f(x) \in f(U)$，即存在 $u \in U$ 使 $f(x) = f(u)$；由单射性必有 $x = u \in U$，故等号成立。
-    - $(\Rightarrow)$ 若对一切 $U \subseteq A$ 均有 $f^{-1}(f(U)) = U$：设 $f(x_1) = f(x_2)$，取 $U = \{x_1\}$，则 $f(x_2) = f(x_1) \in f(U)$，从而 $x_2 \in f^{-1}(f(U)) = \{x_1\}$，立得 $x_2 = x_1$，故 $f$ 单射。
-  - **$f(f^{-1}(V)) \subseteq V$ 及其取等充要条件**：任取 $y \in f(f^{-1}(V))$，存在 $x \in f^{-1}(V)$ 使 $y = f(x)$；由 $x \in f^{-1}(V)$ 知 $f(x) \in V$，故 $y \in V$。
-    - $(\Leftarrow)$ 若 $f$ 满射，任取 $y \in V \subseteq B$，存在 $x \in A$ 使 $f(x) = y \in V$，故 $x \in f^{-1}(V)$，从而 $y = f(x) \in f(f^{-1}(V))$，等号成立。
-    - $(\Rightarrow)$ 若对一切 $V \subseteq B$ 均有 $f(f^{-1}(V)) = V$，特别取 $V = B$，得 $\operatorname{Im}(f) = f(A) = f(f^{-1}(B)) = B$，故 $f$ 满射。
+  <ExercisePart title="像保并、对交仅一般包含">
+    <ExercisePrompt>
+      证明 $f(U_1 \cup U_2) = f(U_1) \cup f(U_2)$，$f(U_1 \cap U_2) \subseteq f(U_1) \cap f(U_2)$，且后者对一切 $U_1, U_2$ 取等号当且仅当 $f$ 单射。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      证明“交集取等号 $\Rightarrow f$ 单射”时，反设存在 $x_1 \neq x_2$ 使 $f(x_1) = f(x_2)$，取单点集 $U_1 = \{x_1\},\; U_2 = \{x_2\}$ 导出矛盾。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      - **并集等式**：对任意 $y \in B$：
+
+        $$
+        \begin{aligned}
+        y \in f(U_1 \cup U_2) &\iff \exists x \in U_1 \cup U_2,\; f(x) = y \\
+                              &\iff (\exists x \in U_1,\; f(x) = y) \text{ 或 } (\exists x \in U_2,\; f(x) = y) \\
+                              &\iff y \in f(U_1) \cup f(U_2)
+        \end{aligned}
+        $$
+
+      - **交集包含**：任取 $y \in f(U_1 \cap U_2)$，存在 $x \in U_1 \cap U_2$ 使 $f(x) = y$。因 $x \in U_1$ 故 $y \in f(U_1)$，同理 $x \in U_2 \implies y \in f(U_2)$，故 $y \in f(U_1) \cap f(U_2)$。
+      - **交集取等号 $\iff f$ 单射**：
+        - $(\Leftarrow)$ 设 $f$ 单射。任取 $y \in f(U_1) \cap f(U_2)$，存在 $x_1 \in U_1$ 与 $x_2 \in U_2$ 使 $f(x_1) = y = f(x_2)$。由单射性得 $x_1 = x_2 \in U_1 \cap U_2$，故 $y = f(x_1) \in f(U_1 \cap U_2)$。
+        - $(\Rightarrow)$ 设 $f(x_1) = f(x_2)$。若 $x_1 \neq x_2$，取 $U_1 = \{x_1\}$、$U_2 = \{x_2\}$，则 $U_1 \cap U_2 = \emptyset$，从而 $f(U_1 \cap U_2) = \emptyset$；然而 $f(x_1) \in f(U_1) \cap f(U_2)$，右侧非空，矛盾！故 $x_1 = x_2$，$f$ 单射。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart title="往返包含与单满射刻画">
+    <ExercisePrompt>
+      证明恒有 $U \subseteq f^{-1}(f(U))$ 与 $f(f^{-1}(V)) \subseteq V$，前者对一切 $U$ 取等号当且仅当 $f$ 单射，后者对一切 $V$ 取等号当且仅当 $f$ 满射。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      “等号 $\Rightarrow$ 单射”可对任意 $f(x_1) = f(x_2)$ 取单点集 $U = \{x_1\}$；“等号 $\Rightarrow$ 满射”可直接取 $V = B$（或单点集 $V = \{y\}$）。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      - **$U \subseteq f^{-1}(f(U))$ 及其取等充要条件**：任取 $x \in U$，有 $f(x) \in f(U)$，即 $x \in f^{-1}(f(U))$。
+        - $(\Leftarrow)$ 若 $f$ 单射，任取 $x \in f^{-1}(f(U))$，则 $f(x) \in f(U)$，即存在 $u \in U$ 使 $f(x) = f(u)$；由单射性必有 $x = u \in U$，故等号成立。
+        - $(\Rightarrow)$ 若对一切 $U \subseteq A$ 均有 $f^{-1}(f(U)) = U$：设 $f(x_1) = f(x_2)$，取 $U = \{x_1\}$，则 $f(x_2) = f(x_1) \in f(U)$，从而 $x_2 \in f^{-1}(f(U)) = \{x_1\}$，立得 $x_2 = x_1$，故 $f$ 单射。
+      - **$f(f^{-1}(V)) \subseteq V$ 及其取等充要条件**：任取 $y \in f(f^{-1}(V))$，存在 $x \in f^{-1}(V)$ 使 $y = f(x)$；由 $x \in f^{-1}(V)$ 知 $f(x) \in V$，故 $y \in V$。
+        - $(\Leftarrow)$ 若 $f$ 满射，任取 $y \in V \subseteq B$，存在 $x \in A$ 使 $f(x) = y \in V$，故 $x \in f^{-1}(V)$，从而 $y = f(x) \in f(f^{-1}(V))$，等号成立。
+        - $(\Rightarrow)$ 若对一切 $V \subseteq B$ 均有 $f(f^{-1}(V)) = V$，特别取 $V = B$，得 $\operatorname{Im}(f) = f(A) = f(f^{-1}(B)) = B$，故 $f$ 满射。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-0-3"
-  difficulty="基础"
-  title="模逆元的充要条件与手工求解"
-  statement={<>(1) 证明同余方程 <MathTex tex="ax \equiv 1 \pmod n" />（<MathTex tex="n \ge 2" />）有整数解的充要条件是 <MathTex tex="\gcd(a, n) = 1" />；<br />(2) 推广：证明一般线性同余方程 <MathTex tex="ax \equiv c \pmod n" /> 有整数解的充要条件是 <MathTex tex="\gcd(a, n) \mid c" />；<br />(3) 手算 <MathTex tex="17" /> 在模 <MathTex tex="43" /> 下的乘法逆元。</>}
-  hint="前两问均围绕贝祖等式 au + nv = gcd(a, n) 展开；第 (3) 问使用扩展欧几里得算法。"
->
-  **(1)** $(\Rightarrow)$ 若 $ax \equiv 1 \pmod n$，即存在 $y \in \mathbb{Z}$ 使 $ax + ny = 1$。设 $d = \gcd(a, n)$，因 $d \mid a$ 且 $d \mid n$，必有 $d \mid (ax + ny) = 1$，故 $d = 1$。
-  $(\Leftarrow)$ 若 $\gcd(a, n) = 1$，由贝祖等式存在 $u, v$ 使 $au + nv = 1$，两边模 $n$ 立得 $au \equiv 1 \pmod n$，取 $x = u$ 即可。
+<Exercise id="ex-0-3" difficulty="基础" title="模逆元的充要条件与手工求解">
+  <ExercisePart>
+    <ExercisePrompt>
+      证明同余方程 $ax \equiv 1 \pmod n$（$n \ge 2$）有整数解的充要条件是 $\gcd(a, n) = 1$。
+    </ExercisePrompt>
 
-  **(2)** 记 $d = \gcd(a, n)$。$(\Rightarrow)$ 若存在整数 $x, y$ 使 $ax + ny = c$，因 $d \mid a$ 且 $d \mid n$，立得 $d \mid c$。
-  $(\Leftarrow)$ 若 $d \mid c$，写 $c = kd$；由贝祖等式存在 $u, v$ 使 $au + nv = d$，两边同乘 $k$ 得 $a(ku) + n(kv) = c$，故 $x = ku$ 即为解。
+    <ExerciseHint>
+      将同余改写成线性不定方程 $ax + ny = 1$，围绕贝祖等式 $au + nv = \gcd(a, n)$ 展开。
+    </ExerciseHint>
 
-  **(3)** 辗转相除：$43 = 2 \times 17 + 9$；$17 = 1 \times 9 + 8$；$9 = 1 \times 8 + 1$。自底向上回代：
+    <ExerciseSolution>
+      **$(\Rightarrow)$** 若 $ax \equiv 1 \pmod n$，即存在 $y \in \mathbb{Z}$ 使 $ax + ny = 1$。设 $d = \gcd(a, n)$，因 $d \mid a$ 且 $d \mid n$，必有 $d \mid (ax + ny) = 1$，故 $d = 1$。
 
-  $$
-  \begin{aligned}
-  1 &= 9 - 8 \\
-    &= 9 - (17 - 9) = 2 \times 9 - 17 \\
-    &= 2(43 - 2 \times 17) - 17 = 2 \times 43 - 5 \times 17
-  \end{aligned}
-  $$
+      **$(\Leftarrow)$** 若 $\gcd(a, n) = 1$，由贝祖等式存在 $u, v$ 使 $au + nv = 1$，两边模 $n$ 立得 $au \equiv 1 \pmod n$，取 $x = u$ 即可。
+    </ExerciseSolution>
+  </ExercisePart>
 
-  故 $(-5) \times 17 \equiv 1 \pmod{43}$，逆元为 $-5 + 43 = 38$（验算：$17 \times 38 = 646 = 15 \times 43 + 1$）。
+  <ExercisePart>
+    <ExercisePrompt>
+      推广：证明一般线性同余方程 $ax \equiv c \pmod n$ 有整数解的充要条件是 $\gcd(a, n) \mid c$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      记 $d = \gcd(a, n)$，充分性把贝祖等式 $au + nv = d$ 两边同乘 $k = c / d$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      记 $d = \gcd(a, n)$。
+
+      **$(\Rightarrow)$** 若存在整数 $x, y$ 使 $ax + ny = c$，因 $d \mid a$ 且 $d \mid n$，立得 $d \mid c$。
+
+      **$(\Leftarrow)$** 若 $d \mid c$，写 $c = kd$；由贝祖等式存在 $u, v$ 使 $au + nv = d$，两边同乘 $k$ 得 $a(ku) + n(kv) = c$，故 $x = ku$ 即为解。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      手算 $17$ 在模 $43$ 下的乘法逆元。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      对 $43$ 与 $17$ 执行扩展欧几里得算法，再自底向上回代写出 $1 = 43u + 17v$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      辗转相除：$43 = 2 \times 17 + 9$；$17 = 1 \times 9 + 8$；$9 = 1 \times 8 + 1$。自底向上回代：
+
+      $$
+      \begin{aligned}
+      1 &= 9 - 8 \\
+        &= 9 - (17 - 9) = 2 \times 9 - 17 \\
+        &= 2(43 - 2 \times 17) - 17 = 2 \times 43 - 5 \times 17
+      \end{aligned}
+      $$
+
+      故 $(-5) \times 17 \equiv 1 \pmod{43}$，逆元为 $-5 + 43 = 38$（验算：$17 \times 38 = 646 = 15 \times 43 + 1$）。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-0-4"
-  difficulty="进阶"
-  title="复合映射约束与单边逆映射的存在性"
-  statement={<>设 <MathTex tex="f : A \to B" /> 与 <MathTex tex="g : B \to C" /> 为非空集合之间的映射。证明：<br />(1) 若 <MathTex tex="g \circ f" /> 为单射，则 <MathTex tex="f" /> 必为单射；若 <MathTex tex="g \circ f" /> 为满射，则 <MathTex tex="g" /> 必为满射；并构造反例说明 <MathTex tex="g \circ f" /> 为双射时 <MathTex tex="f" /> 不必满射、<MathTex tex="g" /> 不必单射；<br />(2) <MathTex tex="f" /> 为单射当且仅当存在<strong>左逆映射</strong> <MathTex tex="l : B \to A" /> 使 <MathTex tex="l \circ f = \mathrm{id}_A" />；<br />(3) <MathTex tex="f" /> 为满射当且仅当存在<strong>右逆映射</strong> <MathTex tex="r : B \to A" /> 使 <MathTex tex="f \circ r = \mathrm{id}_B" />（使用选择公理）。</>}
-  hint="对 (2)，在像集 Im(f) 上把元素映回唯一原像，在 B \ Im(f) 上固定映到 A 中某个元素 a₀；对 (3)，对每个非空原像集 f⁻¹({y}) 应用选择公理各挑一个代表。"
->
-  **(1)**
-  - 若 $g \circ f$ 单射：设 $f(x_1) = f(x_2)$，两边作用 $g$ 得 $(g \circ f)(x_1) = (g \circ f)(x_2)$，由 $g \circ f$ 单射立得 $x_1 = x_2$，故 $f$ 单射。
-  - 若 $g \circ f$ 满射：任取 $z \in C$，存在 $x \in A$ 使 $g(f(x)) = z$，令 $y = f(x) \in B$ 即有 $g(y) = z$，故 $g$ 满射。
-  - **反例**：令 $A = \{1\}$，$B = \{1, 2\}$，$C = \{1\}$，$f(1) = 1$，$g(1) = g(2) = 1$。此时 $g \circ f = \mathrm{id}_A$ 为双射，但 $f$ 非满射（$2$ 无原像），$g$ 非单射（$g(1) = g(2)$）。
+<Exercise id="ex-0-4" difficulty="进阶" title="复合映射约束与单边逆映射的存在性">
+  <ExercisePrompt>
+    设 $f : A \to B$ 与 $g : B \to C$ 为非空集合之间的映射。证明：
+  </ExercisePrompt>
 
-  **(2)** $(\Leftarrow)$ 因 $\mathrm{id}_A$ 为单射，由 (1) 立得 $f$ 单射。
-  $(\Rightarrow)$ 任取固定元素 $a_0 \in A$（$A$ 非空）。对每个 $y \in B$：若 $y \in \operatorname{Im}(f)$，由单射性存在**唯一** $x \in A$ 使 $f(x) = y$，定义 $l(y) = x$；若 $y \notin \operatorname{Im}(f)$，定义 $l(y) = a_0$。于是对任意 $x \in A$，因 $f(x) \in \operatorname{Im}(f)$ 且唯一原像为 $x$，有 $l(f(x)) = x$，即 $l \circ f = \mathrm{id}_A$。
+  <ExercisePart>
+    <ExercisePrompt>
+      若 $g \circ f$ 为单射，则 $f$ 必为单射；若 $g \circ f$ 为满射，则 $g$ 必为满射；并构造反例说明 $g \circ f$ 为双射时 $f$ 不必满射、$g$ 不必单射。
+    </ExercisePrompt>
 
-  **(3)** $(\Leftarrow)$ 因 $\mathrm{id}_B$ 为满射，由 (1) 立得 $f$ 满射。
-  $(\Rightarrow)$ 因 $f$ 满射，对每个 $y \in B$，原像集合 $f^{-1}(\{y\}) = \{ x \in A \mid f(x) = y \}$ 均非空。对非空集合族 $\{f^{-1}(\{y\})\}_{y \in B}$ 应用**选择公理**，存在选择函数 $r : B \to A$ 满足 $\forall y \in B,\; r(y) \in f^{-1}(\{y\})$，即 $f(r(y)) = y$，故 $f \circ r = \mathrm{id}_B$。
+    <ExerciseHint>
+      按单射/满射定义直接追定义即可；反例只需令 $|A| = |C| = 1$ 而 $|B| = 2$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      - **若 $g \circ f$ 单射**：设 $f(x_1) = f(x_2)$，两边作用 $g$ 得 $(g \circ f)(x_1) = (g \circ f)(x_2)$，由 $g \circ f$ 单射立得 $x_1 = x_2$，故 $f$ 单射。
+      - **若 $g \circ f$ 满射**：任取 $z \in C$，存在 $x \in A$ 使 $g(f(x)) = z$，令 $y = f(x) \in B$ 即有 $g(y) = z$，故 $g$ 满射。
+      - **反例**：令 $A = \{1\}$，$B = \{1, 2\}$，$C = \{1\}$，$f(1) = 1$，$g(1) = g(2) = 1$。此时 $g \circ f = \mathrm{id}_A$ 为双射，但 $f$ 非满射（$2$ 无原像），$g$ 非单射（$g(1) = g(2)$）。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      $f$ 为单射当且仅当存在**左逆映射** $l : B \to A$ 使 $l \circ f = \mathrm{id}_A$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      在像集 $\operatorname{Im}(f)$ 上把元素映回唯一原像，在 $B \setminus \operatorname{Im}(f)$ 上固定映到 $A$ 中某个元素 $a_0$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      **$(\Leftarrow)$** 因 $\mathrm{id}_A$ 为单射，由 (1) 立得 $f$ 单射。
+
+      **$(\Rightarrow)$** 任取固定元素 $a_0 \in A$（$A$ 非空）。对每个 $y \in B$：若 $y \in \operatorname{Im}(f)$，由单射性存在**唯一** $x \in A$ 使 $f(x) = y$，定义 $l(y) = x$；若 $y \notin \operatorname{Im}(f)$，定义 $l(y) = a_0$。于是对任意 $x \in A$，因 $f(x) \in \operatorname{Im}(f)$ 且唯一原像为 $x$，有 $l(f(x)) = x$，即 $l \circ f = \mathrm{id}_A$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      $f$ 为满射当且仅当存在**右逆映射** $r : B \to A$ 使 $f \circ r = \mathrm{id}_B$（使用选择公理）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      对每个非空原像集 $f^{-1}(\{y\})$ 应用选择公理各挑一个代表。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      **$(\Leftarrow)$** 因 $\mathrm{id}_B$ 为满射，由 (1) 立得 $f$ 满射。
+
+      **$(\Rightarrow)$** 因 $f$ 满射，对每个 $y \in B$，原像集合 $f^{-1}(\{y\}) = \{ x \in A \mid f(x) = y \}$ 均非空。对非空集合族 $\{f^{-1}(\{y\})\}_{y \in B}$ 应用**选择公理**，存在选择函数 $r : B \to A$ 满足 $\forall y \in B,\; r(y) \in f^{-1}(\{y\})$，即 $f(r(y)) = y$，故 $f \circ r = \mathrm{id}_B$。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-0-5"
-  difficulty="进阶"
-  title="商集映射良定义检验与整数偶对分数构造"
-  statement={<>(1) 检验商集 <MathTex tex="\mathbb{Z}_n" /> 之间的三个代表元映射是否良定义：<MathTex tex="\psi_1([a]_6) = [a]_3" />（<MathTex tex="\mathbb{Z}_6 \to \mathbb{Z}_3" />）、<MathTex tex="\psi_2([a]_4) = [2a]_6" />（<MathTex tex="\mathbb{Z}_4 \to \mathbb{Z}_6" />）、<MathTex tex="\psi_3([a]_4) = [3a]_6" />（<MathTex tex="\mathbb{Z}_4 \to \mathbb{Z}_6" />）；<br />(2) 在 <MathTex tex="S = \mathbb{Z} \times (\mathbb{Z} \setminus \{0\})" /> 上定义 <MathTex tex="(a, b) \sim (c, d) \iff ad = bc" />（分数构造）。证明 <MathTex tex="\sim" /> 是等价关系（说明为何必须排除分母为 <MathTex tex="0" />），并证明通分加法 <MathTex tex="[(a, b)] + [(c, d)] = [(ad + bc, bd)]" /> 良定义。</>}
-  hint="在 (2) 验证传递性时，由 ad = bc 和 cf = de 推导 af = be 需要消去因子 d；若允许 d = 0，传递性崩塌。"
->
-  **(1)**
-  - **$\psi_1$ 良定义**：若 $[a]_6 = [a']_6$，则 $6 \mid (a - a')$，因 $3 \mid 6$ 故 $3 \mid (a - a')$，即 $[a]_3 = [a']_3$。
-  - **$\psi_2$ 非良定义**：$[0]_4 = [4]_4$，但 $\psi_2([0]_4) = [0]_6 \neq [2]_6 = [8]_6 = \psi_2([4]_4)$。
-  - **$\psi_3$ 良定义**：若 $[a]_4 = [a']_4$，写 $a' = a + 4k$，则 $3a' - 3a = 12k = 6(2k)$，故 $[3a']_6 = [3a]_6$。
+<Exercise id="ex-0-5" difficulty="进阶" title="商集映射良定义检验与整数偶对分数构造">
+  <ExercisePart>
+    <ExercisePrompt>
+      检验商集 $\mathbb{Z}_n$ 之间的三个代表元映射是否良定义：$\psi_1([a]_6) = [a]_3$（$\mathbb{Z}_6 \to \mathbb{Z}_3$）、$\psi_2([a]_4) = [2a]_6$（$\mathbb{Z}_4 \to \mathbb{Z}_6$）、$\psi_3([a]_4) = [3a]_6$（$\mathbb{Z}_4 \to \mathbb{Z}_6$）。
+    </ExercisePrompt>
 
-  **(2)**
-  - **自反性**：$ab = ba \implies (a, b) \sim (a, b)$；**对称性**：$ad = bc \implies cb = da \implies (c, d) \sim (a, b)$。
-  - **传递性**：设 $(a, b) \sim (c, d)$ 且 $(c, d) \sim (e, f)$，即 $ad = bc$ 且 $cf = de$。将第一式同乘 $f$、第二式同乘 $b$ 得：
-    $$adf = bcf = bde \implies d(af - be) = 0$$
-    因第二分量属于 $\mathbb{Z} \setminus \{0\}$，**$d \neq 0$**，故强制 $af - be = 0$，即 $(a, b) \sim (e, f)$。（若允许 $d = 0$，则 $(1, 1) \sim (0, 0)$ 且 $(0, 0) \sim (2, 1)$，但 $(1, 1) \not\sim (2, 1)$，传递性崩塌。）
-  - **加法良定义**：设 $(a, b) \sim (a', b')$ 且 $(c, d) \sim (c', d')$，即 $ab' = ba'$、$cd' = dc'$。因 $b, d \neq 0$ 故 $bd \neq 0$，运算封闭。验证代表元等价：
+    <ExerciseHint>
+      将代表元 $a$ 替换为 $a + km$（$m$ 为定义域模数），检查像的同余类是否依赖 $k$；对不成立的直接用 $[0]_4 = [4]_4$ 举反例。
+    </ExerciseHint>
 
-    $$
-    \begin{aligned}
-    (ad + bc)(b'd') &= (ab')(dd') + (bb')(cd') && \text{（展开并重组因子）} \\
-                    &= (ba')(dd') + (bb')(dc') && \text{（代入 } ab' = ba',\; cd' = dc' \text{）} \\
-                    &= (bd)(a'd' + b'c') && \text{（提取公因子 } bd \text{）}
-    \end{aligned}
-    $$
+    <ExerciseSolution>
+      - **$\psi_1$ 良定义**：若 $[a]_6 = [a']_6$，则 $6 \mid (a - a')$，因 $3 \mid 6$ 故 $3 \mid (a - a')$，即 $[a]_3 = [a']_3$。
+      - **$\psi_2$ 非良定义**：$[0]_4 = [4]_4$，但 $\psi_2([0]_4) = [0]_6 \neq [2]_6 = [8]_6 = \psi_2([4]_4)$。
+      - **$\psi_3$ 良定义**：若 $[a]_4 = [a']_4$，写 $a' = a + 4k$，则 $3a' - 3a = 12k = 6(2k)$，故 $[3a']_6 = [3a]_6$。
+    </ExerciseSolution>
+  </ExercisePart>
 
-    故 $(ad + bc, bd) \sim (a'd' + b'c', b'd')$，加法良定义。（这正是从整数 $\mathbb{Z}$ 严格构造有理数 $\mathbb{Q}$ 的方法，第 8 章会推广至任意整环的分式域。）
+  <ExercisePart>
+    <ExercisePrompt>
+      在 $S = \mathbb{Z} \times (\mathbb{Z} \setminus \{0\})$ 上定义 $(a, b) \sim (c, d) \iff ad = bc$（分数构造）。证明 $\sim$ 是等价关系（说明为何必须排除分母为 $0$），并证明通分加法 $[(a, b)] + [(c, d)] = [(ad + bc, bd)]$ 良定义。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      验证传递性时，由 $ad = bc$ 和 $cf = de$ 推导 $af = be$ 需要消去因子 $d$；若允许 $d = 0$，传递性崩塌。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      - **自反性**：$ab = ba \implies (a, b) \sim (a, b)$；**对称性**：$ad = bc \implies cb = da \implies (c, d) \sim (a, b)$。
+      - **传递性**：设 $(a, b) \sim (c, d)$ 且 $(c, d) \sim (e, f)$，即 $ad = bc$ 且 $cf = de$。将第一式同乘 $f$、第二式同乘 $b$ 得：
+
+        $$
+        adf = bcf = bde \implies d(af - be) = 0
+        $$
+
+        因第二分量属于 $\mathbb{Z} \setminus \{0\}$，**$d \neq 0$**，故强制 $af - be = 0$，即 $(a, b) \sim (e, f)$。（若允许 $d = 0$，则 $(1, 1) \sim (0, 0)$ 且 $(0, 0) \sim (2, 1)$，但 $(1, 1) \not\sim (2, 1)$，传递性崩塌。）
+      - **加法良定义**：设 $(a, b) \sim (a', b')$ 且 $(c, d) \sim (c', d')$，即 $ab' = ba'$、$cd' = dc'$。因 $b, d \neq 0$ 故 $bd \neq 0$，运算封闭。验证代表元等价：
+
+        $$
+        \begin{aligned}
+        (ad + bc)(b'd') &= (ab')(dd') + (bb')(cd') && \text{（展开并重组因子）} \\
+                        &= (ba')(dd') + (bb')(dc') && \text{（代入 } ab' = ba',\; cd' = dc' \text{）} \\
+                        &= (bd)(a'd' + b'c') && \text{（提取公因子 } bd \text{）}
+        \end{aligned}
+        $$
+
+        故 $(ad + bc, bd) \sim (a'd' + b'c', b'd')$，加法良定义。（这正是从整数 $\mathbb{Z}$ 严格构造有理数 $\mathbb{Q}$ 的方法，第 8 章会推广至任意整环的分式域。）
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-0-6"
-  difficulty="挑战"
-  title="最小公倍数与最大公因数的乘积恒等式"
-  statement={<>设 <MathTex tex="a, b" /> 为正整数，记 <MathTex tex="d = \gcd(a, b)" />，<MathTex tex="m = \operatorname{lcm}(a, b)" />（即最小正公倍数）。证明：<br />(1) 任意公倍数 <MathTex tex="k" /> 必满足 <MathTex tex="m \mid k" />；<br />(2) <MathTex tex="ab = dm" />。</>}
-  hint="先对 (1) 用带余除法证明余数也是公倍数从而必为 0；再对 (2) 令 M = ab/d，借助 (1) 与欧几里得引理双向夹逼 m ≤ M 与 m ≥ M。"
->
-  **借助带余除法与欧几里得引理（无需素因数分解）**：
-  **(1)** 对任意公倍数 $k$，作带余除法 $k = mq + r$（$0 \le r < m$）。因 $a \mid k$ 且 $a \mid m$，故 $a \mid r$；同理 $b \mid r$。即 $r$ 也是 $a, b$ 的非负公倍数且严格小于最小正公倍数 $m$，只能 $r = 0$，故 $m \mid k$。
+<Exercise id="ex-0-6" difficulty="挑战" title="最小公倍数与最大公因数的乘积恒等式">
+  <ExercisePrompt>
+    设 $a, b$ 为正整数，记 $d = \gcd(a, b)$，$m = \operatorname{lcm}(a, b)$（即最小正公倍数）。证明：
+  </ExercisePrompt>
 
-  **(2)** 写 $a = d a'$、$b = d b'$；把贝祖等式 $au + bv = d$ 两边同除以 $d$ 得 $a' u + b' v = 1$，立知 $\gcd(a', b') = 1$。考察正整数 $M = \frac{ab}{d} = d a' b'$：
-  - $M = a b' = b a'$，显然是 $a, b$ 的正公倍数，因此由 (1) 得 $m \mid M$，特别地 $m \le M$。
-  - 反过来，因 $a \mid m$，写 $m = a t = d a' t$。又 $b = d b' \mid m = d a' t \implies b' \mid a' t$。由 $\gcd(a', b') = 1$ 及 <Ref id="euclid-lemma" sub="(1)" /> 立得 $b' \mid t$，从而 $t \ge b'$，故 $m = a t \ge a b' = M$。
-  - 合并两方向不等式得 $m = M = \frac{ab}{d}$，即 $ab = dm$。
+  <ExercisePart>
+    <ExercisePrompt>
+      任意公倍数 $k$ 必满足 $m \mid k$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      对 $k$ 和 $m$ 作带余除法，证明余数也是 $a, b$ 的公倍数，再结合 $m$ 的最小性迫使余数为 $0$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      对任意公倍数 $k$，作带余除法 $k = mq + r$（$0 \le r < m$）。因 $a \mid k$ 且 $a \mid m$，故 $a \mid r$；同理 $b \mid r$。即 $r$ 也是 $a, b$ 的非负公倍数且严格小于最小正公倍数 $m$，只能 $r = 0$，故 $m \mid k$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      $ab = dm$（要求无需素因数分解，仅用带余除法、贝祖等式与欧几里得引理证明）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      令 $M = ab / d$，由 (1) 得 $m \le M$，再结合 $\gcd(a/d, b/d) = 1$ 与欧几里得引理证明 $m \ge M$，双向夹逼。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      写 $a = d a'$、$b = d b'$；把贝祖等式 $au + bv = d$ 两边同除以 $d$ 得 $a' u + b' v = 1$，立知 $\gcd(a', b') = 1$。考察正整数 $M = \frac{ab}{d} = d a' b'$：
+      - $M = a b' = b a'$，显然是 $a, b$ 的正公倍数，因此由 (1) 得 $m \mid M$，特别地 $m \le M$。
+      - 反过来，因 $a \mid m$，写 $m = a t = d a' t$。又 $b = d b' \mid m = d a' t \implies b' \mid a' t$。由 $\gcd(a', b') = 1$ 及 <Ref id="euclid-lemma" sub="(1)" /> 立得 $b' \mid t$，从而 $t \ge b'$，故 $m = a t \ge a b' = M$。
+      - 合并两方向不等式得 $m = M = \frac{ab}{d}$，即 $ab = dm$。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>

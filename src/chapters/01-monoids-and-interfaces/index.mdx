@@ -456,113 +456,212 @@ countA = getSum . foldMap (\c -> Sum (if c == 'a' then 1 else 0))
 
 ## 本章习题
 
-<Exercise
-  id="ex-1-1"
-  difficulty="基础"
-  title="在实数上构造非标准的交换幺半群"
-  statement={<>在集合 <MathTex tex="S = \mathbb{R}" /> 上定义二元运算 <MathTex tex="a * b = a + b + ab" />。<br />(1) 验证 <MathTex tex="(S, *)" /> 是否构成交换幺半群，并求出单位元；<br />(2) 求出可逆元群 <MathTex tex="S^\times" /> 以及每个可逆元的逆元公式；<br />(3) 构造从 <MathTex tex="(S, *, 0)" /> 到普通实数乘法幺半群 <MathTex tex="(\mathbb{R}, \times, 1)" /> 的幺半群同构。</>}
-  hint="观察恒等式 a + b + ab + 1 = (a + 1)(b + 1)。"
->
-  **(1)** 改写为 $a * b = (a + 1)(b + 1) - 1$。封闭性与交换律显然；结合律逐步验证：
+<Exercise id="ex-1-1" difficulty="基础" title="在实数上构造非标准的交换幺半群">
+  <ExercisePrompt>
+    在集合 $S = \mathbb{R}$ 上定义二元运算 $a * b = a + b + ab$。
+  </ExercisePrompt>
 
-  $$
-  \begin{aligned}
-  (a * b) * c
-    &= \bigl((a + 1)(b + 1) - 1 + 1\bigr)(c + 1) - 1 && \text{（展开外层 } * \text{）} \\
-    &= (a + 1)(b + 1)(c + 1) - 1 && \text{（合并实数乘法）} \\
-    &= (a + 1)\bigl((b + 1)(c + 1) - 1 + 1\bigr) - 1 \\
-    &= a * (b * c)
-  \end{aligned}
-  $$
+  <ExercisePart>
+    <ExercisePrompt>
+      验证 $(S, *)$ 是否构成交换幺半群，并求出单位元。
+    </ExercisePrompt>
 
-  解 $a * e = a \iff (a + 1)(e + 1) - 1 = a$ 对所有 $a \in \mathbb{R}$ 成立，得唯一单位元 $e = 0$。
+    <ExerciseHint>
+      观察恒等式 $a + b + ab + 1 = (a + 1)(b + 1)$，把运算改写成 $(a + 1)(b + 1) - 1$ 后再验结合律与单位元。
+    </ExerciseHint>
 
-  **(2)** $a * b = 0 \iff (a + 1)(b + 1) = 1$。该方程有实数解当且仅当 $a \neq -1$，此时 $a^{-1} = \frac{1}{a+1} - 1 = -\frac{a}{a+1}$。故 $S^\times = \mathbb{R} \setminus \{-1\}$。
+    <ExerciseSolution>
+      改写为 $a * b = (a + 1)(b + 1) - 1$。封闭性与交换律显然；结合律逐步验证：
 
-  **(3)** 定义 $\varphi : \mathbb{R} \to \mathbb{R},\; \varphi(a) = a + 1$。显然 $\varphi$ 为双射（逆映射 $\varphi^{-1}(y) = y - 1$），依次检验保运算与保单位元：
+      $$
+      \begin{aligned}
+      (a * b) * c
+        &= \bigl((a + 1)(b + 1) - 1 + 1\bigr)(c + 1) - 1 && \text{（展开外层 } * \text{）} \\
+        &= (a + 1)(b + 1)(c + 1) - 1 && \text{（合并实数乘法）} \\
+        &= (a + 1)\bigl((b + 1)(c + 1) - 1 + 1\bigr) - 1 \\
+        &= a * (b * c)
+      \end{aligned}
+      $$
 
-  $$
-  \begin{aligned}
-  \varphi(a * b) &= (a + b + ab) + 1 \\
-    &= (a + 1)(b + 1) = \varphi(a)\varphi(b), \\
-  \varphi(0) &= 0 + 1 = 1
-  \end{aligned}
-  $$
+      解 $a * e = a \iff (a + 1)(e + 1) - 1 = a$ 对所有 $a \in \mathbb{R}$ 成立，得唯一单位元 $e = 0$。
+    </ExerciseSolution>
+  </ExercisePart>
 
-  故 $\varphi$ 为幺半群同构。这也从本质上解释了为什么“$-1$ 没有逆元”——它在同构下正好对应普通乘法里的 $0$！
+  <ExercisePart>
+    <ExercisePrompt>
+      求出可逆元群 $S^\times$ 以及每个可逆元的逆元公式。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      将 $a * b = 0$ 化为 $(a + 1)(b + 1) = 1$，讨论 $a + 1$ 何时可除。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      $a * b = 0 \iff (a + 1)(b + 1) = 1$。该方程有实数解当且仅当 $a \neq -1$，此时 $a^{-1} = \frac{1}{a+1} - 1 = -\frac{a}{a+1}$。故 $S^\times = \mathbb{R} \setminus \{-1\}$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      构造从 $(S, *, 0)$ 到普通实数乘法幺半群 $(\mathbb{R}, \times, 1)$ 的幺半群同构。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      从恒等式 $(a * b) + 1 = (a + 1)(b + 1)$ 直接读出映射 $\varphi(a) = a + 1$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      定义 $\varphi : \mathbb{R} \to \mathbb{R},\; \varphi(a) = a + 1$。显然 $\varphi$ 为双射（逆映射 $\varphi^{-1}(y) = y - 1$），依次检验保运算与保单位元：
+
+      $$
+      \begin{aligned}
+      \varphi(a * b) &= (a + b + ab) + 1 \\
+        &= (a + 1)(b + 1) = \varphi(a)\varphi(b), \\
+      \varphi(0) &= 0 + 1 = 1
+      \end{aligned}
+      $$
+
+      故 $\varphi$ 为幺半群同构。这也从本质上解释了为什么“$-1$ 没有逆元”——它在同构下正好对应普通乘法里的 $0$！
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-1-2"
-  difficulty="基础"
-  title="在单字母表与双字母表上检验自由幺半群"
-  statement={<>(1) 设字母表 <MathTex tex="\Sigma = \{a\}" /> 仅含单个字符，证明自由幺半群 <MathTex tex="(\Sigma^*, \cdot, \varepsilon)" /> 同构于自然数加法幺半群 <MathTex tex="(\mathbb{N}, +, 0)" />；<br />(2) 设 <MathTex tex="\Sigma = \{a, b\}" /> 含两个不同字符，证明 <MathTex tex="(\Sigma^*, \cdot, \varepsilon)" /> 不可能与任何交换幺半群同构，且除空串 <MathTex tex="\varepsilon" /> 外没有任何可逆元。</>}
-  hint="(1) 把长度为 n 的字符串 a^n 映到整数 n；(2) 用反证法结合同构保交换律，并用字符串长度函数 len(uv) = len(u) + len(v) 判定可逆元。"
->
-  **(1)** 集合 $\Sigma^* = \{\varepsilon, a, aa, aaa, \dots\} = \{a^n \mid n \in \mathbb{N}\}$。定义映射 $\varphi : \Sigma^* \to \mathbb{N},\; \varphi(a^n) = n$。显然 $\varphi$ 为双射，且 $\varphi(a^m \cdot a^n) = \varphi(a^{m+n}) = m + n = \varphi(a^m) + \varphi(a^n)$，$\varphi(\varepsilon) = \varphi(a^0) = 0$，故 $\Sigma^* \cong (\mathbb{N}, +, 0)$。
+<Exercise id="ex-1-2" difficulty="基础" title="在单字母表与双字母表上检验自由幺半群">
+  <ExercisePart>
+    <ExercisePrompt>
+      设字母表 $\Sigma = \{a\}$ 仅含单个字符，证明自由幺半群 $(\Sigma^*, \cdot, \varepsilon)$ 同构于自然数加法幺半群 $(\mathbb{N}, +, 0)$。
+    </ExercisePrompt>
 
-  **(2)** 若存在同构 $\varphi : \Sigma^* \to M$ 且 $M$ 为交换幺半群，则 $\varphi(ab) = \varphi(a)\varphi(b) = \varphi(b)\varphi(a) = \varphi(ba)$；由 $\varphi$ 单射得 $ab = ba$，与 $a \neq b$ 矛盾。
-  对于可逆元：若 $u \cdot v = \varepsilon$，两边取长度同态得 $|u| + |v| = |\varepsilon| = 0$。因长度非负，必有 $|u| = |v| = 0$，即 $u = v = \varepsilon$。因此 $(\Sigma^*)^\times = \{\varepsilon\}$。
+    <ExerciseHint>
+      把长度为 $n$ 的字符串 $a^n$ 映到自然数 $n$，验证双射性、保运算与保单位元。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      集合 $\Sigma^* = \{\varepsilon, a, aa, aaa, \dots\} = \{a^n \mid n \in \mathbb{N}\}$。定义映射 $\varphi : \Sigma^* \to \mathbb{N},\; \varphi(a^n) = n$。显然 $\varphi$ 为双射，且 $\varphi(a^m \cdot a^n) = \varphi(a^{m+n}) = m + n = \varphi(a^m) + \varphi(a^n)$，$\varphi(\varepsilon) = \varphi(a^0) = 0$，故 $\Sigma^* \cong (\mathbb{N}, +, 0)$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      设 $\Sigma = \{a, b\}$ 含两个不同字符，证明 $(\Sigma^*, \cdot, \varepsilon)$ 不可能与任何交换幺半群同构，且除空串 $\varepsilon$ 外没有任何可逆元。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      用反证法结合同构保交换律，并用字符串长度同态 $|uv| = |u| + |v|$ 判定可逆元。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      若存在同构 $\varphi : \Sigma^* \to M$ 且 $M$ 为交换幺半群，则 $\varphi(ab) = \varphi(a)\varphi(b) = \varphi(b)\varphi(a) = \varphi(ba)$；由 $\varphi$ 单射得 $ab = ba$，与 $a \neq b$ 矛盾。
+
+      对于可逆元：若 $u \cdot v = \varepsilon$，两边取长度同态得 $|u| + |v| = |\varepsilon| = 0$。因长度非负，必有 $|u| = |v| = 0$，即 $u = v = \varepsilon$。因此 $(\Sigma^*)^\times = \{\varepsilon\}$。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-1-3"
-  difficulty="基础"
-  title="自映射幺半群中的左逆与右逆分离现象"
-  statement={<>考察自然数集 <MathTex tex="\mathbb{N}" /> 上的自映射幺半群 <MathTex tex="M = (\operatorname{End}(\mathbb{N}), \circ, \mathrm{id}_{\mathbb{N}})" />。定义两个函数：<MathTex tex="f(n) = n + 1" />，以及 <MathTex tex="g(0) = 0,\; g(n) = n - 1\;(n \ge 1)" />。<br />(1) 验证 <MathTex tex="g \circ f = \mathrm{id}_{\mathbb{N}}" />，但 <MathTex tex="f \circ g \neq \mathrm{id}_{\mathbb{N}}" />；<br />(2) 由此说明：在无限幺半群中，一个元素可以拥有左逆元却完全没有右逆元（从而不可逆）。</>}
-  hint={<>将 0 代入 (f ∘ g)(0) 计算；若 f 另有右逆元 h，利用 <Ref id="identity-inverse-unique" sub="(2)" /> 导出矛盾。</>}
->
-  **(1)** 对任意 $n \in \mathbb{N}$，$(g \circ f)(n) = g(n + 1) = (n + 1) - 1 = n$，故 $g \circ f = \mathrm{id}_{\mathbb{N}}$（$g$ 是 $f$ 的左逆元）。但 $(f \circ g)(0) = f(0) = 1 \neq 0$，故 $f \circ g \neq \mathrm{id}_{\mathbb{N}}$。
+<Exercise id="ex-1-3" difficulty="基础" title="自映射幺半群中的左逆与右逆分离现象">
+  <ExercisePrompt>
+    考察自然数集 $\mathbb{N}$ 上的自映射幺半群 $M = (\operatorname{End}(\mathbb{N}), \circ, \mathrm{id}_{\mathbb{N}})$。定义两个函数：$f(n) = n + 1$，以及 $g(0) = 0,\; g(n) = n - 1\;(n \ge 1)$。
+  </ExercisePrompt>
 
-  **(2)** 假设 $f$ 存在右逆元 $h$（$f \circ h = \mathrm{id}_{\mathbb{N}}$），则由 <Ref id="identity-inverse-unique" sub="(2)" /> 必有 $g = h$，从而推出 $f \circ g = \mathrm{id}_{\mathbb{N}}$，与 (1) 矛盾！因此 $f$ 只有左逆元、没有右逆元（实际上对任意 $k \in \mathbb{N}$ 定义 $g_k(0) = k$ 且对所有 $n \ge 1$ 定义 $g_k(n) = n - 1$，这无穷多个映射全是 $f$ 的左逆元；同理 $g$ 只有右逆元、没有左逆元）。在有限集合 $X$ 上则不可能出现这种现象（鸽巢原理强制左逆 $\iff$ 右逆）。
+  <ExercisePart>
+    <ExercisePrompt>
+      验证 $g \circ f = \mathrm{id}_{\mathbb{N}}$，但 $f \circ g \neq \mathrm{id}_{\mathbb{N}}$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      将 $0$ 代入 $(f \circ g)(0)$ 计算即可看出不等于恒等映射。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      对任意 $n \in \mathbb{N}$，$(g \circ f)(n) = g(n + 1) = (n + 1) - 1 = n$，故 $g \circ f = \mathrm{id}_{\mathbb{N}}$（$g$ 是 $f$ 的左逆元）。但 $(f \circ g)(0) = f(0) = 1 \neq 0$，故 $f \circ g \neq \mathrm{id}_{\mathbb{N}}$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      由此说明：在无限幺半群中，一个元素可以拥有左逆元却完全没有右逆元（从而不可逆）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      假设 $f$ 另有右逆元 $h$，利用 <Ref id="identity-inverse-unique" sub="(2)" /> 推出 $g = h$ 并与 (1) 导出矛盾。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      假设 $f$ 存在右逆元 $h$（$f \circ h = \mathrm{id}_{\mathbb{N}}$），则由 <Ref id="identity-inverse-unique" sub="(2)" /> 必有 $g = h$，从而推出 $f \circ g = \mathrm{id}_{\mathbb{N}}$，与 (1) 矛盾！因此 $f$ 只有左逆元、没有右逆元（实际上对任意 $k \in \mathbb{N}$ 定义 $g_k(0) = k$ 且对所有 $n \ge 1$ 定义 $g_k(n) = n - 1$，这无穷多个映射全是 $f$ 的左逆元；同理 $g$ 只有右逆元、没有左逆元）。在有限集合 $X$ 上则不可能出现这种现象（鸽巢原理强制左逆 $\iff$ 右逆）。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
-<Exercise
-  id="ex-1-4"
-  difficulty="进阶"
-  title="有限消去半群必为群"
-  statement={<>设 <MathTex tex="(S, \bullet)" /> 是一个<strong>有限</strong>非空半群，且同时满足左消去律（<MathTex tex="ab = ac \implies b = c" />）与右消去律（<MathTex tex="ba = ca \implies b = c" />）。证明 <MathTex tex="(S, \bullet)" /> 必为一个群，并举例说明当 <MathTex tex="S" /> 无限时结论失效。</>}
-  hint="利用有限集到自身的单射必为双射。固定元素 a，由左乘映射 L_a 满射找到 e 使 ae = a，再借右乘映射 R_a 证明 e 是全局右单位元。"
->
-  设 $|S| = n < \infty$。对任意 $a \in S$，定义 $L_a(x) = ax$ 与 $R_a(x) = xa$。
+<Exercise id="ex-1-4" difficulty="进阶" title="有限消去半群必为群">
+  <ExercisePrompt>
+    设 $(S, \bullet)$ 是一个**有限**非空半群，且同时满足左消去律（$ab = ac \implies b = c$）与右消去律（$ba = ca \implies b = c$）。证明 $(S, \bullet)$ 必为一个群，并举例说明当 $S$ 无限时结论失效。
+  </ExercisePrompt>
 
-  1. 由左右消去律，$L_a$ 与 $R_a$ 皆为 $S \to S$ 的单射；因 $S$ 有限，它们必同时为**双射**。
-  2. 任取 $a \in S$。由 $L_a$ 满射，存在 $e \in S$ 使 $ae = a$。对任意 $x \in S$，由 $R_a$ 满射存在 $y \in S$ 使 $ya = x$，于是
-     $$xe = (ya)e = y(ae) = ya = x$$
-     即 $e$ 为全局右单位元。
-  3. 对称地，由 $R_a$ 满射存在 $e' \in S$ 使 $e'a = a$；对任意 $x = az$（由 $L_a$ 满射），有 $e'x = e'(az) = (e'a)z = az = x$，即 $e'$ 为全局左单位元。
-  4. 由 <Ref id="identity-inverse-unique" sub="(1)" />，$e' = e'e = e$ 为唯一双边单位元。
-  5. 对每个 $x \in S$，由 $L_x, R_x$ 满射分别存在 $y, z \in S$ 使 $xy = e$ 且 $zx = e$；再由 <Ref id="identity-inverse-unique" sub="(2)" /> 知 $y = z$。故每个元素皆可逆，$(S, \bullet)$ 为群。
+  <ExerciseHint>
+    利用有限集到自身的单射必为双射。固定元素 $a$，由左乘映射 $L_a$ 满射找到 $e$ 使 $ae = a$，再借右乘映射 $R_a$ 证明 $e$ 是全局右单位元。
+  </ExerciseHint>
 
-  **无限反例**：$(\mathbb{Z}^+, +)$ 满足双边消去律，但不存在单位元。
+  <ExerciseSolution>
+    设 $|S| = n < \infty$。对任意 $a \in S$，定义 $L_a(x) = ax$ 与 $R_a(x) = xa$。
+
+    1. 由左右消去律，$L_a$ 与 $R_a$ 皆为 $S \to S$ 的单射；因 $S$ 有限，它们必同时为**双射**。
+    2. 任取 $a \in S$。由 $L_a$ 满射，存在 $e \in S$ 使 $ae = a$。对任意 $x \in S$，由 $R_a$ 满射存在 $y \in S$ 使 $ya = x$，于是
+
+       $$
+       xe = (ya)e = y(ae) = ya = x
+       $$
+
+       即 $e$ 为全局右单位元。
+    3. 对称地，由 $R_a$ 满射存在 $e' \in S$ 使 $e'a = a$；对任意 $x = az$（由 $L_a$ 满射），有 $e'x = e'(az) = (e'a)z = az = x$，即 $e'$ 为全局左单位元。
+    4. 由 <Ref id="identity-inverse-unique" sub="(1)" />，$e' = e'e = e$ 为唯一双边单位元。
+    5. 对每个 $x \in S$，由 $L_x, R_x$ 满射分别存在 $y, z \in S$ 使 $xy = e$ 且 $zx = e$；再由 <Ref id="identity-inverse-unique" sub="(2)" /> 知 $y = z$。故每个元素皆可逆，$(S, \bullet)$ 为群。
+
+    **无限反例**：$(\mathbb{Z}^+, +)$ 满足双边消去律，但不存在单位元。
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-1-5"
-  difficulty="进阶"
-  title="半群上的外挂单位元构造（Monoid Completion）"
-  statement={<>设 <MathTex tex="(S, \bullet)" /> 为任意半群（可能没有单位元，也可能已有单位元）。取一个不在 <MathTex tex="S" /> 中的新符号 <MathTex tex="1 \notin S" />，令 <MathTex tex="S^1 = S \cup \{1\}" />，将运算延拓为：<MathTex tex="1 \bullet 1 = 1" />，且对所有 <MathTex tex="a \in S" /> 令 <MathTex tex="1 \bullet a = a \bullet 1 = a" />。<br />证明 <MathTex tex="(S^1, \bullet, 1)" /> 是一个幺半群。（在编程语言中，这正是用 <code>Option&lt;T&gt;</code> / <code>Maybe a</code> 把任意 <code>Semigroup</code> 提升为 <code>Monoid</code> 的标准技巧！）</>}
-  hint="按 (a, b, c) 中是否出现新符号 1 分情况验证结合律即可。"
->
-  封闭性与单位元 $1$ 的公理直接由定义满足。验证对任意 $x, y, z \in S^1$ 成立 $(xy)z = x(yz)$：
-  - 若 $x, y, z \in S$：继承自半群 $S$ 的结合律。
-  - 若 $x = 1$：$(1 \cdot y)z = yz = 1 \cdot (yz)$。
-  - 若 $y = 1$：$(x \cdot 1)z = xz = x(1 \cdot z)$。
-  - 若 $z = 1$：$(xy) \cdot 1 = xy = x(y \cdot 1)$。
+<Exercise id="ex-1-5" difficulty="进阶" title="半群上的外挂单位元构造（Monoid Completion）">
+  <ExercisePrompt>
+    设 $(S, \bullet)$ 为任意半群（可能没有单位元，也可能已有单位元）。取一个不在 $S$ 中的新符号 $1 \notin S$，令 $S^1 = S \cup \{1\}$，将运算延拓为：$1 \bullet 1 = 1$，且对所有 $a \in S$ 令 $1 \bullet a = a \bullet 1 = a$。
 
-  全部情形均成立，故 $(S^1, \bullet, 1)$ 为幺半群。（注：若原半群 $S$ 原本已有单位元 $e$，新构造也不违反 <Ref id="identity-inverse-unique" /> 的唯一性——在 $S^1$ 中 $e \bullet 1 = e \neq 1$，因此旧单位元 $e$ 退化为普通的局部幂等元（仅满足 $e \bullet e = e$，不再是全局单位元），$1$ 是 $S^1$ 唯一的全局单位元。编程对照：在 Haskell 标准库中，`Semigroup a => Monoid (Maybe a)` 直接内置了这一实例，以 `Nothing` 为单位元、`Just x <> Just y = Just (x <> y)`；在 Rust 中可通过自定义 trait 为 `Option<T>` 实现同样规则，无需为类型强行伪造极值哨兵如 `-Infinity`。）
+    证明 $(S^1, \bullet, 1)$ 是一个幺半群。（在编程语言中，这正是用 `Option<T>` / `Maybe a` 把任意 `Semigroup` 提升为 `Monoid` 的标准技巧！）
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    按 $(x, y, z)$ 中是否出现新符号 $1$ 分情况验证结合律即可。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    封闭性与单位元 $1$ 的公理直接由定义满足。验证对任意 $x, y, z \in S^1$ 成立 $(xy)z = x(yz)$：
+    - 若 $x, y, z \in S$：继承自半群 $S$ 的结合律。
+    - 若 $x = 1$：$(1 \cdot y)z = yz = 1 \cdot (yz)$。
+    - 若 $y = 1$：$(x \cdot 1)z = xz = x(1 \cdot z)$。
+    - 若 $z = 1$：$(xy) \cdot 1 = xy = x(y \cdot 1)$。
+
+    全部情形均成立，故 $(S^1, \bullet, 1)$ 为幺半群。（注：若原半群 $S$ 原本已有单位元 $e$，新构造也不违反 <Ref id="identity-inverse-unique" /> 的唯一性——在 $S^1$ 中 $e \bullet 1 = e \neq 1$，因此旧单位元 $e$ 退化为普通的局部幂等元（仅满足 $e \bullet e = e$，不再是全局单位元），$1$ 是 $S^1$ 唯一的全局单位元。编程对照：在 Haskell 标准库中，`Semigroup a => Monoid (Maybe a)` 直接内置了这一实例，以 `Nothing` 为单位元、`Just x <> Just y = Just (x <> y)`；在 Rust 中可通过自定义 trait 为 `Option<T>` 实现同样规则，无需为类型强行伪造极值哨兵如 `-Infinity`。）
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-1-6"
-  difficulty="挑战"
-  title="矩阵幂等元与局部单位元"
-  statement={<>设 <MathTex tex="M = M_2(\mathbb{R})" /> 为 <MathTex tex="2 \times 2" /> 实矩阵乘法幺半群，矩阵 <MathTex tex="P = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}" />（满足 <MathTex tex="P^2 = P" /> 的元素称为<strong>幂等元</strong>）。考察子集 <MathTex tex="T = \{ PAP \mid A \in M_2(\mathbb{R}) \}" />。<br />证明 <MathTex tex="T" /> 在限制的矩阵乘法下自行构成幺半群，但它的单位元与母幺半群 <MathTex tex="M" /> 的单位元 <MathTex tex="I_2" /> <strong>不同</strong>（因此自然包含映射 <MathTex tex="T \hookrightarrow M" /> 仅保乘法而不保单位元，不是幺半群同态，按通常约定 <MathTex tex="T" /> 也不算 <MathTex tex="M" /> 的子幺半群）；并解释为何在群中不可能出现这种现象。</>}
-  hint="验证 P² = P，写出 PAP 的显式矩阵形式；后半问利用母群 G 中每个元素皆可逆的性质，对 e_H · e_H = e_H 两边左乘 e_H⁻¹。"
->
-  直接计算得 $P^2 = P$，且对任意 $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ 有
-  $$PAP = \begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix}$$
-  故 $T = \left\{ \begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix} \;\middle|\; a \in \mathbb{R} \right\}$。其乘积为 $\begin{pmatrix} ab & 0 \\ 0 & 0 \end{pmatrix} \in T$，结合律继承自矩阵乘法；矩阵 $P \in T$ 满足 $P(PAP) = P^2AP = PAP = (PAP)P$，故 $P$ 是 $T$ 的单位元，且 $P \neq I_2$。
+<Exercise id="ex-1-6" difficulty="挑战" title="矩阵幂等元与局部单位元">
+  <ExercisePrompt>
+    设 $M = M_2(\mathbb{R})$ 为 $2 \times 2$ 实矩阵乘法幺半群，矩阵 $P = \begin{pmatrix} 1 & 0 \\ 0 & 0 \end{pmatrix}$（满足 $P^2 = P$ 的元素称为**幂等元**）。考察子集 $T = \{ PAP \mid A \in M_2(\mathbb{R}) \}$。
 
-  **群中的对比**：若 $H$ 是群 $G$ 的非空子集且自身按 $G$ 的运算成群，设其单位元为 $e_H$。因 $e_H \in G$ 且群中每个元素皆可逆，存在 $e_H^{-1} \in G$ 满足 $e_H^{-1} \cdot e_H = e_G$。对等式 $e_H \cdot e_H = e_H$ 两边同时左乘 $e_H^{-1}$ 并应用结合律得 $e_G \cdot e_H = e_G$，即 $e_H = e_G$。矩阵幺半群 $M_2(\mathbb{R})$ 之所以允许“局部单位元”，根源在于 $P$ 不可逆、无法左乘逆元消去。
+    证明 $T$ 在限制的矩阵乘法下自行构成幺半群，但它的单位元与母幺半群 $M$ 的单位元 $I_2$ **不同**（因此自然包含映射 $T \hookrightarrow M$ 仅保乘法而不保单位元，不是幺半群同态，按通常约定 $T$ 也不算 $M$ 的子幺半群）；并解释为何在群中不可能出现这种现象。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    验证 $P^2 = P$，写出 $PAP$ 的显式矩阵形式；后半问利用母群 $G$ 中每个元素皆可逆的性质，对 $e_H \cdot e_H = e_H$ 两边左乘 $e_H^{-1}$。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    直接计算得 $P^2 = P$，且对任意 $A = \begin{pmatrix} a & b \\ c & d \end{pmatrix}$ 有
+
+    $$
+    PAP = \begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix}
+    $$
+
+    故 $T = \left\{ \begin{pmatrix} a & 0 \\ 0 & 0 \end{pmatrix} \;\middle|\; a \in \mathbb{R} \right\}$。其乘积为 $\begin{pmatrix} ab & 0 \\ 0 & 0 \end{pmatrix} \in T$，结合律继承自矩阵乘法；矩阵 $P \in T$ 满足 $P(PAP) = P^2AP = PAP = (PAP)P$，故 $P$ 是 $T$ 的单位元，且 $P \neq I_2$。
+
+    **群中的对比**：若 $H$ 是群 $G$ 的非空子集且自身按 $G$ 的运算成群，设其单位元为 $e_H$。因 $e_H \in G$ 且群中每个元素皆可逆，存在 $e_H^{-1} \in G$ 满足 $e_H^{-1} \cdot e_H = e_G$。对等式 $e_H \cdot e_H = e_H$ 两边同时左乘 $e_H^{-1}$ 并应用结合律得 $e_G \cdot e_H = e_G$，即 $e_H = e_G$。矩阵幺半群 $M_2(\mathbb{R})$ 之所以允许“局部单位元”，根源在于 $P$ 不可逆、无法左乘逆元消去。
+  </ExerciseSolution>
 </Exercise>

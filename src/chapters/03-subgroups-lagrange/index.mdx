@@ -634,17 +634,48 @@ rsaRoundTrip msg p q e d
   question={<>设有限群 <MathTex tex="G" /> 的阶为 <MathTex tex="35" />，<strong>仅依据本章的拉格朗日定理及其推论</strong>，可以直接推出下列哪一项？</>}
   options={[
     {
-      label: "A. G 中一定存在 5 阶子群和 7 阶子群",
-      explain: "A 的结论成立，但不能直接把拉格朗日定理的整除结论倒用（例如 A₄ 不含 6 阶子群）；对本题的 35 阶群需额外补充循环子群计数论证（排除全为 7 阶元或全为 5 阶元的矛盾），而一般有限群的素数阶子群存在性将在第 5 章由柯西定理给出。",
+      label: (
+        <>
+          A. <MathTex tex="G" /> 中一定存在 5 阶子群和 7 阶子群
+        </>
+      ),
+      explain: (
+        <>
+          A 的结论成立，但不能直接把拉格朗日定理的整除结论倒用（例如 <MathTex tex="A_4" /> 不含 6
+          阶子群）；对本题的 35
+          阶群需额外补充循环子群计数论证（排除全为 7 阶元或全为 5
+          阶元的矛盾），而一般有限群的素数阶子群存在性将在第 5 章由柯西定理给出。
+        </>
+      ),
     },
     {
-      label: "B. G 中任意非单位元的阶只能是 5、7 或 35",
+      label: (
+        <>
+          B. <MathTex tex="G" /> 中任意非单位元的阶只能是 5、7 或 35
+        </>
+      ),
       correct: true,
-      explain: "正确。由推论 3.1(1)，任意元素的阶必整除 |G| = 35。35 的正因数仅有 1, 5, 7, 35；排除唯一的 1 阶元 e 后，所有非单位元的阶必然落在 {5, 7, 35} 中。",
+      explain: (
+        <>
+          正确。由 <Ref id="lagrange-corollaries" sub="(1)" />，任意元素的阶必整除{" "}
+          <MathTex tex="|G| = 35" />。35 的正因数仅有 <MathTex tex="1, 5, 7, 35" />
+          ；排除唯一的 1 阶元 <MathTex tex="e" /> 后，所有非单位元的阶必然落在{" "}
+          <MathTex tex="\{5, 7, 35\}" /> 中。
+        </>
+      ),
     },
     {
-      label: "C. G 一定是非交换群",
-      explain: "错误。循环群 ℤ₃₅ 就是 35 阶阿贝尔群（事实上第 5 章将进一步证明所有 35 阶群都同构于 ℤ₃₅）。",
+      label: (
+        <>
+          C. <MathTex tex="G" /> 一定是非交换群
+        </>
+      ),
+      explain: (
+        <>
+          错误。循环群 <MathTex tex="\mathbb{Z}_{35}" /> 就是 35 阶阿贝尔群（事实上第 5
+          章将进一步证明所有 35 阶群都同构于 <MathTex tex="\mathbb{Z}_{35}" />）。
+        </>
+      ),
     },
   ]}
 />
@@ -653,141 +684,230 @@ rsaRoundTrip msg p q e d
 
 ## 本章习题
 
-<Exercise
-  id="ex-3-1"
-  difficulty="基础"
-  title="两个子群的并集何时仍是子群？"
-  statement={<>设 <MathTex tex="H, K \le G" /> 为群 <MathTex tex="G" /> 的两个子群。证明：<MathTex tex="H \cup K" /> 是 <MathTex tex="G" /> 的子群，当且仅当 <MathTex tex="H \subseteq K" /> 或 <MathTex tex="K \subseteq H" />。</>}
-  hint="反证法：若 H ⊄ K 且 K ⊄ H，分别取 h ∈ H \ K 与 k ∈ K \ H，考察乘积 hk 落在哪里。"
->
-  **$(\Leftarrow)$** 若 $H \subseteq K$，则 $H \cup K = K \le G$；若 $K \subseteq H$，则 $H \cup K = H \le G$。
+<Exercise id="ex-3-1" difficulty="基础" title="两个子群的并集何时仍是子群？">
+  <ExercisePrompt>
+    设 $H, K \le G$ 为群 $G$ 的两个子群。证明：$H \cup K$ 是 $G$ 的子群，当且仅当 $H \subseteq K$ 或 $K \subseteq H$。
+  </ExercisePrompt>
 
-  **$(\Rightarrow)$** 用反证法。假设 $H \cup K \le G$，但 $H \not\subseteq K$ 且 $K \not\subseteq H$。则存在 $h \in H \setminus K$ 与 $k \in K \setminus H$。因 $h, k \in H \cup K$ 且 $H \cup K$ 为子群，其乘积 $hk \in H \cup K$，分两种情况：
-  - 若 $hk \in H$：因 $h^{-1} \in H$，左乘得 $k = h^{-1}(hk) \in H$，与 $k \notin H$ 矛盾；
-  - 若 $hk \in K$：因 $k^{-1} \in K$，右乘得 $h = (hk)k^{-1} \in K$，与 $h \notin K$ 矛盾。
+  <ExerciseHint>
+    反证法：若 $H \not\subseteq K$ 且 $K \not\subseteq H$，分别取 $h \in H \setminus K$ 与 $k \in K \setminus H$，考察乘积 $hk$ 落在哪里。
+  </ExerciseHint>
 
-  两种情况皆矛盾，故必有 $H \subseteq K$ 或 $K \subseteq H$。（例如在 $V_4 = \{e, a, b, c\}$ 中，两个 2 阶子群 $\{e, a\}$ 与 $\{e, b\}$ 的并集 $\{e, a, b\}$ 阶为 3，不整除 4 且不含 $ab = c$。）
+  <ExerciseSolution>
+    **$(\Leftarrow)$** 若 $H \subseteq K$，则 $H \cup K = K \le G$；若 $K \subseteq H$，则 $H \cup K = H \le G$。
+
+    **$(\Rightarrow)$** 用反证法。假设 $H \cup K \le G$，但 $H \not\subseteq K$ 且 $K \not\subseteq H$。则存在 $h \in H \setminus K$ 与 $k \in K \setminus H$。因 $h, k \in H \cup K$ 且 $H \cup K$ 为子群，其乘积 $hk \in H \cup K$，分两种情况：
+    - 若 $hk \in H$：因 $h^{-1} \in H$，左乘得 $k = h^{-1}(hk) \in H$，与 $k \notin H$ 矛盾；
+    - 若 $hk \in K$：因 $k^{-1} \in K$，右乘得 $h = (hk)k^{-1} \in K$，与 $h \notin K$ 矛盾。
+
+    两种情况皆矛盾，故必有 $H \subseteq K$ 或 $K \subseteq H$。（例如在 $V_4 = \{e, a, b, c\}$ 中，两个 2 阶子群 $\{e, a\}$ 与 $\{e, b\}$ 的并集 $\{e, a, b\}$ 阶为 3，不整除 4 且不含 $ab = c$。）
+  </ExerciseSolution>
 </Exercise>
 
-<Exercise
-  id="ex-3-2"
-  difficulty="基础"
-  title="循环群的欧拉函数恒等式：∑_{d|n} φ(d) = n"
-  statement={<>利用 <Ref id="cyclic-classification" /> 对 <MathTex tex="n" /> 阶循环群 <MathTex tex="C_n" /> 的元素按“元素的阶”进行分类计数，严格证明高斯恒等式：
-  <MathTex tex="\sum_{d \mid n} \varphi(d) = n" block /></>}
-  hint="对 n 的每个正因数 d，C_n 中恰好存在唯一一个 d 阶子群 H_d；哪些元素在 C_n 中的阶恰好等于 d？正是 H_d 的全体生成元！"
->
-  设 $C_n = \langle g \rangle$ 为 $n$ 阶循环群。由 <Ref id="lagrange-corollaries" sub="(1)" />，每个元素 $x \in C_n$ 的阶必为 $n$ 的某个正因数 $d \mid n$，故可按阶数将 $C_n$ 划分为两两不相交的集合：
-  $$C_n = \bigsqcup_{d \mid n} \{ x \in C_n \mid |x| = d \}$$
-
-  考察其中每个集合 $E_d = \{ x \in C_n \mid |x| = d \}$：
-  - 若 $|x| = d$，则 $\langle x \rangle$ 是 $C_n$ 的一个 $d$ 阶子群。由 <Ref id="cyclic-classification" sub="(3)" />，$C_n$ 中**唯一**的 $d$ 阶子群是 $H_d = \langle g^{n/d} \rangle$，因此 $x$ 必满足 $\langle x \rangle = H_d$（即 $x$ 是 $H_d$ 的生成元）。
-  - 反之，$H_d$ 的任意生成元 $x$ 必满足 $|x| = |H_d| = d$，即 $x \in E_d$。
-
-  由 <Ref id="cyclic-classification" sub="(4)" />，$d$ 阶循环群 $H_d$ 恰好有 $\varphi(d)$ 个生成元，故 $|E_d| = \varphi(d)$。对所有 $d \mid n$ 求和即得：
-
-  $$
-  n = |C_n| = \sum_{d \mid n} |E_d| = \sum_{d \mid n} \varphi(d)
-  $$
-</Exercise>
-
-<Exercise
-  id="ex-3-3"
-  difficulty="基础"
-  title="计算实战：D₄ 的中心、中心化子与 ℤ₂₄ 的子群格"
-  statement={<>完成以下两项计算：<br />(1) 在 8 阶正方形对称群 <MathTex tex="D_4 = \langle r, s \mid r^4 = e,\; s^2 = e,\; rs = sr^{-1} \rangle" /> 中，分别求出中心 <MathTex tex="Z(D_4)" />、中心化子 <MathTex tex="C_{D_4}(r)" /> 与 <MathTex tex="C_{D_4}(s)" />，并核验它们各自的阶数整除 <MathTex tex="8" />；<br />(2) 列出 <MathTex tex="\mathbb{Z}_{24}" /> 的全部子群，并找出其中所有 8 阶元素的个数。</>}
-  hint="(1) 利用 r^k s = s r^{-k} 检验哪些元素与 r、s 交换；(2) 列出 24 的全部正因数，8 阶元素即唯一 8 阶子群的生成元。"
->
-  **(1)** 在 $D_4$ 中，旋转之间互可交换；检验旋转 $r^k$（$0 \le k < 4$）何时与反射 $s$ 交换：
-
-  $$
-  \begin{aligned}
-  r^k s = s r^k &\iff s r^{-k} = s r^k && \text{（关系 } r^k s = s r^{-k} \text{）} \\
-                &\iff r^{-k} = r^k \iff r^{2k} = e && \text{（消去律）} \\
-                &\iff 4 \mid 2k \iff k \in \{0, 2\} && \text{（因 } |r| = 4 \text{）}
-  \end{aligned}
-  $$
-  - **$C_{D_4}(r)$**：所有旋转均与 $r$ 交换，而对反射 $sr^j$ 有 $(sr^j)r = sr^{j+1}$，但 $r(sr^j) = sr^{j-1} \neq sr^{j+1}$（因 $r^2 \neq e$）。故 $C_{D_4}(r) = \{e, r, r^2, r^3\} = \langle r \rangle$，阶为 $4 \mid 8$。
-  - **$C_{D_4}(s)$**：由上，$r^k \in C_{D_4}(s) \iff k \in \{0, 2\}$；对反射 $sr^j$，$(sr^j)s = r^{-j}$ 而 $s(sr^j) = r^j$，两者相等同样当且仅当 $j \in \{0, 2\}$。故 $C_{D_4}(s) = \{e, r^2, s, sr^2\}$，阶为 $4 \mid 8$。
-  - **$Z(D_4)$**：由于 $r, s$ 生成整个 $D_4$，元素落在中心当且仅当它同时与 $r$ 和 $s$ 交换，即 $Z(D_4) = C_{D_4}(r) \cap C_{D_4}(s) = \{e, r^2\}$，阶为 $2 \mid 8$。
-
-  **(2)** $24$ 的正因数有 $8$ 个：$1, 2, 3, 4, 6, 8, 12, 24$，对应 $8$ 个唯一子群：
-  $\langle 0 \rangle$（1 阶）、$\langle 12 \rangle$（2 阶）、$\langle 8 \rangle$（3 阶）、$\langle 6 \rangle$（4 阶）、$\langle 4 \rangle$（6 阶）、$\langle 3 \rangle$（8 阶）、$\langle 2 \rangle$（12 阶）、$\langle 1 \rangle$（24 阶）。
-
-  8 阶元素恰好是唯一 8 阶子群 $\langle 3 \rangle = \{0, 3, 6, 9, 12, 15, 18, 21\}$ 的生成元，共有 $\varphi(8) = 4$ 个，分别为 $3, 9, 15, 21$。
-</Exercise>
-
-<Exercise
-  id="ex-3-4"
-  difficulty="进阶"
-  title="无真非平凡子群的群必为素数阶或平凡群"
-  statement={<>设 <MathTex tex="G" /> 为群（<strong>未预先假设 <MathTex tex="G" /> 有限</strong>），且 <MathTex tex="G" /> 没有任何真非平凡子群（即仅有的子群为 <MathTex tex="\{e\}" /> 和 <MathTex tex="G" />）。证明 <MathTex tex="G" /> 必为平凡群 <MathTex tex="\{e\}" /> 或素数阶循环群 <MathTex tex="\mathbb{Z}_p" />。</>}
-  hint="任取非单位元 g，则 ⟨g⟩ 必等于 G，于是 G 是循环群；再分 |g| = ∞ 与 |g| = n < ∞ 排除无限阶与合数阶。"
->
-  若 $|G| = 1$，则 $G = \{e\}$ 为平凡群。
-  设 $|G| > 1$，任取非单位元 $g \in G \setminus \{e\}$。则循环子群 $\langle g \rangle \neq \{e\}$，因 $G$ 无真非平凡子群，必有 $G = \langle g \rangle$，故 $G$ 为循环群。
-  - **排除无限阶**：若 $|g| = \infty$，在同构 $k \mapsto g^k$ 下，$(\mathbb{Z}, +)$ 的子群 $2\mathbb{Z}$ 对应于 $\langle g^2 \rangle$；其中 $g^2 \neq e$ 且 $g \notin \langle g^2 \rangle$（否则存在整数 $k$ 使 $g = g^{2k} \implies g^{2k-1} = e$，与 $|g| = \infty$ 矛盾），因此 $\langle g^2 \rangle$ 是真非平凡子群，矛盾。
-  - **排除合数阶**：故 $|G| = n \ge 2$ 必有限。若 $n = ab$ 为合数（$1 < a, b < n$），由 <Ref id="cyclic-classification" sub="(3)" />，$\langle g^a \rangle$ 是 $b$ 阶真非平凡子群，矛盾。
-
-  因此 $n = p$ 必为素数，且 $G \cong \mathbb{Z}_p$。
-</Exercise>
-
-<Exercise
-  id="ex-3-5"
-  difficulty="进阶"
-  title="子群乘积集 HK 的计数公式与成群条件"
-  statement={<>设 <MathTex tex="H, K" /> 为群 <MathTex tex="G" /> 的两个子群，定义乘积子集 <MathTex tex="HK = \{ hk \mid h \in H,\; k \in K \}" />。证明：<br />(1) 若 <MathTex tex="H, K" /> 有限，则 <MathTex tex="|HK| = \frac{|H| \cdot |K|}{|H \cap K|}" />（注意：此处<strong>不需要</strong> <MathTex tex="HK" /> 是子群）；<br />(2) <MathTex tex="HK \le G" /> 当且仅当 <MathTex tex="HK = KH" />。</>}
-  hint="(1) 把 HK 拆成左陪集之并，或分析映射 (h, k) ↦ hk 的每个原像集大小恰好等于 |H ∩ K|；(2) 用一步判定法验证封闭与逆元。"
->
-  **(1)** 构造满射 $\Phi : H \times K \to HK,\; (h, k) \mapsto hk$。固定任意元素 $x = h_0 k_0 \in HK$，求 $\Phi^{-1}(x)$ 的大小：
-
-  $$
-  \begin{aligned}
-  hk = h_0 k_0 &\iff h_0^{-1} h = k_0 k^{-1}
-  \end{aligned}
-  $$
-
-  左边属于 $H$，右边属于 $K$，故该公共值 $t = h_0^{-1} h = k_0 k^{-1}$ 必属于交集 $H \cap K$。由此唯一解出 $h = h_0 t$、$k = t^{-1} k_0$。反之，对任意 $t \in H \cap K$，偶对 $(h_0 t, t^{-1} k_0) \in H \times K$ 均满足 $(h_0 t)(t^{-1} k_0) = h_0 k_0$，且不同 $t$ 给出不同偶对。
-
-  因此 $HK$ 中每个元素恰好有 $|H \cap K|$ 个原像，由计数原理得 $|H| \cdot |K| = |HK| \cdot |H \cap K|$，即
-  $$|HK| = \frac{|H| \cdot |K|}{|H \cap K|}$$
-
-  **(2)**
-  - **$ (\Rightarrow) $**：设 $HK \le G$。任取 $kh \in KH$，因 $h^{-1}k^{-1} \in HK$ 且子群对逆元封闭，得 $kh = (h^{-1}k^{-1})^{-1} \in HK$，故 $KH \subseteq HK$。反过来，任取 $x \in HK$，则 $x^{-1} \in HK$，写 $x^{-1} = h_1 k_1$，于是 $x = (x^{-1})^{-1} = k_1^{-1} h_1^{-1} \in KH$，故 $HK \subseteq KH$。两方向合得 $HK = KH$。
-  - **$ (\Leftarrow) $**：设 $HK = KH$。首先 $e = ee \in HK$ 非空。任取 $h_1 k_1, h_2 k_2 \in HK$：
-    - 乘积：因 $k_1 h_2 \in KH = HK$，存在 $h_3 \in H, k_3 \in K$ 使 $k_1 h_2 = h_3 k_3$，于是 $(h_1 k_1)(h_2 k_2) = (h_1 h_3)(k_3 k_2) \in HK$；
-    - 逆元：$(h_1 k_1)^{-1} = k_1^{-1} h_1^{-1} \in KH = HK$。
-    故 $HK \le G$。
-</Exercise>
-
-<Exercise
-  id="ex-3-6"
-  difficulty="挑战"
-  title="有限指数子群的塔公式与交集指数上界"
-  statement={<>设 <MathTex tex="G" /> 为任意群（可无限）：<br />(1) <strong>指数塔公式</strong>：若 <MathTex tex="K \le H \le G" /> 且 <MathTex tex="[G : H]" /> 与 <MathTex tex="[H : K]" /> 有限，证明 <MathTex tex="[G : K] = [G : H] \cdot [H : K]" />；<br />(2) <strong>Poincaré 交集界</strong>：若 <MathTex tex="H, K \le G" /> 且 <MathTex tex="[G : H] = m" />、<MathTex tex="[G : K] = n" /> 均有限，证明 <MathTex tex="[G : H \cap K] \le mn" />；特别地，当 <MathTex tex="\gcd(m, n) = 1" /> 时等号必成立：<MathTex tex="[G : H \cap K] = mn" />。</>}
-  hint="(1) 把 G 按 H 的左陪集拆分，再把 H 按 K 的左陪集拆分并逐一拼合；(2) 构造左陪集集合之间的单射 g(H ∩ K) ↦ (gH, gK)，互素情形再利用 (1) 的整除性。"
->
-  **(1)** 设 $\{g_i H\}_{i=1}^m$ 是 $H$ 在 $G$ 中全部互异左陪集，$\{h_j K\}_{j=1}^r$ 是 $K$ 在 $H$ 中全部互异左陪集。验证 $\{g_i h_j K\}_{1 \le i \le m,\; 1 \le j \le r}$ 恰好是 $K$ 在 $G$ 中的全部互异左陪集：
-  - **覆盖性**：对任意 $x \in G$，存在 $i$ 与 $h \in H$ 使 $x = g_i h$；再存在 $j$ 与 $k \in K$ 使 $h = h_j k$，故 $x = g_i h_j k \in g_i h_j K$。
-  - **互异性**：若 $g_i h_j K = g_{i'} h_{j'} K$，由于 $K \le H$，元素 $g_i h_j \in g_i h_j K = g_{i'} h_{j'} K \subseteq g_{i'} h_{j'} H$，而 $h_j, h_{j'} \in H$ 推出 $g_i h_j \in g_i H \cap g_{i'} H$。由 <Ref id="coset-partition" sub="(4)" />（非交即合）立得 $g_i H = g_{i'} H$，故 $i = i'$；在原等式两边消去 $g_i$ 后得 $h_j K = h_{j'} K$，故 $j = j'$。
-
-  因此共恰好 $mr$ 个互异左陪集，即 $[G : K] = [G : H] \cdot [H : K]$。
-
-  **(2)** 记 $G/H$ 表示 $H$ 的左陪集集合（暂不涉及商群结构），定义映射
-  $$\Psi : G/(H \cap K) \to (G/H) \times (G/K), \qquad g(H \cap K) \mapsto (gH,\; gK)$$
-
-  - **良定义且单射**（一步同时检验充要条件）：
+<Exercise id="ex-3-2" difficulty="基础" title="循环群的欧拉函数恒等式：∑_{d|n} φ(d) = n">
+  <ExercisePrompt>
+    利用 <Ref id="cyclic-classification" /> 对 $n$ 阶循环群 $C_n$ 的元素按“元素的阶”进行分类计数，严格证明高斯恒等式：
 
     $$
-    \begin{aligned}
-    g_1(H \cap K) = g_2(H \cap K) &\iff g_1^{-1} g_2 \in H \cap K \\
-      &\iff g_1^{-1} g_2 \in H \text{ 且 } g_1^{-1} g_2 \in K \\
-      &\iff g_1 H = g_2 H \text{ 且 } g_1 K = g_2 K \\
-      &\iff (g_1 H, g_1 K) = (g_2 H, g_2 K)
-    \end{aligned}
+    \sum_{d \mid n} \varphi(d) = n
+    $$
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    对 $n$ 的每个正因数 $d$，$C_n$ 中恰好存在唯一一个 $d$ 阶子群 $H_d$；哪些元素在 $C_n$ 中的阶恰好等于 $d$？正是 $H_d$ 的全体生成元！
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    设 $C_n = \langle g \rangle$ 为 $n$ 阶循环群。由 <Ref id="lagrange-corollaries" sub="(1)" />，每个元素 $x \in C_n$ 的阶必为 $n$ 的某个正因数 $d \mid n$，故可按阶数将 $C_n$ 划分为两两不相交的集合：
+
+    $$
+    C_n = \bigsqcup_{d \mid n} \{ x \in C_n \mid |x| = d \}
     $$
 
-  因为陪域 $(G/H) \times (G/K)$ 是大小为 $mn$ 的有限集，单射 $\Psi$ 顺带保证了 $G/(H \cap K)$ 也是有限集，且满足 $[G : H \cap K] \le |G/H| \cdot |G/K| = mn$。
+    考察其中每个集合 $E_d = \{ x \in C_n \mid |x| = d \}$：
+    - 若 $|x| = d$，则 $\langle x \rangle$ 是 $C_n$ 的一个 $d$ 阶子群。由 <Ref id="cyclic-classification" sub="(3)" />，$C_n$ 中**唯一**的 $d$ 阶子群是 $H_d = \langle g^{n/d} \rangle$，因此 $x$ 必满足 $\langle x \rangle = H_d$（即 $x$ 是 $H_d$ 的生成元）。
+    - 反之，$H_d$ 的任意生成元 $x$ 必满足 $|x| = |H_d| = d$，即 $x \in E_d$。
 
-  **互素情形**：因 $H \cap K \le H \le G$ 且 $H \cap K \le K \le G$，对两条链分别应用 (1) 的指数塔公式，得 $m \mid [G : H \cap K]$ 且 $n \mid [G : H \cap K]$。由 $\gcd(m, n) = 1$ 及 <Ref id="ex-0-6" />，必有 $mn \mid [G : H \cap K]$，从而 $[G : H \cap K] \ge mn$。结合上界 $[G : H \cap K] \le mn$，必得 $[G : H \cap K] = mn$。
+    由 <Ref id="cyclic-classification" sub="(4)" />，$d$ 阶循环群 $H_d$ 恰好有 $\varphi(d)$ 个生成元，故 $|E_d| = \varphi(d)$。对所有 $d \mid n$ 求和即得：
+
+    $$
+    n = |C_n| = \sum_{d \mid n} |E_d| = \sum_{d \mid n} \varphi(d)
+    $$
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-3-3" difficulty="基础" title="计算实战：D₄ 的中心、中心化子与 ℤ₂₄ 的子群格">
+  <ExercisePrompt>
+    完成以下两项计算：
+  </ExercisePrompt>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      在 8 阶正方形对称群 $D_4 = \langle r, s \mid r^4 = e,\; s^2 = e,\; rs = sr^{-1} \rangle$ 中，分别求出中心 $Z(D_4)$、中心化子 $C_{D_4}(r)$ 与 $C_{D_4}(s)$，并核验它们各自的阶数整除 $8$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      利用 $r^k s = s r^{-k}$ 检验哪些元素与 $r$、$s$ 交换，再由 $Z(D_4) = C_{D_4}(r) \cap C_{D_4}(s)$ 求出中心。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      在 $D_4$ 中，旋转之间互可交换；检验旋转 $r^k$（$0 \le k < 4$）何时与反射 $s$ 交换：
+
+      $$
+      \begin{aligned}
+      r^k s = s r^k &\iff s r^{-k} = s r^k && \text{（关系 } r^k s = s r^{-k} \text{）} \\
+                    &\iff r^{-k} = r^k \iff r^{2k} = e && \text{（消去律）} \\
+                    &\iff 4 \mid 2k \iff k \in \{0, 2\} && \text{（因 } |r| = 4 \text{）}
+      \end{aligned}
+      $$
+
+      - **$C_{D_4}(r)$**：所有旋转均与 $r$ 交换，而对反射 $sr^j$ 有 $(sr^j)r = sr^{j+1}$，但 $r(sr^j) = sr^{j-1} \neq sr^{j+1}$（因 $r^2 \neq e$）。故 $C_{D_4}(r) = \{e, r, r^2, r^3\} = \langle r \rangle$，阶为 $4 \mid 8$。
+      - **$C_{D_4}(s)$**：由上，$r^k \in C_{D_4}(s) \iff k \in \{0, 2\}$；对反射 $sr^j$，$(sr^j)s = r^{-j}$ 而 $s(sr^j) = r^j$，两者相等同样当且仅当 $j \in \{0, 2\}$。故 $C_{D_4}(s) = \{e, r^2, s, sr^2\}$，阶为 $4 \mid 8$。
+      - **$Z(D_4)$**：由于 $r, s$ 生成整个 $D_4$，元素落在中心当且仅当它同时与 $r$ 和 $s$ 交换，即 $Z(D_4) = C_{D_4}(r) \cap C_{D_4}(s) = \{e, r^2\}$，阶为 $2 \mid 8$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      列出 $\mathbb{Z}_{24}$ 的全部子群，并找出其中所有 8 阶元素的个数。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      列出 $24$ 的全部正因数，8 阶元素恰好是唯一 8 阶子群的全体生成元。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      $24$ 的正因数有 $8$ 个：$1, 2, 3, 4, 6, 8, 12, 24$，对应 $8$ 个唯一子群：
+      $\langle 0 \rangle$（1 阶）、$\langle 12 \rangle$（2 阶）、$\langle 8 \rangle$（3 阶）、$\langle 6 \rangle$（4 阶）、$\langle 4 \rangle$（6 阶）、$\langle 3 \rangle$（8 阶）、$\langle 2 \rangle$（12 阶）、$\langle 1 \rangle$（24 阶）。
+
+      8 阶元素恰好是唯一 8 阶子群 $\langle 3 \rangle = \{0, 3, 6, 9, 12, 15, 18, 21\}$ 的生成元，共有 $\varphi(8) = 4$ 个，分别为 $3, 9, 15, 21$。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-3-4" difficulty="进阶" title="无真非平凡子群的群必为素数阶或平凡群">
+  <ExercisePrompt>
+    设 $G$ 为群（**未预先假设 $G$ 有限**），且 $G$ 没有任何真非平凡子群（即仅有的子群为 $\{e\}$ 和 $G$）。证明 $G$ 必为平凡群 $\{e\}$ 或素数阶循环群 $\mathbb{Z}_p$。
+  </ExercisePrompt>
+
+  <ExerciseHint>
+    任取非单位元 $g$，则 $\langle g \rangle$ 必等于 $G$，于是 $G$ 是循环群；再分 $|g| = \infty$ 与 $|g| = n < \infty$ 排除无限阶与合数阶。
+  </ExerciseHint>
+
+  <ExerciseSolution>
+    若 $|G| = 1$，则 $G = \{e\}$ 为平凡群。
+    设 $|G| > 1$，任取非单位元 $g \in G \setminus \{e\}$。则循环子群 $\langle g \rangle \neq \{e\}$，因 $G$ 无真非平凡子群，必有 $G = \langle g \rangle$，故 $G$ 为循环群。
+    - **排除无限阶**：若 $|g| = \infty$，在同构 $k \mapsto g^k$ 下，$(\mathbb{Z}, +)$ 的子群 $2\mathbb{Z}$ 对应于 $\langle g^2 \rangle$；其中 $g^2 \neq e$ 且 $g \notin \langle g^2 \rangle$（否则存在整数 $k$ 使 $g = g^{2k} \implies g^{2k-1} = e$，与 $|g| = \infty$ 矛盾），因此 $\langle g^2 \rangle$ 是真非平凡子群，矛盾。
+    - **排除合数阶**：故 $|G| = n \ge 2$ 必有限。若 $n = ab$ 为合数（$1 < a, b < n$），由 <Ref id="cyclic-classification" sub="(3)" />，$\langle g^a \rangle$ 是 $b$ 阶真非平凡子群，矛盾。
+
+    因此 $n = p$ 必为素数，且 $G \cong \mathbb{Z}_p$。
+  </ExerciseSolution>
+</Exercise>
+
+<Exercise id="ex-3-5" difficulty="进阶" title="子群乘积集 HK 的计数公式与成群条件">
+  <ExercisePrompt>
+    设 $H, K$ 为群 $G$ 的两个子群，定义乘积子集 $HK = \{ hk \mid h \in H,\; k \in K \}$。证明：
+  </ExercisePrompt>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      若 $H, K$ 有限，则 $|HK| = \frac{|H| \cdot |K|}{|H \cap K|}$（注意：此处**不需要** $HK$ 是子群）。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      分析满射 $\Phi : H \times K \to HK,\; (h, k) \mapsto hk$ 的每个原像集大小，证明它恰好等于 $|H \cap K|$（也可把 $HK$ 拆成 $K$ 的互异左陪集之并）。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      构造满射 $\Phi : H \times K \to HK,\; (h, k) \mapsto hk$。固定任意元素 $x = h_0 k_0 \in HK$，求 $\Phi^{-1}(x)$ 的大小：
+
+      $$
+      hk = h_0 k_0 \iff h_0^{-1} h = k_0 k^{-1}
+      $$
+
+      左边属于 $H$，右边属于 $K$，故该公共值 $t = h_0^{-1} h = k_0 k^{-1}$ 必属于交集 $H \cap K$。由此唯一解出 $h = h_0 t$、$k = t^{-1} k_0$。反之，对任意 $t \in H \cap K$，偶对 $(h_0 t, t^{-1} k_0) \in H \times K$ 均满足 $(h_0 t)(t^{-1} k_0) = h_0 k_0$，且不同 $t$ 给出不同偶对。
+
+      因此 $HK$ 中每个元素恰好有 $|H \cap K|$ 个原像，由计数原理得 $|H| \cdot |K| = |HK| \cdot |H \cap K|$，即
+
+      $$
+      |HK| = \frac{|H| \cdot |K|}{|H \cap K|}
+      $$
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart>
+    <ExercisePrompt>
+      $HK \le G$ 当且仅当 $HK = KH$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      必要性利用子群对逆元封闭把 $(h^{-1}k^{-1})^{-1} = kh$ 放进 $HK$；充分性用子群判定法验证乘积与逆元封闭。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      - **$ (\Rightarrow) $**：设 $HK \le G$。任取 $kh \in KH$，因 $h^{-1}k^{-1} \in HK$ 且子群对逆元封闭，得 $kh = (h^{-1}k^{-1})^{-1} \in HK$，故 $KH \subseteq HK$。反过来，任取 $x \in HK$，则 $x^{-1} \in HK$，写 $x^{-1} = h_1 k_1$，于是 $x = (x^{-1})^{-1} = k_1^{-1} h_1^{-1} \in KH$，故 $HK \subseteq KH$。两方向合得 $HK = KH$。
+      - **$ (\Leftarrow) $**：设 $HK = KH$。首先 $e = ee \in HK$ 非空。任取 $h_1 k_1, h_2 k_2 \in HK$：
+        - 乘积：因 $k_1 h_2 \in KH = HK$，存在 $h_3 \in H, k_3 \in K$ 使 $k_1 h_2 = h_3 k_3$，于是 $(h_1 k_1)(h_2 k_2) = (h_1 h_3)(k_3 k_2) \in HK$；
+        - 逆元：$(h_1 k_1)^{-1} = k_1^{-1} h_1^{-1} \in KH = HK$。
+
+        故 $HK \le G$。
+    </ExerciseSolution>
+  </ExercisePart>
+</Exercise>
+
+<Exercise id="ex-3-6" difficulty="挑战" title="有限指数子群的塔公式与交集指数上界">
+  <ExercisePrompt>
+    设 $G$ 为任意群（可无限）：
+  </ExercisePrompt>
+
+  <ExercisePart title="指数塔公式">
+    <ExercisePrompt>
+      若 $K \le H \le G$ 且 $[G : H]$ 与 $[H : K]$ 有限，证明 $[G : K] = [G : H] \cdot [H : K]$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      把 $G$ 按 $H$ 的左陪集拆分，再把 $H$ 按 $K$ 的左陪集拆分，证明拼合出的 $\{g_i h_j K\}$ 既覆盖 $G$ 又两两互异。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      设 $\{g_i H\}_{i=1}^m$ 是 $H$ 在 $G$ 中全部互异左陪集，$\{h_j K\}_{j=1}^r$ 是 $K$ 在 $H$ 中全部互异左陪集。验证 $\{g_i h_j K\}_{1 \le i \le m,\; 1 \le j \le r}$ 恰好是 $K$ 在 $G$ 中的全部互异左陪集：
+      - **覆盖性**：对任意 $x \in G$，存在 $i$ 与 $h \in H$ 使 $x = g_i h$；再存在 $j$ 与 $k \in K$ 使 $h = h_j k$，故 $x = g_i h_j k \in g_i h_j K$。
+      - **互异性**：若 $g_i h_j K = g_{i'} h_{j'} K$，由于 $K \le H$，元素 $g_i h_j \in g_i h_j K = g_{i'} h_{j'} K \subseteq g_{i'} h_{j'} H$，而 $h_j, h_{j'} \in H$ 推出 $g_i h_j \in g_i H \cap g_{i'} H$。由 <Ref id="coset-partition" sub="(4)" />（非交即合）立得 $g_i H = g_{i'} H$，故 $i = i'$；在原等式两边消去 $g_i$ 后得 $h_j K = h_{j'} K$，故 $j = j'$。
+
+      因此共恰好 $mr$ 个互异左陪集，即 $[G : K] = [G : H] \cdot [H : K]$。
+    </ExerciseSolution>
+  </ExercisePart>
+
+  <ExercisePart title="Poincaré 交集界">
+    <ExercisePrompt>
+      若 $H, K \le G$ 且 $[G : H] = m$、$[G : K] = n$ 均有限，证明 $[G : H \cap K] \le mn$；特别地，当 $\gcd(m, n) = 1$ 时等号必成立：$[G : H \cap K] = mn$。
+    </ExercisePrompt>
+
+    <ExerciseHint>
+      构造左陪集集合之间的单射 $g(H \cap K) \mapsto (gH, gK)$ 得到上界；互素情形再利用 (1) 的指数塔公式给出 $m$ 与 $n$ 均整除 $[G : H \cap K]$。
+    </ExerciseHint>
+
+    <ExerciseSolution>
+      记 $G/H$ 表示 $H$ 的左陪集集合（暂不涉及商群结构），定义映射
+
+      $$
+      \Psi : G/(H \cap K) \to (G/H) \times (G/K), \qquad g(H \cap K) \mapsto (gH,\; gK)
+      $$
+
+      - **良定义且单射**（一步同时检验充要条件）：
+
+        $$
+        \begin{aligned}
+        g_1(H \cap K) = g_2(H \cap K) &\iff g_1^{-1} g_2 \in H \cap K \\
+          &\iff g_1^{-1} g_2 \in H \text{ 且 } g_1^{-1} g_2 \in K \\
+          &\iff g_1 H = g_2 H \text{ 且 } g_1 K = g_2 K \\
+          &\iff (g_1 H, g_1 K) = (g_2 H, g_2 K)
+        \end{aligned}
+        $$
+
+      因为陪域 $(G/H) \times (G/K)$ 是大小为 $mn$ 的有限集，单射 $\Psi$ 顺带保证了 $G/(H \cap K)$ 也是有限集，且满足 $[G : H \cap K] \le |G/H| \cdot |G/K| = mn$。
+
+      **互素情形**：因 $H \cap K \le H \le G$ 且 $H \cap K \le K \le G$，对两条链分别应用 (1) 的指数塔公式，得 $m \mid [G : H \cap K]$ 且 $n \mid [G : H \cap K]$。由 $\gcd(m, n) = 1$ 及 <Ref id="ex-0-6" />，必有 $mn \mid [G : H \cap K]$，从而 $[G : H \cap K] \ge mn$。结合上界 $[G : H \cap K] \le mn$，必得 $[G : H \cap K] = mn$。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
