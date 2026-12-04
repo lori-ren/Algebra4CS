@@ -129,6 +129,129 @@ import { SylowConstraintLab } from "./SylowConstraintLab";
   推广到一般正 $n$ 边形：旋转 $r^j$（$0 \le j < n$）的每个顶点轮换长度等于 $|r^j| = n / \gcd(n, j)$（第 3 章循环群阶公式），因此 $n$ 个顶点恰好分成 $c(r^j) = \gcd(n, j)$ 个等长轮换；翻转则按 $n$ 奇偶分为 $(n+1)/2$（$n$ 奇）或 $n/2+1$ 与 $n/2$（$n$ 偶）个轮换。
 </Callout>
 
+把上述 Burnside 计数公式写成工程代码，只需几行循环就能用任意精度整数算出 $n$ 颗珠子、$k$ 种颜色的项链（$C_n$）与手链（$D_n$）本质不同方案数；更进一步，在竞赛中对于大 $n$ 还可以按 $\gcd(n, j) = d$ 分组把 $O(n)$ 旋转项优化为 $\sum_{d \mid n} \varphi(n/d)\, k^d$（直接调用第 3 章欧拉函数！）：
+
+<CodeTabs title="算法落点：Burnside 引理精确计算项链（Cₙ）与手链（Dₙ）染色方案数">
+  <CodeTab label="TypeScript" note="使用 BigInt 精确计算任意大方案数，严格避免浮点数除法精度丢失。">
+
+```typescript
+function gcd(a: number, b: number): number {
+  let x = a;
+  let y = b;
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x;
+}
+
+// Counts distinct k-colorings of n beads under rotations (C_n) or rotations+flips (D_n)
+function countNecklaces(n: number, k: bigint, allowFlip: boolean): bigint {
+  if (!Number.isSafeInteger(n) || n < 1 || k < 1n) {
+    throw new RangeError("n must be a positive safe integer and k must be >= 1n.");
+  }
+  let totalFixed = 0n;
+
+  // n rotations r^j (0 <= j < n), each having gcd(n, j) cycles
+  for (let j = 0; j < n; j++) {
+    totalFixed += k ** BigInt(gcd(n, j));
+  }
+  if (!allowFlip) {
+    return totalFixed / BigInt(n);
+  }
+
+  // n reflections in D_n
+  if (n % 2 === 1) {
+    totalFixed += BigInt(n) * k ** BigInt((n + 1) / 2);
+  } else {
+    const half = BigInt(n / 2);
+    totalFixed += half * k ** BigInt(n / 2 + 1) + half * k ** BigInt(n / 2);
+  }
+  return totalFixed / (2n * BigInt(n));
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="使用欧拉函数合并同 gcd 项 + 素数模逆（费马小定理）——算法竞赛处理 n <= 10^9 项链计数的标准 O(√n) 模版。">
+
+```cpp
+#include <cstdint>
+#include <stdexcept>
+
+std::uint64_t mod_add(std::uint64_t a, std::uint64_t b, std::uint64_t mod) {
+  return static_cast<std::uint64_t>((static_cast<unsigned __int128>(a) + b) % mod);
+}
+
+std::uint64_t mod_mul(std::uint64_t a, std::uint64_t b, std::uint64_t mod) {
+  return static_cast<std::uint64_t>((static_cast<unsigned __int128>(a) * b) % mod);
+}
+
+std::uint64_t mod_pow(std::uint64_t base, std::uint64_t exp, std::uint64_t mod) {
+  std::uint64_t res = 1 % mod;
+  std::uint64_t cur = base % mod;
+  while (exp > 0) {
+    if (exp & 1ULL) res = mod_mul(res, cur, mod);
+    exp >>= 1;
+    if (exp > 0) cur = mod_mul(cur, cur, mod);
+  }
+  return res;
+}
+
+std::uint64_t euler_phi(std::uint64_t x) {
+  std::uint64_t res = x;
+  for (std::uint64_t p = 2; p <= x / p; ++p) {
+    if (x % p == 0) {
+      while (x % p == 0) x /= p;
+      res = res / p * (p - 1);
+    }
+  }
+  if (x > 1) res = res / x * (x - 1);
+  return res;
+}
+
+// Counts k-colored n-bead necklaces (C_n) modulo a prime p not dividing n in O(sqrt(n) log n)
+std::uint64_t count_necklaces_mod_prime(std::uint64_t n, std::uint64_t k, std::uint64_t p) {
+  if (n == 0 || p < 2 || n % p == 0) {
+    throw std::invalid_argument("Require n >= 1 and prime p not dividing n");
+  }
+  std::uint64_t sum = 0;
+  // Group rotations by d = gcd(n, j): exactly phi(n / d) indices share cycle count d
+  for (std::uint64_t d = 1; d <= n / d; ++d) {
+    if (n % d != 0) continue;
+    auto add_term = [&](std::uint64_t div) {
+      std::uint64_t term = mod_mul(euler_phi(n / div) % p, mod_pow(k % p, div, p), p);
+      sum = mod_add(sum, term, p);
+    };
+    add_term(d);
+    if (d != n / d) add_term(n / d);
+  }
+  // Divide by n via Fermat's Little Theorem inverse n^(p - 2) mod p
+  return mod_mul(sum, mod_pow(n % p, p - 2, p), p);
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="声明式直接翻译 Burnside 平均公式，Integer 任意精度确保绝不溢出。">
+
+```haskell
+-- Exact count of k-colored n-bead necklaces (C_n) and bracelets (D_n)
+countNecklaces :: Integer -> Integer -> Bool -> Integer
+countNecklaces n k allowFlip
+  | n < 1 || k < 1 = error "n and k must be positive integers"
+  | not allowFlip  = rotFixed `div` n
+  | otherwise      = (rotFixed + flipFixed) `div` (2 * n)
+  where
+    rotFixed = sum [ k ^ gcd n j | j <- [0 .. n - 1] ]
+    flipFixed
+      | odd n     = n * k ^ ((n + 1) `div` 2)
+      | otherwise = let half = n `div` 2
+                    in half * k ^ (half + 1) + half * k ^ half
+```
+
+  </CodeTab>
+</CodeTabs>
+
 在下方交互计数器中切换多边形边数、颜色数以及 $C_n$（仅旋转项链）与 $D_n$（含翻转手链），逐行核对每个对称元素的轮换数与不动点数：
 
 <BurnsideColoringLab />
@@ -296,6 +419,191 @@ import { SylowConstraintLab } from "./SylowConstraintLab";
   *计数避坑提醒*：只有**素数阶（$p^1$）** 的 Sylow 子群才因仅含 $\{e\}$ 与自身两个子群而自动保证两两交集为 $\{e\}$，可直接乘以 $n_p(p - 1)$；对**高次素数幂阶（$p^k,\; k \ge 2$）** 的 Sylow 子群（如 56 阶群中的 8 阶 Sylow 2-子群），两个不同子群可能共享 2 阶或 4 阶交集，绝不能直接写成 $n_2(8 - 1)$！
 </Callout>
 
+把西罗第三定理的数论约束（$n_p \equiv 1 \pmod p$ 且 $n_p \mid m$）写成一段自动化推演脚本——下方交互判别器正是以这套算法为核心，先分解 $|G|$、筛出所有合法候选 $n_p$，再自动检验是否必然强制某个 $n_p = 1$（或在单群假设下触发元素计数溢出）：
+
+<CodeTabs title="算法落点：西罗第三定理候选集计算与素数阶元素计数筛选">
+  <CodeTab label="TypeScript" note="分解 |G| = ∏ p_i^{e_i}，枚举所有满足 n_p ≡ 1 (mod p) 且 n_p | m 的候选，并用素数阶元素下界在满足充分条件时证明该阶群非单。">
+
+```typescript
+interface SylowSpec {
+  p: number;
+  exp: number;
+  pPow: number;
+  m: number;
+  candidates: number[];
+}
+
+function factorize(n: number): [number, number][] {
+  const factors: [number, number][] = [];
+  let x = n;
+  for (let p = 2; p <= Math.floor(x / p); p++) {
+    if (x % p !== 0) continue;
+    let e = 0;
+    while (x % p === 0) {
+      x /= p;
+      e++;
+    }
+    factors.push([p, e]);
+  }
+  if (x > 1) factors.push([x, 1]);
+  return factors;
+}
+
+function analyzeSylow(order: number) {
+  if (!Number.isSafeInteger(order) || order < 2) {
+    throw new RangeError("Group order must be a safe integer >= 2.");
+  }
+  const specs: SylowSpec[] = factorize(order).map(([p, exp]) => {
+    const pPow = p ** exp;
+    const m = order / pPow;
+    const candidates: number[] = [];
+    for (let d = 1; d <= Math.floor(m / d); d++) {
+      if (m % d !== 0) continue;
+      if (d % p === 1) candidates.push(d);
+      const other = m / d;
+      if (other !== d && other % p === 1) candidates.push(other);
+    }
+    candidates.sort((a, b) => a - b);
+    return { p, exp, pPow, m, candidates };
+  });
+
+  // Sufficient non-simplicity check (not exhaustive, e.g., |G| = 60 has A_5 simple):
+  // 1) Prime power p^k (k >= 2) has nontrivial center (Theorem 5.3);
+  // 2) Forced unique normal Sylow p-subgroup (n_p = 1);
+  // 3) Under non-unique n_p > 1, prime-order elements overflow |G| or leave <= q^a slots (e.g., 12, 56).
+  if (specs.length === 1) {
+    return { specs, provenNotSimple: specs[0].exp > 1 };
+  }
+  const forcedNormal = specs.some((s) => s.candidates.length === 1);
+  let primeOrderElems = 0n;
+  const bigOrder = BigInt(order);
+  for (const s of specs) {
+    if (s.exp === 1 && s.candidates.length > 1) {
+      primeOrderElems += BigInt(s.candidates[1]) * BigInt(s.p - 1);
+    }
+  }
+  const countingOverflow = 1n + primeOrderElems > bigOrder;
+  const remainingSlots = bigOrder - primeOrderElems;
+  const slotSqueeze = specs.some((s) => s.exp >= 2 && remainingSlots <= BigInt(s.pPow));
+  return { specs, provenNotSimple: forcedNormal || countingOverflow || slotSqueeze };
+}
+```
+
+  </CodeTab>
+  <CodeTab label="C++20" note="试除分解 + O(√m) 无溢出枚举因数筛选合法 n_p；额外包含例 5.3 中的剩余槽位夹逼（如 |G|=12, 56）。">
+
+```cpp
+#include <algorithm>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
+
+struct SylowSpec {
+  std::uint64_t p, exp, p_pow, m;
+  std::vector<std::uint64_t> candidates;
+};
+
+std::vector<SylowSpec> sylow_candidates(std::uint64_t order) {
+  if (order < 2) throw std::invalid_argument("Group order must be >= 2");
+  std::vector<SylowSpec> specs;
+  std::uint64_t rem = order;
+
+  for (std::uint64_t p = 2; p <= rem / p; ++p) {
+    if (rem % p != 0) continue;
+    std::uint64_t exp = 0, p_pow = 1;
+    while (rem % p == 0) {
+      rem /= p;
+      ++exp;
+      p_pow *= p;
+    }
+    specs.push_back({p, exp, p_pow, order / p_pow, {}});
+  }
+  if (rem > 1) specs.push_back({rem, 1, rem, order / rem, {}});
+
+  for (auto& s : specs) {
+    for (std::uint64_t d = 1; d <= s.m / d; ++d) {
+      if (s.m % d != 0) continue;
+      if (d % s.p == 1) s.candidates.push_back(d);
+      if (d != s.m / d && (s.m / d) % s.p == 1) s.candidates.push_back(s.m / d);
+    }
+    std::sort(s.candidates.begin(), s.candidates.end());
+  }
+  return specs;
+}
+
+// Checks forced n_p = 1, prime-order counting overflow, and remaining-slot squeeze (e.g., 12, 56)
+bool sylow_proves_not_simple(std::uint64_t order) {
+  const auto specs = sylow_candidates(order);
+  if (specs.size() <= 1) return specs[0].exp > 1; // p^k (k >= 2) has nontrivial center
+
+  std::uint64_t used_prime_elems = 0;
+  for (const auto& s : specs) {
+    if (s.candidates.size() == 1) return true; // Forced n_p = 1 => normal Sylow subgroup
+    if (s.exp == 1) {
+      const std::uint64_t min_np = s.candidates[1];
+      // Must leave at least 1 slot for the identity element e
+      if (min_np > (order - 1 - used_prime_elems) / (s.p - 1)) return true;
+      used_prime_elems += min_np * (s.p - 1);
+    }
+  }
+  // Remaining slots after prime-order Sylow elements (cannot hold >= 2 distinct Sylow q-subgroups)
+  const std::uint64_t remaining = order - used_prime_elems;
+  for (const auto& s : specs) {
+    if (s.exp >= 2 && remaining <= s.p_pow) return true;
+  }
+  return false;
+}
+```
+
+  </CodeTab>
+  <CodeTab label="Haskell" note="纯整数运算（无 Double 浮点 sqrt 截断误差）直接表述西罗第三定理的候选集约束，并实现非单群充分条件判定。">
+
+```haskell
+factorize :: Integer -> [(Integer, Int)]
+factorize = go 2
+  where
+    go _ 1 = []
+    go p x
+      | p * p > x      = [(x, 1)]
+      | x `mod` p == 0 = let (e, rest) = strip p x 0 in (p, e) : go (p + 1) rest
+      | otherwise      = go (p + 1) x
+    strip p x acc
+      | x `mod` p == 0 = strip p (x `div` p) (acc + 1)
+      | otherwise      = (acc, x)
+
+-- Exact integer divisor enumeration using pure Integer arithmetic (no Double sqrt)
+divisors :: Integer -> [Integer]
+divisors m = small ++ large
+  where
+    small = [ d | d <- takeWhile (\k -> k * k <= m) [1 ..], m `mod` d == 0 ]
+    large = [ m `div` d | d <- reverse small, d * d /= m ]
+
+-- Returns [(p, e, valid n_p candidates)] for a finite group of order n >= 2
+sylowCandidates :: Integer -> [(Integer, Int, [Integer])]
+sylowCandidates n
+  | n < 2     = error "Group order must be >= 2"
+  | otherwise =
+      [ (p, e, [ d | d <- divisors m, d `mod` p == 1 ])
+      | (p, e) <- factorize n
+      , let m = n `div` (p ^ e)
+      ]
+
+sylowProvesNotSimple :: Integer -> Bool
+sylowProvesNotSimple n =
+  case specs of
+    [(_, e, _)] -> e > 1
+    _           -> forcedNormal || (1 + usedPrime > n) || slotSqueeze
+  where
+    specs        = sylowCandidates n
+    forcedNormal = any (\(_, _, cs) -> length cs == 1) specs
+    usedPrime    = sum [ cs !! 1 * (p - 1) | (p, e, cs) <- specs, e == 1, length cs > 1 ]
+    remaining    = n - usedPrime
+    slotSqueeze  = any (\(p, e, _) -> e >= 2 && remaining <= p ^ e) specs
+```
+
+  </CodeTab>
+</CodeTabs>
+
 在下面的交互判别器中输入任意有限群阶数（如 `12`, `15`, `30`, `56`, `60`, `100` 等），实时查看素因数分解、各 $n_p$ 合法候选集合与非单群判定推演：
 
 <SylowConstraintLab />
@@ -378,7 +686,7 @@ import { SylowConstraintLab } from "./SylowConstraintLab";
   num="5.4"
   difficulty="进阶"
   title="共轭类在 Sₙ 中的计数与类方程实算（S₄）"
-  statement={<>利用第 2 章命题 2.4（$S_n$ 中两置换共轭当且仅当轮换型相同），写出 <MathTex tex="S_4" />（阶 24）的全部共轭类、每个共轭类的大小及对应代表元的中心化子阶，并验证类方程成立。</>}
+  statement={<>利用第 2 章命题 2.4（<MathTex tex="S_n" /> 中两置换共轭当且仅当轮换型相同），写出 <MathTex tex="S_4" />（阶 24）的全部共轭类、每个共轭类的大小及对应代表元的中心化子阶，并验证类方程成立。</>}
   hint="4 的整数分拆共有 5 种：1+1+1+1, 2+1+1, 2+2, 3+1, 4。分别计数即可。"
 >
   $4$ 的整数分拆恰有 5 种，对应 $S_4$ 的 5 个共轭类：
