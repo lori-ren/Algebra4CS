@@ -1,0 +1,64 @@
+@use "@/styles/tokens" as *;
+@use "@/styles/mixins" as *;
+
+.burnside-table {
+  width: 100%;
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 7px 10px;
+  }
+}
+
+.sylow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.sylow-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+
+  &--forced {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+}
+
+.sylow-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.sylow-pill {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: $radius-pill;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-muted);
+
+  &--ok {
+    border-color: var(--green);
+    color: var(--green);
+  }
+}
+
+.sylow-candidates {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--accent);
+}

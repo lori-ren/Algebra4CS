@@ -78,7 +78,7 @@ export const CHAPTERS: ChapterMeta[] = [
     title: "群作用、轨道-稳定子定理与西罗定理",
     short: "群作用与西罗定理",
     part: "Part II · 群论",
-    status: "planned",
+    status: "ready",
     summary:
       "群在集合上的作用、轨道与稳定子、类方程、Burnside 引理（组合计数）、柯西定理与西罗第一/二/三定理及有限群分类应用。",
     tags: ["轨道-稳定子", "类方程", "Sylow 定理"],
