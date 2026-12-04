@@ -103,7 +103,11 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   - **$4 \implies 3$**：设陪集乘法良定义。任取 $g \in G$ 与 $n \in N$。注意到 $nN = eN$ 且 $g^{-1}N = g^{-1}N$，由良定义性将第一个因子的代表元从 $n$ 换为 $e$ 得：
 
     $$
-    (ng^{-1})N = (nN)(g^{-1}N) = (eN)(g^{-1}N) = (eg^{-1})N = g^{-1}N
+    \begin{aligned}
+    (ng^{-1})N &= (nN)(g^{-1}N) && \text{（陪集乘法定义）} \\
+               &= (eN)(g^{-1}N) && \text{（良定义性：用 } e \text{ 替换代表元 } n\text{）} \\
+               &= (eg^{-1})N = g^{-1}N && \text{（陪集乘法定义与单位元化简）}
+    \end{aligned}
     $$
 
     由第 3 章引理 3.1(3)（左陪集相等判据 $aN = bN \iff b^{-1}a \in N$）立得 $(g^{-1})^{-1}(ng^{-1}) = gng^{-1} \in N$。
@@ -123,6 +127,12 @@ import { QuotientFoldingLab } from "./QuotientFoldingLab";
   - **单位元与逆元**：$(eN)(aN) = (ea)N = aN = (aN)(eN)$；$(aN)(a^{-1}N) = (aa^{-1})N = eN = N = (a^{-1}N)(aN)$。
   - **自然投射**：$\pi(ab) = (ab)N = (aN)(bN) = \pi(a)\pi(b)$，显然满射，且 $g \in \ker(\pi) \iff gN = N \iff g \in N$，故 $\ker(\pi) = N$。
 </Proof>
+
+<Aside kind="history" title="决斗前夜的手稿：伽罗瓦与“正规分解”的诞生">
+  初学者常会好奇：数学家为什么非要挑出满足 $gN = Ng$ 的“正规”子群？这个概念诞生于 1830–1832 年间法国青年数学家 **埃瓦里斯特·伽罗瓦（Évariste Galois）** 对高次多项式求根公式的探索。他在研究方程根的对称群（后世称为**伽罗瓦群**）时意识到，方程能否用加减乘除与开方求根（根式可解），取决于其伽罗瓦群能否沿着一条“正规链”逐步降阶——准确地说，即群中存在一串嵌套子群 $G = G_0 \trianglerighteq G_1 \trianglerighteq \dots \trianglerighteq G_k = \{e\}$，使每一步的商群 $G_i / G_{i+1}$ 都是阿贝尔群（在适当添加单位根后，每一步商群就对应一次根式扩张；这也正是第 9 章将严格证明的**可解群**判据）。伽罗瓦把左右陪集重合的这种分解称为 *décomposition propre*（“正规分解”）。
+
+  1832 年 5 月 29 日深夜，20 岁的伽罗瓦在奔赴决斗的前一晚，匆匆给挚友奥古斯特·谢瓦利埃写下最后遗书，在页边反复草草标注“我没有时间了”（*Je n'ai pas le temps*），并再次强调正规分解是判别五次及以上方程能否根式求解的核心钥匙：像素数阶循环群 $\mathbb{Z}_p$ 虽然也是单群，但本身就是阿贝尔群，恰好充当可解链的合法台阶；相反，一旦群的分解碰上像 $A_5$ 这样的**非交换单群**——自身既非阿贝尔、又找不到任何真非平凡正规子群来继续拆解——根式求根之路便在此彻底断绝。
+</Aside>
 
 <Callout type="intuition" title="🔎 例 4.1：四种常见正规子群与单群的概念">
   1. **阿贝尔群的一切子群都是正规子群**：因为 $gng^{-1} = gg^{-1}n = n \in N$。例如 $n\mathbb{Z} \trianglelefteq \mathbb{Z}$，商群 $\mathbb{Z}/n\mathbb{Z}$ 正是第 0 章构造的时钟群 $\mathbb{Z}_n$。
@@ -266,7 +276,7 @@ std::optional<QuotientGroup> build_quotient(
 ```
 
   </CodeTab>
-  <CodeTab label="Haskell" note="先对输入去重并校验值域，用高阶列表推导直译命题 4.2 全称量词，再以 O(n) 的 Data.Array.array 构造自然投射与商群表。">
+  <CodeTab label="Haskell" note="先对输入去重并校验值域，用高阶列表推导直译命题 4.2 全称量词；通过 Data.Array.array 在 O(n) 构造自然投射数组（完整商群表大小为 m×m，时间与空间为 O(m²)，正规性检测与陪集收集另计）。">
 
 ```haskell
 import Data.Array (Array, (!), array)
@@ -373,6 +383,16 @@ buildQuotient grp@(FiniteGroup n mul _) xs
   2. **指数映射卷曲实数轴**：$\varphi : (\mathbb{R}, +) \to (S^1, \times),\; \theta \mapsto e^{2\pi i \theta}$ 是满同态，核为 $\ker(\varphi) = \mathbb{Z}$，立得 $\mathbb{R} / \mathbb{Z} \cong S^1$（把无限实直线按周期 $1$ 卷成单位圆）。
   3. **奇偶符号映射**：当 $n \ge 2$ 时，$\operatorname{sgn} : S_n \to \{\pm 1\}$ 是满同态，核为 $A_n$，立得 $S_n / A_n \cong \mathbb{Z}_2$。
 </Callout>
+
+<Aside kind="case" title="ECC 内存与通信纠错：第一同构定理驱动的伴随式译码">
+  在 ECC 服务器内存、5G 信道编码与深空通信中，最基础的**二进制线性纠错码**（例如经典的汉明码 $\text{Hamming}(7, 4)$）本质上是第一同构定理的硬件级落地：
+
+  - 设所有 $n$ 位二进制串在按位异或下构成阿贝尔群 $G = (\mathbb{F}_2^n, \oplus)$，合法码字集合 $C$ 选为它的一个子群（因 $G$ 交换，自动满足 $C \trianglelefteq G$）。
+  - 设计一个校验矩阵 $H \in \mathbb{F}_2^{(n-k) \times n}$，定义线性同态 $\varphi : \mathbb{F}_2^n \to \mathbb{F}_2^{n-k},\; \varphi(v) = Hv$，使合法码字恰好是它的核：$\ker(\varphi) = C$（即 $Hv = 0 \iff v \in C$）。
+  - 当合法码字 $c \in C$ 在传输或内存存储中遭遇错误向量 $e$ 时，接收端拿到的是 $r = c \oplus e$，它落在陪集 $e \oplus C$ 中。计算**伴随式（Syndrome）**：
+    $$\varphi(r) = H(c \oplus e) = Hc \oplus He = 0 \oplus He = He$$
+  - **第一同构定理给出关键保证**：商群 $\mathbb{F}_2^n / C$ 与 $\operatorname{Im}(\varphi)$ 之间存在**一一对应** $\bar{\varphi}(e \oplus C) = He$！只要全零错误向量与全部单比特错误向量落在互不相同的陪集中（在 $\text{Hamming}(7, 4)$ 里，$1$ 个零错误加上 $7$ 个单比特错误恰好各自作为 **陪集首领（Coset Leader）** 填满全部 $2^{7-4} = 8$ 个陪集），在**实际错误至多为 1 比特**的前提下，接收端只需计算伴随式 $s = Hr$，查表找出该陪集对应的最轻首领向量 $\hat{e}$，再异或回 $r \oplus \hat{e} = c$ 即可精确还原原始码字——对于固定码长的硬件电路，整个异或树与查表都在固定延迟内完成，且完全无需预先知道原始码字 $c$ 是什么。反之，若真实传输发生超过纠错半径的错误，该错误可能与零错误或其他低重量首领落入同一陪集而导致漏检或误纠——例如 $\text{Hamming}(7, 4)$ 发生恰好 $2$ 比特翻转时，真实错误 $e$ 与某个单比特错误同属一个陪集、伴随式相同，最小重量译码选出的单比特首领 $\hat{e} \neq e$ 就会把它误纠为另一个合法码字（这也正是服务器 ECC 通常再加一位全局奇偶校验构成 SECDED 码、用于检测双比特错误的原因）。
+</Aside>
 
 基于第一同构定理，我们可以顺理成章地推导其余三条结构定理。在阅读正式陈述前，先用一句直觉把握它们各自解决什么问题：
 - **第二同构定理（钻石定理）**：把子群 $H$ 投影到模去 $N$ 的世界里，结果落进 $HN/N$，而 $H$ 内部恰好与 $N$ 重叠的那块 $H \cap N$ 被压成了单位元，因此 $HN/N \cong H/(H \cap N)$。把四个子群按包含关系画成菱形（“钻石”），两条平行对边对应的商群恰好同构：

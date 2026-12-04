@@ -17,8 +17,14 @@ import { FastPowerLab } from "./FastPowerLab";
 <Callout type="code-map" title="💻 思维桥接：代数结构 ≈ 带行为契约的泛型接口">
   在 TypeScript、Rust 或 Haskell 中，定义一个 <code>interface</code> 或 <code>trait</code> 后，我们可以针对接口一次性写出泛型算法。抽象代数采取同样的工作方式：先定义“半群”“群”“环”“域”等接口契约，对着契约证明一整套定理库。此后只要某个具体对象——无论它是模 $n$ 整数、方阵、多项式、几何刚体变换还是椭圆曲线上的点——满足这些公理，便自动继承整套定理，无需为每种类型重复证明。
 
-  唯一的关键差异在于：绝大多数编程语言的编译器只能检查**方法签名**（例如 <code>op(a: T, b: T): T</code>），无法静态检查**行为公理**（例如结合律 <code>op(op(a,b),c) === op(a,op(b,c))</code>）。因此在抽象代数中，工作严格分为两步：一方面以公理为假设推导通用定理或算法正确性，另一方面在使用具体对象前逐条验证它确实满足对应公理。
+  唯一的关键差异在于：绝大多数编程语言的编译器只能检查**方法签名**（例如 <code>op(a: T, b: T): T</code>），无法静态检查**行为公理**（例如结合律 <code>op(op(a, b), c) = op(a, op(b, c))</code>，这里的“$=$”指该代数结构的**数学相等**语义——例如矩阵按元素比较、函数按逐点相等判断，而未必等同于 JavaScript 中的引用相等运算符 <code>===</code>）。因此在抽象代数中，工作严格分为两步：一方面以公理为假设推导通用定理或算法正确性，另一方面在使用具体对象前逐条验证它确实满足对应公理。
 </Callout>
+
+<Aside kind="history" title="从具体方程到公理接口：艾米·诺特与 1930 年代的范式跃迁">
+  19 世纪的大多数代数学家仍把“群”当成具体的置换集合、把“环”当成复数域上的多项式或代数数，每次换一种对象就得重新展开冗长计算。20 世纪 20 年代，德国数学家 **艾米·诺特（Emmy Noether）** 在哥廷根掀起了一场方法论革命：她主张抛开元素的具体出身，直接从几条公理出发研究结构本身及其之间的保结构映射（同态）。
+
+  1930—1931 年，诺特与阿廷的学生 **范·德·瓦尔登（B. L. van der Waerden）** 将哥廷根讲义整理为两卷本经典著作《近世代数学》（*Moderne Algebra*，第一卷 1930 年、第二卷 1931 年陆续出版），按“群 $\to$ 环 $\to$ 域 $\to$ 模”的公理化主干重构了整个学科——今天几乎所有抽象代数课程（包括本教程）的架构都沿袭自此。站在软件工程视角回望，诺特相当于为数学界完成了从“面向具体实现的硬编码”到“面向接口编程”的一次彻底重构。
+</Aside>
 
 以快速幂算法 `fastPower` 为例：函数体对 `T` 的内存布局和 `op` 的业务含义一无所知，仅依赖结合律与单位元（下一章定义的幺半群公理），却能用 $O(\log n)$ 次二元运算同时驱动大整数模幂、斐波那契矩阵幂（按矩阵乘法次数计，不含大整数位宽增长开销）、字符串重复与函数复合迭代。下面分别以 **TypeScript（均衡工程）**、**C++20（零开销模板 + `concept`）** 与 **Haskell（学术类型类）** 三种风格对照展示同一公理化抽象：
 
@@ -27,8 +33,8 @@ import { FastPowerLab } from "./FastPowerLab";
 
 ```typescript
 interface Monoid<T> {
-  empty: T;          // Identity law: op(x, empty) === op(empty, x) === x
-  op(a: T, b: T): T; // Associativity law: op(op(a, b), c) === op(a, op(b, c))
+  empty: T;          // Identity law (mathematical equality): op(x, empty) = op(empty, x) = x
+  op(a: T, b: T): T; // Associativity law (mathematical equality): op(op(a, b), c) = op(a, op(b, c))
 }
 
 // Computes base^exp in O(log exp) monoid operations for any non-negative safe integer exp
@@ -296,13 +302,13 @@ fastPower base n
    $$
 3. 两边对 $26$ 取模：$(-11) \times 7 \equiv 1 \pmod{26}$。由于 $-11 \equiv 15 \pmod{26}$，立即得到 $7$ 在模 $26$ 下的乘法逆元是 $15$（验证：$7 \times 15 = 105 = 4 \times 26 + 1$）。模逆元存在当且仅当 $\gcd(a, n) = 1$ 的完整充要证明见本章习题 0.3(1)。
 
-下面给出扩展欧几里得与模逆元的三语言工程实现（注意：TypeScript 版使用原生 `BigInt`，其整数除法 `/` 将商向零截断，且 `%` 产生的非零余数与被除数同号，因此 `extGcd` 先取绝对值在非负域递归以满足带余除法的非负余数约定，最后再乘回符号；C++20 版展示无递归栈开销的非负迭代实现供 `mod_inverse` 直接调用）：
+下面给出扩展欧几里得与模逆元的三语言工程实现（注意：在算法接口中沿用常见的扩展约定 $\gcd(0, 0) = 0$，此时返回值 $(0, 1, 0)$ 仍满足 $a u + b v = g$；TypeScript 版使用原生 `BigInt`，其整数除法 `/` 将商向零截断，且 `%` 产生的非零余数与被除数同号，因此 `extGcd` 先取绝对值在非负域递归以满足带余除法的非负余数约定，最后再乘回符号；C++20 版展示无递归栈开销的非负迭代实现供 `mod_inverse` 直接调用）：
 
 <CodeTabs title="扩展欧几里得算法与模逆元（extGcd / modInverse）">
   <CodeTab label="TypeScript" note="使用原生 BigInt 支持任意精度大整数模逆（密码学原型常用）。">
 
 ```typescript
-// Returns [g, u, v] with g = gcd(|a|, |b|) >= 0n and a*u + b*v = g
+// Returns [g, u, v] with g = gcd(|a|, |b|) >= 0n (using convention gcd(0, 0) = 0n) and a*u + b*v = g
 function extGcd(a: bigint, b: bigint): [bigint, bigint, bigint] {
   const signA = a < 0n ? -1n : 1n;
   const signB = b < 0n ? -1n : 1n;
@@ -336,7 +342,7 @@ function modInverse(a: bigint, n: bigint): bigint | null {
 #include <tuple>
 #include <utility>
 
-// Iterative extended GCD on non-negative 64-bit inputs (zero recursion overhead)
+// Iterative extended GCD on non-negative 64-bit inputs (zero recursion overhead; gcd(0, 0) = 0)
 std::tuple<std::int64_t, std::int64_t, std::int64_t>
 ext_gcd_nonneg(std::int64_t x, std::int64_t y) {
   std::int64_t old_r = x, r = y;
@@ -368,7 +374,7 @@ std::optional<std::int64_t> mod_inverse(std::int64_t a, std::int64_t n) {
   <CodeTab label="Haskell" note="纯函数式递归直接镜像数学递推式，内置 Integer 支持任意精度。">
 
 ```haskell
--- Returns (g, u, v) with g = gcd |a| |b| >= 0 and a*u + b*v = g
+-- Returns (g, u, v) with g = gcd |a| |b| >= 0 (using convention gcd 0 0 = 0) and a*u + b*v = g
 extGcd :: Integer -> Integer -> (Integer, Integer, Integer)
 extGcd a b = (g, u * signum a', v * signum b')
   where
@@ -392,6 +398,12 @@ modInverse a n
 
   </CodeTab>
 </CodeTabs>
+
+<Aside kind="history" title="跨越两千三百年的算法：从《几何原本》到现代密码库">
+  辗转相除法最早以几何线段“反复减去较短段”的形式记载于约公元前 300 年欧几里得的《几何原本》第七卷（命题 1 与命题 2），是人类历史上仍在一线高频运行的古老非平凡算法之一。1844 年，法国数学家 **加布里埃尔·拉梅（Gabriel Lamé）** 证明了它的最坏情况恰好出现在相邻两个斐波那契数 $(F_{k+1}, F_k)$ 上，从而首次为算法给出了精确的 $O(\log \min(a, b))$ 步数上界——比“计算复杂度理论”诞生早了一个多世纪。
+
+  在现代公钥密码工程中，求模逆元依然是核心原语：例如生成 RSA 密钥对时需要求解私钥指数 $d \equiv e^{-1} \pmod{\varphi(N)}$（合数模数无法直接套用费马小定理，正是扩展欧几里得的典型舞台），而 ECDSA 签名生成需要计算临时秘密标量 $k$ 的模逆 $k^{-1} \bmod n$、标准验证流程则需要计算签名分量 $s$ 的模逆 $s^{-1} \bmod n$（$n$ 为基点的素数阶）。OpenSSL、BoringSSL 等主流密码库广泛采用了扩展欧几里得算法及其二进制无除法变体（Binary Extended GCD，以及恒定时间改进版以抵御侧信道攻击）。两千三百年前古希腊人量线段的工具，如今仍活跃在现代网络安全的底层基础设施里。
+</Aside>
 
 <Callout type="theorem" title="📐 定义 0.4（欧拉函数 / Euler's Totient Function）">
   对正整数 $n \ge 1$，定义**欧拉函数 $\varphi(n)$** 为区间 $\{1, 2, \dots, n\}$ 中与 $n$ 互质的整数个数（特别地，$\varphi(1) = 1$）：
