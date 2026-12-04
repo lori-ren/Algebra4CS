@@ -12,7 +12,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .exercise-title {
@@ -40,6 +40,7 @@
   font-weight: 600;
   padding: 2px 9px;
   border-radius: $radius-pill;
+  flex-shrink: 0;
 
   &--basic {
     color: var(--green);
@@ -57,46 +58,83 @@
   }
 }
 
-.exercise-statement {
-  font-size: $text-body;
-  line-height: $leading-block;
-  margin-bottom: 12px;
+.exercise-content {
+  counter-reset: exercise-part;
+}
 
-  p:last-child {
+.exercise-prompt {
+  font-size: $text-block-body;
+  line-height: $leading-block;
+  color: var(--text);
+  margin-bottom: 10px;
+
+  p:last-child,
+  ul:last-child,
+  ol:last-child {
     margin-bottom: 0;
   }
 }
 
-.exercise-toggle {
-  margin-top: 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  overflow: hidden;
+.exercise-part {
+  counter-increment: exercise-part;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: start;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-strong);
 
-  summary {
-    @include disclosure-summary(var(--text-muted), 9px 14px, "▶", $text-sub-summary);
+  &:first-child {
+    margin-top: 4px;
+    padding-top: 0;
+    border-top: none;
   }
 
-  &[open] summary::before {
-    transform: rotate(90deg);
-  }
+  &--titled {
+    display: block;
 
-  &--hint summary {
-    color: var(--amber);
-  }
-
-  &--solution summary {
-    color: var(--accent);
+    .exercise-part-head {
+      padding-top: 0;
+      margin-bottom: 6px;
+    }
   }
 }
 
-.exercise-toggle-body {
-  padding: 14px 16px;
-  border-top: 1px solid var(--border);
-  font-size: $text-disclosure-body;
-  line-height: $leading-block;
+.exercise-part-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 3px;
+}
 
-  p:last-child {
-    margin-bottom: 0;
+.exercise-part-num {
+  @include status-pill(var(--accent), var(--accent-soft));
+  font-family: var(--font-mono);
+  font-weight: 700;
+  flex-shrink: 0;
+
+  &::before {
+    content: "(" counter(exercise-part) ")";
+  }
+
+  &--custom::before {
+    content: none;
+  }
+}
+
+.exercise-part-title {
+  font-size: $text-block-title;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.exercise-part-body {
+  min-width: 0;
+
+  .exercise-prompt {
+    margin-bottom: 10px;
   }
 }

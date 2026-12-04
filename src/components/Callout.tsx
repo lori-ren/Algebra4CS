@@ -10,20 +10,22 @@ interface CalloutProps {
   tag?: ReactNode;
   title?: ReactNode;
   collapsible?: boolean;
+  compact?: boolean;
   defaultOpen?: boolean;
   muted?: boolean;
   children: ReactNode;
 }
 
 // Unified pedagogical block foundation: renders either a static callout card (theorem, definition,
-// example, warning, code-map) or a lazy collapsible disclosure (Proof, Aside) with consistent
-// `[tag] + title` header styling.
+// example, warning, code-map) or a lazy collapsible disclosure (Proof, Aside, ExerciseHint/Solution)
+// with consistent `[tag] + title` header styling.
 export function Callout({
   id,
   type = "intuition",
   tag,
   title,
   collapsible = false,
+  compact = false,
   defaultOpen = false,
   muted = false,
   children,
@@ -31,13 +33,18 @@ export function Callout({
   const { hasOpened, onToggle } = useLazyDetails(defaultOpen);
 
   if (collapsible) {
+    const classNames = [
+      "callout",
+      `callout--${type}`,
+      "callout--collapsible",
+      compact ? "callout--compact" : "",
+      muted ? "callout--muted" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     return (
-      <details
-        id={id}
-        className={`callout callout--${type} callout--collapsible${muted ? " callout--muted" : ""}`}
-        open={defaultOpen}
-        onToggle={onToggle}
-      >
+      <details id={id} className={classNames} open={defaultOpen} onToggle={onToggle}>
         <summary className="callout-summary">
           {tag && <span className="callout-tag">{tag}</span>}
           {title && <span className="callout-title-text">{title}</span>}

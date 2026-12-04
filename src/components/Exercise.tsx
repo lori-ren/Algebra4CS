@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useLazyDetails } from "@/hooks/useDisclosure";
+import { Callout } from "./Callout";
 import "./Exercise.scss";
 
 type Difficulty = "基础" | "进阶" | "挑战";
@@ -15,23 +15,10 @@ interface ExerciseProps {
   num?: string;
   difficulty?: Difficulty;
   title?: string;
-  statement: ReactNode;
-  hint?: ReactNode;
   children: ReactNode;
 }
 
-export function Exercise({
-  id,
-  num,
-  difficulty = "基础",
-  title,
-  statement,
-  hint,
-  children,
-}: ExerciseProps) {
-  const hintDetails = useLazyDetails(false);
-  const solutionDetails = useLazyDetails(false);
-
+export function Exercise({ id, num, difficulty = "基础", title, children }: ExerciseProps) {
   return (
     <div id={id ? `ref-${id}` : undefined} className="exercise">
       <div className="exercise-header">
@@ -41,28 +28,75 @@ export function Exercise({
         </div>
         <span className={`exercise-diff ${DIFF_MODIFIER[difficulty]}`}>{difficulty}</span>
       </div>
-
-      <div className="exercise-statement">{statement}</div>
-
-      {hint && (
-        <details className="exercise-toggle exercise-toggle--hint" onToggle={hintDetails.onToggle}>
-          <summary>查看提示</summary>
-          {hintDetails.hasOpened && <div className="exercise-toggle-body">{hint}</div>}
-        </details>
-      )}
-
-      <details
-        className="exercise-toggle exercise-toggle--solution"
-        onToggle={solutionDetails.onToggle}
-      >
-        <summary>查看完整解答</summary>
-        {solutionDetails.hasOpened && (
-          <div className="exercise-toggle-body">
-            {children}
-            <div className="qed">∎ Q.E.D.</div>
-          </div>
-        )}
-      </details>
+      <div className="exercise-content">{children}</div>
     </div>
+  );
+}
+
+interface ExercisePromptProps {
+  children: ReactNode;
+}
+
+export function ExercisePrompt({ children }: ExercisePromptProps) {
+  return <div className="exercise-prompt">{children}</div>;
+}
+
+interface ExercisePartProps {
+  label?: string;
+  title?: string;
+  children: ReactNode;
+}
+
+export function ExercisePart({ label, title, children }: ExercisePartProps) {
+  return (
+    <section className={title ? "exercise-part exercise-part--titled" : "exercise-part"}>
+      <div className="exercise-part-head">
+        <span
+          className={label ? "exercise-part-num exercise-part-num--custom" : "exercise-part-num"}
+        >
+          {label}
+        </span>
+        {title && <span className="exercise-part-title">{title}</span>}
+      </div>
+      <div className="exercise-part-body">{children}</div>
+    </section>
+  );
+}
+
+interface ExerciseDisclosureProps {
+  title?: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}
+
+export function ExerciseHint({
+  title = "查看思路提示",
+  defaultOpen = false,
+  children,
+}: ExerciseDisclosureProps) {
+  return (
+    <Callout type="warning" tag="提示" title={title} collapsible compact defaultOpen={defaultOpen}>
+      {children}
+    </Callout>
+  );
+}
+
+export function ExerciseSolution({
+  title = "展开完整解答",
+  defaultOpen = false,
+  children,
+}: ExerciseDisclosureProps) {
+  return (
+    <Callout
+      type="intuition"
+      tag="解答"
+      title={title}
+      collapsible
+      compact
+      defaultOpen={defaultOpen}
+    >
+      {children}
+      <div className="qed">∎ Q.E.D.</div>
+    </Callout>
   );
 }

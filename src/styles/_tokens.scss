@@ -22,13 +22,12 @@ $font-mono:
   "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
 // Unified typography scale for article prose, pedagogical blocks, and UI chrome
-$text-body: 16px; // Main prose, theorem/callout statements, quiz stems, exercise statements
+$text-body: 16px; // Main article prose
 $text-lead: 17.5px; // Chapter lead summary
-$text-block-title: 15px; // Card/block headers: Callout, LabBox, Exercise
-$text-disclosure-summary: 14.5px; // Top-level collapsible triggers: Proof, Aside
-$text-disclosure-body: 15px; // Expanded body for Proof, Aside, Exercise solution/hint
-$text-sub-summary: 14px; // Nested sub-toggles: Exercise hint/solution triggers
-$text-ui: 13.5px; // Tables, code blocks, lab outputs, interactive controls
+$text-block-title: 15px; // Pedagogical block headers & collapsible triggers: Axiom/Theorem/Callout, Proof, Aside, LabBox, Quiz, Exercise
+$text-block-body: 15px; // Pedagogical block body: Axiom/Theorem/Callout, Proof, Aside, Quiz, Exercise
+$text-table: 14.5px; // Markdown data tables
+$text-ui: 13.5px; // Code blocks, lab outputs, interactive controls
 $text-caption: 12.5px; // Hints, legends, secondary metadata
 $text-badge: 11.5px; // Pills, kickers, status badges
 

@@ -9,7 +9,7 @@
   border: 1px solid var(--border);
   border-left-width: 4px;
   background: var(--bg-elevated);
-  font-size: $text-body;
+  font-size: $text-block-body;
   line-height: $leading-block;
 
   p:last-child,
@@ -68,6 +68,19 @@
     }
   }
 
+  &--compact {
+    margin: 8px 0 0;
+    border-radius: var(--radius-sm);
+
+    > .callout-summary {
+      padding: 8px 14px;
+    }
+
+    > .callout-body {
+      padding: 13px 16px;
+    }
+  }
+
   &--muted {
     .callout-body {
       color: var(--text-muted);
@@ -90,7 +103,7 @@
 }
 
 .callout-summary {
-  @include disclosure-summary(var(--text), 11px 16px, "▶", $text-disclosure-summary);
+  @include disclosure-summary(var(--text), 11px 16px, "▶", $text-block-title);
   flex-wrap: wrap;
 
   &::before {
@@ -121,7 +134,7 @@
 .callout-body {
   padding: 16px 20px;
   border-top: 1px solid var(--border);
-  font-size: $text-disclosure-body;
+  font-size: $text-block-body;
   line-height: $leading-block;
 
   p:last-child,

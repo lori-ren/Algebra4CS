@@ -185,51 +185,41 @@ function renderMarkdownPreviewMarkup(raw: string, resolveLabel: (id: string) => 
   return html;
 }
 
-// Convert JSX <Exercise statement={<>...</>} /> fragment into compact preview markup.
-function renderExerciseStatementMarkup(
-  statementRaw: string,
-  resolveLabel: (id: string) => string
-): string {
-  const tokens: string[] = [];
-  const stash = (html: string) => {
-    const id = `@@EXERTOK${tokens.length}@@`;
-    tokens.push(html);
-    return id;
-  };
+// Extract preview Markdown from an <Exercise> body: top-level shared <ExercisePrompt> plus each
+// <ExercisePart>'s <ExercisePrompt> formatted as a numbered list item (1), (2), ...
+function extractExercisePreviewMarkdown(body: string): string {
+  const sections: string[] = [];
 
-  let text = statementRaw.trim();
-  if (text.startsWith("<>") && text.endsWith("</>")) {
-    text = text.slice(2, -3).trim();
+  // Shared top-level <ExercisePrompt> blocks outside any <ExercisePart>.
+  const withoutParts = body.replace(/<ExercisePart\b[\s\S]*?<\/ExercisePart>/g, "");
+  for (const m of withoutParts.matchAll(/<ExercisePrompt\b[^>]*>([\s\S]*?)<\/ExercisePrompt>/g)) {
+    const prompt = m[1].trim();
+    if (prompt) sections.push(prompt);
   }
-  text = text.replace(/\{\s*"([^"]*)"\s*\}/g, "$1");
 
-  text = text.replace(
-    /<MathTex\s+tex="([^"]+)"(?:\s+block(?:=\{true\})?)?\s*\/>/g,
-    (full, tex: string) => stash(makeMathPlaceholder(tex, /\bblock\b/.test(full)))
-  );
-  text = text.replace(/<Ref\b([^>]*)\/>/g, (_, attrs: string) => {
-    const idMatch = attrs.match(/\bid="([^"]+)"/);
-    const subMatch = attrs.match(/\bsub="([^"]+)"/);
-    const base = idMatch ? resolveLabel(idMatch[1]) : "";
-    return stash(escapeHtml(`${base}${subMatch ? subMatch[1] : ""}`));
-  });
-  text = text.replace(/<Ref\b[^>]*>([\s\S]*?)<\/Ref>/g, (_, inner: string) =>
-    stash(escapeHtml(inner.trim()))
-  );
-  text = text.replace(/<br\s*\/?>/g, () => stash("<br />"));
-  text = text.replace(/<strong>([\s\S]*?)<\/strong>/g, (_, inner: string) =>
-    stash(`<strong>${escapeHtml(inner)}</strong>`)
-  );
-  text = text.replace(/<code>([\s\S]*?)<\/code>/g, (_, inner: string) =>
-    stash(`<code>${escapeHtml(inner)}</code>`)
-  );
-
-  text = escapeHtml(text);
-  for (let pass = 0; pass < 3; pass++) {
-    if (!text.includes("@@EXERTOK")) break;
-    text = text.replace(/@@EXERTOK(\d+)@@/g, (_, idx: string) => tokens[Number(idx)] ?? "");
+  // Per-part <ExercisePrompt> blocks inside <ExercisePart>...</ExercisePart>.
+  let partIdx = 0;
+  const partLines: string[] = [];
+  for (const m of body.matchAll(/<ExercisePart\b([^>]*)>([\s\S]*?)<\/ExercisePart>/g)) {
+    partIdx++;
+    const partAttrs = m[1];
+    const partBody = m[2];
+    const customLabel = extractJsxProp(partAttrs, "label");
+    const partTitle = extractJsxProp(partAttrs, "title");
+    const promptMatch = partBody.match(/<ExercisePrompt\b[^>]*>([\s\S]*?)<\/ExercisePrompt>/);
+    const prompt = promptMatch ? promptMatch[1].trim().replace(/\s*\n\s*/g, " ") : "";
+    const marker = customLabel ? `**${customLabel}** ` : `${partIdx}. `;
+    const heading = partTitle ? `**${partTitle}**：` : "";
+    if (prompt || heading) {
+      partLines.push(`${marker}${heading}${prompt}`.trim());
+    }
   }
-  return `<p>${text}</p>`;
+
+  if (partLines.length > 0) {
+    sections.push(partLines.join("\n"));
+  }
+
+  return sections.join("\n\n");
 }
 
 // Extract balanced JSX prop value for `prop={...}` or `prop="..."`.
@@ -298,7 +288,6 @@ function createAutoNumberer(chapterPrefix: string) {
 
 interface PendingBody {
   anchorId: string;
-  kind: "markdown" | "exercise";
   raw: string;
 }
 
@@ -353,35 +342,21 @@ export function buildRefIndex(chaptersDir: string): RefIndexData {
         defaultLabel,
         title,
       };
-      pendingBodies.push({ anchorId, kind: "markdown", raw: body });
+      pendingBodies.push({ anchorId, raw: body });
     }
 
-    // 2. Index <Exercise id="..." ...> blocks.
-    const exStartRe = /<Exercise\b/g;
-    for (const m of content.matchAll(exStartRe)) {
-      let i = m.index! + m[0].length;
-      let braceDepth = 0;
-      let inDoubleQuote = false;
-      while (i < content.length) {
-        const ch = content[i];
-        if (ch === '"' && content[i - 1] !== "\\") {
-          inDoubleQuote = !inDoubleQuote;
-        } else if (!inDoubleQuote) {
-          if (ch === "{") braceDepth++;
-          else if (ch === "}") braceDepth--;
-          else if (ch === ">" && braceDepth === 0) break;
-        }
-        i++;
-      }
-      const openTag = content.slice(m.index!, i + 1);
-      const explicitId = extractJsxProp(openTag, "id") ?? undefined;
-      const explicitNum = extractJsxProp(openTag, "num") ?? undefined;
+    // 2. Index <Exercise id="..." ...>...</Exercise> blocks.
+    const exerciseRe = /<Exercise\b([^>]*)>([\s\S]*?)<\/Exercise>/g;
+    for (const m of content.matchAll(exerciseRe)) {
+      const attrs = m[1];
+      const body = m[2];
+      const explicitId = extractJsxProp(attrs, "id") ?? undefined;
+      const explicitNum = extractJsxProp(attrs, "num") ?? undefined;
       const num = resolveAutoNum("Exercise", explicitNum);
       if (!explicitId) continue;
 
-      const exTitle = extractJsxProp(openTag, "title") ?? "";
-      const difficulty = extractJsxProp(openTag, "difficulty") ?? "";
-      const statement = extractJsxProp(openTag, "statement") ?? "";
+      const exTitle = extractJsxProp(attrs, "title") ?? "";
+      const difficulty = extractJsxProp(attrs, "difficulty") ?? "";
 
       const anchorId = `ref-${explicitId}`;
       const defaultLabel = num ? `习题 ${num}` : exTitle || explicitId;
@@ -397,17 +372,14 @@ export function buildRefIndex(chaptersDir: string): RefIndexData {
         defaultLabel,
         title,
       };
-      pendingBodies.push({ anchorId, kind: "exercise", raw: statement });
+      pendingBodies.push({ anchorId, raw: extractExercisePreviewMarkdown(body) });
     }
   }
 
   // Render preview bodies in a second pass so nested <Ref id="..." /> resolves to its real label.
   const resolveLabel = (id: string) => routes[id]?.defaultLabel ?? id;
   for (const item of pendingBodies) {
-    bodies[item.anchorId] =
-      item.kind === "exercise"
-        ? renderExerciseStatementMarkup(item.raw, resolveLabel)
-        : renderMarkdownPreviewMarkup(item.raw, resolveLabel);
+    bodies[item.anchorId] = renderMarkdownPreviewMarkup(item.raw, resolveLabel);
   }
 
   return { routes, bodies };

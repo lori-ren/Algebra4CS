@@ -137,7 +137,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   margin: 20px 0 26px;
-  font-size: $text-disclosure-summary;
+  font-size: $text-table;
   line-height: 1.6;
   background: var(--bg-elevated);
   border-radius: var(--radius);
@@ -193,6 +193,12 @@ table {
       background: var(--accent-hover);
       color: #ffffff;
     }
+
+    code {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
   }
 
   &-sm {
@@ -204,6 +210,12 @@ table {
     background: var(--accent);
     border-color: var(--accent);
     color: #ffffff;
+
+    code {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
   }
 }
 

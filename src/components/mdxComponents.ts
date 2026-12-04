@@ -6,7 +6,7 @@ import { Quiz } from "./Quiz";
 import { CodeBlock } from "./CodeBlock";
 import { CodeTab, CodeTabs } from "./CodeTabs";
 import { MathTex } from "./MathTex";
-import { Exercise } from "./Exercise";
+import { Exercise, ExerciseHint, ExercisePart, ExercisePrompt, ExerciseSolution } from "./Exercise";
 import { MdxPre } from "./MdxPre";
 import { Ref } from "./Ref";
 import { Axiom, Corollary, Definition, Example, Lemma, Proposition, Theorem } from "./MathBlocks";
@@ -30,5 +30,9 @@ export const mdxComponents = {
   CodeTabs,
   MathTex,
   Exercise,
+  ExercisePrompt,
+  ExercisePart,
+  ExerciseHint,
+  ExerciseSolution,
   Ref,
 };
