@@ -207,7 +207,32 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
     $$
 
     对右端直接应用已证的 `Functor` 兼容律，得 $\mathrm{pure}(e_y) \mathbin{\texttt{<*>}} u = \mathrm{fmap}\,e_y\,u$，故两端相等。
-  - **复合律**：将两侧都化归到三元打包 $\mathrm{zip}(u, \mathrm{zip}(v, w))$ 上比较。令 $t(f, (g, x)) := f(g(x))$。右端由自然性直接化为 $\mathrm{fmap}\,t\,(\mathrm{zip}(u, \mathrm{zip}(v, w)))$；左端中 `pure (.) <*> u <*> v <*> w` 经兼容律与自然性化为 $\mathrm{fmap}\,(\lambda((f, g), x).\,f(g(x)))\,(\mathrm{zip}(\mathrm{zip}(u, v), w)) = \mathrm{fmap}\,(t \circ \alpha)\,(\mathrm{zip}(\mathrm{zip}(u, v), w))$，套用**结合相干律**立刻等于 $\mathrm{fmap}\,t\,(\mathrm{zip}(u, \mathrm{zip}(v, w)))$。
+  - **复合律**：定义左、右结合的三元打包 $Z_L := \mathrm{zip}(\mathrm{zip}(u, v), w)$ 与 $Z_R := \mathrm{zip}(u, \mathrm{zip}(v, w))$，并令 $t(f, (g, x)) := f(g(x))$。
+    先展开右端 $u \mathbin{\texttt{<*>}} (v \mathbin{\texttt{<*>}} w)$：
+
+    $$
+    \begin{aligned}
+    u \mathbin{\texttt{<*>}} (v \mathbin{\texttt{<*>}} w)
+    &= \mathrm{fmap}\,\mathrm{app}\,\Bigl(\mathrm{zip}\bigl(u,\; \mathrm{fmap}\,\mathrm{app}\,(\mathrm{zip}(v, w))\bigr)\Bigr) \\
+    &= \mathrm{fmap}\,\bigl(\mathrm{app} \circ (\operatorname{id} \times \mathrm{app})\bigr)\,Z_R && \text{（\texttt{zip} 自然性与函子保复合）} \\
+    &= \mathrm{fmap}\,t\,Z_R && \text{（}\mathrm{app}(f, \mathrm{app}(g, x)) = f(g(x)) = t(f, (g, x))\text{）}
+    \end{aligned}
+    $$
+
+    再展开左端 $\mathrm{pure}(\circ) \mathbin{\texttt{<*>}} u \mathbin{\texttt{<*>}} v \mathbin{\texttt{<*>}} w$（记 $\mathrm{comp}(f, g) := f \circ g$）：
+
+    $$
+    \begin{aligned}
+    \mathrm{pure}(\circ) \mathbin{\texttt{<*>}} u \mathbin{\texttt{<*>}} v \mathbin{\texttt{<*>}} w
+    &= \bigl(\mathrm{fmap}\,(\circ)\,u \mathbin{\texttt{<*>}} v\bigr) \mathbin{\texttt{<*>}} w && \text{（已证 \texttt{Functor} 兼容律）} \\
+    &= \mathrm{fmap}\,\mathrm{app}\,\Bigl(\mathrm{zip}\bigl(\mathrm{fmap}\,\mathrm{comp}\,(\mathrm{zip}(u, v)),\; w\bigr)\Bigr) && \text{（\texttt{zip} 自然性）} \\
+    &= \mathrm{fmap}\,\bigl(\mathrm{app} \circ (\mathrm{comp} \times \operatorname{id})\bigr)\,Z_L && \text{（\texttt{zip} 自然性与函子保复合）} \\
+    &= \mathrm{fmap}\,(t \circ \alpha)\,Z_L && \text{（}\mathrm{app}(f \circ g, x) = f(g(x)) = t(\alpha((f, g), x))\text{）} \\
+    &= \mathrm{fmap}\,t\,\bigl(\mathrm{fmap}\,\alpha\,Z_L\bigr) = \mathrm{fmap}\,t\,Z_R && \text{（函子保复合与结合相干律）}
+    \end{aligned}
+    $$
+
+    因此两侧相等。
 
   **第三步：双边互译精确互逆**：
   - **由 `(pure, <*>)` 构造 `(unit, zip)` 再译回**：
@@ -258,6 +283,19 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
 `Applicative` 与 `Monad` 的核心区别在于**接口本身暴露的数据依赖结构**（注意这与具体实例采取何种运行时调度策略有关，接口并不自动保证并发执行）：
 - **在 `Applicative` 组合中**：表达式 `liftA2 combine comp1 comp2` 在类型层面上明确声明 `comp2` **不依赖** `comp1` 的运行结果。独立分支结构使库作者既可以在执行前/执行时识别出可批处理的独立查询（例如 Meta 的 Haxl 框架正是在执行时收集同一 `Applicative` 阶段内的独立数据请求并合并批处理，同时 Haxl 也支持 `Monad` 顺序依赖），也可以在需要收集多个独立错误时编写聚合型 `Applicative`（如后文案例中的 `Validation`）。
 - **在 `Monad` 的 `(>>=) :: m a -> (a -> m b) -> m b` 中**：后续计算 `a -> m b` 原则上可以动态依赖前一步的值 `a`（例如先查用户 ID，再根据该 ID 决定查询哪张表），因此无法对一般 `>>=` 链统一提前静态展开后续所有请求；但任何 `Monad` 同时拥有 `Applicative` 实例，只要某段代码只使用独立分支（如 Haskell 的 `ApplicativeDo` 扩展自动识别出的无依赖子块），仍可按独立请求处理。
+
+<Callout type="code-map" tag="工程权衡" title="最小权限原则（Principle of Least Power）：能用 `Functor` / `Applicative` 就别升格到 `Monad`">
+  面向函数式 API 设计时，把 `Functor → Applicative → Monad` 看作**递增的表达能力与递减的静态可分析性**：
+  - **对调用方而言**，约束越强（如要求 `Monad`）能写的控制流越灵活；
+  - **对框架与编译器而言**，约束越弱（如只用 `Applicative`）就越容易在运行前看清整个计算图的静态形状——从而自动做 RPC 请求合并（Haxl / GraphQL DataLoader 思路）、配置校验全量报错、静态解析器表生成或编译期图融合。换言之，尽量选择满足业务所需的**最弱代数接口**，既能服务更多容器实例（比如只支持 `Applicative` 的 `Validation` 与 `ZipList`），又能释放更多静态优化空间。
+</Callout>
+
+<Aside kind="history" title="从“香蕉与铁丝网”到 AMP 迁移：Haskell 代数层级三十年演进史">
+  今天看似浑然天成的 `Semigroup → Monoid` 与 `Functor → Applicative → Monad` 继承图，在编程语言史上其实走了整整三十年的演进弯路：
+  - **1990–1992 年（单子进入纯函数式语言）**：受 Eugenio Moggi（1989）单子语义论文启发，**Philip Wadler** 与 **Simon Peyton Jones** 在 1990–1993 年将单子引入 Haskell 以解决“纯函数如何表达 IO 与可变状态”这一难题（在此之前，早期 Haskell 1.0 曾使用极难编写的“请求/响应惰性流”来做 IO）；
+  - **1991 年（递归模式的命名与统一）**：**Erik Meijer、Maarten Fokkinga 与 Ross Paterson** 发表了著名的《*Functional Programming with Bananas, Lenses, Envelopes and Barbed Wire*》，系统用初始 $F$-代数与终 $F$-余代数命名了 Catamorphism（香蕉括号 `(|...|)`）、Anamorphism（透镜括号 `[(...)]`）与 Hylomorphism，奠定了现代编译器和函数式库中“递归模式（Recursion Schemes）”的理论基础；
+  - **2008–2015 年（Applicative 的发现与 AMP 破坏性重构）**：2008 年，**Conor McBride** 与 **Ross Paterson** 在《*Applicative Programming with Effects*》中提炼出介于 `Functor` 与 `Monad` 之间的 `Applicative`（松散幺半函子）——但因为 Haskell 98 早在十年前就把 `Monad` 写进标准库，当时 `Monad` 甚至不以 `Functor` 或 `Applicative` 为超类！为了修补这一历史债务，Haskell 社区花费数年时间推动了著名的 **AMP（Applicative–Monad Proposal，GHC 7.10 / 2015）** 与 **SMP（Semigroup–Monoid Proposal，GHC 8.4 / 2018）** 两次大迁移，最终才让标准库的类继承层次与数学上的代数包含关系严格对齐。
+</Aside>
 
 ### 2.2 跨语言类型系统的表达力对照：Haskell vs. TypeScript vs. C++20/23
 
@@ -340,7 +378,7 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
 </Proof>
 
 > **从数学初始代数到程序递归类型（注意逻辑方向与良基边界）**：
-> 在集合与全函数范畴 $\mathbf{Set}$ 中，对算术表达式形状多项式函子 $F(R) = \mathbb{Z} + (R \times R) + (R \times R)$，其**初始 $F$-代数**由归纳定义的**有限良基表达式树**集合 $\mu F$ 与构造器 $\operatorname{in} : F(\mu F) \to \mu F$ 构成：对任意 $F$-代数 $(A, \alpha)$，按树高度施结构递归即唯一确定同态 $\operatorname{cata}(\alpha) : \mu F \to A$（唯一性由结构归纳给出）；随后**再应用 Lambek 引理**（<Ref id="lambek-lemma" />），便可推出 $\operatorname{in}$ 有逆映射 $\operatorname{out} : \mu F \to F(\mu F)$（即模式匹配拆层），从而写成无显式递归逻辑的统一公式：
+> 在集合与全函数范畴 $\mathbf{Set}$ 中，对算术表达式形状多项式函子 $F(R) = \mathbb{Z} + (R \times R) + (R \times R)$，其**初始 $F$-代数**由归纳定义的**有限良基表达式树**集合 $\mu F$ 与构造器 $\operatorname{in} : F(\mu F) \to \mu F$ 构成：对任意 $F$-代数 $(A, \alpha)$，按树高度施结构递归即唯一确定同态 $\operatorname{cata}(\alpha) : \mu F \to A$（唯一性由结构归纳给出）；随后**再应用 Lambek 引理**（<Ref id="lambek-lemma" />），便可推出 $\operatorname{in}$ 有逆映射 $\operatorname{out} : \mu F \to F(\mu F)$（即模式匹配拆层），从而写成与具体局部代数无关的统一递归公式（递归骨架集中在 `cata` 中，而 `evalAlg`、`prettyAlg` 等局部代数自身无需编写递归）：
 >
 > $$
 > \operatorname{cata}(\alpha) \;=\; \alpha \circ F\bigl(\operatorname{cata}(\alpha)\bigr) \circ \operatorname{out}
@@ -351,6 +389,15 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
 在下面的交互演示台中，选择同一棵算术表达式树并切换五套完全不同的局部代数（整数求值、中缀打印、树高、节点数、代数化简），单步观察泛化折叠 `cata` 如何从叶子节点自底向上依次归约整棵树：
 
 <FAlgebraTreeLab />
+
+<Callout type="code-map" tag="设计模式对照" title="F-Algebra + `cata` = 代数化的“访问者模式（Visitor Pattern）”">
+  写过编译器、解释器或 DOM/AST 处理器的工程师一定熟悉面向对象里的 **Visitor 模式**：每增加一种新操作（求值、类型检查、pretty-print、常量折叠），都要手写一套大同小异的递归骨架，反复在每个 `visitAdd` / `visitMul` 方法里手动递归调用 `node.left.accept(this)` 和 `node.right.accept(this)`——稍有疏漏就会漏遍历某个子节点，且业务逻辑与树遍历控制流紧紧缠绕。
+
+  **F-Algebra 把“遍历控制流”与“单层业务规则”彻底拆开**：
+  - 形状函子 `ExprF r` 的 `fmap` 只写**一次**，负责把递归动作派发给当前节点的所有直接子槽位；
+  - 每个具体 Pass（求值 `evalAlg`、打印 `prettyAlg`、高度 `heightAlg`）都是**完全不含递归调用的纯局部函数 `ExprF A -> A`**——写它的时候你只需假定左右子树已经算好了类型 `A` 的最终结果，把当前这一层的合并公式填进去即可；
+  - 配合下方的 **Catamorphism 融合律**（<Ref id="cata-fusion-law" />），当某个后处理 `h` 与局部代数构成同态时，两趟遍历还能按代数等式安全合并为一趟，避免构造冗余中间数据结构。
+</Callout>
 
 <Proposition id="cata-fusion-law" title="Catamorphism 融合律（Banana-Split 与循环消除的代数根基）">
   设 $(\mu F, \operatorname{in})$ 为自函子 $F$ 的初始代数，$(A, \alpha)$ 与 $(B, \beta)$ 为两个 $F$-代数。若态射 $h : A \to B$ 是从 $(A, \alpha)$ 到 $(B, \beta)$ 的 $F$-代数同态（即满足 $h \circ \alpha = \beta \circ F(h)$），则有**融合等式**：
@@ -592,6 +639,12 @@ inline std::string pretty_alg(const ExprF<std::string>& layer) {
   **如何从根源规避这一限制？** 单纯给 `Promise` 外套一层惰性 thunk `() => Promise<A>`（例如 `fp-ts` 的 `Task<A>`）**并不能**消除当 `A` 本身是 Thenable 时的自动同化（因为底层仍由 JS `Promise` 承载 `A`）；若要获得跨任意类型的严格单子，必须**限制承载类型不得为裸 Thenable**，或者在内部用 **不暴露 `.then` 属性的盒子对象（如 `{ value: A }`）** 保护载荷、甚至用不经由 JS `Promise` 同化协议的自研异步调度运行时来承载值。
 </Example>
 
+<Callout type="pitfall" tag="定律警醒" title="代数定律与泛型代码的重构一致性">
+  单子律（左/右单位律与结合律）是泛型组合子得以在任意合法容器上保持**安全重构与边界一致**的代数前提：
+  - 当代码库编写了面向泛型容器 `M<A>` 的高阶组合子（如批量重试、缓存代理、日志拦截器）时，组合子内部会自由地通过 `pure(x)` 装箱、内联子管道或组合两层嵌套容器 `M<M<A>>`；左/右单位律与结合律保证了这些等价变换不改变可观察语义；
+  - 而在异步任务句柄这类具体模型中，业务往往希望将内层异步句柄当作普通载荷值安全保存（例如在“外层拉取任务句柄是否失败”与“内层任务本身执行是否失败”两层语义之间保持清晰界限，或在自定义取消协议下区分外层获取与内层执行）。JavaScript `Promise` 对任意 Thenable 的隐式同化拆包会抹平 `Promise<Promise<T>>` 的包装边界——导致不仅无法将 Thenable 句柄作为普通载荷透传，任何带有意外 `.then` 属性的普通对象在经过 `async` 函数返回时也会被当成异步操作触发，引发难以排查的隐蔽故障。
+</Callout>
+
 在下面的交互实验台中，先在第一个标签页逐步把 Haskell `do` 代码块脱糖为 `>>=` 链、并与 TypeScript / C++23 等价管道对照运行；再切换到第二个标签页，在具体有限样例上运行单子律检验，对比合法单子（`Maybe`、`List`）与破律容器（JavaScript `Promise` 模型、计步伪 `Writer`）：
 
 <TypeclassDesugarLab />
@@ -633,10 +686,10 @@ instance Applicative (State s) where
 instance Monad (State s) where
   State sa >>= f = State (\s -> let (a, s') = sa s in runState (f a) s')
 
-freshId :: State Int String
+freshId :: State Integer String
 freshId = State (\n -> ("node_" ++ show n, n + 1))
 
-twoFreshIds :: State Int (String, String)
+twoFreshIds :: State Integer (String, String)
 twoFreshIds = do
   id1 <- freshId
   id2 <- freshId
@@ -676,9 +729,9 @@ const flatMapState =
     return f(a)(next);
   };
 
-const freshId: State<number, string> = (n) => [`node_${n}`, n + 1];
+const freshId: State<bigint, string> = (n) => [`node_${n}`, n + 1n];
 
-const twoFreshIds: State<number, readonly [string, string]> = flatMapState(freshId, (id1) =>
+const twoFreshIds: State<bigint, readonly [string, string]> = flatMapState(freshId, (id1) =>
   flatMapState(freshId, (id2) => pureState([id1, id2] as const))
 );
 ```
@@ -687,7 +740,10 @@ const twoFreshIds: State<number, readonly [string, string]> = flatMapState(fresh
   <CodeTab label="C++20" note="利用泛型 lambda 与编译期单态化零开销组合 `Reader` 环境读取函数与 `State` 纯状态转移函数，避免 `std::function` 堆分配开销。">
 
 ```cpp
+#include <cstdint>
 #include <functional>
+#include <limits>
+#include <stdexcept>
 #include <string>
 #include <utility>
 
@@ -731,7 +787,12 @@ auto bind_state(SA sa, F f) {
 }
 
 inline auto fresh_id() {
-  return [](int n) { return std::pair{std::string("node_") + std::to_string(n), n + 1}; };
+  return [](std::uint64_t n) {
+    if (n == std::numeric_limits<std::uint64_t>::max()) {
+      throw std::overflow_error("fresh_id counter exhausted");
+    }
+    return std::pair{std::string("node_") + std::to_string(n), n + 1};
+  };
 }
 
 inline auto two_fresh_ids() {

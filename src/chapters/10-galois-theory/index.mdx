@@ -28,6 +28,12 @@ import { GaloisDualLatticeLab } from "./GaloisDualLatticeLab";
      直接验证可知 $E^H$ 是 $E$ 的一个子域（含 $0, 1$，且对加减乘除封闭，例如 $\sigma(\alpha\beta^{-1}) = \sigma(\alpha)\sigma(\beta)^{-1} = \alpha\beta^{-1}$）；特别地，若 $H \le \operatorname{Aut}(E / F)$，则 $F \subseteq E^H \subseteq E$。
 </Definition>
 
+<Callout type="code-map" tag="CS 直观类比" title="$F$-自同构群 = 仅凭基域 API $F$ 无法观测区分的全体“代数重命名”">
+  如果把基域 $F$ 想象成对外暴露的“公开接口协议”（只允许用 $F$ 里的常量以及 $+, -, \times, \div$ 构造多项式探针来观测扩域元素），那么一个 $F$-自同构 $\sigma \in \operatorname{Aut}(E / F)$ 就相当于在系统底层把扩域元素偷偷做了一次**保运算重命名**：
+  - 任何只使用基域常量与四则运算写出来的断言 $f(\alpha_1, \dots, \alpha_k) = 0$（$f \in F[x_1, \dots, x_k]$），在重命名后仍然满足 $f(\sigma(\alpha_1), \dots, \sigma(\alpha_k)) = 0$——因此仅靠基域 $F$ 里的代数语言，调用方永远分辨不出 $+i$ 与 $-i$（在 $\mathbb{R}$ 上）或 $\sqrt{2}$ 与 $-\sqrt{2}$（在 $\mathbb{Q}$ 上）谁是谁；
+  - 固定域 $E^H$ 则恰好对应在对称群 $H$ 的全部重命名下**行为完全不变的不变量集合**（就像图同构或分布式系统中“不依赖具体节点编号的规范量”）。
+</Callout>
+
 $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质给出核心桥梁：
 
 <Proposition id="aut-permutes-roots" title="自同构置换多项式的根及单扩张的自同构计数上界">
@@ -62,7 +68,7 @@ $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质�
      - 乘法原理给出总延拓数至多为 $d \cdot [E : F(\alpha)] = [E : F]$。特别地，令 $F' = F,\; E' = E,\; \varphi = \operatorname{id}_F$，且注意任意 $F$-单同态 $\sigma : E \hookrightarrow E$ 作为有限维 $F$-向量空间上的单射线性变换自动满射（故为 $F$-自同构），立得 $|\operatorname{Aut}(E / F)| \le [E : F]$。
 </Proof>
 
-> **关键转折（何时等号成立？）**：考察两个同样 3 次或 4 次的扩张：
+> **关键转折（何时等号成立？）**：考察两个自同构个数严格小于扩张次数的例子：
 > - 对于 $E = \mathbb{Q}(\sqrt[3]{2}) / \mathbb{Q}$（次数 $3$），任意 $\sigma \in \operatorname{Aut}(E / \mathbb{Q})$ 必把 $\sqrt[3]{2}$ 映为 $x^3 - 2$ 在 $E \subset \mathbb{R}$ 中的根——但 $x^3 - 2$ 在实域 $E$ 中只有唯一实根 $\sqrt[3]{2}$！因此 $\operatorname{Aut}(\mathbb{Q}(\sqrt[3]{2}) / \mathbb{Q}) = \{\operatorname{id}\}$，大小仅 $1 < 3$。原因在于 **$E$ 里没装全 $x^3 - 2$ 的根**（缺少**正规性**）。
 > - 在特征 $p$ 的有理函数域 $F = \mathbb{F}_p(t)$ 上，考虑多项式 $x^p - t$ 的分裂域 $E = F(\alpha)$（其中 $\alpha^p = t$，将 $\mathbb{F}_p[t]$ 视作 UFD 并取素元 $t$，由艾森斯坦判别法与高斯引理知 $x^p - t$ 在 $\mathbb{F}_p(t)[x]$ 中不可约，故 $[E : F] = p$）。在 $E[x]$ 中由特征 $p$ 恒等式有 $x^p - t = x^p - \alpha^p = (x - \alpha)^p$——全部 $p$ 个根坍缩成了同一个重根 $\alpha$。于是任何自同构只能把 $\alpha \mapsto \alpha$，同样得到 $|\operatorname{Aut}(E / F)| = 1 < p$。原因在于 **极小多项式出现了重根**（缺少**可分性**）。
 
@@ -155,7 +161,12 @@ $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质�
     由第 9 章 <Ref id="frobenius-and-subfields" sub="(1)" />，有限域上的 Frobenius 映射 $\sigma(c) = c^p$ 是自同构（特别地**满射**），故每个系数 $a_{pj} \in F$ 都存在唯一 $p$ 次根 $b_j \in F$ 满足 $b_j^p = a_{pj}$。令 $g(x) = \sum_{j=0}^m b_j x^j \in F[x]$（$\deg(g) = m \ge 1$），由特征 $p$ 的 Frobenius 恒等式（<Ref id="char-domain-frobenius" sub="(2)" />）得：
 
     $$
-    \big(g(x)\big)^p = \left(\sum_{j=0}^m b_j x^j\right)^p = \sum_{j=0}^m b_j^p x^{pj} = \sum_{j=0}^m a_{pj} x^{pj} = f(x)
+    \begin{aligned}
+    \big(g(x)\big)^p
+    &= \left(\sum_{j=0}^m b_j x^j\right)^p \\
+    &= \sum_{j=0}^m b_j^p x^{pj} && \text{（特征 } p \text{ Frobenius 恒等式）} \\
+    &= \sum_{j=0}^m a_{pj} x^{pj} = f(x) && \text{（} b_j^p = a_{pj} \text{）}
+    \end{aligned}
     $$
 
     这说明 $f(x)$ 可分解为 $p$ 个非常数因子之积，与 $f$ 不可约矛盾！
@@ -199,7 +210,7 @@ $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质�
 </Proof>
 
 > **顺手收获两个关键推论**：
-> 1. **有限正规扩张 $\iff$ 分裂域**：若去掉可分性条件，类似 $(1) \Leftrightarrow (2)$ 可见：有限扩张 $E / F$ 是正规扩张，当且仅当 $E$ 是某个多项式 $f(x) \in F[x]$ 在 $F$ 上的分裂域。
+> 1. **有限正规扩张 $\iff$ 分裂域**：去掉可分性条件后，有限扩张 $E / F$ 是正规扩张，当且仅当 $E$ 是某个多项式 $f(x) \in F[x]$ 在 $F$ 上的分裂域。正向仍按 $(1) \Rightarrow (2)$ 取生成元极小多项式之积即可；反向证明不依赖可分性：设 $E$ 是 $f \in F[x]$ 的分裂域，$p(x) \in F[x]$ 不可约且在 $E$ 中有根 $\alpha \in E$，在包含 $E$ 的公共扩域（如 $fp$ 的分裂域）中任取 $p(x)$ 的另一个根 $\beta$。由同构延拓引理（<Ref id="iso-extension-lemma" />），存在 $F$-同构 $\tau : F(\alpha) \xrightarrow{\sim} F(\beta)$ 把 $\alpha \mapsto \beta$；因 $E(\alpha) = E$ 与 $E(\beta)$ 分别是 $f$ 在 $F(\alpha)$ 与 $F(\beta)$ 上的分裂域，由分裂域唯一性定理（<Ref id="splitting-field-exist-unique" sub="(2)" />），$\tau$ 延拓为同构 $\sigma : E \xrightarrow{\sim} E(\beta)$。但 $\sigma$ 将 $f$ 的全部根集映回自身，故 $\sigma(E) = E$，由此 $\beta = \sigma(\alpha) \in E$，即 $p(x)$ 在 $E$ 上完全分裂。
 > 2. **提升原理**：若 $E / F$ 是伽罗瓦扩张且 $K$ 是任意中间域（$F \subseteq K \subseteq E$），则 **$E / K$ 自动仍是伽罗瓦扩张**！（理由：由刻画 (2)，$E$ 是可分多项式 $f \in F[x]$ 在 $F$ 上的分裂域；把 $f$ 看作 $K[x]$ 中的多项式，它依然无重根，且 $E = F(\text{根}) \subseteq K(\text{根}) \subseteq E$，故 $E$ 仍是 $f$ 在 $K$ 上的分裂域！）注意：**反过来 $K / F$ 未必是正规扩张**（例如 $K = \mathbb{Q}(\sqrt[3]{2}) \subset E = \mathbb{Q}(\sqrt[3]{2}, \omega)$），什么条件恰好控制 $K / F$ 正规，正是下一节伽罗瓦基本定理的高潮！
 
 ---
@@ -245,6 +256,14 @@ $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质�
      \operatorname{Gal}(K / F) \;\cong\; G / H = \operatorname{Gal}(E / F) / \operatorname{Gal}(E / K)
      $$
 </Theorem>
+
+<Callout type="intuition" tag="直觉锚点" title="为什么伽罗瓦对应必然“反序”？（约束越多，自由度越小）">
+  初次接触伽罗瓦基本定理时，最容易记混的是包含方向的反转：$K_1 \subseteq K_2 \iff \operatorname{Gal}(E / K_1) \supseteq \operatorname{Gal}(E / K_2)$。用“接口约束 vs. 对称自由度”可以一次记牢：
+  - 中间域 $K$ 越大，意味着我们在系统里“钉死”的已知常量越多（例如从 $\mathbb{Q}$ 扩大到 $\mathbb{Q}(\omega)$，相当于把 $\omega$ 也锁进公开常量表）；
+  - 钉死的常量越多，允许在不惊动已知常量的前提下偷偷置换根的对称变换就越少——因此对应的自同构子群 $H = \operatorname{Gal}(E / K)$ 反而越小；
+  - 当 $K = E$ 时，所有元素都被钉死，只剩恒等变换 $\{e\}$；当 $K = F$ 时约束最少，允许整个伽罗瓦群 $G$ 自由行动。
+  - 至于第 4、5 条的**正规性对应**：只有当子域 $K$ 自身在全局对称 $G$ 下闭合（$\sigma(K) = K$，对应 $H \trianglelefteq G$）时，才能把大系统的对称性合法地“截断/投影”为小系统 $K/F$ 自身的独立对称群 $G/H$，否则变换会把 $K$ 搬移到别的共轭子域 $\sigma(K)$ 之外。
+</Callout>
 
 <Proof title="Artin 定理 + 四大等价刻画 + 群论第一同构定理">
   **思路导航**：借助前两节的 Artin 定理（<Ref id="artin-theorem" />）与伽罗瓦扩张四大等价刻画（<Ref id="galois-equiv-char" />），五条结论可以依次直接导出：
@@ -532,10 +551,10 @@ $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质�
   3. **群论短引理**：对任意素数 $p$，对称群 $S_p$ 中**任意一个 $p$-轮换与任意一个对换联合生成整个 $S_p$**！
 
   1. **步骤一（证明 $S_p$ 生成引理）**：设 $p$ 为素数，$H \le S_p$ 同时含一个对换 $\tau = (a\;b)$ 与一个 $p$-轮换 $\sigma$。因 $\sigma$ 是 $p$-轮换，其幂次 $\sigma^k$ 在 $\{1, \dots, p\}$ 上传递且任意非零幂 $\sigma^k$（$1 \le k < p$）仍是 $p$-轮换（因 $p$ 是素数）。选 $k$ 使 $\sigma^k(a) = b$，重命名记号不妨设 $a = 1,\; b = 2$，且 $\sigma^k = (1\;2\;3\;\dots\;p)$（记作 $\rho$）。
-     反复用 $\rho$ 对对换 $(1\;2)$ 做共轭（由第 2 章共轭公式 <Ref id="cycle-conjugation" />）：
+     反复用 $\rho$ 对对换 $(1\;2)$ 做共轭（由第 2 章共轭公式 <Ref id="cycle-conjugation" />），对每个 $k = 1, 2, \dots, p - 1$ 皆有：
 
      $$
-     \rho(1\;2)\rho^{-1} = (2\;3), \quad \rho(2\;3)\rho^{-1} = (3\;4), \quad \dots, \quad \rho(p-1\;p)\rho^{-1} = (p\;1)
+     \rho^{k-1}(1\;2)\rho^{-(k-1)} = (k\;\;k+1) \in H
      $$
 
      因此所有相邻对换 $(1\;2), (2\;3), \dots, (p-1\;p)$ 全部落在 $H$ 中。由第 2 章 <Ref id="ex-2-6" />，相邻对换生成整个对称群 $S_p$，故 **$H = S_p$**！
@@ -549,7 +568,7 @@ $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质�
 
      因为 $f$ 在 $(-\infty, x_-)$ 严格递增、在 $(x_-, x_+)$ 严格递减、在 $(x_+, +\infty)$ 严格递增，结合三个区间端点的正负号与介值定理，$f(x)$ 在实轴上**恰好有 $3$ 个互异实根**（分别落在 $(-2, -1)$、$(-1, 1)$ 与 $(1, 2)$ 内），从而余下 **2 个非实复根**必互为复共轭 $z, \bar{z}$。
      复共轭映射 $\tau : z \mapsto \bar{z}$ 限制到分裂域 $E \subset \mathbb{C}$ 上是 $\mathbb{Q}$-自同构（它将 $f$ 的根集映回自身，故保持 $E$ 不变），它固定 3 个实根、互换 2 个非实复根，因此在 $G \le S_5$ 中恰好是一个**对换**！
-  4. **收尾**：由步骤一，$G \le S_5$ 同时含一个 $5$-轮换与一个对换，故 **$G = S_5$**。因 $S_5$ 不可解（<Ref id="solvable-closure" />），由定理 <Ref id="galois-solvability-criterion" />，$x^5 - 6x + 3 = 0$ 不可用根式求解！
+  4. **收尾**：由步骤一，$G \le S_5$ 同时含一个 $5$-轮换与一个对换，故 **$G = S_5$**。因 $S_5$ 不可解（<Ref id="solvable-closure" />），由定理 <Ref id="galois-solvability-criterion" />，$x^5 - 6x + 3 = 0$ 在 $\mathbb{Q}$ 上不可用根式求解；进一步地，它的**每一个根**都不能用根式表出：若某个根 $\alpha$ 落入某根式扩张 $R / \mathbb{Q}$，则由 <Ref id="galois-solvability-criterion" /> 证明步骤 1 构造的 $R$ 在 $\mathbb{Q}$ 上的正规闭包 $\widetilde{R}$ 仍是根式扩张，且因 $f$ 在 $\mathbb{Q}[x]$ 中不可约，包含 $\alpha$ 的正规扩张 $\widetilde{R}$ 必包含 $f$ 的全部根（即包含分裂域 $E$），这与 $\operatorname{Gal}(E / \mathbb{Q}) = S_5$ 不可解矛盾！
 </Proof>
 
 <Aside kind="history" title="从鲁菲尼、阿贝尔到伽罗瓦：1832 年的遗书与群论起点">
@@ -558,14 +577,28 @@ $F$-自同构为什么直接与多项式的根绑定？下面这条简洁性质�
   1829–1831 年间，年仅十几岁的 **Évariste Galois** 陆续提交多篇论文，系统发展了置换“群（groupe）”与“正规分解（后来称为正规子群）”的思想，给出了判定任意具体多项式方程可否根式求解的**充要判据**，但论文先后遗失或遭拒。1832 年 5 月 29 日夜，在决斗前夕，伽罗瓦给挚友 Auguste Chevalier 写下长信，仓促整理并总结了此前已经完成的核心成果与后续研究提纲。5 月 30 日清晨他在决斗中腹部中弹，次日（5 月 31 日）去世，年仅 20 岁。1846 年，刘维尔（Joseph Liouville）整理发表了伽罗瓦的论文与遗稿，这些工作成为现代群论与域论的直接源头。
 </Aside>
 
-> **CS 算法延伸（计算机代数系统中的两类伽罗瓦群筛选证据）**：计算机代数系统（SageMath、PARI/GP、Magma）在分析首一整系数多项式 $f(x) \in \mathbb{Z}[x]$ 的伽罗瓦群时，常先使用两类纯代数快速筛选证据（对于素数次 $S_p$ 情形，结合前文的 $p$-轮换与对换生成引理即可完成认证；对一般情形精确确定伽罗瓦群，还需配合预解式或进一步子群判定步骤）：
-> 1. **Dedekind 模素数分解定理**（代数数论工具定理，此处作为可调用结论）：设 $f(x) \in \mathbb{Z}[x]$ 为**首一**整系数多项式（一般整系数多项式则需额外要求 $p$ 不整除首项系数以保证约简后次数不降），且素数 $p$ 不整除判别式 $\operatorname{disc}(f)$（保证 $\bar{f}$ 在 $\mathbb{F}_p[x]$ 中无重根）。若 $\bar{f}(x) \in \mathbb{F}_p[x]$ 分解为次数分别为 $d_1, \dots, d_k$ 的不可约多项式之积，则 $\operatorname{Gal}(f / \mathbb{Q}) \le S_n$ 中**必然存在一个轮换型为 $(d_1, \dots, d_k)$ 的置换**。（直观来源：在有限域 $\mathbb{F}_p$ 上，每个 $d_i$ 次不可约因子的全部根在 Frobenius 自同构 $a \mapsto a^p$ 下正好构成一条长度为 $d_i$ 的循环轨道；当 $p \nmid \operatorname{disc}(f)$ 无重根分歧时，这一局部 Frobenius 置换可以提升为全局伽罗瓦群 $\operatorname{Gal}(f / \mathbb{Q})$ 中的一个同轮换型元素。）
->    - 例如对上面的 $f(x) = x^5 - 6x + 3$：模 $p = 7$ 时 $\bar{f}$ 在 $\mathbb{F}_7[x]$ 中不可约（给出 $5$-轮换），模 $p = 11$ 时分解为 $(2, 3)$-型（该置换的立方即为单个对换），模 $p = 17$ 时分解为 $(1, 1, 1, 2)$-型（直接给出对换）——结合 $S_5$ 生成引理，无需实分析即可认证 $\operatorname{Gal}(f / \mathbb{Q}) = S_5$。
-> 2. **判别式与交错群 $A_n$ 判别法**：设特征不为 $2$ 的域 $F$ 上首一可分多项式 $f(x) = \prod_{i=1}^n (x - r_i)$ 的 $n$ 个根 $r_1, \dots, r_n$ 两两互异。其**判别式** $\Delta = \prod_{i < j} (r_i - r_j)^2 \in F^\times$ 满足：任意置换 $\sigma \in \operatorname{Gal}(f / F)$ 把 $\sqrt{\Delta} = \prod_{i < j}(r_i - r_j)$ 映为 $\operatorname{sgn}(\sigma)\sqrt{\Delta}$，因此：
->
->    $$
->    \operatorname{Gal}(f / F) \le A_n \;\Longleftrightarrow\; \Delta \text{ 是 } F \text{ 中的完全平方数}
->    $$
+<Aside kind="case" title="工程前沿：Frobenius 伽罗瓦群如何加速配对密码与零知识证明（BLS12-381）">
+  伽罗瓦理论不仅用来证明“五次方程不可解”，其有限域分支更是现代 **零知识证明（zk-SNARK，如 Groth16 / PLONK）** 与以太坊共识签名（**BLS 聚合签名**）底层的性能核心。以工业标准配对友好曲线 **BLS12-381** 为例，其双线性配对 $e : \mathbb{G}_1 \times \mathbb{G}_2 \to \mathbb{G}_T$ 的目标群 $\mathbb{G}_T$ 位于 12 次扩域 **$\mathbb{F}_{p^{12}}^\times$** 中（$p$ 是 381 比特素数，直接做 12 次多项式运算极其昂贵）：
+  1. **按子群格搭起塔式扩域**：因为 $\operatorname{Gal}(\mathbb{F}_{p^{12}} / \mathbb{F}_p) \cong C_{12}$ 具有正规子群链 $\{e\} \trianglelefteq C_2 \trianglelefteq C_6 \trianglelefteq C_{12}$，密码库（如 `blst`、`arkworks`）按第 9–10 章的子域格把 $\mathbb{F}_{p^{12}}$ 拆解成三层低次扩域塔：
+
+     $$
+     \mathbb{F}_p \;\xrightarrow{\;\text{2次}\;}\; \mathbb{F}_{p^2} \;\xrightarrow{\;\text{3次}\;}\; \mathbb{F}_{p^6} \;\xrightarrow{\;\text{2次}\;}\; \mathbb{F}_{p^{12}}
+     $$
+
+     再在每层使用 Karatsuba / Toom-Cook 多项式乘法，将一次 $\mathbb{F}_{p^{12}}$ 乘法的底层 $\mathbb{F}_p$ 乘法次数从朴素的 $12^2 = 144$ 次大幅压低到 $54$ 次，并把耗时的 $\mathbb{F}_{p^{12}}$ 求逆层层规约到最底层只需做 **1 次** $\mathbb{F}_p$ 求逆。
+  2. **Frobenius 自同构替代大指数幂运算**：配对最后的“最终幂（Final Exponentiation）”步骤需要把 $\mathbb{F}_{p^{12}}$ 元素提升到形如 $\frac{p^{12} - 1}{r}$ 的巨额指数，其拆解式包含 $p^6 - 1$ 与 $p^2 + 1$ 两个因子。若按普通平方-乘计算 $a^{p^6}$ 或 $a^{p^2}$，需做数千次大域乘法；但利用定理 <Ref id="finite-cyclotomic-galois" sub="(1)" />，映射 $a \mapsto a^p$ 是伽罗瓦群 $\operatorname{Gal}(\mathbb{F}_{p^{12}} / \mathbb{F}_p)$ 的 **Frobenius 自同构**——它在塔式基上退化为对各分量的极简线性缩放（特别是 $a^{p^6}$ 对应二次扩张 $\mathbb{F}_{p^{12}} / \mathbb{F}_{p^6}$ 的**共轭自同构**，只需对虚部取一次负号，几乎零算力成本！）。同样地，在椭圆曲线群 $\mathbb{G}_2 \subset E(\mathbb{F}_{p^{12}})$ 中，GLV / Frobenius 自同态也被用来加速标量倍乘与成员校验。
+</Aside>
+
+<Callout type="code-map" tag="算法视角" title="计算机代数系统如何“算”伽罗瓦群：局部模 $p$ 采样 + 群论不变量筛选">
+  把伽罗瓦群搬进计算机代数系统（SageMath、PARI/GP、Magma）时，直接求数值复根并检验根置换既缓慢又受浮点精度困扰。因此 CAS 对首一整系数多项式 $f(x) \in \mathbb{Z}[x]$ 常先使用两类纯代数快速筛选证据（对于素数次 $S_p$ 情形，结合前文的 $p$-轮换与对换生成引理即可完成认证；对一般情形精确确定伽罗瓦群，还需配合预解式或进一步子群判定步骤）：
+  1. **Dedekind 模素数分解定理**（代数数论工具定理，此处作为可调用结论）：设 $f(x) \in \mathbb{Z}[x]$ 为**首一**整系数多项式（一般整系数多项式则需额外要求 $p$ 不整除首项系数以保证约简后次数不降），且素数 $p$ 不整除判别式 $\operatorname{disc}(f)$（保证 $\bar{f}$ 在 $\mathbb{F}_p[x]$ 中无重根）。若 $\bar{f}(x) \in \mathbb{F}_p[x]$ 分解为次数分别为 $d_1, \dots, d_k$ 的不可约多项式之积，则 $\operatorname{Gal}(f / \mathbb{Q}) \le S_n$ 中**必然存在一个轮换型为 $(d_1, \dots, d_k)$ 的置换**。（直观来源：在有限域 $\mathbb{F}_p$ 上，每个 $d_i$ 次不可约因子的全部根在 Frobenius 自同构 $a \mapsto a^p$ 下正好构成一条长度为 $d_i$ 的循环轨道；当 $p \nmid \operatorname{disc}(f)$ 无重根分歧时，这一局部 Frobenius 置换可以提升为全局伽罗瓦群 $\operatorname{Gal}(f / \mathbb{Q})$ 中的一个同轮换型元素。）
+     - 例如对上面的 $f(x) = x^5 - 6x + 3$：模 $p = 7$ 时 $\bar{f}$ 在 $\mathbb{F}_7[x]$ 中不可约（给出 $5$-轮换），模 $p = 11$ 时分解为 $(2, 3)$-型（该置换的立方即为单个对换），模 $p = 17$ 时分解为 $(1, 1, 1, 2)$-型（直接给出对换）——结合 $S_5$ 生成引理，无需实分析即可认证 $\operatorname{Gal}(f / \mathbb{Q}) = S_5$。
+  2. **判别式与交错群 $A_n$ 判别法**：设特征不为 $2$ 的域 $F$ 上首一可分多项式 $f(x) = \prod_{i=1}^n (x - r_i)$ 的 $n$ 个根 $r_1, \dots, r_n$ 两两互异。其**判别式** $\Delta = \prod_{i < j} (r_i - r_j)^2 \in F^\times$ 满足：任意置换 $\sigma \in \operatorname{Gal}(f / F)$ 把 $\sqrt{\Delta} = \prod_{i < j}(r_i - r_j)$ 映为 $\operatorname{sgn}(\sigma)\sqrt{\Delta}$，因此：
+
+     $$
+     \operatorname{Gal}(f / F) \le A_n \;\Longleftrightarrow\; \Delta \text{ 是 } F \text{ 中的完全平方数}
+     $$
+</Callout>
 
 下面用三语言教学代码分工展示 **Dedekind 模 $p$ 采样与 $S_p$ 群论认证流程**——TypeScript 实现上游的 $\mathbb{F}_p[x]$ 无重根检验与分次分解采样器（运用第 9 章 <Ref id="ex-9-5" /> 的 $x^{p^d} - x$ 分解定理提取不可约因子次数列表），C++20 与 Haskell 则展示下游如何从采样轮换型中检测 $p$-轮换与对换以认证 $\operatorname{Gal}(f / \mathbb{Q}) = S_p$：
 
@@ -866,8 +899,11 @@ certifiesFullSp p samples =
 
          $$
          \begin{aligned}
-         (srs)(\sqrt[4]{2}) &= s(r(\sqrt[4]{2})) = s(i\sqrt[4]{2}) = -i\sqrt[4]{2} = r^3(\sqrt[4]{2}) = r^{-1}(\sqrt[4]{2}) \\
-         (srs)(i) &= s(r(-i)) = s(-i) = i = r^{-1}(i)
+         (srs)(\sqrt[4]{2})
+         &= s\bigl(r(\sqrt[4]{2})\bigr) = s(i\sqrt[4]{2}) \\
+         &= -i\sqrt[4]{2} = r^3(\sqrt[4]{2}) = r^{-1}(\sqrt[4]{2}) \\
+         (srs)(i)
+         &= s\bigl(r(-i)\bigr) = s(-i) = i = r^{-1}(i)
          \end{aligned}
          $$
 
@@ -938,7 +974,7 @@ certifiesFullSp p samples =
 
       2. **积**：展开 $\eta_0 \eta_1$ 共有 $8 \times 8 = 64$ 项 $\zeta^u \cdot \zeta^v = \zeta^{u+v}$，其中 $u \in \text{偶幂集}$、$v \in \text{奇幂集}$。
          - 能否出现 $\zeta^0 = 1$（即 $u + v \equiv 0 \pmod{17}$）？因 $-1 \equiv 3^8$ 是偶数次幂，若 $u$ 是偶幂则 $-u$ 仍是偶幂，不可能等于奇幂 $v$！故乘积展开中**不含常数项 $1$**。
-         - 又因 $\sigma$ 交换 $\eta_0$ 与 $\eta_1$，乘积 $\eta_0 \eta_1$ 被整个 $G$ 固定（落在 $\mathbb{Q}$ 中），这意味着全部 $16$ 个非 $1$ 单位根 $\zeta^1, \dots, \zeta^{16}$ 在 64 项中出现的**次数完全相等**，每个恰好出现 $64 / 16 = 4$ 次！因此：
+         - 再统计每个非零余类 $k \in \mathbb{Z}_{17}^\times$ 作为和 $u + v \pmod{17}$ 在全部 $64$ 个有序对 $(u, v) \in A \times B$（其中 $A$ 为 $3$ 的偶幂集、$B$ 为 $3$ 的奇幂集）中出现的次数 $N(k)$：构造映射 $(u, v) \mapsto (3v, 3u) \pmod{17}$。因乘以 $3$ 把偶幂映为奇幂、奇幂映为偶幂，故 $(3v, 3u)$ 仍落在 $A \times B$ 中且该映射为 $A \times B$ 上的双射；它把和 $u + v$ 映为 $3(u + v)$，从而给出 $N(k) = N(3k)$。由于 $3$ 生成整个乘法群 $\mathbb{Z}_{17}^\times$，反复应用即得全部 $16$ 个非零余类出现次数完全相等，各为 $64 / 16 = 4$ 次！因此：
 
            $$
            \eta_0 \eta_1 = 4 \sum_{j=1}^{16} \zeta^j = 4(-1) = -4

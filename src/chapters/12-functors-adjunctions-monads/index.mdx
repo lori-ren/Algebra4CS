@@ -89,12 +89,13 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
   - 固定**小范畴** $\mathcal{C}$（对象全体与态射全体均为集合，确保自然变换构成集合）与局部小范畴 $\mathcal{D}$，全体函子 $\mathcal{C} \to \mathcal{D}$ 作为对象、全体自然变换作为态射，按分量复合 $(\beta \circ \alpha)_A := \beta_A \circ \alpha_A$（称为**垂直复合 / Vertical Composition**）构成**函子范畴（Functor Category）** $[\mathcal{C}, \mathcal{D}]$（亦记作 $\mathcal{D}^{\mathcal{C}}$）。特别地，记自函子范畴为 $\operatorname{End}(\mathcal{C}) := [\mathcal{C}, \mathcal{C}]$。
 </Definition>
 
-> **工程师视角：参数多态函数与自然性的联系与边界**
-> 在纯、总且满足 **关系参数化（Relational Parametricity，Reynolds 1983 / Wadler 1989）** 的类型系统中，对类型参数 `a` 完全参数多态的容器转换函数（如 `safeHead :: [a] -> Maybe a`、`reverse :: [a] -> [a]`）无法依据具体类型分支处理元素内容，从而自动满足自然性等式 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$（这被称为**免费定理 / Theorems for Free**）。
->
-> 在实际工程语言中需注意两点边界：
-> - TypeScript 泛型允许在运行时做 `typeof x === "number"` 等类型检视，Haskell 也存在底值 $\bot$ 与 `seq` 严格求值操作，因此实际语言里并不自动保证每段泛型代码都满足参数化条件；
-> - 另一方面，哪怕函数做了某种检查，只要检查结果不影响最终行为，方块仍可能交换；但一旦实现按具体元素值改变容器结构——例如 $\beta_{\mathbb{Z}}$ 过滤整数 `0`、$\beta_{\{\text{偶},\text{奇}\}}$ 过滤 `"偶"`——取奇偶映射 $f : \mathbb{Z} \to \{\text{偶}, \text{奇}\}$ 与列表 `[0, 1, 2, 3]`，两条路径分别给出 `[奇, 奇]` 与 `[奇, 偶, 奇]`，自然性方块立刻破裂。
+<Callout type="code-map" tag="工程师视角" title="参数多态与自然性：免费定理（Theorems for Free）及其工程边界">
+  在纯、总且满足 **关系参数化（Relational Parametricity，Reynolds 1983 / Wadler 1989）** 的类型系统中，对类型参数 `a` 完全参数多态的容器转换函数（如 `safeHead :: [a] -> Maybe a`、`reverse :: [a] -> [a]`）无法依据具体类型分支处理元素内容，只能像搬运密封快递箱一样重排、复制或丢弃容器结构——因此它自动满足自然性等式 $\alpha_B \circ F(f) = G(f) \circ \alpha_A$（这被称为**免费定理 / Theorems for Free**）。在编译器优化中，这意味着诸如 `reverse (map f xs) == map f (reverse xs)` 或 `safeHead (map f xs) == fmap f (safeHead xs)` 这类等式重写无需检查函数体就能安全触发。
+
+  在实际工程语言中需注意两点边界：
+  - TypeScript 泛型允许在运行时做 `typeof x === "number"` 等类型检视，Haskell 也存在底值 $\bot$ 与 `seq` 严格求值操作，因此实际语言里并不自动保证每段泛型代码都满足参数化条件；
+  - 另一方面，哪怕函数做了某种检查，只要检查结果不影响最终行为，方块仍可能交换；但一旦实现按具体元素值改变容器结构——例如 $\beta_{\mathbb{Z}}$ 过滤整数 `0`、$\beta_{\{\text{偶},\text{奇}\}}$ 过滤 `"偶"`——取奇偶映射 $f : \mathbb{Z} \to \{\text{偶}, \text{奇}\}$ 与列表 `[0, 1, 2, 3]`，两条路径分别给出 `[奇, 奇]` 与 `[奇, 偶, 奇]`，自然性方块立刻破裂。
+</Callout>
 
 在下面的交互实验台中，先在**自然性交换方块**模式下对比 `safeHead`、`reverse`、`optionToList` 与上述非自然反例，观察两条复合路径的计算差异；也可以切换第二个标签页体验第 4 节的自由-忘却伴随双射：
 
@@ -110,8 +111,8 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
 ## 3. 米田引理：凯莱定理、CPS 与差分列表的大统一
 
 在范畴论中，地位最核心的定理之一是**米田引理（Yoneda Lemma）**。在写出定理之前，先明确两个常用术语：
-- 称函子 $F : \mathcal{C} \to \mathcal{D}$ 为**忠实（Faithful）**的，若对每对对象 $A, B$，态射映射 $F_{A, B} : \operatorname{Hom}_{\mathcal{C}}(A, B) \to \operatorname{Hom}_{\mathcal{D}}(F(A), F(B))$ 都是**单射**；称为**满（Full）**的，若每个 $F_{A, B}$ 都是**满射**；同时满足两者称为**满忠实（Fully Faithful）**（即每个 $F_{A, B}$ 都是双射）。
-- 对局部小范畴 $\mathcal{C}$，全体反变函子 $\mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$ 构成的函子范畴 $[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$ 常称为**预层范畴（Presheaf Category）**。
+- 称函子 $F : \mathcal{C} \to \mathcal{D}$ 为 **忠实（Faithful）** 的，若对每对对象 $A, B$，态射映射 $F_{A, B} : \operatorname{Hom}_{\mathcal{C}}(A, B) \to \operatorname{Hom}_{\mathcal{D}}(F(A), F(B))$ 都是**单射**；称为 **满（Full）** 的，若每个 $F_{A, B}$ 都是**满射**；同时满足两者称为**满忠实（Fully Faithful）**（即每个 $F_{A, B}$ 都是双射）。
+- 对**小范畴** $\mathcal{C}$，全体反变函子 $\mathcal{C}^{\mathrm{op}} \to \mathbf{Set}$ 与它们之间的自然变换构成的函子范畴 $[\mathcal{C}^{\mathrm{op}}, \mathbf{Set}]$ 称为**预层范畴（Presheaf Category）**，并且它是局部小的；若 $\mathcal{C}$ 仅为大型局部小范畴，一般两个预层之间的自然变换未必构成小集合（需提升至更大集合宇宙层级），但从可表函子出发的自然变换全体仍由下方的米田双射与小集合 $F(A)$ 一一对应，故构成小集合。
 
 > **核心直觉**：要确定从协变 Hom 函子 $h^A = \operatorname{Hom}_{\mathcal{C}}(A, -)$ 射向任意集合值函子 $F : \mathcal{C} \to \mathbf{Set}$ 的整个自然变换 $\alpha : h^A \Rightarrow F$，只需确定它在对象 $A$ 处把**恒等态射 $\operatorname{id}_A$** 映到了 $F(A)$ 里的哪个元素 $u = \alpha_A(\operatorname{id}_A)$。一旦选定 $u$，自然性方块就会像多米诺骨牌一样，唯一锁死 $\alpha_X(f)$ 在全宇宙所有对象 $X$ 和所有态射 $f : A \to X$ 上的取值：
 
@@ -180,10 +181,15 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
      $$
 
      对一切 $f$ 成立，故 $\Psi(u) : h^A \Rightarrow F$ 是合法的自然变换。
-  2. **验证 $\Phi \circ \Psi = \operatorname{id}_{F(A)}$**：对任意 $u \in F(A)$，由 $F$ 保恒等态射：
+  2. **验证 $\Phi \circ \Psi = \operatorname{id}_{F(A)}$**：对任意 $u \in F(A)$，由 $\Phi, \Psi$ 定义与 $F$ 保恒等态射：
 
      $$
-     (\Phi \circ \Psi)(u) = \Psi(u)_A(\operatorname{id}_A) = F(\operatorname{id}_A)(u) = \operatorname{id}_{F(A)}(u) = u
+     \begin{aligned}
+     (\Phi \circ \Psi)(u)
+     &= \Psi(u)_A(\operatorname{id}_A) && \text{（}\Phi\text{ 的定义）} \\
+     &= F(\operatorname{id}_A)(u) && \text{（}\Psi(u)\text{ 的定义）} \\
+     &= \operatorname{id}_{F(A)}(u) = u && \text{（}F\text{ 保恒等态射）}
+     \end{aligned}
      $$
 
   3. **验证 $\Psi \circ \Phi = \operatorname{id}_{\operatorname{Nat}(h^A, F)}$**：任取自然变换 $\alpha : h^A \Rightarrow F$，记 $u := \Phi(\alpha) = \alpha_A(\operatorname{id}_A) \in F(A)$。对任意对象 $X$ 与任意态射 $f : A \to X$，将 $\alpha$ 关于态射 $f : A \to X$ 的自然性等式 $\alpha_X \circ h^A(f) = F(f) \circ \alpha_A$ 作用于元素 $\operatorname{id}_A \in h^A(A)$：
@@ -201,7 +207,18 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
 
      因此对一切对象 $X$ 均有 $\alpha_X = \Psi(\Phi(\alpha))_X$，即 $\Psi \circ \Phi = \operatorname{id}$。（即便 $\operatorname{Ob}(\mathcal{C})$ 是真类而非小集合，这一双射也确保 $\operatorname{Nat}(h^A, F)$ 与小集合 $F(A)$ 一一对应，从而自身构成小集合。）
   4. **关于 $F$ 与 $A$ 的自然性及同构判定推论**：
-     - 对自然变换 $\gamma : F \Rightarrow G$ 与 $\alpha : h^A \Rightarrow F$，$\Phi_G(\gamma \circ \alpha) = (\gamma \circ \alpha)_A(\operatorname{id}_A) = \gamma_A(\alpha_A(\operatorname{id}_A)) = \gamma_A(\Phi_F(\alpha))$，故 $\Phi$ 对 $F$ 自然。
+     - 对自然变换 $\gamma : F \Rightarrow G$ 与 $\alpha : h^A \Rightarrow F$：
+
+       $$
+       \begin{aligned}
+       \Phi_G(\gamma \circ \alpha)
+       &= (\gamma \circ \alpha)_A(\operatorname{id}_A) && \text{（}\Phi_G\text{ 的定义）} \\
+       &= \gamma_A\bigl(\alpha_A(\operatorname{id}_A)\bigr) && \text{（自然变换垂直复合）} \\
+       &= \gamma_A\bigl(\Phi_F(\alpha)\bigr) && \text{（}\Phi_F\text{ 的定义）}
+       \end{aligned}
+       $$
+
+       故 $\Phi$ 对 $F$ 自然。
      - 对态射 $k : A \to B$，前置复合诱导自然变换 $k^* : h^B \Rightarrow h^A$，从而把 $\alpha : h^A \Rightarrow F$ 映为 $\alpha \circ k^* : h^B \Rightarrow F$；计算得：
 
        $$
@@ -224,12 +241,13 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
        对称地 $\operatorname{id}_B = \alpha_B(\beta_B(\operatorname{id}_B)) = \alpha_B(v) = v \circ u$，故 $v : A \xrightarrow{\sim} B$ 为同构；反之若 $A \cong B$，显然 $h^A \cong h^B$。
 </Proof>
 
-> **米田引理的两项代表性应用（数学 + 计算机科学）**：
-> 1. **纯数学：第 4 章凯莱定理（<Ref id="cayley-theorem" />）是米田嵌入的特例**
->    把任意群 $G$ 视作单对象范畴 $\mathcal{B}G$（唯一对象 $\bullet$，态射集 $\operatorname{Hom}(\bullet, \bullet) = G$）。米田嵌入 $y : \mathcal{B}G \to [(\mathcal{B}G)^{\mathrm{op}}, \mathbf{Set}]$ 把对象 $\bullet$ 映为反变 Hom 函子 $h_\bullet$（其在唯一对象 $\bullet$ 上求值得到底层集合 $h_\bullet(\bullet) = G$，右作用为右乘），把每个群元素 $g \in G$ 映为自然变换 $g_* : h_\bullet \Rightarrow h_\bullet$，它在 $\bullet$ 上的分量恰好是**左平移双射** $L_g : G \to G,\; x \mapsto g \cdot x$。函子公理保证 $g \mapsto L_g$ 保复合与单位元（是群同态），而米田嵌入的**忠实性**直接给出该同态为单射——于是 $G$ 同构于对称群 $S_G$ 的左平移子群（米田嵌入的**满性**更进一步说明：$G$ 上一切与右乘交换的自映射都必是某个左平移 $L_g$）。
-> 2. **计算机科学：延续传递风格（CPS）与差分列表（`DList`）**
->    - 取 $F = \operatorname{Id}$ 应用于理想化类型范畴，米田双射写成类型同构 `forall r. (a -> r) -> r  ≅  a`（其中 `forall r.` 表示对任意返回类型 `r` 参数多态，对应自然变换的分量族 $\alpha_r$）：把一个值 `a` 编码为“接收任意后续回调函数 `k : a -> r` 并返回 `k a` 的高阶函数”——这正是编译器后端与控制流变换中的 **延续传递风格（Continuation-Passing Style, CPS）**。
->    - 将米田嵌入施于自由幺半群（列表），每个列表 `xs` 对应前缀拼接函数 `(xs ++)`（即 **差分列表 / Difference List `DList`**，须保持**表示不变量**：内部函数满足 $d(\text{tail}) = \text{xs} \mathbin{+\!+} \text{tail}$，因此外部 API 需封装构造器而非暴露任意 `[a] -> [a]` 函数）。对于不可变单链表，右结合拼接 `xs ++ (ys ++ zs)` 只需线性时间 $O(n)$，而反复左结合追加 `((xs ++ ys) ++ zs)` 会重复扫描前缀导致 $O(n^2)$。通过 `DList` 把每次拼接变成函数复合 `f . g`（每次组合成本 $O(1)$），最终传入 `[]`（对应米田提取 $\Phi(\alpha) = \alpha(\operatorname{id})$）物化完整链表时，若无持久化共享重复展开（即按树形一次性展开），所需步数为 $O(n + k_{\text{展开}})$（其中 $n$ 为输出元素总数、$k_{\text{展开}}$ 为物化展开的组合节点数；注意若对同一持久化 `DList` 反复自拼接 `d = d.append(d)`，共享子表达式会在物化时重复求值，展开节点数可随构造步数呈指数增长）。
+<Callout type="code-map" tag="编程与理论统一" title="米田引理的两项代表性落点：凯莱定理、CPS 变换与差分列表 `DList`">
+  1. **纯数学：第 4 章凯莱定理（<Ref id="cayley-theorem" />）是米田嵌入的特例**
+     把任意群 $G$ 视作单对象范畴 $\mathcal{B}G$（唯一对象 $\bullet$，态射集 $\operatorname{Hom}(\bullet, \bullet) = G$）。米田嵌入 $y : \mathcal{B}G \to [(\mathcal{B}G)^{\mathrm{op}}, \mathbf{Set}]$ 把对象 $\bullet$ 映为反变 Hom 函子 $h_\bullet$（其在唯一对象 $\bullet$ 上求值得到底层集合 $h_\bullet(\bullet) = G$，右作用为右乘），把每个群元素 $g \in G$ 映为自然变换 $g_* : h_\bullet \Rightarrow h_\bullet$，它在 $\bullet$ 上的分量恰好是**左平移双射** $L_g : G \to G,\; x \mapsto g \cdot x$。函子公理保证 $g \mapsto L_g$ 保复合与单位元（是群同态），而米田嵌入的**忠实性**直接给出该同态为单射——于是 $G$ 同构于对称群 $S_G$ 的左平移子群（米田嵌入的**满性**更进一步说明：$G$ 上一切与右乘交换的自映射都必是某个左平移 $L_g$）。
+  2. **计算机科学：延续传递风格（CPS）与差分列表（`DList`）**
+     - 取 $F = \operatorname{Id}$ 应用于理想化类型范畴，米田双射写成类型同构 `forall r. (a -> r) -> r ≅ a`（其中 `forall r.` 表示对任意返回类型 `r` 参数多态，对应自然变换的分量族 $\alpha_r$）：把一个值 `a` 编码为“接收任意后续回调函数 `k : a -> r` 并返回 `k a` 的高阶函数”——这正是编译器后端（如 SML/NJ、Scheme 编译器与现代异步状态机编译）中将控制流显式数据化的 **延续传递风格（Continuation-Passing Style, CPS）**，同时也是“一个对象完全由全宇宙所有调用方与它交互的方式唯一决定”这一接口哲学最精确的数学表达。
+     - 将米田嵌入施于自由幺半群（列表），每个列表 `xs` 对应前缀拼接函数 `(xs ++)`（即 **差分列表 / Difference List `DList`**，须保持**表示不变量**：内部函数满足 $d(\text{tail}) = \text{xs} \mathbin{+\!+} \text{tail}$，因此外部 API 需封装构造器而非暴露任意 `[a] -> [a]` 函数）。对于不可变单链表，右结合拼接 `xs ++ (ys ++ zs)` 只需线性时间 $O(n)$，而反复左结合追加 `((xs ++ ys) ++ zs)` 会重复扫描前缀导致 $O(n^2)$。通过 `DList` 把每次拼接变成函数复合 `f . g`（每次组合成本 $O(1)$），最终传入 `[]`（对应米田提取 $\Phi(\alpha) = \alpha(\operatorname{id})$）物化完整链表时，若无持久化共享重复展开（即按树形一次性展开），所需步数为 $O(n + k_{\text{展开}})$（其中 $n$ 为输出元素总数、$k_{\text{展开}}$ 为物化展开的组合节点数；注意若对同一持久化 `DList` 反复自拼接 `d = d.append(d)`，共享子表达式会在物化时重复求值，展开节点数可随构造步数呈指数增长）。
+</Callout>
 
 ---
 
@@ -292,7 +310,18 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
   **思路导航**：正向把双变量自然性公式分别特化到 $\operatorname{id}_{F(X)}$ 与 $\operatorname{id}_{U(Y)}$，同步得到 $\eta, \varepsilon$ 的自然性、显式公式与三角恒等式；反向检验 $\Psi(\Phi(g)) = g$ 时，利用 $\varepsilon$ 的自然性方块把 $F(U(g))$ 挪到 $\varepsilon$ 左侧，立即显现第一条三角恒等式。
 
   1. **Hom-集双射 $\implies$ 自然变换 $(\eta, \varepsilon)$ 与三角恒等式**：
-     - 对任意 $g : F(X) \to Y$，在自然性等式中取 $p = \operatorname{id}_X,\; q = g$ 作用于 $\operatorname{id}_{F(X)}$，得 $\Phi(g) = \Phi(g \circ \operatorname{id}_{F(X)}) = U(g) \circ \Phi(\operatorname{id}_{F(X)}) = U(g) \circ \eta_X$。对称地，对 $f : X \to U(Y)$ 得 $\Phi^{-1}(f) = \varepsilon_Y \circ F(f)$。
+     - 对任意 $g : F(X) \to Y$，在双变量自然性等式中取 $p = \operatorname{id}_X,\; q = g$ 作用于 $\operatorname{id}_{F(X)}$：
+
+       $$
+       \begin{aligned}
+       \Phi_{X, Y}(g)
+       &= \Phi_{X, Y}\bigl(g \circ \operatorname{id}_{F(X)} \circ F(\operatorname{id}_X)\bigr) \\
+       &= U(g) \circ \Phi_{X, F(X)}(\operatorname{id}_{F(X)}) \circ \operatorname{id}_X && \text{（}\Phi\text{ 的自然性）} \\
+       &= U(g) \circ \eta_X && \text{（}\eta_X\text{ 的定义）}
+       \end{aligned}
+       $$
+
+       完全对称地，对任意 $f : X \to U(Y)$ 得 $\Phi^{-1}_{X, Y}(f) = \varepsilon_Y \circ F(f)$。
      - **验证 $\eta$ 的自然性**：对任意 $h : X \to X'$，分别将自然性用于 $q = F(h),\; p = \operatorname{id}_X$ 与 $q = \operatorname{id}_{F(X')},\; p = h$：
 
        $$
@@ -382,6 +411,22 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
 
        此时伴随的单位对应不等式 $K \subseteq E^{\operatorname{Gal}(E/K)}$，余单位对应 $H \le \operatorname{Gal}(E/E^H)$。伽罗瓦基本定理的核心断言，正是指出当 $E / F$ 为有限伽罗瓦扩张时，上述两个包含关系全变成等号，伴随升级为反序格同构。
 </Example>
+
+<Aside kind="case" title="工程案例：静态分析与抽象解释（Abstract Interpretation）中的伽罗瓦连接">
+  偏序集上的伴随——**伽罗瓦连接（Galois Connection $\alpha \dashv \gamma$）**——在 1977 年被 **Patrick Cousot** 与 **Radhia Cousot** 确立为程序静态分析与编译器优化的数学总纲（**抽象解释 / Abstract Interpretation**）。它直接驱动着航空航天飞控验证工具 **Astrée**（曾用于验证空客 A340/A380 飞行控制软件无运行时溢出/除零错误）、Facebook/Meta 的 **Infer** 与现代编译器的数据流分析器：
+
+  - **具体域（Concrete Domain）**：程序变量在运行期可能取到的全部整数集合构成的幂集格 $(\mathcal{P}(\mathbb{Z}), \subseteq)$——集合可能是无限的，编译器无法在编译期穷举所有运行路径；
+  - **抽象域（Abstract Domain）**：例如**区间格（Interval Domain）** $\mathcal{I} = \{\bot\} \cup \{[l, u] \mid l \in \mathbb{Z} \cup \{-\infty\},\; u \in \mathbb{Z} \cup \{+\infty\},\; l \le u\}$（按区间包含排序），只需两个边界数字就能表示无穷多个整数；
+  - **最佳抽象与可靠还原的伴随对 $\alpha \dashv \gamma$**：
+    - **抽象映射（左伴随）** $\alpha : \mathcal{P}(\mathbb{Z}) \to \mathcal{I}$ 将任意整数集 $S$ 映为其最小包围区间 $[\inf S, \sup S]$（$\alpha(\emptyset) = \bot$）；
+    - **具体化映射（右伴随）** $\gamma : \mathcal{I} \to \mathcal{P}(\mathbb{Z})$ 将区间 $[l, u]$ 还原为集合 $\{n \in \mathbb{Z} \mid l \le n \le u\}$；
+    - 它们精确满足伽罗瓦连接：$\alpha(S) \sqsubseteq I \iff S \subseteq \gamma(I)$。
+
+  **伴随公理在静态分析中的工程意义直接落在单位与余单位及局部可靠性条件上**：
+  1. **单位 $\eta : S \subseteq \gamma(\alpha(S))$ = 过近似关系（Over-Approximation）**：先抽象成区间再具体化，结果始终包含全部真实运行期取值。据此可为不同安全属性写出对应的充分判据：例如对除数变量 $d$，只要其可靠区间不含 $0$（如 $[1, 100]$），就可排除该处除零错误；对长度为 $N$ 的零基数组下标 $i$，只要其可靠区间满足 $[l, u] \sqsubseteq [0, N - 1]$，就可排除该处数组越界（注意若数组长度为 $100$，合法下标范围是 $[0, 99]$，落在 $[1, 100]$ 的下标在 $100$ 处仍会越界）；
+  2. **$\alpha$ 为左伴随 = 最紧致近似（Best Abstraction）**：在所有包住 $S$ 的合法区间中，$\alpha(S)$ 是**唯一最小、信息损失最少**的那个区间；
+  3. **全局可靠性证明骨架**：伽罗瓦连接 $\alpha \dashv \gamma$ 本身给出具体域与抽象域之间的逼近桥梁；在此之上，静态分析器还需确保三项局部条件——（i）初始具体状态被初始抽象状态覆盖（$S_0 \subseteq \gamma(I_0)$），（ii）每条程序语句的抽象转移函数 $F^\#$ 可靠覆盖对应的具体转移函数（$\alpha \circ F \circ \gamma \sqsubseteq F^\#$，等价于 $F(\gamma(I)) \subseteq \gamma(F^\#(I))$），（iii）从 $I_0$ 出发单调递增迭代（或经拓宽 Widening）所得的最终抽象不变式 $I^*$ 同时覆盖初始状态（$I_0 \sqsubseteq I^*$，从而 $S_0 \subseteq \gamma(I_0) \subseteq \gamma(I^*)$）并对抽象转移封闭（满足后不动点条件 $F^\#(I^*) \sqsubseteq I^*$）。由此对程序执行步数施数学归纳：第 $0$ 步状态 $S_0 \subseteq \gamma(I^*)$，且每步迁移满足 $F(\gamma(I^*)) \subseteq \gamma(F^\#(I^*)) \subseteq \gamma(I^*)$，结合第 14 章的格上不动点理论，即可在数学上证明最终分析结果覆盖程序的全部可达具体状态，保证“不漏报（Soundness）”。
+</Aside>
 
 ---
 
@@ -543,6 +588,13 @@ import { NaturalityAdjunctionLab } from "./NaturalityAdjunctionLab";
 ### 5.3 从 $(T, \eta, \mu)$ 到 Kleisli 三元组（`pure` / `flatMap`）
 
 在编程语言接口中，单子通常采用 `return / pure`（$\eta$）和 `bind / >>= / flatMap` 来呈现。下面定理证明：Kleisli 三元组表述与范畴论定义 $(T, \eta, \mu)$ 完全等价。
+
+<Callout type="code-map" tag="编程直觉" title="为什么 Kleisli 复合被称作“可编程的分号”？">
+  在命令式语言里，两行顺序语句 `y = f(x); z = g(y);` 隐式假设每一步都只是纯值传递；一旦步骤里混入“可能失败（`Option` / `Result`）”、“产生多条候选（`List`）”、“读写上下文状态（`State`）”或“异步 I/O”，普通函数复合 `g . f` 的输入输出类型立刻对不上号——前一步输出的是带壳的 `T<B>`，下一步要的却是裸值 `B`。
+
+  Kleisli 提升 `bind`（即 `f* = join . map(f)`）把“拆壳、按上下文规则调度、把后续步骤接上、再压平两层外壳”全部封进了组合子 `>=>` 里：
+  - **三条单子律 = 安全重构契约**：左/右单位律保证给流水线套上或拆掉多余的 `pure` 包装绝不改变语义；**结合律** `(f >=> g) >=> h = f >=> (g >=> h)` 则保证程序员可以把长管道任意拆分成子函数、内联或提取公共步骤，而语义纹丝不动——这正是下一章 Haskell `do` 记号与 Rust `?` 运算符可放心重构的代数底气。
+</Callout>
 
 <Theorem id="monad-kleisli-equiv" title="单子 $(T, \eta, \mu)$ 与 Kleisli 三元组（`pure` + `bind`）的完全等价性">
   在范畴 $\mathcal{C}$ 上，给定单子 $(T, \eta, \mu)$，定义对任意态射 $f : A \to T(B)$ 的 **Kleisli 提升（`bind`）** 算子 $(-)^* : \operatorname{Hom}(A, T(B)) \to \operatorname{Hom}(T(A), T(B))$ 为：
@@ -1014,7 +1066,7 @@ kleisliCompose f g a = f a >>= g
       **自函数空间 $E(A) := \operatorname{Hom}_{\mathbf{Set}}(A, A)$ 的兼容提升障碍**：给定映射 $f : A \to B$，若希望定义提升映射 $E(f) : E(A) \to E(B)$，使每个自映射 $h : A \to A$ 被映为一个与 $f$ **交换（半共轭）** 的自映射 $h' = E(f)(h) : B \to B$，即满足 $h' \circ f = f \circ h$。证明：对一般非双射 $f$，这种兼容提升**未必存在、也未必唯一**（请分别给出非单射导致不存在、非满射导致不唯一的最小反例）。
     </ExercisePrompt>
     <ExerciseHint>
-      在 $h' \circ f = f \circ h$ 中，若 $f(a_1) = f(a_2)$，必须有 $f(h(a_1)) = f(h(a_2))$；对于非满射导致不唯一，注意在 $\mathbf{Set}$ 中允许 $A = \emptyset$，且需要至少两个不同的像外取值才能构造出两个不同的 $h'$。
+      在 $h' \circ f = f \circ h$ 中，若 $f(a_1) = f(a_2)$，必须有 $f(h(a_1)) = f(h(a_2))$；对于非满射导致不唯一，注意在 $\mathbf{Set}$ 中允许 $A = \emptyset$，且只需至少一个不属于 $\operatorname{im}(f)$ 的像外输入点，同时 $B$ 中有至少两个可选输出值（输出值可以位于 $\operatorname{im}(f)$ 内），即可构造出两个不同的 $h'$。
     </ExerciseHint>
     <ExerciseSolution>
       1. **非单射 $f$ 破坏存在性（纤维分裂反例）**：取 $A = \{0, 1, 2\},\; B = \{0, 1\}$，令：
@@ -1033,7 +1085,7 @@ kleisliCompose f g a = f a >>= g
       2. **非满射 $f$ 破坏唯一性**：为了使 $B \to B$ 存在至少两个不同自映射，必有 $|B| \ge 2$（因为 $|B| \le 1$ 时 $B \to B$ 仅有唯一自映射）。
          - **包含空集的最小反例**：取 $A = \emptyset,\; B = \{0, 1\}$，唯一的空映射 $f : \emptyset \to B$ 非满射且 $h = \operatorname{id}_\emptyset$。方程 $h' \circ f = f \circ h$ 空泛成立，故 $B$ 上全部 $2^2 = 4$ 个自映射皆满足条件，不唯一；
          - **若限定非空集合**：最小反例为 $A = \{0\},\; B = \{0, 1\},\; f(0) = 0,\; h = \operatorname{id}_A$，此时方程仅约束 $h'(0) = 0$，像外元素 $1 \notin \operatorname{im}(f)$ 可任取 $h'(1) = 0$ 或 $h'(1) = 1$，同样不唯一。
-      3. **范畴本质**：在 $E(A) = \operatorname{Hom}_{\mathbf{Set}}(A, A)$ 中，$A$ 同时出现在反变（输入）与协变（输出）两个位置（称为**不变位置 / Invariant Position**）。一般而言，$\operatorname{Hom}(-, -)$ 是双函子 $\mathcal{C}^{\mathrm{op}} \times \mathcal{C} \to \mathbf{Set}$；只有把范畴限制到仅含双射（同构）的**群胚**上，才能用共轭公式 $E(f)(h) := f \circ h \circ f^{-1}$ 构成良定义且唯一的协变函子。
+      3. **范畴本质**：在 $E(A) = \operatorname{Hom}_{\mathbf{Set}}(A, A)$ 中，$A$ 同时出现在反变（输入）与协变（输出）两个位置（称为**不变位置 / Invariant Position**）。一般而言，$\operatorname{Hom}(-, -)$ 是双函子 $\mathcal{C}^{\mathrm{op}} \times \mathcal{C} \to \mathbf{Set}$；在全部集合映射上，上述满足 $h' \circ f = f \circ h$ 的兼容提升不能普遍定义（而在特化的微小子范畴上仍可能存在，例如仅由空集与单点集张成的满子范畴）。若把范畴限制到仅含双射（同构）的**同构群胚**上，半共轭方程 $h' \circ f = f \circ h$ 唯一确定共轭提升 $E(f)(h) := f \circ h \circ f^{-1}$，从而得到良定义的典范协变函子。
     </ExerciseSolution>
   </ExercisePart>
 </Exercise>

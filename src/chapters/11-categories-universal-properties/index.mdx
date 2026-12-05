@@ -25,6 +25,12 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
 
 > **公理小检验**：如同第 1 章 <Ref id="identity-inverse-unique" />，每个对象 $A$ 上的恒等态射 $\operatorname{id}_A$ 必然**唯一**（若 $\operatorname{id}'_A$ 也满足单位律，则 $\operatorname{id}_A = \operatorname{id}_A \circ \operatorname{id}'_A = \operatorname{id}'_A$）。此外，一般要求不同源/靶对之间的 $\operatorname{Hom}(A, B)$ 互不相交，使每个态射唯一确定自己的源与靶。
 
+<Callout type="code-map" tag="软件架构类比" title="范畴思维 = 彻底的“面向接口编程”与依赖倒置">
+  在集合论里，认识一个对象习惯“扒开外壳看内部元素”；在范畴论里，对象是不透明的黑盒，唯一可见的是它对外相连的 **箭头（态射）** 以及箭头复合时的交换关系。
+
+  这对软件工程师而言无比熟悉：正如在现代软件架构中，我们通过 **接口签名（Method Signatures）与行为契约（Laws）** 定义组件，而非把调用方耦合到 `struct` 的内存字节布局一样。**泛性质（Universal Property）** 正是数学世界里的终极接口规范——它只规定“凡是满足某种外部交互关系的对象，都必须唯一通过我来路由”，任何满足同一泛性质的实现之间都存在**唯一保持指定结构的同构**，从而在抽象行为契约层面上完全等价（至于不同具体数据结构如链表、数组或哈希表之间的内存转换与查询/更新复杂度，仍需结合具体实现另行分析）。
+</Callout>
+
 范畴框架涵盖的范围十分宽广：前面十章的代数家族各自构成一个范畴，而**单个幺半群、单个群、单个偏序集**本身也各自是一个微型范畴。
 
 <Example id="classic-categories" title="贯穿全书的九大范畴实例与编程语言类型范畴边界">
@@ -237,10 +243,10 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
 
 在函数式编程中，函数是一等公民：函数既可作为参数传入，也可作为返回值传出。如何用纯范畴语言描述“从 $A$ 到 $B$ 的全体函数本身构成范畴里的一个对象 $B^A$”？
 
-回顾我们与函数对象交互的最基本动作：拿着一个函数 $f \in B^A$ 和一个参数 $a \in A$，执行**求值（Apply / Eval）**得到 $\operatorname{eval}(f, a) = f(a) \in B$。用 $\operatorname{eval}$ 的泛性质，就能精确刻画**指数对象**以及高阶编程中的核心同构——**柯里化（Currying）**。
+回顾我们与函数对象交互的最基本动作：拿着一个函数 $f \in B^A$ 和一个参数 $a \in A$，执行 **求值（Apply / Eval）** 得到 $\operatorname{eval}(f, a) = f(a) \in B$。用 $\operatorname{eval}$ 的泛性质，就能精确刻画**指数对象**以及高阶编程中的核心同构——**柯里化（Currying）**。
 
 <Definition id="exponential-ccc" title="指数对象（Exponential Object）与笛卡尔闭范畴（CCC）">
-  1. **指数对象**：设范畴 $\mathcal{C}$ 存在二元积。对对象 $A, B \in \operatorname{Ob}(\mathcal{C})$，$B$ 以 $A$ 为底的**指数对象**（若存在）是一个二元组 $(B^A, \operatorname{eval})$，其中对象记作 $B^A$（亦记作 $A \Rightarrow B$），**求值态射（Evaluation）** 为 $\operatorname{eval} : B^A \times A \to B$，满足如下**泛性质**：
+  1. **指数对象**：设范畴 $\mathcal{C}$ 存在二元积。对对象 $A, B \in \operatorname{Ob}(\mathcal{C})$，以 $B$ 为底、以 $A$ 为指数的**指数对象**（若存在）是一个二元组 $(B^A, \operatorname{eval})$，其中对象记作 $B^A$（亦记作 $A \Rightarrow B$），**求值态射（Evaluation）** 为 $\operatorname{eval} : B^A \times A \to B$，满足如下**泛性质**：
      对任意对象 $C$ 与任意态射 $f : C \times A \to B$，存在**唯一**一条态射 $\tilde{f} = \operatorname{curry}(f) : C \to B^A$，使得下图交换（即 $\operatorname{eval} \circ (\operatorname{curry}(f) \times \operatorname{id}_A) = f$）：
 
      <CommDiagram
@@ -267,9 +273,20 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
      - 任意两对象的指数对象 $B^A$。
 </Definition>
 
-> **CCC 与编程语言理论的对应**：
-> - **$\mathbf{Set}$ 与 $\mathbf{FinSet}$** 是 CCC：取 $B^A = \operatorname{Hom}_{\mathbf{Set}}(A, B)$（全部函数集合），$\operatorname{eval}(h, a) = h(a)$，$\operatorname{curry}(f)(c) = (a \mapsto f(c, a))$。
-> - **简单类型 $\lambda$-演算（Simply Typed Lambda Calculus）** 与 **笛卡尔闭范畴（CCC）** 之间存在精确的 **Curry–Howard–Lambek 对应**：类型即对象、程序即态射、函数类型 `A -> B` 即指数对象 $B^A$、函数应用即 $\operatorname{eval}$、$\lambda$-抽象即 $\operatorname{curry}$。
+<Callout type="code-map" tag="类型论与逻辑大统一" title="Curry–Howard–Lambek 三位一体：逻辑证明 = 纯函数程序 = 双笛卡尔闭范畴态射">
+  计算机科学中最深邃的跨界同构之一，正是把**直觉主义命题逻辑**、**简单类型 $\lambda$-演算**与**笛卡尔闭范畴（CCC）** 放在同一张对照表上。严谨而言：普通**笛卡尔闭范畴**对应含**合取 $\land$、永真 $\top$ 与蕴含 $\to$** 的正片段（例如非空集合与全部函数构成 CCC，但没有始对象）；当范畴进一步具备**始对象 $\mathbf{0}$ 与二元余积 $+$**（即**双笛卡尔闭范畴 / Bicartesian Closed Category**）时，才完整对应包含**析取 $\lor$ 与永假 $\bot$** 的直觉主义命题逻辑：
+
+  | 逻辑（Curry–Howard） | 类型与程序（$\lambda$-演算） | 范畴论（Lambek / 双笛卡尔闭范畴） |
+  | :--- | :--- | :--- |
+  | 命题 $P$ | 类型 `A` | 对象 $A$ |
+  | 命题 $P$ 的证明 | 类型 `A` 的值（闭合项） | 态射 $\mathbf{1} \to A$ |
+  | 蕴含 $P \to Q$ | 函数类型 `A -> B` | 指数对象 $B^A$ |
+  | 合取 $P \land Q$ | 积类型 `(A, B)` / `struct` | 积对象 $A \times B$ |
+  | 析取 $P \lor Q$ | 和类型 `Either A B` / `enum` | 余积对象 $A + B$ |
+  | 永真 $\top$ / 永假 $\bot$ | 单元类型 `()` / 空类型 `Void` | 终对象 $\mathbf{1}$ / 始对象 $\mathbf{0}$ |
+
+  在这个视角下，**柯里化同构** $\operatorname{Hom}(C \times A, B) \cong \operatorname{Hom}(C, B^A)$ 逐字就是逻辑里的导出定理 $C \land A \vdash B \iff C \vdash (A \to B)$；而 $\operatorname{eval} : B^A \times A \to B$ 就是三段论里的**肯定前件（Modus Ponens）**！现代交互式定理证明器 **Lean 4、Coq、Agda** 直接把这套对应做成内核：写一段通过类型检查的总函数程序，就等于构造了一份可被机器核验的数学证明。
+</Callout>
 
 从有限积、余积、始/终对象与指数对象的泛性质出发，仅靠纯箭头推演就能证明一套与自然数算术法则平行的**代数数据类型（ADT）典范同构律**（当限定在有限集合范畴 $\mathbf{FinSet}$ 时，同构类在基数映射下恰好对应自然数半环 $\mathbb{N}$ 的加法、乘法与乘方；而在无限集合中例如 $\mathbb{N} + \mathbf{1} \cong \mathbb{N}$，算术律仍以对象同构形式成立，但不代表同构类全体与 $\mathbb{N}$ 同构）。
 
@@ -315,7 +332,17 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
   3. **吸收律 $A \times \mathbf{0} \cong \mathbf{0}$ 与分配律 $A \times (B + C) \cong (A \times B) + (A \times C)$**：
      - **$A \times \mathbf{0} \cong \mathbf{0}$**：显然有唯一态射 $!_{A \times \mathbf{0}} : \mathbf{0} \to A \times \mathbf{0}$。反向态射取投射 $\pi_2 : A \times \mathbf{0} \to \mathbf{0}$。
        - $\pi_2 \circ !_{A \times \mathbf{0}} : \mathbf{0} \to \mathbf{0}$ 由始对象唯一性必等于 $\operatorname{id}_{\mathbf{0}}$；
-       - 另一方向借助柯里化双射（连同对称同构 $A \times \mathbf{0} \cong \mathbf{0} \times A$）：$\operatorname{Hom}(A \times \mathbf{0}, A \times \mathbf{0}) \cong \operatorname{Hom}(\mathbf{0} \times A, A \times \mathbf{0}) \cong \operatorname{Hom}(\mathbf{0}, (A \times \mathbf{0})^A)$，而后者从始对象 $\mathbf{0}$ 出发**仅含唯一一个元素**。故 $\operatorname{Hom}(A \times \mathbf{0}, A \times \mathbf{0})$ 仅有一条态射，迫使 $!_{A \times \mathbf{0}} \circ \pi_2 = \operatorname{id}_{A \times \mathbf{0}}$。（注意：这一步本质上依赖指数对象的存在。）
+       - 另一方向借助换序同构与柯里化双射计算自态射集：
+
+         $$
+         \begin{aligned}
+         \operatorname{Hom}(A \times \mathbf{0},\; A \times \mathbf{0})
+         &\cong \operatorname{Hom}(\mathbf{0} \times A,\; A \times \mathbf{0}) && \text{（换序同构 } A \times \mathbf{0} \cong \mathbf{0} \times A \text{）} \\
+         &\cong \operatorname{Hom}\bigl(\mathbf{0},\; (A \times \mathbf{0})^A\bigr) && \text{（柯里化双射）}
+         \end{aligned}
+         $$
+
+         而最右端从始对象 $\mathbf{0}$ 出发**仅含唯一一个元素**。故 $\operatorname{Hom}(A \times \mathbf{0}, A \times \mathbf{0})$ 仅有一条态射，迫使 $!_{A \times \mathbf{0}} \circ \pi_2 = \operatorname{id}_{A \times \mathbf{0}}$。（注意：这一步本质上依赖指数对象的存在。）
      - **分配律 $A \times (B + C) \cong (A \times B) + (A \times C)$**：记 $S := (A \times B) + (A \times C)$，两注入为 $j_1 : A \times B \to S,\; j_2 : A \times C \to S$，原余积 $B + C$ 的两注入为 $\iota_1 : B \to B + C,\; \iota_2 : C \to B + C$。
        - **向左态射 $d^{-1} : (A \times B) + (A \times C) \to A \times (B + C)$**：直接由余积泛性质合并两条态射 $\operatorname{id}_A \times \iota_1 : A \times B \to A \times (B + C)$ 与 $\operatorname{id}_A \times \iota_2 : A \times C \to A \times (B + C)$，得 $d^{-1} := [\operatorname{id}_A \times \iota_1,\; \operatorname{id}_A \times \iota_2]$。
        - **向右态射 $d : A \times (B + C) \to S$**：先将 $j_1 \circ \sigma_{B, A} : B \times A \to S$ 与 $j_2 \circ \sigma_{C, A} : C \times A \to S$（其中 $\sigma_{X, Y} : X \times Y \xrightarrow{\sim} Y \times X$ 为换序同构）柯里化为 $\tilde{j}_1 : B \to S^A$ 与 $\tilde{j}_2 : C \to S^A$；由余积 $B + C$ 的泛性质合并得 $[\tilde{j}_1, \tilde{j}_2] : B + C \to S^A$；再反柯里化得到 $\Psi([\tilde{j}_1, \tilde{j}_2]) : (B + C) \times A \to S$，最后**右复合**换序同构 $\sigma_{A, B+C} : A \times (B + C) \xrightarrow{\sim} (B + C) \times A$，即令 $d := \Psi([\tilde{j}_1, \tilde{j}_2]) \circ \sigma_{A, B+C} : A \times (B + C) \to S$（在 $\mathbf{Set}$ 中即 $(a, \operatorname{Left}(b)) \mapsto \operatorname{Left}(a, b),\; (a, \operatorname{Right}(c)) \mapsto \operatorname{Right}(a, c)$）。
@@ -332,10 +359,14 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
        \end{aligned}
        $$
 
-     - **向左态射 $v : B^A \times B^C \to B^{A+C}$**：先构造复合态射
+     - **向左态射 $v : B^A \times B^C \to B^{A+C}$**：先分别定义两个分支态射：
 
        $$
-       w := \bigl[\,\operatorname{eval}_A \circ (\pi_1 \times \operatorname{id}_A),\;\; \operatorname{eval}_C \circ (\pi_2 \times \operatorname{id}_C)\,\bigr] \circ d : (B^A \times B^C) \times (A + C) \longrightarrow B
+       \begin{aligned}
+       w_1 &:= \operatorname{eval}_A \circ (\pi_1 \times \operatorname{id}_A) : (B^A \times B^C) \times A \longrightarrow B \\
+       w_2 &:= \operatorname{eval}_C \circ (\pi_2 \times \operatorname{id}_C) : (B^A \times B^C) \times C \longrightarrow B \\
+       w &:= [w_1, w_2] \circ d : (B^A \times B^C) \times (A + C) \longrightarrow B
+       \end{aligned}
        $$
 
        再令 $v := \operatorname{curry}(w) : B^A \times B^C \to B^{A+C}$。（在 $\mathbf{Set}$ 中，$u$ 即 $f \mapsto (f \circ \iota_1,\; f \circ \iota_2)$，$v$ 即 $(g_1, g_2) \mapsto [g_1, g_2]$。）
@@ -430,7 +461,7 @@ const factor = <A, B, C>(x: Either<readonly [A, B], readonly [A, C]>): readonly 
 ```
 
   </CodeTab>
-  <CodeTab label="C++20" note="使用 `std::pair` 表示积、`std::variant` + 按下标派发表示余积（当 $A = B$ 同类型时使用 `std::in_place_index<0/1>` 区分左右注入），用泛型 lambda 表达唯一中介态射。">
+  <CodeTab label="C++20" note="使用 `std::pair` 表示积、`std::variant` + 按下标派发表示余积（当 $A = B$ 同类型时使用 `std::in_place_index<0/1>` 区分左右注入），用泛型 lambda 表达唯一中介态射；注意本模型限定于始终持有合法备选值的 `variant`（不进入异常赋值后的 `valueless_by_exception` 失值态，维持该不变量通常要求备选类型具备不抛异常移动构造或不在异常中就地改写）。">
 
 ```cpp
 #include <functional>
@@ -459,7 +490,8 @@ auto product_mediate(F f, G g) {
   };
 }
 
-// Coproduct mediator [f, g] : variant<A, B> -> C (index-based so A == B also works)
+// Coproduct mediator [f, g] : variant<A, B> -> C (index-based so A == B also works;
+// precondition: !v.valueless_by_exception(), otherwise a third error state would alter the binary coproduct model)
 template <class A, class B, class F, class G>
 auto coproduct_mediate(F f, G g) {
   return [f = std::move(f), g = std::move(g)](const Coproduct<A, B>& v) {
@@ -608,9 +640,45 @@ factor (Right (a, c)) = (a, Right c)
      - **唯一性**：若 $u' : C \to P$ 也满足 $p_1 \circ u' = q_1$ 与 $p_2 \circ u' = q_2$，即 $\pi_1 \circ (e \circ u') = q_1$ 且 $\pi_2 \circ (e \circ u') = q_2$，由积的唯一性得 $e \circ u' = w = e \circ u$；再由第 (1) 条 $e$ 是单态射，左消去立得 $u' = u$。
 </Proof>
 
-在下面的交互实验室中亲手体验**拉回（SQL 等值内连接与函数原像）**以及**等化子（方程解集）**，点击修改键值或映射表并实时观察矢量交换图与结果集的联动：
+在下面的交互实验室中亲手体验 **拉回（SQL 等值内连接与函数原像）** 以及**等化子（方程解集）**，点击修改键值或映射表并实时观察矢量交换图与结果集的联动：
 
 <LimitPullbackLab />
+
+<Callout type="code-map" tag="工程对照" title="有限极限 = 关系代数查询原语，对偶余极限 = 数据合并与分支归约">
+  把本节四类泛构造放到日常数据工程与分布式协作的坐标系里，会发现它们几乎一一对应最常用的核心算子：
+  - **二元积 $A \times B$** $\longleftrightarrow$ SQL `CROSS JOIN`（笛卡尔积）与结构体字段组合；
+  - **等化子 $\operatorname{Eq}(f, g)$** $\longleftrightarrow$ SQL `SELECT * FROM A WHERE f(row) = g(row)`（按谓词/方程过滤子集）；
+  - **拉回 $A \times_Z B$** $\longleftrightarrow$ SQL `SELECT * FROM A INNER JOIN B ON f(a) = g(b)`（按外键映射 $f, g$ 对齐两条表流）；命题 <Ref id="pullback-from-product-equalizer" sub="(2)" /> 证明“拉回 = 二元积 + 等化子”，逐字对应数据库教科书里“等值内连接在语义上等价于先做 `CROSS JOIN` 再施加 `WHERE f(a) = g(b)` 选择算子”；
+  - **推出 $A \sqcup_Z B$** $\longleftrightarrow$ 从共同祖先版本 $Z$ 出发、将两份独立修改 $f : Z \to A$ 与 $g : Z \to B$ 在保持公共部分对齐的前提下合并出的**理想化三路合并（3-Way Merge）**（这也是无冲突图重写系统 Double-Pushout Graph Rewriting 与范畴化数据库模式迁移的理论基础）。
+</Callout>
+
+<Aside kind="case" title="工程案例：为什么代数数据类型（ADT）能根除一整类非法状态 Bug？">
+  现代类型系统（Rust、TypeScript、Swift、OCaml、Haskell）越来越强调 **“让非法状态在类型层面不可表示（Make Illegal States Unrepresentable）”**，这背后正是本节的**类型算术** $A \times B$（积）与 $A + B$（余积）：
+
+  考虑一个前端/后端极其常见的网络请求状态建模，其合法业务状态恰好有且仅有 4 种且两两互斥：**空闲（未发请求）**、**加载中**、**成功（仅含 `data`）**、**失败（仅含 `error`）**。传统面向对象或弱类型写法常把所有字段塞进同一个结构体（**积类型**）：
+
+  ```typescript
+  interface BadRequestState<T> {
+    loading: boolean;   // 2
+    data?: T;           // |T| + 1
+    error?: Error;      // |Error| + 1
+  }
+  ```
+
+  在这种积类型表示中，虽然 `{ loading: false, data: undefined, error: undefined }` 勉强可以用来编码“空闲”状态，但按类型基数公式，整个积类型的状态空间高达 $2 \times (|T| + 1) \times (|\text{Error}| + 1)$——其中充斥着大量违背上述互斥约束的非法组合（如 `loading: false` 却同时存在 `data` 与 `error`，或 `loading: true` 同时携带了旧 `data` 与 `error`），迫使业务代码到处写防御性 `if` 判空。
+
+  改用 **余积（和类型）** 重写为判别联合：
+
+  ```typescript
+  type GoodRequestState<T> =
+    | { tag: "idle" }                         // 1
+    | { tag: "loading" }                      // 1
+    | { tag: "success"; data: T }             // |T|
+    | { tag: "failure"; error: Error };       // |Error|
+  ```
+
+  状态空间立刻从乘积坍缩为精确的加法 **$1 + 1 + |T| + |\text{Error}|$**！不仅彻底消灭所有非法组合，更因为余积的泛性质（唯一中介态射 $[f_1, f_2, f_3, f_4]$），只要配合编译器的**穷尽模式匹配检查**（Rust `match`、TS `switch` + `never` 守卫），日后每新增一个状态分支，编译器就能在编译期精确列出全项目所有尚未处理的调用点。
+</Aside>
 
 ---
 
@@ -630,7 +698,7 @@ factor (Right (a, c)) = (a, Right c)
 <Aside kind="history" title="从“抽象胡话”到计算机科学基石：Eilenberg、Mac Lane 与 Lambek">
   1945 年，**Samuel Eilenberg** 与 **Saunders Mac Lane** 在研究代数拓扑中同调群之间的“自然同构”时创立了范畴论——他们引入“范畴”的初衷是为了精确定义“函子”，而引入“函子”又是为了精确定义“自然变换”（这正是下一章的主题）。由于抽象层级极高，范畴论早年曾被同行戏称为“一般抽象胡话（General Abstract Nonsense）”。
 
-  到了 1960–1980 年代，**Joachim Lambek** 揭示了笛卡尔闭范畴与简单类型 $\lambda$-演算的严格等价，**Eugenio Moggi**（1989）与 **Philip Wadler**（1990）进一步将范畴论中的**单子（Monad）**引入函数式编程语言（直接催生了 Haskell 的纯函数 IO 与效应系统）。如今，无论是 Rust/TypeScript/Swift 的代数数据类型设计、编译器中间表示优化，还是数据库查询与分布式数据流，都能看到泛性质与范畴思维的清晰印记。
+  到了 1960–1980 年代，**Joachim Lambek** 揭示了笛卡尔闭范畴与简单类型 $\lambda$-演算的严格等价，**Eugenio Moggi**（1989）与 **Philip Wadler**（1990）进一步将范畴论中的 **单子（Monad）** 引入函数式编程语言（直接催生了 Haskell 的纯函数 IO 与效应系统）。如今，无论是 Rust/TypeScript/Swift 的代数数据类型设计、编译器中间表示优化，还是数据库查询与分布式数据流，都能看到泛性质与范畴思维的清晰印记。
 </Aside>
 
 <Quiz question="关于范畴、单/满态射与代数数据类型（ADT），下列哪项陈述**完全正确**？">
@@ -934,47 +1002,58 @@ factor (Right (a, c)) = (a, Right c)
 <Exercise id="ex-11-6" difficulty="挑战" title="Lawvere 不动点定理与康托尔对角线论证">
   <ExercisePrompt>
     （Lawvere, 1969）在任意笛卡尔闭范畴 $\mathcal{C}$ 中（先在 $\mathbf{Set}$ 中也可完全直接理解），设存在对象 $A, Y$ 以及一条 **点满射（Point-Surjective）** 态射 $f : A \to Y^A$——即对任意态射 $g : A \to Y$，都存在一个“点” $a : \mathbf{1} \to A$（在 $\mathbf{Set}$ 中即元素 $a \in A$）使 $f \circ a$ 与 $g$ 对应同一切片，即令 $F := \operatorname{eval} \circ (f \times \operatorname{id}_A) : A \times A \to Y$，有 $g = F \circ \langle a \circ !^A,\; \operatorname{id}_A \rangle : A \to Y$（在 $\mathbf{Set}$ 中即 $\forall x \in A,\; g(x) = F(a, x)$）。
-    1. 证明：**$Y$ 具有不动点性质**——对任意自态射 $t : Y \to Y$，必然存在一个点 $y : \mathbf{1} \to Y$ 满足 $t \circ y = y$（即 $t(y) = y$）；
-    2. 推论：在 $\mathbf{Set}$ 中取 $Y = \mathbf{2} = \{0, 1\}$ 与否定函数 $t = \operatorname{not}$（无不动点），三行重新证出序章的**康托尔定理**（不存在满射 $A \twoheadrightarrow \mathbf{2}^A \cong \mathcal{P}(A)$，<Ref id="cantor-theorem" />）。
   </ExercisePrompt>
-  <ExerciseHint>
-    模仿康托尔对角线构造（<Ref id="cantor-theorem" />）：定义对角态射 $\Delta = \langle \operatorname{id}_A, \operatorname{id}_A \rangle : A \to A \times A$，考察复合态射 $g := t \circ F \circ \Delta : A \to Y$，利用 $f$ 的点满射性找到点 $a : \mathbf{1} \to A$ 使 $g = F \circ \langle a \circ !^A, \operatorname{id}_A \rangle$，再在两侧右复合 $a$。
-  </ExerciseHint>
-  <ExerciseSolution>
-    1. **Lawvere 不动点定理（纯箭头对角线论证）**：
-       记 $F := \operatorname{eval} \circ (f \times \operatorname{id}_A) : A \times A \to Y$（在 $\mathbf{Set}$ 中即 $F(a_1, a_2) = f(a_1)(a_2)$），记对角态射为 $\Delta := \langle \operatorname{id}_A, \operatorname{id}_A \rangle : A \to A \times A$。
-       任取自态射 $t : Y \to Y$，构造对角扭曲态射：
+  <ExercisePart>
+    <ExercisePrompt>
+      证明：**$Y$ 具有不动点性质**——对任意自态射 $t : Y \to Y$，必然存在一个点 $y : \mathbf{1} \to Y$ 满足 $t \circ y = y$（即 $t(y) = y$）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      模仿康托尔对角线构造（<Ref id="cantor-theorem" />）：定义对角态射 $\Delta = \langle \operatorname{id}_A, \operatorname{id}_A \rangle : A \to A \times A$，考察复合态射 $g := t \circ F \circ \Delta : A \to Y$，利用 $f$ 的点满射性找到点 $a : \mathbf{1} \to A$ 使 $g = F \circ \langle a \circ !^A, \operatorname{id}_A \rangle$，再在两侧右复合 $a$。
+    </ExerciseHint>
+    <ExerciseSolution>
+      记 $F := \operatorname{eval} \circ (f \times \operatorname{id}_A) : A \times A \to Y$（在 $\mathbf{Set}$ 中即 $F(a_1, a_2) = f(a_1)(a_2)$），记对角态射为 $\Delta := \langle \operatorname{id}_A, \operatorname{id}_A \rangle : A \to A \times A$。
+      任取自态射 $t : Y \to Y$，构造对角扭曲态射：
 
-       $$
-       g := t \circ F \circ \Delta : A \longrightarrow Y
-       $$
+      $$
+      g := t \circ F \circ \Delta : A \longrightarrow Y
+      $$
 
-       由 $f : A \to Y^A$ 的点满射性，存在点 $a : \mathbf{1} \to A$ 满足：
+      由 $f : A \to Y^A$ 的点满射性，存在点 $a : \mathbf{1} \to A$ 满足：
 
-       $$
-       g = F \circ \langle a \circ !^A,\; \operatorname{id}_A \rangle : A \longrightarrow Y
-       $$
+      $$
+      g = F \circ \langle a \circ !^A,\; \operatorname{id}_A \rangle : A \longrightarrow Y
+      $$
 
-       现在令候选不动点为 $y := g \circ a : \mathbf{1} \to Y$。先观察在 $g = F \circ \langle a \circ !^A, \operatorname{id}_A \rangle$ 两侧右复合 $a : \mathbf{1} \to A$（利用终对象唯一性 $!^A \circ a = \operatorname{id}_{\mathbf{1}}$）：
+      现在令候选不动点为 $y := g \circ a : \mathbf{1} \to Y$。先观察在 $g = F \circ \langle a \circ !^A, \operatorname{id}_A \rangle$ 两侧右复合 $a : \mathbf{1} \to A$（利用终对象唯一性 $!^A \circ a = \operatorname{id}_{\mathbf{1}}$）：
 
-       $$
-       y = g \circ a = F \circ \langle a \circ !^A \circ a,\; \operatorname{id}_A \circ a \rangle = F \circ \langle a, a \rangle
-       $$
+      $$
+      y = g \circ a = F \circ \langle a \circ !^A \circ a,\; \operatorname{id}_A \circ a \rangle = F \circ \langle a, a \rangle
+      $$
 
-       再将定义 $g = t \circ F \circ \Delta$ 右复合 $a$（利用 $\Delta \circ a = \langle a, a \rangle$）：
+      再将定义 $g = t \circ F \circ \Delta$ 右复合 $a$（利用 $\Delta \circ a = \langle a, a \rangle$）：
 
-       $$
-       \begin{aligned}
-       y = g \circ a
-       &= t \circ F \circ \Delta \circ a \\
-       &= t \circ (F \circ \langle a, a \rangle) \\
-       &= t \circ y
-       \end{aligned}
-       $$
+      $$
+      \begin{aligned}
+      y = g \circ a
+      &= t \circ F \circ \Delta \circ a \\
+      &= t \circ (F \circ \langle a, a \rangle) \\
+      &= t \circ y
+      \end{aligned}
+      $$
 
-       因此 $t \circ y = y$，$y$ 是 $t$ 的不动点。
-    2. **推论（康托尔定理与对角化思想）**：
-       在 $\mathbf{Set}$ 中，布尔集合 $Y = \mathbf{2} = \{0, 1\}$ 上的取反函数 $t(0) = 1,\; t(1) = 0$ **没有不动点**。由第 (1) 问的逆否命题，对任何集合 $A$ 都**不存在满射** $f : A \twoheadrightarrow \mathbf{2}^A \cong \mathcal{P}(A)$，即 $|A| < |\mathcal{P}(A)|$（康托尔定理）。
-       这一对角线构造思想同样贯穿了罗素悖论、图灵停机问题不可判定性以及哥德尔不完备定理等经典结果；在配备合适逻辑或计算模型的笛卡尔闭范畴中，它们都可以写成与 Lawvere 定理平行的对角化论证。
-  </ExerciseSolution>
+      因此 $t \circ y = y$，$y$ 是 $t$ 的不动点。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      推论：在 $\mathbf{Set}$ 中取 $Y = \mathbf{2} = \{0, 1\}$ 与否定函数 $t = \operatorname{not}$（无不动点），由此直接证出序章的**康托尔定理**（不存在满射 $A \twoheadrightarrow \mathbf{2}^A \cong \mathcal{P}(A)$，<Ref id="cantor-theorem" />）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      对第 (1) 问取逆否命题：只要 $Y$ 上存在无不动点的自映射 $t$，就不可能存在点满射 $A \to Y^A$。
+    </ExerciseHint>
+    <ExerciseSolution>
+      在 $\mathbf{Set}$ 中，布尔集合 $Y = \mathbf{2} = \{0, 1\}$ 上的取反函数 $t(0) = 1,\; t(1) = 0$ **没有不动点**。由第 (1) 问的逆否命题，对任何集合 $A$ 都**不存在满射** $f : A \twoheadrightarrow \mathbf{2}^A \cong \mathcal{P}(A)$，即 $|A| < |\mathcal{P}(A)|$（康托尔定理）。
+      这一对角线构造思想同样贯穿了罗素悖论、图灵停机问题不可判定性以及哥德尔不完备定理等经典结果；在配备合适逻辑或计算模型的笛卡尔闭范畴中，它们都可以写成与 Lawvere 定理平行的对角化论证。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>

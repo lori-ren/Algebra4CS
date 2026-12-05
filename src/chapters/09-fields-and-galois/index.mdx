@@ -4,7 +4,7 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
 # 域扩张、分裂域、有限域与分圆扩张
 
 <p className="lead">
-  从本章起，我们进入 <strong>Part IV · 域论与伽罗瓦理论</strong>。在前两章的环论里，我们看到只要拿一个域上多项式环 $F[x]$ 模去不可约多项式 $p(x)$，商环 $F[x]/(p(x))$ 就会长成一个包含 $F$ 且自带 $p(x)$ 根的新域。本章把线性代数（向量空间维数）与环论（商环构造）合流，系统建立<strong>域扩张理论与塔定理</strong>，用三行代数推导终结两千年的<strong>古希腊尺规作图难题</strong>，证明<strong>分裂域的存在与唯一性</strong>、<strong>有限域 $\mathbb{F}_{p^n}$ 的完全分类与子域格结构</strong>，最后考察贯穿数论、FFT 与格密码的<strong>分圆多项式与分圆扩张</strong>。
+  从本章起，我们进入 <strong>Part IV · 域论与伽罗瓦理论</strong>。在前两章的环论里，我们看到只要拿一个域上多项式环 $F[x]$ 模去不可约多项式 $p(x)$，商环 $F[x]/(p(x))$ 就会长成一个包含 $F$ 且自带 $p(x)$ 根的新域。本章把线性代数（向量空间维数）与环论（商环构造）合流，系统建立<strong>域扩张理论与塔定理</strong>，用域扩张次数不变量解决两千年的<strong>古希腊尺规作图难题</strong>，证明<strong>分裂域的存在与唯一性</strong>、<strong>有限域 $\mathbb{F}_{p^n}$ 的完全分类与子域格结构</strong>，最后考察贯穿数论、FFT 与格密码的<strong>分圆多项式与分圆扩张</strong>。
 </p>
 
 ## 1. 域扩张、扩张次数与塔定理
@@ -117,7 +117,7 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
   3. **代数扩张（Algebraic Extension）**：若 $E$ 中的**每一个**元素都在 $F$ 上代数，称 $E / F$ 为**代数扩张**。
 </Definition>
 
-下面这条结构定理把抽象的单扩张 $F(\alpha)$ 彻底具象化为我们在第 7、8 章已经烂熟于心的多项式商环 $F[x]/(m_\alpha(x))$——它也是用程序代码表示任意扩域元素的底层数据结构：
+下面这条结构定理把抽象的单扩张 $F(\alpha)$ 具象化为我们在第 7、8 章建立的多项式商环 $F[x]/(m_\alpha(x))$——它也是用程序代码表示任意扩域元素的底层数据结构：
 
 <Theorem id="simple-extension-structure" title="极小多项式刻画与单扩张结构定理">
   设 $E / F$ 为域扩张，$\alpha \in E$ 在 $F$ 上代数，其极小多项式为 $m(x) = m_{\alpha, F}(x) \in F[x]$，记 $n = \deg(m) \ge 1$。则：
@@ -133,7 +133,7 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
 </Theorem>
 
 <Proof title="PID 主理想生成元 + 环论第一同构定理 + 极大理想商域">
-  **思路导航**：一旦写出求值同态 $\operatorname{ev}_\alpha : F[x] \to E$，整条定理几乎被第 7、8 章的既有结论自动推平：像 $F[\alpha]$ 落在域 $E$ 中从而是整环，所以核 $(m(x))$ 必为非零素理想；在 PID 中非零素理想即极大理想，从而商环 $F[x]/(m(x))$ 已经是一个域——这直接强迫子环 $F[\alpha]$ 本身就是域，从而等于 $F(\alpha)$！
+  **思路导航**：一旦写出求值同态 $\operatorname{ev}_\alpha : F[x] \to E$，整条定理可直接调用第 7、8 章的既有商环与 PID 结论完成：像 $F[\alpha]$ 落在域 $E$ 中从而是整环，所以核 $(m(x))$ 必为非零素理想；在 PID 中非零素理想即极大理想，从而商环 $F[x]/(m(x))$ 已经是一个域——这直接推出子环 $F[\alpha]$ 本身就是域，从而等于 $F(\alpha)$。
 
   1. 记 $I = \ker(\operatorname{ev}_\alpha) = \{f \in F[x] \mid f(\alpha) = 0\}$。因 $\alpha$ 代数，故 $I \neq (0)$；由 $F[x]$ 为 PID（<Ref id="poly-division-ed" />），存在唯一首一多项式 $m(x) \in F[x]$ 使 $I = (m(x))$，故 $f(\alpha) = 0 \iff f \in I \iff m \mid f$。
      由第一同构定理（<Ref id="quotient-ring-and-iso" sub="(2)" />），$F[x]/(m(x)) \cong \operatorname{im}(\operatorname{ev}_\alpha) = F[\alpha] \subseteq E$。因 $F[\alpha]$ 是域 $E$ 的含幺子环，必为整环；故由 <Ref id="prime-maximal-quotient" />，$(m(x))$ 是非零素理想，即 $m(x)$ 是素元，从而在整环 $F[x]$ 中**不可约**（<Ref id="prime-implies-irreducible" />）。
@@ -145,13 +145,15 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
   4. 当 $\alpha$ 超越时，$\ker(\operatorname{ev}_\alpha) = (0)$，故 $F[\alpha] \cong F[x]$；由分式域的泛性质（<Ref id="field-of-fractions" />），该单同态唯一延拓为域同构 $F(x) \xrightarrow{\sim} F(\alpha)$。集合 $\{1, \alpha, \alpha^2, \dots\}$ 在 $F$ 上线性无关，故 $[F(\alpha) : F] = \infty$。
 </Proof>
 
-> **编程直觉（分母去哪了？）**：非数学专业读者初见 $F[\alpha] = F(\alpha)$ 时常觉得不可思议：$\frac{1}{1 + \sqrt[3]{2}}$ 明明带分母，怎么能变成无分母的多项式？其实这就是第 8 章的扩展欧几里得算法！因为 $m(x) = x^3 - 2$ 不可约且与 $g(x) = 1 + x$ 互素，在 $\mathbb{Q}[x]$ 中跑一次 `polyExtGcd` 立得 $(1 + x)(x^2 - x + 1) - (x^3 - 2) = 3$，令 $x = \sqrt[3]{2}$ 即得：
->
-> $$
-> \frac{1}{1 + \sqrt[3]{2}} = \frac{1}{3}\left(1 - \sqrt[3]{2} + \sqrt[3]{4}\right) \in \mathbb{Q}[\sqrt[3]{2}]
-> $$
->
-> 这也是为什么我们在计算机里实现扩域 $\mathbb{Q}(\alpha)$ 或 $\mathbb{F}_{p^n}$ 时，**只需要定长数组 `[c_0, ..., c_{n-1}]` 存储系数，绝不需要实现分数式的分子/分母结构**。
+<Callout type="code-map" tag="编程直觉" title="分母去哪了？$F[\alpha] = F(\alpha)$ 与扩域的定长数组内存布局">
+  初见 $F[\alpha] = F(\alpha)$ 时，一个常见直觉疑问是：$\frac{1}{1 + \sqrt[3]{2}}$ 明明带有分母，怎么能化为不含分母的多项式？其底层引擎正是第 8 章的**扩展欧几里得算法**：因为极小多项式 $m(x) = x^3 - 2$ 不可约且与 $g(x) = 1 + x$ 互素，在 $\mathbb{Q}[x]$ 中跑一次 `polyExtGcd` 立得 $(1 + x)(x^2 - x + 1) - (x^3 - 2) = 3$，令 $x = \sqrt[3]{2}$ 即得：
+
+  $$
+  \frac{1}{1 + \sqrt[3]{2}} = \frac{1}{3}\left(1 - \sqrt[3]{2} + \sqrt[3]{4}\right) \in \mathbb{Q}[\sqrt[3]{2}]
+  $$
+
+  这直接决定了计算机代数系统与现代密码库（如椭圆曲线配对库、有限域 $\mathbb{F}_{p^n}$ 算术库）的底层表示：**任意 $n$ 次代数单扩张的元素只需一个定长系数数组 `[c_0, c_1, ..., c_{n-1}]` 即可精确表达**（加减是逐分量向量操作，乘法是多项式卷积后再模 $m(x)$，而求逆在一般代数单扩张下通过多项式扩展欧几里得算法计算；仅当该扩张是阶为 $q$ 的**有限域**时，非零元才可额外利用乘法群的拉格朗日/费马性质写成幂次 $a^{-1} = a^{q-2}$），完全无需维护会指数膨胀的分式分子/分母树。
+</Callout>
 
 利用塔定理与单扩张定理，立即得到有限扩张与代数扩张之间的基本关系（特别地，代数元对加减乘除封闭！）：
 
@@ -204,7 +206,7 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
 </Theorem>
 
 <Proof title="解析几何交点归约 + 塔定理整除性">
-  **思路导航**：第一步用归纳法把每一步尺规交点对应到一次“至多二次的扩域”；第二步用塔定理看出最终域的次数是 $2^r$，从而其中任意元素的极小多项式次数也只能整除 $2^r$；第三步把倍立方体和三等分角分别化为次数为 $3$ 的不可约多项式，而 $3 \nmid 2^r$ 一击毙命。
+  **思路导航**：第一步用归纳法把每一步尺规交点对应到一次“至多二次的扩域”；第二步用塔定理看出最终域的次数是 $2^r$，从而其中任意元素的极小多项式次数也只能整除 $2^r$；第三步把倍立方体和三等分角分别化为次数为 $3$ 的不可约多项式，而 $3 \nmid 2^r$ 立即导出矛盾。
 
   1. **构建二次扩张塔**：对作图步数 $t$ 归纳。初始点集坐标均在 $F_0 = \mathbb{Q}$ 中。设第 $t$ 步之前所有已作点的坐标均落在域 $F \subset \mathbb{R}$ 中。
      - 过 $F$-坐标两点 $(x_1, y_1), (x_2, y_2)$ 的直线方程 $ax + by + c = 0$，其系数 $a, b, c \in F$。
@@ -227,10 +229,21 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
      - **化圆为方**：若 $\sqrt{\pi}$ 可作图，则由第 2 条知 $\sqrt{\pi}$ 在 $\mathbb{Q}$ 上代数，进而由 <Ref id="finite-vs-algebraic" sub="(3)" />，$\pi = (\sqrt{\pi})^2$ 也在 $\mathbb{Q}$ 上代数，与 Lindemann 定理（$\pi$ 是超越数）矛盾。
 </Proof>
 
-<Aside kind="history" title="注意：次数为 $2^k$ 只是必要条件，而非充分条件">
-  读者常会追问：“反过来，只要 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 2^k$，实数 $\alpha$ 就一定可尺规作图吗？”答案是**否定的**。由定理 <Ref id="constructible-numbers" />，可作图要求 $\alpha$ 落入某座**逐层次数为 $2$ 的实扩张塔** $\mathbb{Q} = F_0 \subset F_1 \subset \dots \subset F_m \ni \alpha$（注意塔顶 $F_m$ 可以严格大于 $\mathbb{Q}(\alpha)$）。
+<Callout type="warning" tag="重要辨析" title="次数为 $2^k$ 只是尺规可作图的必要条件，而非充分条件">
+  一个常见追问是：“反过来，只要 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 2^k$，实数 $\alpha$ 就一定可尺规作图吗？”答案是**否定的**。由定理 <Ref id="constructible-numbers" />，可作图要求 $\alpha$ 落入某座**逐层次数为 $2$ 的实扩张塔** $\mathbb{Q} = F_0 \subset F_1 \subset \dots \subset F_m \ni \alpha$（注意塔顶 $F_m$ 可以严格大于 $\mathbb{Q}(\alpha)$）。
 
-  在第 10 章的伽罗瓦理论中我们将证明尺规可作图的**充分必要判据**：实数 $\alpha$ 可尺规作图，当且仅当 $\alpha$ 在 $\mathbb{Q}$ 上的**正规闭包**（即极小多项式 $m_{\alpha, \mathbb{Q}}(x)$ 在 $\mathbb{Q}$ 上的分裂域）的扩张次数也是 $2$ 的幂。例如，不可约四次多项式 $x^4 - x - 1$ 的实根 $\alpha$ 满足 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 4 = 2^2$，但该多项式在 $\mathbb{Q}$ 上的分裂域的伽罗瓦群是 $S_4$，其正规闭包次数为 $|S_4| = 24$（含有素因子 $3$，不是 $2$ 的幂），因此由正规闭包判据知 $\alpha$ **不可尺规作图**（顺带可观察到，从子群结构上看，$S_4$ 中对应的 $6$ 阶点稳定子群 $S_3$ 是极大子群，使 $\mathbb{Q}$ 与 $\mathbb{Q}(\alpha)$ 之间也不存在任何二次中间域）。这套判据也将在第 10 章导出高斯关于**正 $n$ 边形可尺规作图**（$n = 2^a p_1 \cdots p_r$，其中 $p_i$ 为互异费马素数 $2^{2^t} + 1$）的完整定理。
+  在第 10 章的伽罗瓦理论中我们将证明尺规可作图的**充分必要判据**：实数 $\alpha$ 可尺规作图，当且仅当 $\alpha$ 在 $\mathbb{Q}$ 上的**正规闭包**（即极小多项式 $m_{\alpha, \mathbb{Q}}(x)$ 在 $\mathbb{Q}$ 上的分裂域）的扩张次数也是 $2$ 的幂。例如，不可约四次多项式 $x^4 - x - 1$ 的实根 $\alpha$ 满足 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 4 = 2^2$，但该多项式在 $\mathbb{Q}$ 上的分裂域的伽罗瓦群是 $S_4$，其正规闭包次数为 $|S_4| = 24$（含有素因子 $3$，不是 $2$ 的幂），因此由正规闭包判据知 $\alpha$ **不可尺规作图**（从子群结构上看，$S_4$ 中对应的 $6$ 阶点稳定子群 $S_3$ 是极大子群，使 $\mathbb{Q}$ 与 $\mathbb{Q}(\alpha)$ 之间也不存在任何二次中间域）。这套判据也将在第 10 章导出高斯关于**正 $n$ 边形可尺规作图**（$n = 2^a p_1 \cdots p_r$，其中 $p_i$ 为互异费马素数 $2^{2^t} + 1$）的完整定理。
+</Callout>
+
+<Aside kind="history" title="跨越两千年的几何公案：从古希腊作图难题到高斯、万策尔与林德曼">
+  倍立方体、三等分任意角与化圆为方并称“古希腊三大几何难题”，自公元前 5 世纪提出以来困扰了几何学家两千余年。单靠纯几何直觉，几乎不可能判断“究竟是还没找到巧妙的作图辅助线，还是这件事在逻辑上根本做不到”。
+
+  真正打破僵局的，是 18 世纪末到 19 世纪把几何问题整体翻译成**代数域扩张**的范式转向：
+  - **1796 年**：年仅 19 岁的 **Carl Friedrich Gauss** 在研究分圆方程 $x^{17} - 1 = 0$ 时，将 $16$ 次扩张拆成四层嵌套的二次方程，证明了自古希腊以来两千年无人知晓的**正十七边形可尺规作图**，并在 1801 年的《算术研究》中给出了正 $n$ 边形可作图的充分条件（据说这一发现让年轻的高斯决定放弃语言学、终生投身数学）；
+  - **1837 年**：23 岁的法国数学家 **Pierre Wantzel** 发表短文，用本节的二次扩张塔与塔定理一举证明了**倍立方体**、**三等分任意角**的不可能性，并补全了高斯正多边形定理的**必要性**证明——至此，两千年的三大难题中前两座被代数几行字彻底解决；
+  - **1882 年**：德国数学家 **Ferdinand von Lindemann** 延续 Charles Hermite 证明 $e$ 超越的方法，证明了 $\pi$ 是超越数，从而利用“可作图数必代数”终结了最后一道难题——**化圆为方**。
+
+  这段历史也提醒计算机科学学习者：许多“暴力搜索永远找不到解”的不可能性结论（从尺规作图、五次方程求根，到停机问题与 FLP 分布式共识不可能性），都要靠跳出原有操作空间、建立 **不变量（Invariant）** 才能一锤定音。
 </Aside>
 
 ---
@@ -259,7 +272,12 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
   令 $\alpha := x + (p(x)) \in E$。若 $p(x) = \sum_{k=0}^d c_k x^k$，则在商环 $E$ 中按陪集加乘法计算：
 
   $$
-  p(\alpha) = \sum_{k=0}^d \iota(c_k)\,\alpha^k = \left(\sum_{k=0}^d c_k x^k\right) + (p(x)) = p(x) + (p(x)) = 0_E
+  \begin{aligned}
+  p(\alpha)
+  &= \sum_{k=0}^d \iota(c_k)\,\alpha^k \\
+  &= \left(\sum_{k=0}^d c_k x^k\right) + (p(x)) && \text{（商环陪集加乘法定义）} \\
+  &= p(x) + (p(x)) = 0_E
+  \end{aligned}
   $$
 
   因为 $p(x) \mid f(x)$，立得 $f(\alpha) = 0_E$。
@@ -413,10 +431,18 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
      任取一个本原元 $\theta \in \mathbb{F}_q^\times$（即 $\langle \theta \rangle = \mathbb{F}_q^\times$）。则 $\mathbb{F}_q = \{0\} \cup \{\theta^k \mid 0 \le k < q - 1\} = \mathbb{F}_p(\theta)$ 是**单扩张**！记 $m(x) = m_{\theta, \mathbb{F}_p}(x) \in \mathbb{F}_p[x]$ 为 $\theta$ 的极小多项式，由单扩张结构定理（<Ref id="simple-extension-structure" />）知 $m(x)$ 不可约，且 $\deg(m) = [\mathbb{F}_p(\theta) : \mathbb{F}_p] = [\mathbb{F}_q : \mathbb{F}_p] = n$，并且 $\mathbb{F}_q \cong \mathbb{F}_p[x]/(m(x))$。
 </Proof>
 
-> **关键辨析（不可约多项式 vs. 本原多项式）**：任何 $n$ 次**不可约**多项式 $m(x) \in \mathbb{F}_p[x]$ 都能造出域 $\mathbb{F}_{p^n} \cong \mathbb{F}_p[x]/(m(x))$；但余类 $\alpha = x + (m(x))$ 本身**未必**是乘法群 $\mathbb{F}_{p^n}^\times$ 的生成元。只有当 $\alpha$ 的乘法阶恰好等于 $p^n - 1$ 时，才称 $m(x)$ 为有限域上的**本原多项式（Primitive Polynomial）**。（注意术语重载：此处的“本原多项式”指其根为乘法群生成元，与第 8 章高斯引理中“系数内容互素”的本原多项式是英文同词 `primitive polynomial` 在两个领域中的独立定义，需按上下文区分。）
->
-> - 例如在 $\mathbb{F}_2[x]$ 中，$m_1(x) = x^4 + x + 1$ 不可约且 $\alpha$ 阶为 $15$（本原多项式）；而 $m_2(x) = x^4 + x^3 + x^2 + x + 1 = \Phi_5(x)$ 同样不可约，也能构造同构的 $\mathbb{F}_{16}$，但其中 $\alpha^5 = 1$（阶仅为 $5$），需取 $\alpha + 1$ 才是 15 阶本原元。
-> - 著名工程实例：**AES 规范选用的 $m_{\text{AES}}(x) = x^8 + x^4 + x^3 + x + 1$（`0x11B`）也是不可约但非本原的**——它是所有 8 次不可约多项式中按二进制编码最小、低位非零项较少的一个（利于 `xtime` 位运算实现），其中 $\alpha = x$（`0x02`）的乘法阶仅为 $51$（因 $255 = 3 \times 5 \times 17$），而 `0x03`（即 $x + 1$）才是阶为 $255$ 的本原元。你可以在下方的交互工作台中直接切换预设验证这两个现象。
+<Callout type="warning" tag="关键辨析" title="不可约多项式 vs. 本原多项式（以及 AES 规范为何不选本原多项式）">
+  任何 $n$ 次**不可约**多项式 $m(x) \in \mathbb{F}_p[x]$ 都能造出域 $\mathbb{F}_{p^n} \cong \mathbb{F}_p[x]/(m(x))$；但余类 $\alpha = x + (m(x))$ 本身**未必**是乘法群 $\mathbb{F}_{p^n}^\times$ 的生成元。只有当 $\alpha$ 的乘法阶恰好等于 $p^n - 1$ 时，才称 $m(x)$ 为有限域上的**本原多项式（Primitive Polynomial）**。（注意术语重载：此处的“本原多项式”指其根为乘法群生成元，与第 8 章高斯引理中“系数内容互素”的本原多项式是英文同词 `primitive polynomial` 在两个领域中的独立定义，需按上下文区分。）
+
+  - 例如在 $\mathbb{F}_2[x]$ 中，$m_1(x) = x^4 + x + 1$ 不可约且 $\alpha$ 阶为 $15$（本原多项式）；而 $m_2(x) = x^4 + x^3 + x^2 + x + 1 = \Phi_5(x)$ 同样不可约，也能构造同构的 $\mathbb{F}_{16}$，但其中 $\alpha^5 = 1$（阶仅为 $5$），需取 $\alpha + 1$ 才是 15 阶本原元。
+  - **硬件电路与工程取舍**：在**线性反馈移位寄存器（LFSR）**（广泛用于通信扰码、伪随机序列生成与芯片内建自测试 BIST）中，必须选用**本原多项式**作为反馈多项式，才能让 $n$ 位寄存器遍历全部 $2^n - 1$ 个非零状态而不提前陷入短周期；相反，**AES 规范选用的 $m_{\text{AES}}(x) = x^8 + x^4 + x^3 + x + 1$（`0x11B`）是不可约但非本原的**——它是所有 8 次不可约多项式中按二进制编码最小、低位非零项较少的一个（利于 `xtime` 位运算实现），其中 $\alpha = x$（`0x02`）的乘法阶仅为 $51$（因 $255 = 3 \times 5 \times 17$），而 `0x03`（即 $x + 1$）才是阶为 $255$ 的本原元。你可以在下方的交互工作台中直接切换预设验证这两个现象。
+</Callout>
+
+<Aside kind="history" title="为什么有限域常叫“伽罗瓦域” $GF(p^n)$？">
+  素数阶有限域 $\mathbb{F}_p = \mathbb{Z}_p$ 的算术早在高斯《算术研究》（1801）中就已成熟，但一般的素数幂阶有限域 $\mathbb{F}_{p^n}$（$n \ge 2$）诞生于 **Évariste Galois** 在 1830 年发表的一篇短文《论数论》（*Sur la théorie des nombres*）。当时伽罗瓦年仅 18 岁：为了研究特征 $p$ 下的高次同余方程，他仿照复数添入虚数单位 $i$ 的方式，向 $\mathbb{Z}_p$ 添入不可约多项式的“虚根”，构造出 $p^n$ 个元素的数系并发现了乘法群的循环性与本原元。
+
+  到了 1893 年，美国数学家 **E. H. Moore** 严格证明了“任意两个阶相同的有限域必同构”（即本节的唯一性定理），将抽象公理化的“有限域”与伽罗瓦的显式多项式构造完全统一，并正式以 **Galois Field（记号 $GF(p^n)$）** 纪念伽罗瓦。半个多世纪后，香农信息论与数字电子计算机兴起，这一原本属于纯数论的构造在 1960 年代被直接用于 BCH 码、Reed–Solomon 码，随后成为 AES、TLS 认证加密（GCM）与现代高速存储纠删码的核心算术底座。
+</Aside>
 
 最后，揭示有限域 $\mathbb{F}_{p^n}$ 的内部对称性与全部子域嵌套规律——它们由 **Frobenius 自同构** 一手掌控：
 
@@ -465,9 +491,16 @@ import { FiniteFieldLab } from "./FiniteFieldLab";
 
 <FiniteFieldLab />
 
+<Callout type="code-map" tag="硬件与系统落点" title="为什么密码学和高速通信偏爱特征 $2$ 有限域 $\mathbb{F}_{2^n}$？">
+  在现代 CPU 与专用硬件电路（ASIC / FPGA）上，二进制扩展域 $\mathbb{F}_{2^n}$ 相比大素域 $\mathbb{F}_p$ 拥有极低延迟的位级结构：
+  1. **零进位并行加法**：在特征 $2$ 下，加法与减法完全重合为按位异或 `XOR`——所有比特位彻底独立，没有任何跨位进位链（Carry Chain）延迟，单时钟周期即可并行完成 128 位乃至 512 位向量加法；
+  2. **原生硬件指令加速**：$\mathbb{F}_2[x]$ 上的多项式乘法（无进位乘法）在 x86-64 上直接对应 `PCLMULQDQ` 指令、在 ARMv8 上对应 `PMULL` 指令，而 Intel 新架构还引入了专门面向 $\mathbb{F}_{2^8}$ 字节仿射与乘法的 `GFNI` 指令集——这正是 **AES-GCM**（底层 GHASH 运行在 128 位有限域 $\mathbb{F}_{2^{128}} = \mathbb{F}_2[x]/(x^{128} + x^7 + x^2 + x + 1)$ 上）能够跑满数十 Gbps 网络带宽的硬件代数基础；
+  3. **同构自由切换塔式表示（Tower Fields）**：由有限域唯一性与子域格定理（<Ref id="frobenius-and-subfields" />），$\mathbb{F}_{2^8}$ 同构于二次扩张塔 $\mathbb{F}_2 \subset \mathbb{F}_{2^2} \subset \mathbb{F}_{2^4} \subset \mathbb{F}_{2^8}$。硬件工程师在设计超低面积的 AES S-Box 电路时，常通过线性基变换把 $\mathbb{F}_{2^8}$ 求逆分解成小域 $\mathbb{F}_{2^4}$ 与 $\mathbb{F}_{2^2}$ 上的几次乘加运算，大幅压缩门电路面积与功耗。
+</Callout>
+
 下面用三语言教学代码展示**有限域 $GF(2^8)$（AES 规范 $m(x) = x^8 + x^4 + x^3 + x + 1$）的无进位乘法与求逆**——注意在特征 $2$ 下多项式加法退化为按位异或 `XOR`，乘以 $x$ 模 $m(x)$ 退化为 `xtime`（左移一位，若最高位溢出则异或 `0x1B`）。对比上方交互工作台，这里值得留意两种求逆路线的工程取舍：工作台展示**扩展欧几里得算法**（直接呼应第 2 节的无分母多项式原理，通用且适合大次数多项式）；而下方固定小域 $\mathbb{F}_{2^8}$ 代码则采用拉格朗日 / 费马推论 **$a^{-1} = a^{254}$**（配合固定乘法链），原因是计算步数固定、易于消去数据相关循环分支。
 
-关于**零元求逆的接口契约**：在数学上 $0 \in \mathbb{F}_{2^8}$ 没有乘法逆元；但在 AES S-box 构造中，常采用“把 $0$ 映到 $0$、非零元映到 $a^{-1} = a^{254}$”的扩展映射。下方 TypeScript 与 C++ 示例分别以 `gfInvOrZero` / `inv_or_zero` 显式实现该 AES 扩展约定（满足 $0 \mapsto 0$），而 Haskell 示例通过 `Fractional` 的严格乘法逆元接口 `recip` 在输入 $0$ 时抛出错误，体现两种常见契约分工：
+关于**零元求逆与有理数字面量的接口契约**：在数学上 $0 \in \mathbb{F}_{2^8}$ 没有乘法逆元；但在 AES S-box 构造中，常采用“把 $0$ 映到 $0$、非零元映到 $a^{-1} = a^{254}$”的扩展映射。下方 TypeScript 与 C++ 示例分别以 `gfInvOrZero` / `inv_or_zero` 显式实现该 AES 扩展约定（满足 $0 \mapsto 0$），而 Haskell 示例通过 `Fractional` 的严格乘法逆元接口 `recip` 在输入 $0$ 时抛出错误，同时显式禁用 `fromRational`（因有理数与特征 $2$ 有限域之间不存在全局环同态，故该实例不支持 `1.0` / `0.5` 等有理数字面量，仅复用 `/` 与 `recip` 运算符），体现两种常见契约分工：
 
 <CodeTabs title="算法落点：AES 字节域 $\mathbb{F}_{2^8} = \mathbb{F}_2[x]/(x^8 + x^4 + x^3 + x + 1)$ 教学算术实现">
   <CodeTab label="TypeScript" note="将字节 `0x00..0xFF` 视为 $\mathbb{F}_2[x]$ 中次数 $< 8$ 的多项式；`gfMul` 为 8 轮移位异或乘法，`gfInvOrZero` 利用费马小定理 $a^{254}$ 计算逆元并按 AES 约定将 $0 \mapsto 0$（注意本教学版含数据相关条件分支）。">
@@ -558,7 +591,7 @@ constexpr uint8_t inv_or_zero(uint8_t a) noexcept {
 ```
 
   </CodeTab>
-  <CodeTab label="Haskell" note="以 `newtype GF256` 包装 `Word8` 并实例化标准 `Num` / `Fractional` 接口，使有限域元素可直接用 `+`、`*`、`/`、`recip` 书写代数公式；采用严格域求逆契约，对 $0$ 调用 `recip` 时报错。">
+  <CodeTab label="Haskell" note="以 `newtype GF256` 包装 `Word8` 并实例化标准 `Num` / `Fractional` 接口以复用 `+`、`*`、`/`、`recip` 运算符；采用严格域求逆契约（对 $0$ 调用 `recip` 报错），并显式禁用 `fromRational`（不支持有理数字面量）。">
 
 ```haskell
 module GF256 (GF256 (..), gfMul, gfInv) where
@@ -656,10 +689,16 @@ instance Fractional GF256 where
      设 $\zeta$ 为 $f(x)$ 的任意一个根（必为 $n$ 次本原单位根）。**核心断言**：对任意不整除 $n$ 的素数 $p$（$p \nmid n$），**$\zeta^p$ 也是 $f(x)$ 的根**。
      - **反证核心断言**：设 $f(\zeta^p) \neq 0$。因 $p \nmid n$，仍有 $\gcd(p, n) = 1$，故 $\zeta^p$ 依然是 $n$ 次本原单位根，满足 $\Phi_n(\zeta^p) = f(\zeta^p)h(\zeta^p) = 0$，迫使 $h(\zeta^p) = 0$。
      - 于是 $\zeta$ 是多项式 $h(x^p) \in \mathbb{Z}[x]$ 的根。因 $f(x)$ 是 $\zeta$ 在 $\mathbb{Q}$ 上的极小多项式，在 $\mathbb{Q}[x]$ 中有 $f(x) \mid h(x^p)$；又因 $f(x) \in \mathbb{Z}[x]$ **首一**，同第 2 步在 $\mathbb{Z}[x]$ 中对 $h(x^p)$ 除以 $f(x)$ 无需引入分母，由 $\mathbb{Q}[x]$ 带余除法唯一性知余式为 $0$ 且商式 $g(x) \in \mathbb{Z}[x]$，即 $h(x^p) = f(x) g(x)$ 在 $\mathbb{Z}[x]$ 中成立。
-     - 将该等式逐系数模素数 $p$ 投射到 $\mathbb{F}_p[x]$ 中（记作 $\bar{\cdot}$）。由特征 $p$ 的 Frobenius 恒等式（<Ref id="char-domain-frobenius" sub="(2)" />）及费马小定理 $c^p \equiv c \pmod p$，对多项式 $h(x) = \sum c_j x^j \in \mathbb{Z}[x]$ 计算：
+     - 将该等式逐系数模素数 $p$ 投射到 $\mathbb{F}_p[x]$ 中（记作 $\bar{\cdot}$）。由特征 $p$ 的 Frobenius 恒等式（<Ref id="char-domain-frobenius" sub="(2)" />）及费马小定理 $c^p \equiv c \pmod p$，对多项式 $h(x) = \sum c_j x^j \in \mathbb{Z}[x]$ 在 $\mathbb{F}_p[x]$ 中计算：
 
        $$
-       \big(\bar{h}(x)\big)^p = \left(\sum \bar{c}_j x^j\right)^p = \sum \bar{c}_j^p x^{pj} = \sum \bar{c}_j x^{pj} = \overline{h(x^p)} \quad \text{在 } \mathbb{F}_p[x] \text{ 中}
+       \begin{aligned}
+       \big(\bar{h}(x)\big)^p
+       &= \left(\sum \bar{c}_j x^j\right)^p \\
+       &= \sum \bar{c}_j^p x^{pj} && \text{（特征 } p \text{ Frobenius 恒等式）} \\
+       &= \sum \bar{c}_j x^{pj} && \text{（素域 } \mathbb{F}_p \text{ 费马小定理 } \bar{c}_j^p = \bar{c}_j \text{）} \\
+       &= \overline{h(x^p)}
+       \end{aligned}
        $$
 
        于是 $\bar{f}(x) \bar{g}(x) = (\bar{h}(x))^p$。因 $\mathbb{F}_p[x]$ 是 UFD，取 $\bar{f}(x)$ 的任意一个不可约因子 $u(x) \in \mathbb{F}_p[x]$（$\deg(u) \ge 1$），则 $u(x) \mid (\bar{h}(x))^p$，由素元性质必有 $u(x) \mid \bar{h}(x)$。
@@ -708,7 +747,7 @@ instance Fractional GF256 where
 <Aside kind="case" title="分圆环在现代 CS 中的两大基石：NTT 快速多项式乘法与后量子格密码（ML-KEM / Kyber）">
   1. **数论变换（NTT）与无精度损失 FFT**：经典复数 FFT 用复平面上的 $2^k$ 次本原单位根 $\omega = e^{2\pi i / 2^k}$ 把 $O(N^2)$ 多项式卷积降到 $O(N \log N)$，但浮点舍入误差会导致大整数与密码学运算出错。利用本章有限域定理：只要挑一个形如 $q = c \cdot 2^k + 1$ 的素数（如常见模数 $q = 998244353 = 119 \times 2^{23} + 1$，或后量子标准 ML-KEM 的 $q = 3329 = 13 \times 2^8 + 1$），因为有限域乘法群 $\mathbb{F}_q^\times \cong C_{q-1}$ 是循环群，其内**必然存在 $2^k$ 次本原单位根 $g^{(q-1)/2^k} \in \mathbb{F}_q^\times$**，可直接把整套蝶形变换无损搬进精确整数模运算。
   2. **2-幂分圆商环 $R_q = \mathbb{Z}_q[x]/(x^N + 1)$ 与后量子密码**：当 $N = 2^{k-1}$ 时，分圆多项式退化为稀疏的二项式 $\Phi_{2N}(x) = x^N + 1$（例如 NIST 后量子密钥封装标准 ML-KEM / Kyber 选取 $N = 256,\; q = 3329$，多项式环为 $R_q = \mathbb{Z}_{3329}[x]/(x^{256} + 1)$）。
-     - **代数结构与困难性假设的分工**：$x^{256} + 1 = \Phi_{512}(x)$ 在 $\mathbb{Q}[x]$ 中不可约，使对应的整数环 $\mathbb{Z}[x]/(x^{256} + 1)$ 成为 $512$ 次分圆域的整数环，具有高度对称的理想格几何结构；方案的安全性则建立在给定参数与噪声分布下的 **Module-LWE 困难性假设**（而非仅仅依赖多项式在 $\mathbb{Q}[x]$ 上的不可约性）。
+     - **代数结构与困难性假设的分工**：$x^{256} + 1 = \Phi_{512}(x)$ 在 $\mathbb{Q}[x]$ 中不可约，由此商环 $\mathbb{Z}[x]/(x^{256} + 1)$ 同构于分圆整系数子环 $\mathbb{Z}[\zeta_{512}]$（再援引代数数论中的分圆整数环定理 $\mathcal{O}_{\mathbb{Q}(\zeta_m)} = \mathbb{Z}[\zeta_m]$，它恰好构成 $512$ 次分圆域 $\mathbb{Q}(\zeta_{512})$ 的完整整数环），赋予其高度对称的理想格几何结构；方案的安全性则建立在给定参数与噪声分布下的 **Module-LWE 困难性假设**（而非仅仅依赖多项式在 $\mathbb{Q}[x]$ 上的不可约性）。
      - **模 $q$ 分裂与部分 NTT 加速**：考察 $q = 3329$ 模 $512$ 的性质——由于 $3328 = 13 \times 256$ 可被 $256$ 整除但**不能被 $512$ 整除**，且 $3329 \equiv 257 \pmod{512}$、$257^2 \equiv 1 \pmod{512}$，故 $q = 3329$ 在 $\mathbb{Z}_{512}^\times$ 中的乘法阶恰好为 $2$。由此在 $\mathbb{F}_{3329}[x]$ 中，$\Phi_{512}(x) = x^{256} + 1$ 不分裂为一次因式，而是分解为 $256 / 2 = 128$ 个互异的**不可约二次因式**：设 $\zeta \in \mathbb{F}_{3329}^\times$ 为 $256$ 次本原单位根（满足 $\zeta^{128} = -1$），令 $\gamma_i := \zeta^{2i + 1}$（$0 \le i < 128$），则 $x^{256} + 1 = \prod_{i=0}^{127} (x^2 - \gamma_i)$（工业实现中常按 7 位二进制位反转索引重排这些因式以匹配蝶形访存顺序，不改变乘积本身）。借由环论中国剩余定理（<Ref id="ring-crt" />），$R_q \cong \prod_{i=0}^{127} \mathbb{F}_{3329}[x]/(x^2 - \gamma_i)$，从而将 $256$ 次多项式乘法化归为 7 层 NTT 蝶形变换加上 $128$ 个独立的二次商环分量乘法，大幅降低了计算开销。
 </Aside>
 
@@ -923,7 +962,18 @@ instance Fractional GF256 where
       [\mathbb{Q}(\alpha) : \mathbb{Q}] = \frac{[\mathbb{Q}(\zeta) : \mathbb{Q}]}{[\mathbb{Q}(\zeta) : \mathbb{Q}(\alpha)]} = \frac{6}{2} = 3
       $$
 
-    - **方法二（显式极小多项式）**：在 $\Phi_7(\zeta) = \zeta^6 + \zeta^5 + \zeta^4 + \zeta^3 + \zeta^2 + \zeta + 1 = 0$ 两边同除以 $\zeta^3$，得 $(\zeta^3 + \zeta^{-3}) + (\zeta^2 + \zeta^{-2}) + (\zeta + \zeta^{-1}) + 1 = 0$。利用 $\zeta^2 + \zeta^{-2} = \alpha^2 - 2$ 与 $\zeta^3 + \zeta^{-3} = \alpha^3 - 3\alpha$，化简得 $\alpha^3 + \alpha^2 - 2\alpha - 1 = 0$。检验有理根 $\pm 1$ 皆非根，故该三次多项式不可约，$[\mathbb{Q}(\alpha) : \mathbb{Q}] = 3$。
+    - **方法二（显式极小多项式）**：在 $\Phi_7(\zeta) = \zeta^6 + \zeta^5 + \zeta^4 + \zeta^3 + \zeta^2 + \zeta + 1 = 0$ 两边同除以 $\zeta^3$，配对整理并代入 $\alpha = \zeta + \zeta^{-1}$：
+
+      $$
+      \begin{aligned}
+      0
+      &= (\zeta^3 + \zeta^{-3}) + (\zeta^2 + \zeta^{-2}) + (\zeta + \zeta^{-1}) + 1 \\
+      &= (\alpha^3 - 3\alpha) + (\alpha^2 - 2) + \alpha + 1 \\
+      &= \alpha^3 + \alpha^2 - 2\alpha - 1
+      \end{aligned}
+      $$
+
+      检验有理根 $\pm 1$ 皆非根，故该三次多项式在 $\mathbb{Q}[x]$ 中不可约，从而 $[\mathbb{Q}(\alpha) : \mathbb{Q}] = 3$。
 
     因为 $3$ 不是 $2$ 的幂，由尺规作图定理（<Ref id="constructible-numbers" sub="(2)" />），$\alpha = 2\cos(2\pi/7)$ 不可尺规作图，故正七边形不能尺规作出。
   </ExerciseSolution>
