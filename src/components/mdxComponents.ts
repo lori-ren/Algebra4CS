@@ -1,5 +1,6 @@
 import { Aside } from "./Aside";
 import { Callout } from "./Callout";
+import { CommDiagram } from "./CommDiagram";
 import { Proof } from "./Proof";
 import { LabBox } from "./LabBox";
 import { Quiz, QuizOption } from "./Quiz";
@@ -15,6 +16,7 @@ export const mdxComponents = {
   pre: MdxPre,
   Aside,
   Callout,
+  CommDiagram,
   Axiom,
   Definition,
   Theorem,

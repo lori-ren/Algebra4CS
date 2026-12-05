@@ -116,3 +116,100 @@
   background: var(--bg-subtle);
   border: 1px solid var(--border);
 }
+
+.cyclo-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 290px) minmax(240px, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 10px;
+
+  @media (max-width: 740px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cyclo-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.cyclo-axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.cyclo-circle {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.3;
+  stroke-dasharray: 4 3;
+}
+
+.cyclo-poly {
+  fill: var(--accent-soft);
+  fill-opacity: 0.25;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.cyclo-arrow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.7;
+}
+
+.cyclo-node {
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible .cyclo-dot {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+}
+
+.cyclo-dot {
+  fill: var(--text-faint);
+
+  &--prim {
+    fill: var(--green);
+  }
+
+  &--orb {
+    fill: var(--amber);
+  }
+
+  &--sel {
+    fill: var(--rose);
+    stroke: var(--bg-elevated);
+    stroke-width: 2;
+  }
+}
+
+.cyclo-label {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.cyclo-info {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.cyclo-info-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}

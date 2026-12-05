@@ -220,6 +220,137 @@ export function CrtWorkbenchLab() {
             </div>
           </div>
 
+          {evaluated.result.steps.length === 2 &&
+            evaluated.result.steps[0].modulus <= 15 &&
+            evaluated.result.steps[1].modulus <= 15 && (
+              <div className="crt-grid-box">
+                <div className="ring-card-title">
+                  环同构二维坐标网（
+                  <MathTex tex="\mathbb{Z}_{m_1} \times \mathbb{Z}_{m_2}" /> 与对角环面轨迹{" "}
+                  <MathTex tex="k \mapsto (k \bmod m_1,\; k \bmod m_2)" />）
+                </div>
+                {(() => {
+                  const m1 = evaluated.result.steps[0].modulus;
+                  const m2 = evaluated.result.steps[1].modulus;
+                  const a1 = evaluated.result.steps[0].remainder;
+                  const a2 = evaluated.result.steps[1].remainder;
+                  const e1 = evaluated.result.steps[0].idempotentE;
+                  const e2 = evaluated.result.steps[1].idempotentE;
+                  const sol = evaluated.result.solution;
+                  const padL = 38;
+                  const padT = 26;
+                  const cell = Math.min(34, Math.floor(360 / Math.max(m1, m2)));
+                  const svgW = padL + m2 * cell + 20;
+                  const svgH = padT + m1 * cell + 12;
+                  const cells: Array<{ r: number; c: number; val: number }> = [];
+                  for (let k = 0; k < m1 * m2; k++) {
+                    cells.push({ r: k % m1, c: k % m2, val: k });
+                  }
+                  const selectCell = (r: number, c: number) => {
+                    setActivePresetNote(null);
+                    setRows([
+                      { remainder: String(r), modulus: String(m1) },
+                      { remainder: String(c), modulus: String(m2) },
+                    ]);
+                  };
+                  return (
+                    <svg
+                      className="crt-grid-svg"
+                      viewBox={`0 0 ${svgW} ${svgH}`}
+                      role="group"
+                      aria-label={`中国剩余定理 Z_${m1 * m2} 到 Z_${m1} x Z_${m2} 双射坐标网`}
+                    >
+                      {Array.from({ length: m2 }, (_, c) => (
+                        <text
+                          key={`col-${c}`}
+                          x={padL + c * cell + cell / 2}
+                          y={16}
+                          textAnchor="middle"
+                          className="crt-axis-lbl"
+                        >
+                          {c}
+                        </text>
+                      ))}
+                      {Array.from({ length: m1 }, (_, r) => (
+                        <text
+                          key={`row-${r}`}
+                          x={padL - 10}
+                          y={padT + r * cell + cell / 2 + 4}
+                          textAnchor="end"
+                          className="crt-axis-lbl"
+                        >
+                          {r}
+                        </text>
+                      ))}
+                      {cells.map((item) => {
+                        const isSol = item.val === sol;
+                        const isE1 = item.val === e1;
+                        const isE2 = item.val === e2;
+                        const isRowOrCol = item.r === a1 || item.c === a2;
+                        const cls = [
+                          "crt-cell",
+                          isSol ? "crt-cell--sol" : "",
+                          !isSol && (isE1 || isE2) ? "crt-cell--idem" : "",
+                          !isSol && !isE1 && !isE2 && isRowOrCol ? "crt-cell--guide" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ");
+                        return (
+                          <g
+                            key={item.val}
+                            className={cls}
+                            role="button"
+                            tabIndex={0}
+                            aria-pressed={isSol}
+                            aria-label={`选取代表元 x = ${item.val}（余数 mod ${m1} = ${item.r}，mod ${m2} = ${item.c}）`}
+                            onClick={() => selectCell(item.r, item.c)}
+                            onKeyDown={(ev) => {
+                              if (ev.key === "Enter" || ev.key === " ") {
+                                ev.preventDefault();
+                                selectCell(item.r, item.c);
+                              }
+                            }}
+                          >
+                            <rect
+                              x={padL + item.c * cell + 1}
+                              y={padT + item.r * cell + 1}
+                              width={cell - 2}
+                              height={cell - 2}
+                              rx={4}
+                            />
+                            <text
+                              x={padL + item.c * cell + cell / 2}
+                              y={padT + item.r * cell + cell / 2 + 4}
+                              textAnchor="middle"
+                            >
+                              {item.val}
+                            </text>
+                          </g>
+                        );
+                      })}
+                    </svg>
+                  );
+                })()}
+                <div className="lab-note">
+                  坐标约定：列表示 <MathTex tex={`x \\bmod ${evaluated.result.steps[1].modulus}`} />
+                  ，行表示 <MathTex tex={`x \\bmod ${evaluated.result.steps[0].modulus}`} />
+                  （点击或键盘回车任意格点切换目标余数）。
+                </div>
+                <div className="lab-note">
+                  绿格为目标唯一解 <MathTex tex={`x = ${evaluated.result.solution}`} />
+                  ，蓝格为两个正交幂等元{" "}
+                  <MathTex tex={`e_1 = ${evaluated.result.steps[0].idempotentE}`} /> （落在坐标{" "}
+                  <MathTex tex="(1, 0)" />
+                  ）与 <MathTex tex={`e_2 = ${evaluated.result.steps[1].idempotentE}`} />
+                  （落在坐标 <MathTex tex="(0, 1)" />
+                  ）：由于 <MathTex tex="\gcd(m_1, m_2) = 1" />
+                  ，从 <MathTex tex="0" /> 出发沿斜率 <MathTex tex="(+1, +1)" />{" "}
+                  绕环面走步，恰不重复地铺满全部 <MathTex tex={`${evaluated.result.productM}`} />{" "}
+                  个格点。
+                </div>
+              </div>
+            )}
+
           <div className="scroll-x">
             <table className="crt-table">
               <thead>

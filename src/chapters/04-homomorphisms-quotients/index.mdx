@@ -342,10 +342,24 @@ buildQuotient grp@(FiniteGroup n mul _) xs
   $$G / \ker(\varphi) \cong \operatorname{Im}(\varphi)$$
   且满足**交换图分解** $\varphi = \iota \circ \bar{\varphi} \circ \pi$（其中 $\pi : G \to G/K$ 为自然投射，$\iota : \operatorname{Im}(\varphi) \hookrightarrow H$ 为包含映射）。所谓“交换图”，意指沿直接路径 $\varphi$ 与沿三段流水线走结果完全一致：
 
-  ```text
-  G ──(π: 按核折叠去重)──▶ G / K ──(φ̄: 无损重命名/同构)──▶ Im(φ) ──(ι: 包含嵌入)──▶ H
-  └────────────────────────── 直接执行同态 φ ──────────────────────────────────────────┘
-  ```
+  <CommDiagram
+    width={540}
+    height={145}
+    ariaLabel="第一同构定理交换图分解 G -> G/K -> Im(φ) -> H"
+    caption="第一同构定理交换图：任意同态 $\varphi$ 唯一分解为 满投射 $\pi$ → 同构 $\bar{\varphi}$ → 单包含 $\iota$"
+    nodes={[
+      { id: "G", x: 64, y: 42, w: 80, h: 36, label: "$G$", tone: "accent" },
+      { id: "Q", x: 205, y: 42, w: 96, h: 36, label: "$G / K$", tone: "green" },
+      { id: "Im", x: 350, y: 42, w: 102, h: 36, label: "$\\operatorname{Im}(\\varphi)$", tone: "green" },
+      { id: "H", x: 486, y: 42, w: 80, h: 36, label: "$H$" },
+    ]}
+    edges={[
+      { from: "G", to: "Q", label: "$\\pi$（按核折叠）", tone: "accent", labelOffset: [0, -18], labelWidth: 112 },
+      { from: "Q", to: "Im", label: "$\\bar{\\varphi}\\;(\\cong)$", tone: "green", labelOffset: [0, -18], labelWidth: 84 },
+      { from: "Im", to: "H", label: "$\\iota$（包含）", labelOffset: [0, -18], labelWidth: 80 },
+      { from: "G", to: "H", label: "直接同态 $\\varphi = \\iota \\circ \\bar{\\varphi} \\circ \\pi$", tone: "amber", curve: -74, labelOffset: [0, 14], labelWidth: 196 },
+    ]}
+  />
 </Theorem>
 
 <Proof defaultOpen={true}>
@@ -402,13 +416,24 @@ buildQuotient grp@(FiniteGroup n mul _) xs
 基于第一同构定理，我们可以顺理成章地推导其余三条结构定理。在阅读正式陈述前，先用一句直觉把握它们各自解决什么问题：
 - **第二同构定理（钻石定理）**：把子群 $H$ 投影到模去 $N$ 的世界里，结果落进 $HN/N$，而 $H$ 内部恰好与 $N$ 重叠的那块 $H \cap N$ 被压成了单位元，因此 $HN/N \cong H/(H \cap N)$。把四个子群按包含关系画成菱形（“钻石”），两条平行对边对应的商群恰好同构：
 
-  ```text
-           HN
-         /    \
-        H      N       左斜边 H / (H ∩ N)  ≅  右斜边 HN / N
-         \    /
-          H ∩ N
-  ```
+  <CommDiagram
+    width={420}
+    height={196}
+    ariaLabel="第二同构定理钻石子群格：HN、H、N、H∩N"
+    caption="钻石子群格：两条蓝色平行对边对应的商群同构 $HN / N \cong H / (H \cap N)$"
+    nodes={[
+      { id: "HN", x: 210, y: 32, w: 86, h: 34, label: "$HN$", tone: "accent" },
+      { id: "H", x: 105, y: 98, w: 78, h: 34, label: "$H$", tone: "green" },
+      { id: "N", x: 315, y: 98, w: 78, h: 34, label: "$N$", tone: "amber" },
+      { id: "I", x: 210, y: 164, w: 96, h: 34, label: "$H \\cap N$", tone: "sky" },
+    ]}
+    edges={[
+      { from: "H", to: "HN", noArrow: true },
+      { from: "N", to: "HN", label: "$HN / N$", tone: "accent", noArrow: true, labelOffset: [38, -4], labelWidth: 84 },
+      { from: "I", to: "H", label: "$H / (H \\cap N)$", tone: "accent", noArrow: true, labelOffset: [-48, 4], labelWidth: 110 },
+      { from: "I", to: "N", noArrow: true },
+    ]}
+  />
 
 - **第三同构定理（约分定理）**：先模去小正规子群 $K$，再对商群模去 $H/K$，相当于分两步丢弃信息，与一次性直接模去大正规子群 $H$ 结果完全相同（好比分数约分 $\frac{G/K}{H/K} \cong G/H$）；
 - **第四同构定理（格对应定理）**：既然商群 $G/N$ 把 $N$ 整个压成单位元，它的每个子群在拉回 $G$ 时必然自动吞并整个 $N$，因此 $G/N$ 的子群格与 $G$ 中“位于 $N$ 上方”的子群格保序一一对应。

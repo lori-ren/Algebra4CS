@@ -87,12 +87,23 @@ import { CrtWorkbenchLab } from "./CrtWorkbenchLab";
 
 这几类环形成了清晰严格的包含层级（每一步都是严格真包含）：
 
-```text
-域 (Field: Q, R, C, Z_p)
-  ⊂ 整环 (Integral Domain: Z, Z[i], F[x])
-  ⊂ 交换含幺环 (Commutative Unital Ring: Z_6, Z x Z)
-  ⊂ 一般含幺环 (Unital Ring: M_n(R), H)
-```
+<CommDiagram
+  width={560}
+  height={118}
+  ariaLabel="环的包含层次：域 ⊂ 整环 ⊂ 交换含幺环 ⊂ 一般含幺环"
+  caption="环系严格真包含链：从左到右逐级放松乘法公理（放宽可逆性 → 允许零因子 → 允许非交换）"
+  nodes={[
+    { id: "F", x: 64, y: 58, w: 112, h: 52, label: "**域**", sublabel: "$\\mathbb{Q},\\mathbb{R},\\mathbb{Z}_p$", tone: "green" },
+    { id: "ID", x: 204, y: 58, w: 118, h: 52, label: "**整环**", sublabel: "$\\mathbb{Z},\\mathbb{Z}[i],F[x]$", tone: "sky" },
+    { id: "CR", x: 350, y: 58, w: 124, h: 52, label: "**交换含幺环**", sublabel: "$\\mathbb{Z}_6,\\mathbb{Z}\\times\\mathbb{Z}$", tone: "amber" },
+    { id: "UR", x: 494, y: 58, w: 114, h: 52, label: "**一般含幺环**", sublabel: "$M_n(\\mathbb{R}),\\mathbb{H}$", tone: "accent" },
+  ]}
+  edges={[
+    { from: "F", to: "ID", label: "$\\subsetneq$", tone: "green", labelWidth: 28 },
+    { from: "ID", to: "CR", label: "$\\subsetneq$", tone: "sky", labelWidth: 28 },
+    { from: "CR", to: "UR", label: "$\\subsetneq$", tone: "amber", labelWidth: 28 },
+  ]}
+/>
 
 立即检验几条最关键的相互作用性质，其中第 3 条是全书有限域理论的第一个惊艳定理：
 

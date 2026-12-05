@@ -1,3 +1,4 @@
+import { CyclotomicRootsLab } from "./CyclotomicRootsLab";
 import { FiniteFieldLab } from "./FiniteFieldLab";
 
 # 域扩张、分裂域、有限域与分圆扩张
@@ -699,6 +700,10 @@ instance Fractional GF256 where
 
   > **有趣反例提醒**：前 $104$ 个分圆多项式的系数全都落在 $\{-1, 0, +1\}$ 中，直到 **$n = 105 = 3 \times 5 \times 7$**（三个奇素数之积）才首次出现绝对值为 $2$ 的系数（$\Phi_{105}(x)$ 的 $x^7$ 与 $x^{41}$ 项系数为 $-2$）。在代数中切忌仅凭前 100 个例子猜想普遍规律。
 </Example>
+
+在下面的复平面单位圆画板中切换不同的阶数 $n$ 与分圆自同构 $\sigma_m : \zeta_n \mapsto \zeta_n^m$，直观观察本原 $n$ 次单位根（$\Phi_n(x)$ 的根集）如何在单位圆上彼此置换，以及每个低阶单位根如何各自落入 $\Phi_d(x)$（$d \mid n$）的伽罗瓦轨道中：
+
+<CyclotomicRootsLab />
 
 <Aside kind="case" title="分圆环在现代 CS 中的两大基石：NTT 快速多项式乘法与后量子格密码（ML-KEM / Kyber）">
   1. **数论变换（NTT）与无精度损失 FFT**：经典复数 FFT 用复平面上的 $2^k$ 次本原单位根 $\omega = e^{2\pi i / 2^k}$ 把 $O(N^2)$ 多项式卷积降到 $O(N \log N)$，但浮点舍入误差会导致大整数与密码学运算出错。利用本章有限域定理：只要挑一个形如 $q = c \cdot 2^k + 1$ 的素数（如常见模数 $q = 998244353 = 119 \times 2^{23} + 1$，或后量子标准 ML-KEM 的 $q = 3329 = 13 \times 2^8 + 1$），因为有限域乘法群 $\mathbb{F}_q^\times \cong C_{q-1}$ 是循环群，其内**必然存在 $2^k$ 次本原单位根 $g^{(q-1)/2^k} \in \mathbb{F}_q^\times$**，可直接把整套蝶形变换无损搬进精确整数模运算。

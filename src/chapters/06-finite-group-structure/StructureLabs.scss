@@ -116,3 +116,78 @@
   border: 1px solid var(--border);
   font-family: var(--font-mono);
 }
+
+.semidirect-cayley-graph {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.semidirect-svg {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 6px auto 8px;
+}
+
+.semi-edge-n {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 1.5;
+  opacity: 0.78;
+}
+
+.semi-arrow-n {
+  fill: var(--sky);
+}
+
+.semi-edge-h {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+  opacity: 0.75;
+}
+
+.semi-arrow-h {
+  fill: var(--amber);
+}
+
+.semi-node {
+  cursor: pointer;
+
+  circle {
+    fill: var(--bg-elevated);
+    stroke: var(--border-strong);
+    stroke-width: 1.4;
+  }
+
+  text {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    fill: var(--text);
+    pointer-events: none;
+  }
+
+  &--x circle {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+
+  &--prod circle {
+    fill: var(--green-soft);
+    stroke: var(--green);
+    stroke-width: 2.2;
+  }
+
+  &--mirror circle {
+    fill: var(--amber-soft);
+    stroke: var(--amber);
+    stroke-width: 2;
+  }
+}

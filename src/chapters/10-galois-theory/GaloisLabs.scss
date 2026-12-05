@@ -13,7 +13,7 @@
 
 .galois-dual-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 12px;
   margin-top: 10px;
 }
@@ -30,7 +30,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-size: 13.5px;
   font-weight: 700;
   color: var(--accent);
@@ -42,71 +42,112 @@
   color: var(--text-muted);
 }
 
-.galois-tier-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.galois-tier-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  padding: 6px 4px;
-  border-radius: var(--radius-sm);
+.galois-hasse-svg {
+  width: 100%;
+  height: auto;
+  display: block;
   background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
-.galois-node-btn {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 10px;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid var(--border-strong);
-  background: var(--bg-elevated);
-  color: var(--text);
-  font-size: 13px;
-  cursor: pointer;
+.galois-edge {
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease,
-    transform 0.12s ease;
-
-  &:hover {
-    border-color: var(--accent);
-  }
-
-  &--selected {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    box-shadow: 0 0 0 2px var(--accent-border);
-  }
+    stroke 0.15s ease,
+    stroke-width 0.15s ease;
 
   &--ancestor {
-    border-color: var(--sky);
-    background: var(--sky-soft);
+    stroke: var(--sky);
+    stroke-width: 2.3;
   }
 
   &--descendant {
-    border-color: var(--green);
-    background: var(--green-soft);
-  }
-
-  &--normal {
-    border-style: solid;
-  }
-
-  &--nonnormal {
-    border-style: dashed;
+    stroke: var(--green);
+    stroke-width: 2.3;
   }
 }
 
-.galois-node-meta {
-  font-size: 11.5px;
+.galois-svg-node {
+  cursor: pointer;
+  outline: none;
+
+  &:hover .galois-svg-box {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  &:focus-visible .galois-svg-focus-ring {
+    stroke: var(--amber);
+    stroke-opacity: 1;
+  }
+}
+
+.galois-svg-focus-ring {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 2.2;
+  stroke-opacity: 0;
+  pointer-events: none;
+}
+
+.galois-svg-box {
+  fill: var(--bg-elevated);
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+  transition:
+    fill 0.15s ease,
+    stroke 0.15s ease;
+
+  &--selected {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2.3;
+  }
+
+  &--ancestor {
+    fill: var(--sky-soft);
+    stroke: var(--sky);
+    stroke-width: 1.8;
+  }
+
+  &--descendant {
+    fill: var(--green-soft);
+    stroke: var(--green);
+    stroke-width: 1.8;
+  }
+
+  &--nonnormal {
+    stroke-dasharray: 4 3;
+  }
+}
+
+.galois-svg-node-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  box-sizing: border-box;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.galois-svg-node-tex {
+  font-size: 11px;
+  line-height: 1.15;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.galois-svg-node-meta {
+  font-size: 9.5px;
   color: var(--text-muted);
+  line-height: 1.1;
+  margin-top: 2px;
 }
 
 .galois-legend {

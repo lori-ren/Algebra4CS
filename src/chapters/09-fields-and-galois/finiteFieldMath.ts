@@ -153,15 +153,18 @@ export function gf2nMul(a: number, b: number, spec: Gf2nSpec): number {
   return f2PolyDivMod(f2PolyMulRaw(a, b), spec.modulus).r;
 }
 
-/** Fast modular exponentiation in GF(2^n). */
+/** Fast modular exponentiation in GF(2^n) for non-negative safe integer exponents. */
 export function gf2nPow(base: number, exp: number, spec: Gf2nSpec): number {
+  if (!Number.isSafeInteger(exp) || exp < 0) {
+    throw new RangeError(`Exponent must be a non-negative safe integer, received ${exp}`);
+  }
   let res = 1;
   let b = f2PolyDivMod(base, spec.modulus).r;
   let e = exp;
   while (e > 0) {
-    if ((e & 1) === 1) res = gf2nMul(res, b, spec);
+    if (e % 2 === 1) res = gf2nMul(res, b, spec);
     b = gf2nMul(b, b, spec);
-    e >>>= 1;
+    e = Math.floor(e / 2);
   }
   return res;
 }

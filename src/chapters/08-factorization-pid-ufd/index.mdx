@@ -1,3 +1,4 @@
+import { GaussianLatticeLab } from "./GaussianLatticeLab";
 import { PolyEuclidLab } from "./PolyEuclidLab";
 
 # 多项式环与唯一分解理论（ED ⊂ PID ⊂ UFD）
@@ -193,6 +194,10 @@ import { PolyEuclidLab } from "./PolyEuclidLab";
 
      因此 **$\mathbb{Z}[i]$ 是欧几里得整环**（进而为 PID 与 UFD）——这正是本章挑战习题 <Ref id="ex-8-6" /> 证明费马两平方和定理的发动机。
 </Example>
+
+在下面的复平面格点画板中微调被除数 $\alpha$ 与除数 $\beta$，直接看到理想 $(\beta) = \mathbb{Z}[i] \cdot \beta$ 的旋转缩放正方形格网如何把余数 $r = \alpha - q\beta$ 牢牢锁在半径 $\frac{\sqrt{2}}{2}|\beta|$ 的圆内：
+
+<GaussianLatticeLab />
 
 ### 3.2 第二级跃升：$\text{PID} \implies \text{UFD}$
 

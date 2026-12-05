@@ -187,7 +187,7 @@
 .ring-ideal-tag {
   font-size: 11px;
   padding: 1px 5px;
-  border-radius: var(--radius-pill);
+  border-radius: $radius-pill;
   background: var(--amber-soft);
   color: var(--amber);
   font-weight: 700;
@@ -221,5 +221,79 @@
   td {
     padding: 7px 10px;
     vertical-align: middle;
+  }
+}
+
+.crt-grid-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.crt-grid-svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 6px auto 8px;
+}
+
+.crt-axis-lbl {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--text-muted);
+}
+
+.crt-axis-title {
+  font-size: 11px;
+  fill: var(--text-secondary);
+}
+
+.crt-cell {
+  cursor: pointer;
+  outline: none;
+
+  rect {
+    fill: var(--bg-elevated);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+
+  text {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--text);
+    pointer-events: none;
+  }
+
+  &:hover rect,
+  &:focus-visible rect {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  &--guide rect {
+    fill: var(--amber-soft);
+    stroke: var(--amber);
+  }
+
+  &--idem rect {
+    fill: var(--sky-soft);
+    stroke: var(--sky);
+    stroke-width: 1.6;
+  }
+
+  &--sol rect {
+    fill: var(--green-soft);
+    stroke: var(--green);
+    stroke-width: 2;
+  }
+
+  &--sol text {
+    fill: var(--green);
+    font-weight: 700;
   }
 }

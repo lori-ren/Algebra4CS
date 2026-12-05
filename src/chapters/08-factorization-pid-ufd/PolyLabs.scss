@@ -79,3 +79,99 @@
   line-height: 1.7;
   overflow-x: auto;
 }
+
+.gauss-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(240px, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 10px;
+
+  @media (max-width: 760px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gauss-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.gauss-grid {
+  stroke: var(--border);
+  stroke-width: 0.6;
+}
+
+.gauss-axis {
+  stroke: var(--border-strong);
+  stroke-width: 1.3;
+}
+
+.gauss-cell {
+  fill: var(--accent-soft);
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  fill-opacity: 0.5;
+}
+
+.gauss-bound-circle {
+  fill: none;
+  stroke: var(--amber);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 3;
+}
+
+.gauss-dot-ideal {
+  fill: var(--green);
+  opacity: 0.72;
+}
+
+.gauss-dot-qb {
+  fill: var(--accent);
+}
+
+.gauss-dot-alpha {
+  fill: var(--rose);
+}
+
+.gauss-rem-vec {
+  stroke: var(--rose);
+  stroke-width: 2;
+}
+
+.gauss-tag {
+  fill: var(--rose);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.gauss-tag-qb {
+  fill: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.gauss-panel {
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.gauss-title {
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.gauss-formula {
+  margin-top: 8px;
+}

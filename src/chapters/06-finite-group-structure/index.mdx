@@ -565,13 +565,24 @@ $$
 
     令交集 **$K := M \cap N$**。因 $M, N \trianglelefteq G$，必有 $K \trianglelefteq M$ 且 $K \trianglelefteq N$，四个子群构成如下“钻石”结构：
 
-    ```text
-           G = MN
-          /      \
-         M        N
-          \      /
-         K = M ∩ N
-    ```
+    <CommDiagram
+      width={440}
+      height={200}
+      ariaLabel="Jordan-Holder 证明中的钻石正规子群格：G=MN、M、N、K=M∩N"
+      caption="钻石交叉法：对边同构 $G/M \cong N/K$（蓝）与 $G/N \cong M/K$（绿）将两条合成列因子精准对齐"
+      nodes={[
+        { id: "G", x: 220, y: 32, w: 108, h: 34, label: "$G = MN$", tone: "accent" },
+        { id: "M", x: 108, y: 100, w: 74, h: 34, label: "$M$", tone: "green" },
+        { id: "N", x: 332, y: 100, w: 74, h: 34, label: "$N$", tone: "amber" },
+        { id: "K", x: 220, y: 168, w: 118, h: 34, label: "$K = M \\cap N$", tone: "sky" },
+      ]}
+      edges={[
+        { from: "M", to: "G", label: "$G / M$", tone: "accent", noArrow: true, labelOffset: [-34, -6], labelWidth: 74 },
+        { from: "N", to: "G", label: "$G / N$", tone: "green", noArrow: true, labelOffset: [34, -6], labelWidth: 74 },
+        { from: "K", to: "M", label: "$M / K$", tone: "green", noArrow: true, labelOffset: [-34, 6], labelWidth: 74 },
+        { from: "K", to: "N", label: "$N / K$", tone: "accent", noArrow: true, labelOffset: [34, 6], labelWidth: 74 },
+      ]}
+    />
 
     套用第二同构定理（<Ref id="iso-theorems-234" sub="(1)" />）得到两组关键的“对边同构”：
 
