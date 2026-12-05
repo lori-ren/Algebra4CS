@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { CommDiagram, type DiagramEdge, type DiagramNode } from "@/components/CommDiagram";
 import { CustomSelect } from "@/components/CustomSelect";
 import { LabBox } from "@/components/LabBox";
 import { MathTex } from "@/components/MathTex";
@@ -90,14 +91,171 @@ export function NaturalityAdjunctionLab() {
   );
 
   const cycleGenVal = (ch: Letter) => {
-    setGenMap((prev) => ({ ...prev, [ch]: (prev[ch] % 6) + 1 }));
+    setGenMap((prev) => {
+      if (monoidId === "addMod5") {
+        const curMod = ((prev[ch] % 5) + 5) % 5;
+        return { ...prev, [ch]: (curMod + 1) % 5 };
+      }
+      return { ...prev, [ch]: (prev[ch] % 6) + 1 };
+    });
   };
+
+  const natDiagram = useMemo((): { nodes: DiagramNode[]; edges: DiagramEdge[] } => {
+    const ok = natData.result.commutes;
+    const F = natData.spec.sourceFunctor;
+    const G = natData.spec.targetFunctor;
+    return {
+      nodes: [
+        {
+          id: "FA",
+          x: 118,
+          y: 44,
+          w: 162,
+          h: 48,
+          label: `$\\mathrm{${F}}(A)$`,
+          sublabel: `\`${natData.result.inputDisplay}\``,
+          tone: "amber",
+        },
+        {
+          id: "FB",
+          x: 402,
+          y: 44,
+          w: 162,
+          h: 48,
+          label: `$\\mathrm{${F}}(B)$`,
+          sublabel: `\`${natData.result.path1Step1}\``,
+          tone: "sky",
+        },
+        {
+          id: "GA",
+          x: 118,
+          y: 168,
+          w: 162,
+          h: 48,
+          label: `$\\mathrm{${G}}(A)$`,
+          sublabel: `\`${natData.result.path2Step1}\``,
+          tone: "accent",
+        },
+        {
+          id: "GB",
+          x: 402,
+          y: 168,
+          w: 184,
+          h: 56,
+          label: `$\\mathrm{${G}}(B)$`,
+          sublabel: ok
+            ? `\`${natData.result.path1Final}\` ✓`
+            : `上:\`${natData.result.path1Final}\` ≠ 下:\`${natData.result.path2Final}\``,
+          tone: ok ? "green" : "rose",
+        },
+      ],
+      edges: [
+        {
+          from: "FA",
+          to: "FB",
+          label: `$\\mathrm{${F}}(f)$`,
+          tone: "sky",
+          labelOffset: [0, -16],
+          labelWidth: 68,
+        },
+        {
+          from: "FB",
+          to: "GB",
+          label: "$\\alpha_B$",
+          tone: ok ? "sky" : "rose",
+          labelOffset: [28, 0],
+          labelWidth: 46,
+        },
+        {
+          from: "FA",
+          to: "GA",
+          label: "$\\alpha_A$",
+          tone: "accent",
+          labelOffset: [-28, 0],
+          labelWidth: 46,
+        },
+        {
+          from: "GA",
+          to: "GB",
+          label: `$\\mathrm{${G}}(f)$`,
+          tone: ok ? "accent" : "rose",
+          labelOffset: [0, 16],
+          labelWidth: 68,
+        },
+      ],
+    };
+  }, [natData]);
+
+  const adjDiagram = useMemo((): { nodes: DiagramNode[]; edges: DiagramEdge[] } => {
+    const concatStr = formatWord(adjData.result.concatWord);
+    return {
+      nodes: [
+        {
+          id: "S",
+          x: 102,
+          y: 44,
+          w: 146,
+          h: 48,
+          label: "$\\Sigma = \\{a,b,c\\}$",
+          sublabel: `\`a↦${adjData.result.inputMap.a}, b↦${adjData.result.inputMap.b}, c↦${adjData.result.inputMap.c}\``,
+          tone: "amber",
+        },
+        {
+          id: "UF",
+          x: 398,
+          y: 44,
+          w: 166,
+          h: 48,
+          label: "$U(\\Sigma^*)$（自由列表）",
+          sublabel: `字 \`${concatStr}\``,
+          tone: "accent",
+        },
+        {
+          id: "UM",
+          x: 398,
+          y: 168,
+          w: 166,
+          h: 48,
+          label: `$U(M)$（${adjData.monoid.opSymbol}）`,
+          sublabel: `归约值 \`${adjData.result.evalConcat}\``,
+          tone: "green",
+        },
+      ],
+      edges: [
+        {
+          from: "S",
+          to: "UF",
+          label: "$\\eta_\\Sigma$（单字符嵌入）",
+          tone: "accent",
+          labelOffset: [0, -17],
+          labelWidth: 122,
+        },
+        {
+          from: "UF",
+          to: "UM",
+          label: "$\\exists!\\,U(\\tilde{f})$",
+          tone: "green",
+          dashed: true,
+          labelOffset: [42, 0],
+          labelWidth: 80,
+        },
+        {
+          from: "S",
+          to: "UM",
+          label: "$f : \\Sigma \\to U(M)$",
+          tone: "amber",
+          labelOffset: [-42, 12],
+          labelWidth: 112,
+        },
+      ],
+    };
+  }, [adjData]);
 
   return (
     <LabBox
       tag="交互实验"
       title="自然性交换方块与自由-忘却伴随双射验证台"
-      note="实时比对自然性方块两条复合路径 $\alpha_B \circ F(f)$ 与 $G(f) \circ \alpha_A$，并检验自由幺半群伴随双射 $\operatorname{Hom}_{\mathbf{Mon}}(\Sigma^*, M) \cong \operatorname{Hom}_{\mathbf{Set}}(\Sigma, U(M))$"
+      note="实时在矢量交换图上比对自然性方块两条路径 $\alpha_B \circ F(f)$ 与 $G(f) \circ \alpha_A$，并验证自由幺半群伴随双射 $\operatorname{Hom}_{\mathbf{Mon}}(\Sigma^*, M) \cong \operatorname{Hom}_{\mathbf{Set}}(\Sigma, U(M))$"
     >
       <div className="lab-controls lab-controls--tight">
         <button
@@ -179,6 +337,19 @@ export function NaturalityAdjunctionLab() {
               </button>
             </div>
           )}
+
+          <CommDiagram
+            width={520}
+            height={216}
+            ariaLabel="实时自然性交换方块"
+            caption={
+              natData.result.commutes
+                ? "蓝路（先 $F(f)$ 再 $\\alpha_B$）与紫路（先 $\\alpha_A$ 再 $G(f)$）精准汇合于同一输出"
+                : "红框警示：两条复合路径产生分歧，自然性方块破裂"
+            }
+            nodes={natDiagram.nodes}
+            edges={natDiagram.edges}
+          />
 
           <div className="func-square-grid">
             <div className="func-path-box">
@@ -266,6 +437,15 @@ export function NaturalityAdjunctionLab() {
               </button>
             ))}
           </div>
+
+          <CommDiagram
+            width={520}
+            height={214}
+            ariaLabel="自由-忘却伴随单位泛性质三角图"
+            caption="伴随单位 $\eta_\Sigma$ 诱导唯一幺半群同态 $\tilde{f}$：$U(\tilde{f}) \circ \eta_\Sigma = f$"
+            nodes={adjDiagram.nodes}
+            edges={adjDiagram.edges}
+          />
 
           <div className="scroll-x">
             <table className="func-table">

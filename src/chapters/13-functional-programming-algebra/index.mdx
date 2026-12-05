@@ -1,3 +1,4 @@
+import { FAlgebraTreeLab } from "./FAlgebraTreeLab";
 import { TypeclassDesugarLab } from "./TypeclassDesugarLab";
 
 # 函数式编程中的代数抽象：Haskell、C++ 与 TypeScript 实战
@@ -26,16 +27,29 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
 
 从第 1 章到第 12 章建立的代数结构，在 Haskell `base` 标准库中按 Kind 与超类继承关系组织为如下清晰层级（注意 `Foldable` 并不以 `Functor` 为超类，而 `Traversable` 同时继承自 `Functor` 与 `Foldable`，其 `traverse` 方法对**效应参数 `f`** 施加 `Applicative f` 约束，并非 `Applicative` 的子类）：
 
-```text
-  值层面（Kind: *）:       Semigroup ──▶ Monoid
-
-  容器层面（Kind: * -> *）:
-    Functor ──▶ Applicative ──▶ Monad
-       │
-       └──▶ Traversable   (方法 traverse 使用 Applicative 效应 f)
-                ▲
-    Foldable ───┘
-```
+<CommDiagram
+  width={540}
+  height={232}
+  ariaLabel="Haskell Typeclass 代数层级：值层面 Semigroup->Monoid 与容器层面 Functor->Applicative->Monad 及 Foldable/Traversable"
+  caption="Typeclass 超类继承图：实线箭头表示超类约束（如 `Monad` 继承 `Applicative`），虚线表示 `traverse` 依赖 `Applicative` 效应"
+  nodes={[
+    { id: "Semi", x: 136, y: 38, w: 126, h: 44, label: "`Semigroup`", sublabel: "Kind `*`", tone: "amber" },
+    { id: "Mon", x: 386, y: 38, w: 126, h: 44, label: "`Monoid`", sublabel: "Kind `*`", tone: "amber" },
+    { id: "Func", x: 96, y: 120, w: 122, h: 44, label: "`Functor`", sublabel: "Kind `* -> *`", tone: "sky" },
+    { id: "App", x: 274, y: 120, w: 132, h: 44, label: "`Applicative`", sublabel: "松散幺半函子", tone: "accent" },
+    { id: "Mnd", x: 454, y: 120, w: 122, h: 44, label: "`Monad`", sublabel: "Kleisli 单子", tone: "green" },
+    { id: "Fold", x: 96, y: 198, w: 122, h: 44, label: "`Foldable`", sublabel: "`foldMap`", tone: "sky" },
+    { id: "Trav", x: 274, y: 198, w: 132, h: 44, label: "`Traversable`", sublabel: "`traverse`", tone: "green" },
+  ]}
+  edges={[
+    { from: "Semi", to: "Mon", label: "加单位元 `mempty`", tone: "amber", labelOffset: [0, -16], labelWidth: 118 },
+    { from: "Func", to: "App", label: "`pure`, `<*>`", tone: "accent", labelOffset: [0, -16], labelWidth: 82 },
+    { from: "App", to: "Mnd", label: "`>>=` / `join`", tone: "green", labelOffset: [0, -16], labelWidth: 82 },
+    { from: "Func", to: "Trav", label: "超类", tone: "sky", labelOffset: [16, -8], labelWidth: 38 },
+    { from: "Fold", to: "Trav", label: "超类", tone: "sky", labelOffset: [0, 15], labelWidth: 42 },
+    { from: "Trav", to: "App", label: "使用效应 `f`", tone: "accent", dashed: true, labelOffset: [46, 0], labelWidth: 78 },
+  ]}
+/>
 
 <Definition id="typeclass-hierarchy" title="函数式核心 Typeclass 接口及其必须遵守的代数定律">
   以下定律均在纯、总函数及外延相等的理想化语义下陈述：
@@ -51,7 +65,7 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
      - **恒等律**：`pure id <*> v = v`；
      - **复合律**：`pure (.) <*> u <*> v <*> w = u <*> (v <*> w)`；
      - **同态律**：`pure f <*> pure x = pure (f x)`；
-     - **交换求值律**：`u <*> pure y = pure ($ y) <*> u`；
+     - **交换求值律**：`u <*> pure y = pure ($ y) <*> u`（其中切片 `($ y)` 即函数 `\f -> f y`，把参数 `y` 喂给输入函数 `f`）；
      - **与 `Functor` 兼容**：`fmap f x = pure f <*> x`。
   4. **`Monad`（单子）**（对应第 12 章 <Ref id="monad-kleisli-equiv" />）：
      - 继承自 `Applicative`，增加 `(>>=) :: m a -> (a -> m b) -> m b`，满足左单位律、右单位律与结合律，且须满足与 `Applicative` 的兼容性：`mf <*> mx = mf >>= (\f -> fmap f mx)`（且 `return = pure`）。
@@ -61,8 +75,178 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
        - **自然性**：对任意 Applicative 同态 $t : f \Rightarrow g$（即保 `pure` 与 `<*>` 的自然变换），有 `t . traverse f = traverse (t . f)`；
        - **恒等律**：`traverse Identity = Identity`（其中 `Identity a` 为平凡恒等容器）；
        - **复合律**：`traverse (Compose . fmap g . f) = Compose . fmap (traverse g) . traverse f`（其中 `Compose f g a = f (g a)` 为两层 Applicative 的复合）；
-       - **与 `Functor` / `Foldable` 一致**：`fmap f = runIdentity . traverse (Identity . f)`，`foldMap f = getConst . traverse (Const . f)`（借助第 3 题的 `Const m`）。
+       - **与 `Functor` / `Foldable` 一致**：`fmap f = runIdentity . traverse (Identity . f)`，`foldMap f = getConst . traverse (Const . f)`（其中常值容器 `Const m a` 仅保存一个幺半群值 `m` 而忽略类型参数 `a`，详见习题 <Ref id="ex-13-3" />）。
 </Definition>
+
+<Proposition id="applicative-lax-monoidal" title="Applicative 函子与松散幺半函子（Lax Monoidal Functor）的等价性">
+  在理想化的纯总函数范畴（$\mathbf{Set}$）上，为一个自函子 $F$ 配备满足四条 Applicative 律与 `Functor` 兼容律的 `(pure, <*>)`，与为其配备一对操作 `(unit, zip)`（关于笛卡尔积的**松散幺半函子**结构）严格等价：
+
+  $$
+  \begin{aligned}
+  \mathrm{unit} &: \mathbf{1} \longrightarrow F(\mathbf{1}) \\
+  \mathrm{zip}_{A, B} &: F(A) \times F(B) \longrightarrow F(A \times B)
+  \end{aligned}
+  $$
+
+  其中 `zip` 满足如下四条**松散幺半公理**（记 $\alpha((a, b), c) = (a, (b, c))$，$\lambda((), a) = a$，$\rho(a, ()) = a$）：
+  1. **自然性**：$\mathrm{fmap}\,(f \times g)\,(\mathrm{zip}(u, v)) = \mathrm{zip}(\mathrm{fmap}\,f\,u,\; \mathrm{fmap}\,g\,v)$；
+  2. **结合相干律**：$\mathrm{fmap}\,\alpha\,\bigl(\mathrm{zip}(\mathrm{zip}(u, v), w)\bigr) = \mathrm{zip}\bigl(u,\; \mathrm{zip}(v, w)\bigr)$；
+  3. **左单位相干律**：$\mathrm{fmap}\,\lambda\,\bigl(\mathrm{zip}(\mathrm{unit}(), v)\bigr) = v$；
+  4. **右单位相干律**：$\mathrm{fmap}\,\rho\,\bigl(\mathrm{zip}(u, \mathrm{unit}())\bigr) = u$。
+
+  两者之间的显式互译公式为：
+
+  $$
+  \begin{aligned}
+  \mathrm{unit}() &= \mathrm{pure}(()) \\
+  \mathrm{zip}(u, v) &= \mathrm{fmap}\,(\lambda a\,b.\,(a, b))\,u \mathbin{\texttt{<*>}} v \\
+  \mathrm{pure}(x) &= \mathrm{fmap}\,(\lambda\_.\,x)\,(\mathrm{unit}()) \\
+  mf \mathbin{\texttt{<*>}} mx &= \mathrm{fmap}\,(\lambda(f, x).\,f(x))\,(\mathrm{zip}(mf, mx))
+  \end{aligned}
+  $$
+</Proposition>
+
+<Proof title="完整证明两套结构的定律迁移与双边互逆">
+  **思路导航**：应用操作 `(<*>)` 可以分解为先用 `zip` 并排打包两个容器 `F A` 与 `F B`，再用 `fmap` 对其中的函数和值执行求值。证明分为三步：（1）验证由 `(pure, <*>)` 定义出的 `(unit, zip)` 满足松散幺半四公理；（2）验证由 `(unit, zip)` 定义出的 `(pure, <*>)` 满足 `Functor` 兼容律及四条 Applicative 律；（3）验证两条互译公式互为逆映射。记 $\mathrm{app}(f, x) := f(x)$、$\mathrm{pair}(a) := \lambda b.\,(a, b)$。
+
+  **第一步：`Applicative` $\implies$ 松散幺半四公理**：
+  - **自然性**：先利用兼容律与复合律展开左端与右端：
+
+    $$
+    \begin{aligned}
+    \mathrm{zip}(\mathrm{fmap}\,f\,u,\; \mathrm{fmap}\,g\,v)
+    &= \bigl(\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} (\mathrm{pure}(f) \mathbin{\texttt{<*>}} u)\bigr) \mathbin{\texttt{<*>}} (\mathrm{pure}(g) \mathbin{\texttt{<*>}} v) \\
+    &= \bigl(\mathrm{pure}(\lambda a\,b.\,(f(a), g(b))) \mathbin{\texttt{<*>}} u\bigr) \mathbin{\texttt{<*>}} v \\
+    &= \mathrm{pure}(f \times g) \mathbin{\texttt{<*>}} \bigl(\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} u \mathbin{\texttt{<*>}} v\bigr) \\
+    &= \mathrm{fmap}\,(f \times g)\,\bigl(\mathrm{zip}(u, v)\bigr)
+    \end{aligned}
+    $$
+
+    其中每一步合并纯函数均反复应用 Applicative 复合律与同态律（把左侧的纯函数拉到同一个 `pure(...)` 中按普通函数复合）。
+  - **结合相干律**：令 $h_L(a)(b)(c) := (a, (b, c)) = \alpha((a, b), c)$。反复使用兼容律、复合律与同态律把两侧的纯构造器全部合并到最左端：
+
+    $$
+    \begin{aligned}
+    \mathrm{fmap}\,\alpha\,\bigl(\mathrm{zip}(\mathrm{zip}(u, v), w)\bigr)
+    &= \mathrm{pure}(\alpha) \mathbin{\texttt{<*>}} \bigl(\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} (\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} u \mathbin{\texttt{<*>}} v) \mathbin{\texttt{<*>}} w\bigr) \\
+    &= \mathrm{pure}(h_L) \mathbin{\texttt{<*>}} u \mathbin{\texttt{<*>}} v \mathbin{\texttt{<*>}} w \\
+    &= \mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} u \mathbin{\texttt{<*>}} (\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} v \mathbin{\texttt{<*>}} w) \\
+    &= \mathrm{zip}\bigl(u,\; \mathrm{zip}(v, w)\bigr)
+    \end{aligned}
+    $$
+
+  - **左右单位相干律**：
+    - 左单位：
+
+      $$
+      \begin{aligned}
+      \mathrm{fmap}\,\lambda\,\bigl(\mathrm{zip}(\mathrm{pure}(()), v)\bigr)
+      &= \mathrm{pure}(\lambda) \mathbin{\texttt{<*>}} \bigl(\mathrm{pure}(\mathrm{pair}(())) \mathbin{\texttt{<*>}} v\bigr) && \text{（兼容律与同态律）} \\
+      &= \mathrm{pure}\bigl(\lambda \circ \mathrm{pair}(())\bigr) \mathbin{\texttt{<*>}} v && \text{（复合律与同态律）} \\
+      &= \mathrm{pure}(\operatorname{id}) \mathbin{\texttt{<*>}} v = v && \text{（恒等律）}
+      \end{aligned}
+      $$
+
+    - 右单位：先用交换求值律把右侧 `pure(())` 换至左侧，
+
+      $$
+      \begin{aligned}
+      \mathrm{zip}\bigl(u, \mathrm{pure}(())\bigr)
+      &= \mathrm{pure}\bigl(\lambda k.\,k(())\bigr) \mathbin{\texttt{<*>}} \bigl(\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} u\bigr) && \text{（交换求值律）} \\
+      &= \mathrm{pure}\bigl(\lambda a.\,(a, ())\bigr) \mathbin{\texttt{<*>}} u && \text{（复合律与同态律）}
+      \end{aligned}
+      $$
+
+      两边同施 $\mathrm{fmap}\,\rho$，由兼容律与函子保复合律得：
+
+      $$
+      \begin{aligned}
+      \mathrm{fmap}\,\rho\,\bigl(\mathrm{zip}(u, \mathrm{pure}(()))\bigr)
+      &= \mathrm{fmap}\,\bigl(\rho \circ (\lambda a.\,(a, ()))\bigr)\,u \\
+      &= \mathrm{fmap}\,\operatorname{id}\,u = u
+      \end{aligned}
+      $$
+
+  **第二步：松散幺半四公理 $\implies$ `Applicative` 五条定律**：
+  记 $c_x : \mathbf{1} \to X$ 为常值函数 $c_x(()) = x$，从而 $\mathrm{pure}(x) = \mathrm{fmap}\,c_x\,(\mathrm{unit}())$。
+  - **与 `Functor` 兼容**：由 `zip` 自然性与左单位相干律，
+
+    $$
+    \begin{aligned}
+    \mathrm{pure}(f) \mathbin{\texttt{<*>}} x
+    &= \mathrm{fmap}\,\mathrm{app}\,\bigl(\mathrm{zip}(\mathrm{fmap}\,c_f\,(\mathrm{unit}()),\; x)\bigr) \\
+    &= \mathrm{fmap}\,\bigl(\mathrm{app} \circ (c_f \times \operatorname{id})\bigr)\,\bigl(\mathrm{zip}(\mathrm{unit}(), x)\bigr) \\
+    &= \mathrm{fmap}\,(f \circ \lambda)\,\bigl(\mathrm{zip}(\mathrm{unit}(), x)\bigr) \\
+    &= \mathrm{fmap}\,f\,\bigl(\mathrm{fmap}\,\lambda\,(\mathrm{zip}(\mathrm{unit}(), x))\bigr) = \mathrm{fmap}\,f\,x
+    \end{aligned}
+    $$
+
+  - **恒等律**：由刚证得的兼容律，`pure id <*> v = fmap id v = v`。
+  - **同态律**：由自然性与左单位律，
+
+    $$
+    \begin{aligned}
+    \mathrm{pure}(f) \mathbin{\texttt{<*>}} \mathrm{pure}(x)
+    &= \mathrm{fmap}\,f\,\bigl(\mathrm{fmap}\,c_x\,(\mathrm{unit}())\bigr) \\
+    &= \mathrm{fmap}\,(f \circ c_x)\,(\mathrm{unit}()) \\
+    &= \mathrm{fmap}\,c_{f(x)}\,(\mathrm{unit}()) = \mathrm{pure}(f(x))
+    \end{aligned}
+    $$
+
+  - **交换求值律**：记 $e_y(a) := a(y)$。对左端应用 `zip` 自然性与右单位相干律：
+
+    $$
+    \begin{aligned}
+    u \mathbin{\texttt{<*>}} \mathrm{pure}(y)
+    &= \mathrm{fmap}\,\mathrm{app}\,\bigl(\mathrm{zip}(u,\; \mathrm{fmap}\,c_y\,(\mathrm{unit}()))\bigr) \\
+    &= \mathrm{fmap}\,\bigl(\mathrm{app} \circ (\operatorname{id} \times c_y)\bigr)\,\bigl(\mathrm{zip}(u, \mathrm{unit}())\bigr) && \text{（\texttt{zip} 自然性）} \\
+    &= \mathrm{fmap}\,(e_y \circ \rho)\,\bigl(\mathrm{zip}(u, \mathrm{unit}())\bigr) \\
+    &= \mathrm{fmap}\,e_y\,\bigl(\mathrm{fmap}\,\rho\,(\mathrm{zip}(u, \mathrm{unit}()))\bigr) \\
+    &= \mathrm{fmap}\,e_y\,u && \text{（右单位相干律）}
+    \end{aligned}
+    $$
+
+    对右端直接应用已证的 `Functor` 兼容律，得 $\mathrm{pure}(e_y) \mathbin{\texttt{<*>}} u = \mathrm{fmap}\,e_y\,u$，故两端相等。
+  - **复合律**：将两侧都化归到三元打包 $\mathrm{zip}(u, \mathrm{zip}(v, w))$ 上比较。令 $t(f, (g, x)) := f(g(x))$。右端由自然性直接化为 $\mathrm{fmap}\,t\,(\mathrm{zip}(u, \mathrm{zip}(v, w)))$；左端中 `pure (.) <*> u <*> v <*> w` 经兼容律与自然性化为 $\mathrm{fmap}\,(\lambda((f, g), x).\,f(g(x)))\,(\mathrm{zip}(\mathrm{zip}(u, v), w)) = \mathrm{fmap}\,(t \circ \alpha)\,(\mathrm{zip}(\mathrm{zip}(u, v), w))$，套用**结合相干律**立刻等于 $\mathrm{fmap}\,t\,(\mathrm{zip}(u, \mathrm{zip}(v, w)))$。
+
+  **第三步：双边互译精确互逆**：
+  - **由 `(pure, <*>)` 构造 `(unit, zip)` 再译回**：
+    - 检验 `pure'(x)`：
+
+      $$
+      \begin{aligned}
+      \mathrm{fmap}\,c_x\,\bigl(\mathrm{pure}(())\bigr)
+      &= \mathrm{pure}(c_x) \mathbin{\texttt{<*>}} \mathrm{pure}(()) && \text{（与 \texttt{Functor} 兼容律）} \\
+      &= \mathrm{pure}\bigl(c_x(())\bigr) = \mathrm{pure}(x) && \text{（同态律）}
+      \end{aligned}
+      $$
+
+    - 检验 `mf <*>' mx`：
+
+      $$
+      \begin{aligned}
+      \mathrm{fmap}\,\mathrm{app}\,\bigl(\mathrm{fmap}\,\mathrm{pair}\,mf \mathbin{\texttt{<*>}} mx\bigr)
+      &= \mathrm{pure}(\mathrm{app}) \mathbin{\texttt{<*>}} \bigl((\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} mf) \mathbin{\texttt{<*>}} mx\bigr) \\
+      &= \bigl(\mathrm{pure}(\circ) \mathbin{\texttt{<*>}} \mathrm{pure}(\mathrm{app}) \mathbin{\texttt{<*>}} (\mathrm{pure}(\mathrm{pair}) \mathbin{\texttt{<*>}} mf)\bigr) \mathbin{\texttt{<*>}} mx \\
+      &= \bigl(\mathrm{pure}(\lambda f.\,\mathrm{app} \circ \mathrm{pair}(f)) \mathbin{\texttt{<*>}} mf\bigr) \mathbin{\texttt{<*>}} mx \\
+      &= (\mathrm{pure}(\operatorname{id}) \mathbin{\texttt{<*>}} mf) \mathbin{\texttt{<*>}} mx = mf \mathbin{\texttt{<*>}} mx
+      \end{aligned}
+      $$
+
+  - **由 `(unit, zip)` 构造 `(pure, <*>)` 再译回**：
+    - 检验 `unit'()`：$\mathrm{pure}(()) = \mathrm{fmap}\,c_{()}\,(\mathrm{unit}()) = \mathrm{fmap}\,\operatorname{id}_{\mathbf{1}}\,(\mathrm{unit}()) = \mathrm{unit}()$；
+    - 检验 `zip'(u, v)`：利用 `zip` 自然性，
+
+      $$
+      \begin{aligned}
+      \mathrm{fmap}\,\mathrm{app}\,\bigl(\mathrm{zip}(\mathrm{fmap}\,\mathrm{pair}\,u, v)\bigr)
+      &= \mathrm{fmap}\,\bigl(\mathrm{app} \circ (\mathrm{pair} \times \operatorname{id})\bigr)\,\bigl(\mathrm{zip}(u, v)\bigr) \\
+      &= \mathrm{fmap}\,\operatorname{id}_{A \times B}\,\bigl(\mathrm{zip}(u, v)\bigr) = \mathrm{zip}(u, v)
+      \end{aligned}
+      $$
+
+      其中 $(\mathrm{app} \circ (\mathrm{pair} \times \operatorname{id}))(a, b) = (a, b)$。证毕。
+</Proof>
 
 > **有限列表 `traverse` 具体演算**：取列表 `[2, 4]` 与偶半函数 `half x = if even x then Just (div x 2) else Nothing`：
 > - `traverse half [2, 4] = liftA2 (:) (half 2) (liftA2 (:) (half 4) (pure [])) = liftA2 (:) (Just 1) (Just [2]) = Just [1, 2]`；
@@ -93,15 +277,24 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
   1. 一个 **$F$-代数（$F$-Algebra）** 是一个二元组 $(A, \alpha)$，其中对象 $A \in \operatorname{Ob}(\mathcal{C})$ 称为**载体（Carrier）**，态射 $\alpha : F(A) \to A$ 称为**结构映射（求值器 / Evaluator）**——它规定“假设子树已经算成类型 $A$ 的结果，如何把当前这一层节点合并为一个 $A$”。
   2. 两个 $F$-代数 $(A, \alpha)$ 与 $(B, \beta)$ 之间的 **$F$-代数同态** 是一条态射 $h : A \to B$，使得下方方块交换（即 $h \circ \alpha = \beta \circ F(h)$）：
 
-     ```text
-                F(h)
-        F(A) ---------> F(B)
-         |               |
-       α |               | β
-         v               v
-         A ------------> B
-                 h
-     ```
+     <CommDiagram
+       width={420}
+       height={176}
+       ariaLabel="F-代数同态交换方块：F(A) -> F(B) -> B 与 F(A) -> A -> B"
+       caption="$F$-代数同态方块：先沿 $F(h)$ 变换子树结果再做 $\beta$ 折叠，等于先做 $\alpha$ 折叠再施 $h$"
+       nodes={[
+         { id: "FA", x: 100, y: 38, w: 94, h: 36, label: "$F(A)$", tone: "amber" },
+         { id: "FB", x: 320, y: 38, w: 94, h: 36, label: "$F(B)$", tone: "sky" },
+         { id: "A", x: 100, y: 140, w: 94, h: 36, label: "$A$", tone: "accent" },
+         { id: "B", x: 320, y: 140, w: 94, h: 36, label: "$B$", tone: "green" },
+       ]}
+       edges={[
+         { from: "FA", to: "FB", label: "$F(h)$", tone: "sky", labelOffset: [0, -16], labelWidth: 54 },
+         { from: "FB", to: "B", label: "$\\beta$", tone: "sky", labelOffset: [20, 0], labelWidth: 38 },
+         { from: "FA", to: "A", label: "$\\alpha$", tone: "accent", labelOffset: [-20, 0], labelWidth: 38 },
+         { from: "A", to: "B", label: "$h$", tone: "accent", labelOffset: [0, 16], labelWidth: 38 },
+       ]}
+     />
 
      全体 $F$-代数与 $F$-代数同态构成范畴 $\mathbf{Alg}(F)$。
   3. **初始 $F$-代数（Initial $F$-Algebra）**：若范畴 $\mathbf{Alg}(F)$ 存在**始对象** $(\mu F, \operatorname{in})$（其中 $\operatorname{in} : F(\mu F) \to \mu F$），则对任意 $F$-代数 $(A, \alpha)$，存在**唯一**一条 $F$-代数同态（称为 **Catamorphism / 泛化折叠**），记作 $\operatorname{cata}(\alpha) = (\!|\alpha|\!) : \mu F \to A$，满足递归方程：
@@ -153,7 +346,42 @@ Haskell 常被用作代数抽象的表达媒介，原因在于其类型签名直
 > \operatorname{cata}(\alpha) \;=\; \alpha \circ F\bigl(\operatorname{cata}(\alpha)\bigr) \circ \operatorname{out}
 > $$
 >
-> **工程边界提醒**：在真实编程语言中，递归类型 `newtype Fix f = Fix (f (Fix f))` 并非自动等同于严格初始代数——Haskell 的惰性求值允许构造无限深度的树或底值 $\bot$，TypeScript / C++ 在运行期也能构造含环引用（非良基）或空指针对象；只有**限制在有限、无环（良基）且无底值的数据实例**上，下方的 `cata` 实现才严格对应 $\mathbf{Set}$ 中的初始 $F$-代数折叠。
+> **工程边界提醒**：在真实编程语言中，递归类型 `newtype Fix f = Fix (f (Fix f))` 并非自动等同于严格初始代数——Haskell 的惰性求值允许构造无限深度的树或底值 $\bot$，TypeScript / C++ 在运行期也能构造含环引用（非良基）或空指针对象；此外，下方代码为贴近日常工程使用了机器数值类型（Haskell `Int`、TypeScript `number`、C++ `int`），而非数学中的任意精度整数集 $\mathbb{Z}$。因此只有**限制在有限、无环（良基）、无底值且全部中间算术结果均在机器整数精确表示范围内（不发生溢出）的实例**上，下方的 `cata` 求值才严格对应 $\mathbf{Set}$ 中以 $\mathbb{Z}$ 为常量的初始 $F$-代数折叠（若需与 $\mathbb{Z}$ 无条件严格一致，在 Haskell / TypeScript 中可将 `Int` / `number` 替换为 `Integer` / `bigint`，C++ 中替换为任意精度整数库）。
+
+在下面的交互演示台中，选择同一棵算术表达式树并切换五套完全不同的局部代数（整数求值、中缀打印、树高、节点数、代数化简），单步观察泛化折叠 `cata` 如何从叶子节点自底向上依次归约整棵树：
+
+<FAlgebraTreeLab />
+
+<Proposition id="cata-fusion-law" title="Catamorphism 融合律（Banana-Split 与循环消除的代数根基）">
+  设 $(\mu F, \operatorname{in})$ 为自函子 $F$ 的初始代数，$(A, \alpha)$ 与 $(B, \beta)$ 为两个 $F$-代数。若态射 $h : A \to B$ 是从 $(A, \alpha)$ 到 $(B, \beta)$ 的 $F$-代数同态（即满足 $h \circ \alpha = \beta \circ F(h)$），则有**融合等式**：
+
+  $$
+  h \circ \operatorname{cata}(\alpha) \;=\; \operatorname{cata}(\beta)
+  $$
+
+  在语义层面上，这意味着“先按 $\alpha$ 折叠整棵树产生中间值 $A$，再施加后处理 $h$”可以**改写为单阶段折叠 $\operatorname{cata}(\beta)$**，从而消除显式的“先折叠、再二次遍历”流水线（具体内存分配与运行时间收益则取决于目标局部代数 $\beta$ 的实际实现）。
+</Proposition>
+
+<Proof title="验证复合态射仍是 $F$-代数同态，由始对象唯一性一锤定音">
+  **思路导航**：$\operatorname{cata}(\beta)$ 的唯一刻画就是“从初始代数 $(\mu F, \operatorname{in})$ 到 $(B, \beta)$ 的唯一 $F$-代数同态”；因此只需两行验证 $h \circ \operatorname{cata}(\alpha)$ 满足同态方块即可。
+
+  因为 $\operatorname{cata}(\alpha) : (\mu F, \operatorname{in}) \to (A, \alpha)$ 与 $h : (A, \alpha) \to (B, \beta)$ 都是 $F$-代数同态，计算复合：
+
+  $$
+  \begin{aligned}
+  \bigl(h \circ \operatorname{cata}(\alpha)\bigr) \circ \operatorname{in}
+  &= h \circ \bigl(\alpha \circ F(\operatorname{cata}(\alpha))\bigr) && \text{（}\operatorname{cata}(\alpha)\text{ 的同态条件）} \\
+  &= \bigl(\beta \circ F(h)\bigr) \circ F(\operatorname{cata}(\alpha)) && \text{（}h\text{ 的同态条件）} \\
+  &= \beta \circ F\bigl(h \circ \operatorname{cata}(\alpha)\bigr) && \text{（函子 }F\text{ 保复合）}
+  \end{aligned}
+  $$
+
+  故 $h \circ \operatorname{cata}(\alpha)$ 也是从始对象 $(\mu F, \operatorname{in})$ 到 $(B, \beta)$ 的 $F$-代数同态；由始对象态射的**唯一性**，立即得 $h \circ \operatorname{cata}(\alpha) = \operatorname{cata}(\beta)$。
+</Proof>
+
+> **对偶概念速览（$F$-余代数与 Anamorphism / 泛化展开）**：反转全部箭头即得 **$F$-余代数（$F$-Coalgebra）** $(S, \psi : S \to F(S))$——给一个种子状态 $S$，一步展开出一层结构与下一批子种子。当余代数范畴存在**终对象（终 $F$-余代数）** $(\nu F, \operatorname{out})$ 时，对应的唯一终同态称为 **Anamorphism（`unfold`）** $\operatorname{ana}(\psi) : S \to \nu F$。
+>
+> 限定在**集合范畴 $\mathbf{Set}$ 上的有限分支多项式形状函子 $F$**（如列表 `ListF`、二叉树与本节 `ExprF`）时，初始代数载体 $\mu F$ 是全部有限树，而终余代数载体 $\nu F$ 还包含可能的**无限树（或惰性无限流）**，并有典范单射嵌入 $i : \mu F \hookrightarrow \nu F$（把每棵有限树视作终余代数中的一棵树）。由于 $\operatorname{ana}(\psi)$ 一般落入 $\nu F$，不能把它与仅定义在 $\mu F$ 上的 $\operatorname{cata}(\alpha) : \mu F \to A$ 直接复合；当余代数 $\psi$ 满足**良基终止条件**（有限分支下由 König 引理保证展开的每棵树皆有限），存在唯一展开映射 $u : S \to \mu F$ 使 $\operatorname{ana}(\psi) = i \circ u$，此时复合 $\operatorname{hylo}(\alpha, \psi) := \operatorname{cata}(\alpha) \circ u$（等价于直接递归不动点 $\operatorname{hylo}(\alpha, \psi) = \alpha \circ F(\operatorname{hylo}(\alpha, \psi)) \circ \psi$）称为终止型 **Hylomorphism**（例如归并排序的“有限分治展开 + 归并折叠”）。
 
 <CodeTabs title="算法落点：有限良基算术表达式树的 F-Algebra 与泛化折叠（Catamorphism）">
   <CodeTab label="Haskell" note="用形状函子 `ExprF` 与递归不动点包装 `Fix`（限定于有限良基树）封装泛化折叠 `cata`，演示求值 `evalAlg`、格式化 `prettyAlg` 与符号化简 `simplifyAlg` 三套非递归局部代数。">
@@ -555,36 +783,46 @@ inline auto two_fresh_ids() {
 <Exercise id="ex-13-1" difficulty="基础" title="为二叉树编写 `Functor` 与 `Foldable` 实例并验证定律">
   <ExercisePrompt>
     考察二叉树代数数据类型 `data Tree a = Leaf | Node (Tree a) a (Tree a)`：
-    1. 写出 `Tree` 的 `Functor` 实例（`fmap`）与 `Foldable` 实例（按中序遍历定义 `foldMap`）；
-    2. 对有限二叉树施结构归纳，严格证明你写出的 `fmap` 满足两条函子律（保恒等与保复合）。
   </ExercisePrompt>
-  <ExerciseHint>
-    结构归纳只需验证基础情形 `Leaf` 和归纳步 `Node l x r`（利用归纳假设在左右子树 `l, r` 上成立）。
-  </ExerciseHint>
-  <ExerciseSolution>
-    1. **实例定义**：
+  <ExercisePart>
+    <ExercisePrompt>
+      写出 `Tree` 的 `Functor` 实例（`fmap`）与 `Foldable` 实例（按中序遍历定义 `foldMap`）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      对 `Leaf` 分别返回 `Leaf` 与 `mempty`；对 `Node l x r` 递归处理左右子树并用 `<>` 拼接。
+    </ExerciseHint>
+    <ExerciseSolution>
+      ```haskell
+      instance Functor Tree where
+        fmap _ Leaf         = Leaf
+        fmap f (Node l x r) = Node (fmap f l) (f x) (fmap f r)
 
-       ```haskell
-       instance Functor Tree where
-         fmap _ Leaf         = Leaf
-         fmap f (Node l x r) = Node (fmap f l) (f x) (fmap f r)
-
-       instance Foldable Tree where
-         foldMap _ Leaf         = mempty
-         foldMap f (Node l x r) = foldMap f l <> f x <> foldMap f r
-       ```
-
-    2. **结构归纳证明函子律**（对有限二叉树）：
-       - **保恒等** `fmap id t = t`：
-         - 基础步：`fmap id Leaf = Leaf`；
-         - 归纳步：设 `fmap id l = l` 且 `fmap id r = r`，则 `fmap id (Node l x r) = Node (fmap id l) (id x) (fmap id r) = Node l x r`。
-       - **保复合** `fmap (g . f) t = (fmap g . fmap f) t`：
-         - 基础步：`fmap (g . f) Leaf = Leaf = fmap g Leaf = fmap g (fmap f Leaf)`；
-         - 归纳步：设结论对 `l, r` 成立，则：
-           - 左端 `= Node (fmap (g . f) l) (g (f x)) (fmap (g . f) r)`；
-           - 右端 `= fmap g (Node (fmap f l) (f x) (fmap f r)) = Node (fmap g (fmap f l)) (g (f x)) (fmap g (fmap f r))`。
-           由归纳假设左右子树分别相等，故两端相等。
-  </ExerciseSolution>
+      instance Foldable Tree where
+        foldMap _ Leaf         = mempty
+        foldMap f (Node l x r) = foldMap f l <> f x <> foldMap f r
+      ```
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      对有限二叉树施结构归纳，严格证明你写出的 `fmap` 满足两条函子律（保恒等与保复合）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      分别验证基础情形 `Leaf` 和归纳步 `Node l x r`（利用归纳假设在左右子树 `l, r` 上成立）。
+    </ExerciseHint>
+    <ExerciseSolution>
+      对有限二叉树施结构归纳：
+      - **保恒等** `fmap id t = t`：
+        - 基础步：`fmap id Leaf = Leaf`；
+        - 归纳步：设 `fmap id l = l` 且 `fmap id r = r`，则 `fmap id (Node l x r) = Node (fmap id l) (id x) (fmap id r) = Node l x r`。
+      - **保复合** `fmap (g . f) t = (fmap g . fmap f) t`：
+        - 基础步：`fmap (g . f) Leaf = Leaf = fmap g Leaf = fmap g (fmap f Leaf)`；
+        - 归纳步：设结论对 `l, r` 成立，则：
+          - 左端 `= Node (fmap (g . f) l) (g (f x)) (fmap (g . f) r)`；
+          - 右端 `= fmap g (Node (fmap f l) (f x) (fmap f r)) = Node (fmap g (fmap f l)) (g (f x)) (fmap g (fmap f r))`。
+          由归纳假设左右子树分别相等，故两端相等。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
 <Exercise id="ex-13-2" difficulty="基础" title="`do` 记号手动脱糖与单子律化简">
@@ -681,35 +919,48 @@ inline auto two_fresh_ids() {
 <Exercise id="ex-13-4" difficulty="进阶" title="为有限列表写出 F-Algebra 并把经典 `foldr` 还原为 Catamorphism">
   <ExercisePrompt>
     对于标准有限列表 `List a`，其形状自函子为 `data ListF a r = NilF | ConsF a r`（映射为 `fmap f NilF = NilF`、`fmap f (ConsF x r) = ConsF x (f r)`）。
-    1. 写出任意 `ListF a`-代数 `(b, alg)` 与经典右折叠参数 `(z :: b, step :: a -> b -> b)` 之间的一一对应；
-    2. 证明在该对应下，初始代数上的泛化折叠 `cata alg` 逐点等于经典右折叠 `foldr step z`。
   </ExercisePrompt>
-  <ExerciseHint>
-    把和类型函数 `ListF a b -> b` 按第 11 章余积泛性质拆成一对函数 `() -> b`（即 `z`）与 `(a, b) -> b`（即 `step`），再对有限列表施结构归纳。
-  </ExerciseHint>
-  <ExerciseSolution>
-    1. **一一对应**：由于 `ListF a b ≅ 1 + a × b`，由第 11 章余积与指数律（<Ref id="ccc-adt-arithmetic" />）得双射：
+  <ExercisePart>
+    <ExercisePrompt>
+      写出任意 `ListF a`-代数 `(b, alg)` 与经典右折叠参数 `(z :: b, step :: a -> b -> b)` 之间的一一对应。
+    </ExercisePrompt>
+    <ExerciseHint>
+      把和类型函数 `ListF a b -> b` 按第 11 章余积与指数泛性质拆成一对函数 `() -> b`（即 `z`）与 `(a, b) -> b`（即 `step`）。
+    </ExerciseHint>
+    <ExerciseSolution>
+      由于 `ListF a b ≅ 1 + a × b`，由第 11 章余积与指数律（<Ref id="ccc-adt-arithmetic" />）得双射：
 
-       $$
-       \operatorname{Hom}(\mathbf{1} + a \times b,\; b) \;\cong\; \operatorname{Hom}(\mathbf{1}, b) \times \operatorname{Hom}(a \times b, b) \;\cong\; b \times (a \to b \to b)
-       $$
+      $$
+      \operatorname{Hom}(\mathbf{1} + a \times b,\; b) \;\cong\; \operatorname{Hom}(\mathbf{1}, b) \times \operatorname{Hom}(a \times b, b) \;\cong\; b \times (a \to b \to b)
+      $$
 
-       显式对应为：给定 `(z, step)`，定义 `alg NilF = z` 与 `alg (ConsF x acc) = step x acc`；反之给定 `alg`，取 `z = alg NilF` 与 `step x acc = alg (ConsF x acc)`。
-    2. **结构归纳证明 `cata alg xs = foldr step z xs`**（其中 `[]` 对应 `Fix NilF`，`x : xs` 对应 `Fix (ConsF x xs)`）：
-       - **空表**：`cata alg (Fix NilF) = alg (fmap (cata alg) NilF) = alg NilF = z = foldr step z []`；
-       - **非空表**：假设对 `xs` 成立，则：
+      显式对应为：给定 `(z, step)`，定义 `alg NilF = z` 与 `alg (ConsF x acc) = step x acc`；反之给定 `alg`，取 `z = alg NilF` 与 `step x acc = alg (ConsF x acc)`。
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      证明在该对应下，初始代数上的泛化折叠 `cata alg` 逐点等于经典右折叠 `foldr step z`。
+    </ExercisePrompt>
+    <ExerciseHint>
+      对有限列表（`[]` 与 `x : xs`）施结构归纳即可。
+    </ExerciseHint>
+    <ExerciseSolution>
+      其中 `[]` 对应 `Fix NilF`，`x : xs` 对应 `Fix (ConsF x xs)`：
+      - **空表**：`cata alg (Fix NilF) = alg (fmap (cata alg) NilF) = alg NilF = z = foldr step z []`；
+      - **非空表**：假设对 `xs` 成立，则：
 
-         $$
-         \begin{aligned}
-         \operatorname{cata}\; \mathrm{alg}\; (\mathrm{Fix}(\mathrm{ConsF}\; x\; xs))
-         &= \mathrm{alg}\bigl(\mathrm{ConsF}\; x\; (\operatorname{cata}\; \mathrm{alg}\; xs)\bigr) \\
-         &= \mathrm{step}\; x\; (\operatorname{foldr}\; \mathrm{step}\; z\; xs) \\
-         &= \operatorname{foldr}\; \mathrm{step}\; z\; (x : xs)
-         \end{aligned}
-         $$
+        $$
+        \begin{aligned}
+        \operatorname{cata}\; \mathrm{alg}\; (\mathrm{Fix}(\mathrm{ConsF}\; x\; xs))
+        &= \mathrm{alg}\bigl(\mathrm{ConsF}\; x\; (\operatorname{cata}\; \mathrm{alg}\; xs)\bigr) \\
+        &= \mathrm{step}\; x\; (\operatorname{foldr}\; \mathrm{step}\; z\; xs) \\
+        &= \operatorname{foldr}\; \mathrm{step}\; z\; (x : xs)
+        \end{aligned}
+        $$
 
-       因此 `foldr` 正是有限列表作为初始 `ListF`-代数的唯一 Catamorphism。
-  </ExerciseSolution>
+      因此 `foldr` 正是有限列表作为初始 `ListF`-代数的唯一 Catamorphism。
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
 <Exercise id="ex-13-5" difficulty="进阶" title="组合 `State` 与 `Either`：手写带状态游标与错误传播的微型词法解析器单子">
@@ -719,44 +970,59 @@ inline auto two_fresh_ids() {
     $$
     \operatorname{Parser}\; a \;:=\; \mathrm{String} \longrightarrow \mathrm{Either}\; \mathrm{String}\; (a,\; \mathrm{String})
     $$
-
-    1. 写出 `Parser` 的 `pure` 与 `(>>=)` 定义（用 Haskell 或 TypeScript 均可）；
-    2. 写出基本解析器 `satisfy :: (Char -> Bool) -> Parser Char`（消费满足谓词的首字符，否则返回 `Left` 错误）；
-    3. 验证你的 `Parser` 定义满足左单位律与右单位律。
   </ExercisePrompt>
-  <ExerciseHint>
-    先执行外层解析器得到 `Either String (a, String)`：若为 `Left err` 直接短路返回 `Left err`；若为 `Right (a, rest)` 则把剩余字符串 `rest` 交给 `runParser (f a)`。
-  </ExerciseHint>
-  <ExerciseSolution>
-    1. **`pure` 与 `(>>=)` 实现**（Haskell）：
+  <ExercisePart>
+    <ExercisePrompt>
+      写出 `Parser` 的 `pure` 与 `(>>=)` 定义（用 Haskell 或 TypeScript 均可）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      先执行外层解析器得到 `Either String (a, String)`：若为 `Left err` 直接短路返回 `Left err`；若为 `Right (a, rest)` 则把剩余字符串 `rest` 交给 `runParser (f a)`。
+    </ExerciseHint>
+    <ExerciseSolution>
+      ```haskell
+      newtype Parser a = Parser { runParser :: String -> Either String (a, String) }
 
-       ```haskell
-       newtype Parser a = Parser { runParser :: String -> Either String (a, String) }
+      pureP :: a -> Parser a
+      pureP a = Parser (\s -> Right (a, s))
 
-       pureP :: a -> Parser a
-       pureP a = Parser (\s -> Right (a, s))
-
-       bindP :: Parser a -> (a -> Parser b) -> Parser b
-       bindP (Parser pa) f = Parser (\s ->
-         case pa s of
-           Left err        -> Left err
-           Right (a, rest) -> runParser (f a) rest)
-       ```
-
-    2. **基本字符解析器 `satisfy`**：
-
-       ```haskell
-       satisfy :: (Char -> Bool) -> Parser Char
-       satisfy p = Parser (\s ->
-         case s of
-           []     -> Left "unexpected EOF"
-           (c:cs) -> if p c then Right (c, cs) else Left ("unexpected char: " ++ [c]))
-       ```
-
-    3. **验证左右单位律**（对任意输入串 `s`）：
-       - **左单位律**：`runParser (bindP (pureP a) f) s` 先得 `Right (a, s)`，分支进入 `runParser (f a) s`，故 `bindP (pureP a) f = f a`；
-       - **右单位律**：`runParser (bindP p pureP) s` 对 `runParser p s` 做分支——若为 `Left err` 返回 `Left err`，若为 `Right (a, rest)` 返回 `runParser (pureP a) rest = Right (a, rest)`，两种情形均等于 `runParser p s`，故 `bindP p pureP = p`。（这正是单子变换器 `StateT String (Either String)` 的手工展开。）
-  </ExerciseSolution>
+      bindP :: Parser a -> (a -> Parser b) -> Parser b
+      bindP (Parser pa) f = Parser (\s ->
+        case pa s of
+          Left err        -> Left err
+          Right (a, rest) -> runParser (f a) rest)
+      ```
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      写出基本解析器 `satisfy :: (Char -> Bool) -> Parser Char`（消费满足谓词的首字符，否则返回 `Left` 错误）。
+    </ExercisePrompt>
+    <ExerciseHint>
+      区分空串 `[]`（返回 EOF 错误）与非空串 `(c:cs)`（检验 `p c`）。
+    </ExerciseHint>
+    <ExerciseSolution>
+      ```haskell
+      satisfy :: (Char -> Bool) -> Parser Char
+      satisfy p = Parser (\s ->
+        case s of
+          []     -> Left "unexpected EOF"
+          (c:cs) -> if p c then Right (c, cs) else Left ("unexpected char: " ++ [c]))
+      ```
+    </ExerciseSolution>
+  </ExercisePart>
+  <ExercisePart>
+    <ExercisePrompt>
+      验证你的 `Parser` 定义满足左单位律与右单位律。
+    </ExercisePrompt>
+    <ExerciseHint>
+      对任意输入串 `s` 展开 `runParser (bindP (pureP a) f) s` 与 `runParser (bindP p pureP) s`，按 `Either` 的两个分支分别检验。
+    </ExerciseHint>
+    <ExerciseSolution>
+      对任意输入串 `s`：
+      - **左单位律**：`runParser (bindP (pureP a) f) s` 先得 `Right (a, s)`，分支进入 `runParser (f a) s`，故 `bindP (pureP a) f = f a`；
+      - **右单位律**：`runParser (bindP p pureP) s` 对 `runParser p s` 做分支——若为 `Left err` 返回 `Left err`，若为 `Right (a, rest)` 返回 `runParser (pureP a) rest = Right (a, rest)`，两种情形均等于 `runParser p s`，故 `bindP p pureP = p`。（这正是单子变换器 `StateT String (Either String)` 的手工展开。）
+    </ExerciseSolution>
+  </ExercisePart>
 </Exercise>
 
 <Exercise id="ex-13-6" difficulty="挑战" title="工程集合的类型约束与去重映射的良定义性">

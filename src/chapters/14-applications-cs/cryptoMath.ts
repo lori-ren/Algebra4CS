@@ -93,10 +93,19 @@ export function computeShamirSharing(
     );
   }
 
-  const s = modP(Math.trunc(secret), prime);
+  if (!Number.isSafeInteger(secret)) {
+    throw new RangeError(`Secret must be a finite safe integer, received ${secret}`);
+  }
+  const s = modP(secret, prime);
   const coeffs: number[] = [s];
   for (let i = 1; i < threshold; i++) {
-    coeffs.push(modP(nonConstantCoeffs[i - 1] ?? i * 7 + 3, prime));
+    const rawCoeff = nonConstantCoeffs[i - 1] ?? i * 7 + 3;
+    if (!Number.isSafeInteger(rawCoeff)) {
+      throw new RangeError(
+        `Polynomial coefficient a_${i} must be a finite safe integer, received ${rawCoeff}`
+      );
+    }
+    coeffs.push(modP(rawCoeff, prime));
   }
 
   const shares: ShamirShare[] = [];

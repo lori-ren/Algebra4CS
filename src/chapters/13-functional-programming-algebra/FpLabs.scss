@@ -78,7 +78,71 @@
   }
 
   &--bad {
-    color: var(--red);
-    background: var(--red-soft);
+    color: var(--rose);
+    background: var(--rose-soft);
+  }
+}
+
+.fp-tree-svg {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  margin: 10px auto 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.fp-tree-edge {
+  stroke: var(--border-strong);
+  stroke-width: 1.6;
+  transition: stroke 0.15s ease;
+
+  &--folded {
+    stroke: var(--green);
+    stroke-width: 2.2;
+  }
+}
+
+.fp-tree-node {
+  cursor: pointer;
+}
+
+.fp-tree-box {
+  fill: var(--bg);
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+
+  &--done {
+    fill: var(--green-soft);
+    stroke: var(--green);
+    stroke-width: 1.8;
+  }
+
+  &--current {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2.2;
+  }
+}
+
+.fp-tree-title {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.fp-tree-val {
+  fill: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  pointer-events: none;
+
+  &--done {
+    fill: var(--green);
+    font-weight: 700;
   }
 }

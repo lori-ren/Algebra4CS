@@ -74,8 +74,8 @@
   }
 
   &--bad {
-    color: var(--red);
-    background: var(--red-soft);
+    color: var(--rose);
+    background: var(--rose-soft);
   }
 }
 
@@ -131,7 +131,7 @@
 }
 
 .ecc-dot-k {
-  fill: var(--red);
+  fill: var(--rose);
 }
 
 .ecc-ring {
@@ -149,7 +149,7 @@
     stroke: var(--amber);
   }
   &--k {
-    stroke: var(--red);
+    stroke: var(--rose);
   }
 }
 
@@ -196,10 +196,120 @@
     background: var(--amber);
   }
   &--k {
-    background: var(--red);
+    background: var(--rose);
   }
   &--line {
     background: var(--accent);
     opacity: 0.45;
   }
+}
+
+.semiring-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.1fr) minmax(240px, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 10px;
+
+  @media (max-width: 780px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.semiring-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.semiring-edge-group {
+  cursor: pointer;
+
+  &:hover .semiring-w-bg {
+    stroke: var(--accent);
+  }
+
+  &--locked {
+    cursor: default;
+
+    &:hover .semiring-w-bg {
+      stroke: var(--border-strong);
+    }
+  }
+}
+
+.semiring-edge-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.semiring-edge-controls-label {
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.semiring-edge {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.6;
+
+  &--pivot {
+    stroke: var(--accent);
+    stroke-width: 2.1;
+  }
+}
+
+.semiring-w-bg {
+  fill: var(--bg);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+}
+
+.semiring-w-txt {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.semiring-node-g {
+  cursor: pointer;
+}
+
+.semiring-node {
+  fill: var(--bg);
+  stroke: var(--border-strong);
+  stroke-width: 1.8;
+
+  &--unlocked {
+    fill: var(--green-soft);
+    stroke: var(--green);
+  }
+
+  &--pivot {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 2.3;
+  }
+}
+
+.semiring-node-txt {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.semiring-cell-improved {
+  background: var(--green-soft);
+  color: var(--green);
+  font-weight: 700;
 }

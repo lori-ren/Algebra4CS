@@ -1,4 +1,5 @@
 import { EllipticCurveLab } from "./EllipticCurveLab";
+import { SemiringPathLab } from "./SemiringPathLab";
 import { ShamirSecretLab } from "./ShamirSecretLab";
 
 # 专题附录：现代计算机科学中的代数模型
@@ -64,7 +65,7 @@ $$
 
 ### 1.3 有限域上的椭圆曲线点群 $E(\mathbb{F}_p)$
 
-相比 $\mathbb{F}_p^\times$ 存在亚指数级的数域筛法（Index Calculus）攻击（需 2048–4096 比特模数），定义在素域 $\mathbb{F}_p$ 上的**椭圆曲线点群 $E(\mathbb{F}_p)$** 目前未发现针对一般曲线的亚指数经典算法，因而仅用 256 比特密钥（如 Curve25519、NIST P-256、secp256k1）即可达到与 3072 比特 RSA 相当的经典计算安全强度。
+相比 $\mathbb{F}_p^\times$ 存在亚指数级的指数演算法（Index Calculus，含适用于大素域的数域筛法 NFS；需 2048–4096 比特模数），定义在素域 $\mathbb{F}_p$ 上的**椭圆曲线点群 $E(\mathbb{F}_p)$** 目前未发现针对一般曲线的亚指数经典算法，因而仅用 256 比特密钥（如 Curve25519、NIST P-256、secp256k1）即可达到与 3072 比特 RSA 相当的经典计算安全强度。
 
 <Definition id="elliptic-curve-group" title="有限域上的短 Weierstrass 椭圆曲线 $E(\mathbb{F}_p)$ 与弦切加法公式">
   设 $p > 3$ 为素数，$a, b \in \mathbb{F}_p$ 满足**非奇异判别式条件** $4a^3 + 27b^2 \not\equiv 0 \pmod p$（保证三次多项式 $x^3 + ax + b$ 在代数闭包中无重根，曲线光滑无尖点或自交点）。定义集合：
@@ -107,11 +108,31 @@ $$
 > **延伸定理与工程注记（超出初等验证范围）**：
 > - **结合律与群结构**：结合律 $(P + Q) + R = P + (Q + R)$ 在射影曲线理论中通过除子类群同构 $E(\mathbb{F}_p) \cong \operatorname{Pic}^0(E)$（Riemann–Roch 定理，或射影平面中的 Cayley–Bacharach 定理）得到严格证明，从而 $(E(\mathbb{F}_p), +, \mathcal{O})$ 构成有限阿贝尔群。结合第 6 章的有限阿贝尔群基本定理，进一步可证明 $E(\mathbb{F}_p)$ 必同构于循环群或两个循环群的直积 $\mathbb{Z}_{n_1} \times \mathbb{Z}_{n_2}$（$n_1 \mid n_2$ 且 $n_1 \mid (p - 1)$），因此**并非每条椭圆曲线点群都是循环群**。
 > - **Hasse 群阶界**：有限域椭圆曲线的点数满足 $\bigl|\,|E(\mathbb{F}_p)| - (p + 1)\,\bigr| \le 2\sqrt{p}$。
-> - **工程曲线模型与侧信道防护**：上述短 Weierstrass 仿射公式在实现时需要区分 $\mathcal{O}$、互为逆元、倍点与异点相加四个分支，且每次加法都要做昂贵的模逆；生产级协议一方面采用射影/雅可比坐标推迟模逆，另一方面如 **Curve25519 / Ed25519** 选用 Montgomery 曲线（$By^2 = x^3 + Ax^2 + x$，配合恒定时间 Montgomery 梯子）或扭曲 Edwards 曲线（具有无异常分支的**完备加法公式**），从而同时消除分支差异带来的时序侧信道风险。
+> - **工程曲线模型与侧信道防护**：上述短 Weierstrass 仿射公式在实现时需要区分 $\mathcal{O}$、互为逆元、倍点与异点相加四个分支，且每次加法都要做昂贵的模逆；生产级协议一方面采用射影/雅可比坐标推迟模逆，另一方面如 **Curve25519 / Ed25519** 选用 Montgomery 曲线（$By^2 = x^3 + Ax^2 + x$，配合恒定时间 Montgomery 梯子）或扭曲 Edwards 曲线（具有无异常分支的**完备加法公式**）。注意需区分**公式完备性**与**实现恒定时间性**：完备加法公式统一消除了点加法内部的异常情形分支，但标量倍乘层（如后文教学代码中的双倍-加循环）仍可能按秘密标量比特产生控制流分支，因此生产实现还必须配合恒定时间标量倍乘、无分支条件选择与恒定时间域运算，才能避免相应的时序侧信道泄漏。
 
 > **手算小热身**：在 $E(\mathbb{F}_{17}) : y^2 = x^3 + 2x + 2$ 上（判别式 $4 \cdot 8 + 27 \cdot 4 = 140 \equiv 4 \not\equiv 0 \pmod{17}$，群阶为素数 $19$），取 $P = (5, 1)$：
-> - 算倍点 $2P$：切线斜率 $\lambda = (3 \cdot 25 + 2)(2 \cdot 1)^{-1} \equiv 77 \cdot 9 \equiv 9 \cdot 9 = 81 \equiv 13 \pmod{17}$；$x_3 = 13^2 - 5 - 5 = 159 \equiv 6 \pmod{17}$；$y_3 = 13(5 - 6) - 1 = -14 \equiv 3 \pmod{17}$，故 $2P = (6, 3)$；
-> - 算 $3P = P + 2P = (5, 1) + (6, 3)$：割线斜率 $\lambda = (3 - 1)(6 - 5)^{-1} = 2$；$x_3 = 4 - 5 - 6 = -7 \equiv 10$，$y_3 = 2(5 - 10) - 1 = -11 \equiv 6$，故 $3P = (10, 6)$。
+> - 算倍点 $2P$：
+>
+>   $$
+>   \begin{aligned}
+>   \lambda &= (3 \cdot 25 + 2)(2 \cdot 1)^{-1} \equiv 77 \cdot 9 \equiv 9 \cdot 9 = 81 \equiv 13 \pmod{17} \\
+>   x_3 &= 13^2 - 5 - 5 = 159 \equiv 6 \pmod{17} \\
+>   y_3 &= 13(5 - 6) - 1 = -14 \equiv 3 \pmod{17}
+>   \end{aligned}
+>   $$
+>
+>   故 $2P = (6, 3)$；
+> - 算 $3P = P + 2P = (5, 1) + (6, 3)$：
+>
+>   $$
+>   \begin{aligned}
+>   \lambda &= (3 - 1)(6 - 5)^{-1} = 2 \pmod{17} \\
+>   x_3 &= 2^2 - 5 - 6 = -7 \equiv 10 \pmod{17} \\
+>   y_3 &= 2(5 - 10) - 1 = -11 \equiv 6 \pmod{17}
+>   \end{aligned}
+>   $$
+>
+>   故 $3P = (10, 6)$。
 
 在下面的交互画板上任选曲线与点 $P, Q$，观察离散有限域上的模 $p$ 直线、点群加法与标量倍乘 $kP$：
 
@@ -141,6 +162,35 @@ $$
    $$
 
    此外，这一循环乘法矩阵 $M \in \mathbb{F}_{2^8}^{4 \times 4}$ 是一个 **MDS（最大距离可分）矩阵**，其字节分支数满足 $\min_{x \neq 0}\bigl(w(x) + w(Mx)\bigr) = 5$（$w(\cdot)$ 为非零字节个数），因此输入列哪怕只改 1 个字节（$w(x) = 1$），经一次 `MixColumns` 后必有 $w(Mx) \ge 4$，即整列 4 个字节全部发生变化，快速推动扩散雪崩效应。
+
+<Proposition id="aes-mixcolumns-invertible" title="AES `MixColumns` 商环多项式可逆性与显式逆元核对">
+  在特征 $2$ 的商环 $R = \mathbb{F}_{2^8}[y]/(y^4 + 1)$ 中，多项式 $c(y) = \texttt{0x03}\,y^3 + \texttt{0x01}\,y^2 + \texttt{0x01}\,y + \texttt{0x02}$ 满足：
+  1. $c(y)$ 为 $R$ 中的可逆元，当且仅当 $c(1) \neq 0$；
+  2. 显式乘积 $c(y) \cdot c^{-1}(y) \equiv 1 \pmod{y^4 + 1}$ 在 $R$ 中精确成立（其中 $c^{-1}(y) = \texttt{0x0B}\,y^3 + \texttt{0x0D}\,y^2 + \texttt{0x09}\,y + \texttt{0x0E}$）。
+</Proposition>
+
+<Proof title="利用 $(y + 1)^4 = y^4 + 1$ 与循环卷积逐项核对">
+  **思路导航**：在特征 $2$ 下 $y^4 + 1 = (y + 1)^4$ 仅含唯一不可约因子 $y + 1$，因此互素判定瞬间简化为在 $y = 1$ 处求值；显式逆元验证则归结为 4 个 $\mathbb{F}_{2^8}$ 字节的循环卷积。
+
+  1. **可逆充要条件**：由贝祖定理（<Ref id="poly-division-ed" />），$c(y)$ 在商环 $\mathbb{F}_{2^8}[y]/(y^4 + 1)$ 中可逆 $\iff \gcd(c(y), y^4 + 1) = 1$。因为在 $\mathbb{F}_{2^8}$ 中 $2 = 0$，由新生之梦恒等式得 $y^4 + 1 = (y + 1)^4$，其全部不可约因子仅有一次多项式 $y + 1$。故 $\gcd(c(y), (y+1)^4) = 1 \iff (y + 1) \nmid c(y) \iff c(1) \neq 0$。代入 AES 系数即得 $c(1) = \texttt{0x03} \oplus \texttt{0x01} \oplus \texttt{0x01} \oplus \texttt{0x02} = \texttt{0x01} \neq 0$。
+  2. **$\mathbb{F}_{2^8}$ 字节循环卷积校验**（记模约简多项式为 $m(x) = x^8 + x^4 + x^3 + x + 1$，乘以 $\texttt{0x02}$ 即左移一位并在最高位溢出时异或 $\texttt{0x1B}$，而乘以 $\texttt{0x03}$ 即 $(\texttt{0x02}\cdot b) \oplus b$，例如 $\texttt{0x03}\cdot\texttt{0x0D} = \texttt{0x1A} \oplus \texttt{0x0D} = \texttt{0x17}$）：
+     在模 $y^4 + 1$ 下 $y^4 \equiv 1$，乘积 $p(y) = c(y) c^{-1}(y) \bmod (y^4 + 1)$ 的四个系数为循环卷积：
+
+     $$
+     \begin{aligned}
+     p_0 &= \texttt{0x02}\cdot\texttt{0x0E} \oplus \texttt{0x01}\cdot\texttt{0x0B} \oplus \texttt{0x01}\cdot\texttt{0x0D} \oplus \texttt{0x03}\cdot\texttt{0x09} \\
+         &= \texttt{0x1C} \oplus \texttt{0x0B} \oplus \texttt{0x0D} \oplus \texttt{0x1B} = \texttt{0x01} \\
+     p_1 &= \texttt{0x02}\cdot\texttt{0x09} \oplus \texttt{0x01}\cdot\texttt{0x0E} \oplus \texttt{0x01}\cdot\texttt{0x0B} \oplus \texttt{0x03}\cdot\texttt{0x0D} \\
+         &= \texttt{0x12} \oplus \texttt{0x0E} \oplus \texttt{0x0B} \oplus \texttt{0x17} = \texttt{0x00} \\
+     p_2 &= \texttt{0x02}\cdot\texttt{0x0D} \oplus \texttt{0x01}\cdot\texttt{0x09} \oplus \texttt{0x01}\cdot\texttt{0x0E} \oplus \texttt{0x03}\cdot\texttt{0x0B} \\
+         &= \texttt{0x1A} \oplus \texttt{0x09} \oplus \texttt{0x0E} \oplus \texttt{0x1D} = \texttt{0x00} \\
+     p_3 &= \texttt{0x02}\cdot\texttt{0x0B} \oplus \texttt{0x01}\cdot\texttt{0x0D} \oplus \texttt{0x01}\cdot\texttt{0x09} \oplus \texttt{0x03}\cdot\texttt{0x0E} \\
+         &= \texttt{0x16} \oplus \texttt{0x0D} \oplus \texttt{0x09} \oplus \texttt{0x12} = \texttt{0x00}
+     \end{aligned}
+     $$
+
+     四项系数恰为 $(1, 0, 0, 0)$，即 $c(y) c^{-1}(y) \equiv 1 \pmod{y^4 + 1}$。
+</Proof>
 
 ---
 
@@ -195,21 +245,79 @@ $$
 
 ### 3.3 Reed–Solomon 码与线性码的陪集伴随式译码
 
-1. **Reed–Solomon（RS）纠错码**（用于 QR 二维码、蓝光光盘、分布式对象存储纠删码与深空通信）：
-   把同一套有限域多项式求值反过来用。将 $k$ 个数据符号视作次数 $< k$ 的多项式 $f(x) \in \mathbb{F}_q[x]$ 的系数，在 $n$ 个不同求值点 $\alpha_1, \dots, \alpha_n \in \mathbb{F}_q$ 上计算 $(f(\alpha_1), \dots, f(\alpha_n)) \in \mathbb{F}_q^n$（$1 \le k \le n \le q$）。
-   - 两个不同消息多项式 $f_1 \neq f_2$ 的差 $f_1 - f_2$ 非零且次数 $< k$，故至多在 $k - 1$ 个点上取零——因此任意两个不同码字的汉明距离满足下界 $d_{\min} \ge n - (k - 1) = n - k + 1$。再结合线性码的 **Singleton 上界** $d_{\min} \le n - k + 1$，恰好取到等号：
+#### Reed–Solomon（RS）纠错码
+
+用于 QR 二维码、蓝光光盘、分布式对象存储纠删码与深空通信的 RS 码把同一套有限域多项式求值反过来用：将 $k$ 个数据符号视作次数 $< k$ 的多项式 $f(x) \in \mathbb{F}_q[x]$ 的系数，在 $n$ 个不同求值点 $\alpha_1, \dots, \alpha_n \in \mathbb{F}_q$ 上计算 $(f(\alpha_1), \dots, f(\alpha_n)) \in \mathbb{F}_q^n$（$1 \le k \le n \le q$）。
+
+<Theorem id="rs-mds-berlekamp-welch" title="Reed–Solomon 码的 MDS 距离界与 Berlekamp–Welch 多项式纠错原理">
+  设 $\alpha_1, \dots, \alpha_n \in \mathbb{F}_q$ 互异且 $1 \le k \le n \le q$，RS 码定义为 $C_{\mathrm{RS}} := \{ (f(\alpha_1), \dots, f(\alpha_n)) \mid f \in \mathbb{F}_q[x],\; \deg f < k \}$。则：
+  1. **MDS 最小距离**：$C_{\mathrm{RS}}$ 是 $[n, k, d_{\min}]$ 线性码，且精确达到 Singleton 上界：
 
      $$
      d_{\min} \;=\; n - k + 1
      $$
 
-     因此 RS 码达到 Singleton 界，属于 **MDS（最大距离可分）码**（前文第 2 节 AES `MixColumns` 中的 $4 \times 4$ MDS 矩阵正是把 4 字节输入与 4 字节输出拼成 $\mathbb{F}_{2^8}$ 上 $[8, 4, 5]$ 系统 MDS 码的同一代数概念）。由此可**纠正任意 $n - k$ 处已知位置的擦除（Erasure）**（靠拉格朗日插值，即分布式存储的纠删码原理），或**纠正任意 $\lfloor (n - k) / 2 \rfloor$ 处未知位置的错误**（如 Berlekamp–Welch 多项式定位算法）。
-2. **线性码的伴随式译码（Syndrome Decoding）= 商空间与陪集代表元**：
-   任意 $[n, k]$ 线性码 $C$ 都是向量空间 $\mathbb{F}_q^n$ 的 $k$ 维子空间，可用行满秩的 $(n - k) \times n$ **校验矩阵 $H$** 定义为核空间 $C = \ker(H) = \{ c \in \mathbb{F}_q^n \mid H c^T = 0 \}$。
-   收到含错向量 $r = c + e$ 后，计算**伴随式（Syndrome）** $s := H r^T = H(c + e)^T = H e^T$。由第 4 章的第一同构定理（<Ref id="first-isomorphism" />）与 $H$ 的满秩性，线性映射 $r \mapsto H r^T$ 诱导出商空间同构 $\mathbb{F}_q^n / C \cong \mathbb{F}_q^{n - k}$——**两个接收向量具有相同伴随式，当且仅当它们落在 $C$ 的同一个陪集 $e + C$ 中**。
-   在每个陪集（共 $q^{n-k}$ 个）中选取一个汉明重量最小的代表元作为**陪集首（Coset Leader）** $e^*$（若同一陪集内有多个同最小重量向量，按约定任选其一打破平局），输出 $c = r - e^*$，这称为**最小距离译码（Minimum-Distance Decoding）**；在符号错误率严格小于 $(q - 1)/q$ 的无记忆 $q$ 元对称信道（特别地，交叉概率 $p < 1/2$ 的二元对称信道）下，接收向量在候选码字下的**条件似然** $\Pr(r \mid c)$ 随汉明距离 $d(r, c)$ 严格单调递减，因此最小距离译码等价于**最大似然译码（ML Decoding）**。
+  2. **Berlekamp–Welch 唯一纠错（最多 $t = \lfloor (n - k) / 2 \rfloor$ 处未知错误）**：设接收向量 $r = (r_1, \dots, r_n) \in \mathbb{F}_q^n$ 与某个合法码字 $(f(\alpha_1), \dots, f(\alpha_n))$ 之间至多有 $e \le t$ 处不同。考察关于未知多项式 $(E, Q) \in \mathbb{F}_q[x]^2$ 的线性方程组：
 
-下面以三语言并行实现上述核心有限域工具：**素域扩展欧几里得求逆、Shamir 拉格朗日 $x = 0$ 插值恢复，以及椭圆曲线点群加法与双倍-加标量倍乘**。三份教学实现统一约定：所有域元素、曲线参数与点坐标均已规范为 $[0, p)$ 内的标准代表元；Shamir 份额的横坐标在 $\mathbb{F}_p^\times$ 中两两互异；椭圆曲线点均落在同一条非奇异曲线 $E(\mathbb{F}_p)$ 上且标量 $k \ge 0$：
+     $$
+     Q(\alpha_i) \;=\; r_i \, E(\alpha_i) \qquad (i = 1, 2, \dots, n)
+     $$
+
+     约束为 $E$ 首一且 $\deg E = t$、$\deg Q < k + t$。则该线性系统必有解，且对**任意**满足上述条件的解 $(E, Q)$，必恒有整除关系 $E(x) \mid Q(x)$，并且商多项式精确还原原始消息：
+
+     $$
+     \frac{Q(x)}{E(x)} \;=\; f(x)
+     $$
+</Theorem>
+
+<Proof title="非零多项式根个数上界与消元因式分解">
+  **思路导航**：若把所有出错位置 $\alpha_i$ 打包成一个以它们为根的**错误定位多项式** $E^*(x) = \prod_{i \in \mathcal{E}} (x - \alpha_i)$，那么在出错位置上 $E^*(\alpha_i) = 0$ 自动抹平差异，在正确位置上 $r_i = f(\alpha_i)$——于是令 $Q^*(x) := f(x) E^*(x)$，立刻得到满足方程的解；更巧妙的是，任意另一组解 $(E, Q)$ 都迫使交叉乘积 $Q(x)E^*(x) - Q^*(x)E(x)$ 零点过多而恒为零，从而连出错位置都不必预先知道就能直接做多项式除法解出 $f(x)$！
+
+  1. **最小距离 $d_{\min} = n - k + 1$**：
+     - 编码映射 $f \mapsto (f(\alpha_1), \dots, f(\alpha_n))$ 显然 $\mathbb{F}_q$-线性；若 $f \neq 0$ 且 $\deg f < k$，因 $\mathbb{F}_q$ 为域，$f$ 至多有 $k - 1$ 个根，故码字至少有 $n - (k - 1) = n - k + 1$ 个非零分量。特别地编码单射，故 $\dim C_{\mathrm{RS}} = k$ 且 $d_{\min} \ge n - k + 1$。
+     - 反之，取任意 $k - 1$ 个求值点构造非零多项式 $f_0(x) = \prod_{j=1}^{k-1}(x - \alpha_j)$（$\deg f_0 = k - 1 < k$），其码字恰有 $n - k + 1$ 个非零分量，故 $d_{\min} \le n - k + 1$，综上 $d_{\min} = n - k + 1$。
+  2. **Berlekamp–Welch 存在性与唯一恢复**：
+     - **存在性**：记实际出错下标集 $\mathcal{E} := \{ i \mid r_i \neq f(\alpha_i) \}$，已知 $|\mathcal{E}| = e \le t$。定义首一 $t$ 次错误定位多项式 $E^*(x) := x^{t - e} \prod_{i \in \mathcal{E}} (x - \alpha_i)$，并令 $Q^*(x) := f(x) E^*(x)$（显然 $\deg Q^* < k + t$）。对任意 $i \in \{1, \dots, n\}$：若 $i \in \mathcal{E}$，则 $E^*(\alpha_i) = 0$，方程两端皆为 $0$；若 $i \notin \mathcal{E}$，则 $r_i = f(\alpha_i)$，故 $Q^*(\alpha_i) = f(\alpha_i) E^*(\alpha_i) = r_i E^*(\alpha_i)$。因此 $(E^*, Q^*)$ 必是线性系统的一组解。
+     - **任意解均精确还原 $f(x)$**：设 $(E, Q)$ 为满足条件的任意解（$E \neq 0,\; \deg E = t,\; \deg Q < k + t$）。构造交叉多项式：
+
+       $$
+       R(x) \;:=\; Q(x) E^*(x) - Q^*(x) E(x) \;\in\; \mathbb{F}_q[x]
+       $$
+
+       对每一个 $i = 1, \dots, n$，代入 $\alpha_i$ 并利用两组解的线性方程：
+
+       $$
+       \begin{aligned}
+       R(\alpha_i)
+       &= Q(\alpha_i) E^*(\alpha_i) - Q^*(\alpha_i) E(\alpha_i) \\
+       &= r_i E(\alpha_i) E^*(\alpha_i) - r_i E^*(\alpha_i) E(\alpha_i) = 0
+       \end{aligned}
+       $$
+
+       因此 $R(x)$ 在 $n$ 个互异点 $\alpha_1, \dots, \alpha_n$ 上全为零！另一方面，估测 $R(x)$ 的次数：
+
+       $$
+       \deg R \;\le\; \max\bigl(\deg Q + \deg E^*,\; \deg Q^* + \deg E\bigr) \;<\; k + 2t \;\le\; n
+       $$
+
+       （因为 $2t \le n - k$。）次数严格小于 $n$ 的多项式却有 $n$ 个不同根，在域 $\mathbb{F}_q$ 上必有 $R(x) \equiv 0$，即：
+
+       $$
+       Q(x) E^*(x) \;=\; Q^*(x) E(x) \;=\; f(x) E^*(x) E(x)
+       $$
+
+       因 $\mathbb{F}_q[x]$ 为整环且 $E^*(x) \neq 0$，消去 $E^*(x)$ 即得 $Q(x) = f(x) E(x)$，从而 $E(x) \mid Q(x)$ 且 $Q(x) / E(x) = f(x)$。
+</Proof>
+
+前文第 2 节 AES `MixColumns` 中的 $4 \times 4$ MDS 矩阵正是把 4 字节输入与 4 字节输出拼成 $\mathbb{F}_{2^8}$ 上 $[8, 4, 5]$ 系统 MDS 码的同一代数概念；上述定理也说明 RS 码既可**纠正任意 $n - k$ 处已知位置的擦除**（靠拉格朗日插值，即分布式存储的纠删码原理），也可在多项式时间内通过解线性方程组**纠正任意 $\lfloor (n - k) / 2 \rfloor$ 处未知位置的错误**。
+
+#### 线性码的伴随式译码（Syndrome Decoding）= 商空间与陪集代表元
+
+任意 $[n, k]$ 线性码 $C$ 都是向量空间 $\mathbb{F}_q^n$ 的 $k$ 维子空间，可用行满秩的 $(n - k) \times n$ **校验矩阵 $H$** 定义为核空间 $C = \ker(H) = \{ c \in \mathbb{F}_q^n \mid H c^T = 0 \}$。
+收到含错向量 $r = c + e$ 后，计算**伴随式（Syndrome）** $s := H r^T = H(c + e)^T = H e^T$。由第 4 章的第一同构定理（<Ref id="first-isomorphism" />）与 $H$ 的满秩性，线性映射 $r \mapsto H r^T$ 诱导出商空间同构 $\mathbb{F}_q^n / C \cong \mathbb{F}_q^{n - k}$——**两个接收向量具有相同伴随式，当且仅当它们落在 $C$ 的同一个陪集 $e + C$ 中**。
+在每个陪集（共 $q^{n-k}$ 个）中选取一个汉明重量最小的代表元作为**陪集首（Coset Leader）** $e^*$（若同一陪集内有多个同最小重量向量，按约定任选其一打破平局），输出 $c = r - e^*$，这称为**最小距离译码（Minimum-Distance Decoding）**；在符号错误率 $p$ 满足 $0 < p < (q - 1)/q$ 的无记忆 $q$ 元对称信道（特别地，$0 < p < 1/2$ 的二元对称信道）下，接收向量在候选码字下的**条件似然** $\Pr(r \mid c)$ 随汉明距离 $d(r, c)$ 严格单调递减，因此最小距离译码等价于**最大似然译码（ML Decoding）**（当 $p = 0$ 时信道无噪声，仅发送码字本身具有非零似然）。
+
+下面以三语言并行实现上述核心有限域工具：**素域扩展欧几里得求逆、Shamir 拉格朗日 $x = 0$ 插值恢复，以及椭圆曲线点群加法与双倍-加标量倍乘**。三份教学实现统一约定：所有域元素、曲线参数与点坐标均已规范为 $[0, p)$ 内的标准代表元；`shamirRecover` 仅计算输入点集的拉格朗日插值常数项，调用方须传入至少达到门限 $k$ 份、来自同一分享多项式且横坐标在 $\mathbb{F}_p^\times$ 中两两互异的有效份额才能保证还原秘密；椭圆曲线点均落在同一条非奇异曲线 $E(\mathbb{F}_p)$ 上且标量 $k \ge 0$：
 
 <CodeTabs title="算法落点：Shamir 拉格朗日恢复与有限域椭圆曲线倍点运算的三语言实现">
   <CodeTab label="TypeScript" note="使用原生 `bigint` 避免 53 位浮点精度与 32 位位运算截断，演示素域 $\mathbb{F}_p$ 模逆、Shamir 拉格朗日 $f(0)$ 恢复与椭圆曲线 $E(\mathbb{F}_p)$ 点加法及双倍-加标量倍乘（教学实现，非恒定时间生产密码库）。">
@@ -427,31 +535,70 @@ ecScalarMul p a k pt
 
 ### 4.1 格（Lattice）、半格与无冲突复制数据类型（CRDT）
 
-回忆序章的偏序集与第 11 章的薄范畴：若偏序集 $(L, \le)$ 中任意两元素都有**最小上界（并 / Join $a \vee b$）**与**最大下界（交 / Meet $a \wedge b$）**，则称为**格（Lattice）**；仅要求存在并运算 $\vee$（且有最小元 $\bot$）则构成**带底有界并半格（Bounded Join-Semilattice）**。
+回忆序章的偏序集与第 11 章的薄范畴：若偏序集 $(L, \le)$ 中任意两元素都有 **最小上界（并 / Join $a \vee b$）** 与 **最大下界（交 / Meet $a \wedge b$）**，则称为 **格（Lattice）**；仅要求存在并运算 $\vee$（且有最小元 $\bot$）则构成 **带底有界并半格（Bounded Join-Semilattice）**。
 
 从纯代数视角看，有界并半格逐字等价于满足三条极简公理的**交换幂等幺半群（ACI Monoid）** $(S, \sqcup, \bot)$：
 1. **结合律**：$(a \sqcup b) \sqcup c = a \sqcup (b \sqcup c)$；
 2. **交换律**：$a \sqcup b = b \sqcup a$；
 3. **幂等律**：$a \sqcup a = a$（且单位元 $\bot \sqcup a = a$）。
 
+<CommDiagram
+  width={460}
+  height={208}
+  ariaLabel="两副本 G-Counter CRDT 状态演化与并半格最小上界合并菱形图"
+  caption="CRDT 并半格汇聚：副本 A 与副本 B 从 $\bot = (0, 0)$ 独立单调递增，经逐维 $\max$ 合并必汇聚到同一最小上界 $(2, 3)$"
+  nodes={[
+    { id: "BOT", x: 230, y: 170, w: 120, h: 42, label: "$\\bot = (0, 0)$", sublabel: "初始底元", tone: "default" },
+    { id: "A", x: 96, y: 104, w: 132, h: 42, label: "副本 A: $(2, 0)$", sublabel: "本地 +2", tone: "sky" },
+    { id: "B", x: 364, y: 104, w: 132, h: 42, label: "副本 B: $(0, 3)$", sublabel: "本地 +3", tone: "amber" },
+    { id: "TOP", x: 230, y: 36, w: 168, h: 44, label: "$A \\sqcup B = (2, 3)$", sublabel: "最小上界（强最终一致）", tone: "green" },
+  ]}
+  edges={[
+    { from: "BOT", to: "A", label: "单调递增", tone: "sky", labelOffset: [-34, 8], labelWidth: 58 },
+    { from: "BOT", to: "B", label: "单调递增", tone: "amber", labelOffset: [34, 8], labelWidth: 58 },
+    { from: "A", to: "TOP", label: "$\\operatorname{merge}$", tone: "green", labelOffset: [-34, -8], labelWidth: 54 },
+    { from: "B", to: "TOP", label: "$\\operatorname{merge}$", tone: "green", labelOffset: [34, -8], labelWidth: 54 },
+  ]}
+/>
+
 > **分布式系统的代数落地：基于状态的 CRDT（CvRDT）**
 > 在多副本弱网分布式系统中，消息可能**乱序到达（需交换律）**、**重复投递（需幂等律）**、**分批合并（需结合律）**。Shapiro 等人（2011）指出：只要每个副本的本地状态更新沿偏序单调递增（inflationary，$s \le s'$），状态合并函数 $\operatorname{merge}(s_1, s_2) := s_1 \sqcup s_2$ 计算该偏序下的最小上界（构成**并半格**，例如增长计数器 G-Counter 取各节点分量的逐维 $\max$，增长集合 G-Set 取集合并 $\cup$），且任意两副本的更新最终能够互达，就无需中心协调者或 Raft/Paxos 共识协议，所有副本在合并同一批更新后（无论顺序与重传次数）在数学上必然达成**强最终一致（Strong Eventual Consistency）**。
 >
 > 同样的格结构也支撑着**编译器数据流分析（Kildall 算法）**：把控制流图全部基本块上的抽象状态组成有限高度的乘积格，各节点局部单调转移与汇合点 $\sqcup$ 共同构成一个**全局单调算子** $F : L^V \to L^V$。算法从全底元 $\bot$ 出发，在公平的工作表调度（保证每个受影响节点最终被重算）下不断迭代；由有限高度格上的 Kleene / Knaster–Tarski 不动点定理，迭代必在有限步内终止并收敛到 $F$ 的唯一最小不动点。
 
+<Theorem id="finite-height-kleene-fp" title="有限高度有界并半格上的 Kleene 最小不动点定理">
+  设 $(L, \le, \bot)$ 是具有最小元 $\bot$ 且 **满足升链条件（ACC，特别地包括一切有限高度格）** 的偏序集，$F : L \to L$ 为单调函数（$x \le y \implies F(x) \le F(y)$）。定义迭代序列 $x_0 := \bot,\; x_{k+1} := F(x_k)$。则：
+  1. 序列构成递增链 $\bot = x_0 \le x_1 \le x_2 \le \dots$，且必存在某个有限步 $m \in \mathbb{N}$ 使 $x_{m+1} = x_m$（迭代必终止）；
+  2. 该收敛值 $x_m$ 恰好是 $F$ 的**唯一最小不动点**（即 $F(x_m) = x_m$，且对 $F$ 的任意不动点 $y = F(y)$ 恒有 $x_m \le y$）。
+</Theorem>
+
+<Proof title="单调数学归纳法 + 升链终止性">
+  **思路导航**：只需两次极简的数学归纳——第一次归纳证序列单调递增（由 ACC 迫使有限步停机），第二次归纳证序列每一步都压在任意不动点 $y$ 之下。
+
+  1. **单调递增与有限终止**：
+     - 基础步：$x_0 = \bot \le F(\bot) = x_1$（因 $\bot$ 为最小元）；
+     - 归纳步：若 $x_k \le x_{k+1}$，对两边施单调映射 $F$ 得 $x_{k+1} = F(x_k) \le F(x_{k+1}) = x_{k+2}$。
+     由升链条件（ACC），递增链 $x_0 \le x_1 \le x_2 \le \dots$ 必在有限步处稳定，即存在 $m$ 使 $F(x_m) = x_{m+1} = x_m$，故 $x_m$ 是 $F$ 的不动点。
+  2. **最小性**：设 $y \in L$ 为任意满足 $F(y) = y$ 的不动点。对 $k$ 施归纳证 $x_k \le y$：
+     - 基础步：$x_0 = \bot \le y$；
+     - 归纳步：若 $x_k \le y$，由 $F$ 单调性得 $x_{k+1} = F(x_k) \le F(y) = y$。
+     取 $k = m$ 即得 $x_m \le y$。若另有最小不动点 $y'$，则 $x_m \le y'$ 且 $y' \le x_m$，由偏序反对称性得 $x_m = y'$（唯一性）。
+</Proof>
+
 ### 4.2 半环（Semiring）与广义矩阵路径算法
 
 把第 7 章的环（Ring）公理中“加法必须有逆元（减法）”这一条拿掉，就得到**半环（Semiring）** $(S, \oplus, \otimes, \mathbf{0}, \mathbf{1})$：$(S, \oplus, \mathbf{0})$ 为交换幺半群，$(S, \otimes, \mathbf{1})$ 为幺半群，乘法对加法满足左右分配律且 $\mathbf{0}$ 为乘法吸收元。
 
-把经典矩阵乘法 $(AB)_{ij} = \sum_k A_{ik} B_{kj}$ 中的 $(+, \times)$ 抽象为半环的 $(\oplus, \otimes)$，可以区分两类密切相关的路径代数算法：
-- **有限步矩阵幂 $A^{\odot m}$**：只需半环公理，即可在 $O(n^3 \log m)$ 时间内通过重复平方快速幂计算路径聚合；一般邻接矩阵 $A$ 的幂 $A^{\odot m}$ 聚合的是**恰经 $m$ 条边**的路径。若要聚合**至多经过 $m$ 条边**的路径，一般半环需计算部分和 $I \oplus A \oplus A^{\odot 2} \oplus \dots \oplus A^{\odot m}$（可由同时维护幂与部分和的重复平方法在 $O(n^3 \log m)$ 内算出）；当半环**加法幂等**（$x \oplus x = x$，如下表四类路径实例）时，因重复插入零步停留不改变结果，才可直接化简为令 $W = I \oplus A$ 后求 $W^{\odot m}$（见习题 <Ref id="ex-14-6" />）；
+把经典矩阵乘法 $(AB)_{ij} = \sum_k A_{ik} B_{kj}$ 中的 $(+, \times)$ 抽象为半环的 $(\oplus, \otimes)$，可以区分两类密切相关的路径代数算法（以下复杂度以**半环标量运算次数**计；实际运行时间在单位成本标量运算假设下成立，而正则语言等元素表示随步数膨胀的半环还需乘以元素表示与运算开销）：
+- **有限步矩阵幂 $A^{\odot m}$**：只需半环公理，即可在 $O(n^3 \log m)$ 次半环二元运算 $(\oplus, \otimes)$ 内通过重复平方快速幂计算路径聚合；一般邻接矩阵 $A$ 的幂 $A^{\odot m}$ 聚合的是**恰经 $m$ 条边**的路径。若要聚合**至多经过 $m$ 条边**的路径，一般半环需计算部分和 $I \oplus A \oplus A^{\odot 2} \oplus \dots \oplus A^{\odot m}$（可由同时维护幂与部分和的重复平方法在 $O(n^3 \log m)$ 次半环二元运算内算出）；当半环**加法幂等**（$x \oplus x = x$，如下表四类路径实例）时，因重复插入零步停留不改变结果，才可直接化简为令 $W = I \oplus A$ 后求 $W^{\odot m}$（见习题 <Ref id="ex-14-6" />）；
 - **全长闭包 $A^* = I \oplus A \oplus A^2 \oplus \dots$（Kleene / Floyd–Warshall 递推）**：在配备全局一元闭包运算 $a^* = \mathbf{1} \oplus a \oplus a^2 \oplus \dots$ 的**幂等星连续半环（Kleene 代数）**（如下表的布尔半环、瓶颈半环与正则语言半环）上，令初始矩阵 $R^{(0)} := A$，以中间顶点编号 $k = 1, \dots, n$ 分阶段基于**上一阶段矩阵 $R^{(k-1)}$** 迭代：
 
   $$
   R^{(k)}_{ij} \;=\; R^{(k-1)}_{ij} \;\oplus\; R^{(k-1)}_{ik} \otimes \bigl(R^{(k-1)}_{kk}\bigr)^* \otimes R^{(k-1)}_{kj}
   $$
 
-  最终再并入零步空路径 $A^* = I \oplus R^{(n)}$，即可在 $O(n^3)$ 次半环运算内一次性求出全长闭包（对更一般的非幂等封闭半环，需避免原地覆盖导致同阶段重复计数，并显式维护对角元闭包项）。至于载体为 $\mathbb{R} \cup \{+\infty\}$ 的**热带半环**，负实数的闭包下确界 $-\infty$ 不在载体内，因此它不具备全局星运算（若仅限非负权 $\mathbb{R}_{\ge 0} \cup \{+\infty\}$ 则构成 Kleene 代数）；但在**无负权环**的图上，递推过程中遇到的所有环权 $R^{(k-1)}_{kk}$ 均非负，其局部闭包恒为 $0 = \mathbf{1}_{\mathbb{T}}$，因此上述分阶段递推仍完全有效。结合布尔半环（$\mathrm{true}^* = \mathrm{true}$）与无负权环热带半环的幂等及非负环性质，$(R^{(k-1)}_{kk})^*$ 均退化为单位元 $\mathbf{1}$ 且可安全原地更新，这就还原出了经典的 Warshall 与 Floyd–Warshall 算法：
+  最终再并入零步空路径 $A^* = I \oplus R^{(n)}$，总计需要 $O(n^3)$ 次半环二元运算 $(\oplus, \otimes)$ 与 $n$ 次一元星运算 $(-)^*$（对更一般的非幂等封闭半环，需避免原地覆盖导致同阶段重复计数，并显式维护对角元闭包项）。
+- **热带半环无负权环特例与经典化简**：载体为 $\mathbb{R} \cup \{+\infty\}$ 的**热带半环**因负实数的闭包下确界 $-\infty$ 不在载体内，故不具备全局星运算（若仅限非负权 $\mathbb{R}_{\ge 0} \cup \{+\infty\}$ 则构成 Kleene 代数）；但在**无负权环**的图上，递推过程中遇到的所有环权 $R^{(k-1)}_{kk}$ 均非负，其局部闭包恒为 $0 = \mathbf{1}_{\mathbb{T}}$。特别地，在幂等且所有环满足 $c^* = \mathbf{1}$ 的三类路径半环（布尔半环、瓶颈半环、无负权环热带半环）上，把零步空路径提前并入初始矩阵 $R^{(0)} := I \oplus A$ 与最终再并入 $I \oplus R^{(n)}$ 完全等价，且 $(R^{(k-1)}_{kk})^*$ 退化为单位元 $\mathbf{1}$ 并可安全原地更新，从而直接还原为下方实验室中的经典递推 $R^{(k)}_{ij} = R^{(k-1)}_{ij} \oplus (R^{(k-1)}_{ik} \otimes R^{(k-1)}_{kj})$（即 Warshall 与 Floyd–Warshall 算法）：
 
 | 半环实例 | 加法 $\oplus$（汇合）与零元 $\mathbf{0}$ | 乘法 $\otimes$（串联）与一元 $\mathbf{1}$ | 矩阵幂 / Kleene 闭包计算的 CS 问题 |
 | :--- | :--- | :--- | :--- |
@@ -460,10 +607,14 @@ ecScalarMul p a k pt
 | **瓶颈半环（Max-Min）** | $\max$，$-\infty$ | $\min$，$+\infty$ | 网络最大瓶颈带宽路径（Widest Path） |
 | **正则语言半环** | 语言并 $\cup$，$\emptyset$ | 语言拼接 $\cdot$，$\{\varepsilon\}$ | 从有限自动机（NFA）推导等价正则表达式（Kleene 算法） |
 
+在下面的交互实验室中，对同一张有向带权图自由切换**热带最短路、布尔可达性与瓶颈最大带宽**三种半环，修改边权并单步推进中转顶点 $k$，亲眼看到完全同一段半环递推如何同步算出三类图论问题的解：
+
+<SemiringPathLab />
+
 ### 4.3 多元多项式理想与 Gröbner 基的工程落点
 
 在第 8 章中我们已领略过**希尔伯特基定理**与 **Buchberger 算法**计算多元多项式理想 $I = \langle f_1, \dots, f_s \rangle \subseteq k[x_1, \dots, x_n]$ 的 **Gröbner 基**。相比一元多项式仅靠欧几里得算法求解，Gröbner 基把“高斯消元”与“带余除法”同时推广到了**非线性多元多项式方程组**，在工程中直接支撑着：
-- **机器人逆运动学（Inverse Kinematics）**：引入代数变量 $c_i = \cos\theta_i,\; s_i = \sin\theta_i$ 与多项式约束 $c_i^2 + s_i^2 - 1 = 0$，将末端位姿方程化为多元多项式系统。当机构仅有有限多个解（对应**零维理想**）时，词典序 Gröbner 基的消元定理可给出逐层三角化的单变量方程组，再结合实根筛选与关节限位即可求出所有物理可行构型；
+- **机器人逆运动学（Inverse Kinematics）**：引入代数变量 $c_i = \cos\theta_i,\; s_i = \sin\theta_i$ 与多项式约束 $c_i^2 + s_i^2 - 1 = 0$，将末端位姿方程化为多元多项式系统。当约束理想为**零维理想**（等价地在代数闭包 $\mathbb{C}^n$ 中仅有有限多个解）时，词典序 Gröbner 基的消元定理可给出逐层三角化的单变量方程组，再结合实根筛选与关节限位即可求出所有物理可行构型；
 - **硬件电路形式化验证与密码代数攻击**：在 $\mathbb{F}_2[x_1, \dots, x_n] / \langle x_i^2 + x_i \rangle$ 中将乘法器电路或流密码密钥流编码为多项式理想，通过理想成员判定检测电路等价性或求解低次代数方程组；
 - **几何定理自动证明（吴方法与 Gröbner 基）**：将几何假设 $h_1 = \dots = h_m = 0$ 与结论 $g = 0$ 翻译为坐标多项式。在代数闭域 $\mathbb{C}$ 上，由希尔伯特零点定理（Nullstellensatz），结论恒成立等价于 $g$ 落在假设理想的**根基** $\sqrt{\langle h_1, \dots, h_m \rangle}$ 中（常用 Rabinowitsch 技巧检验 $1 \in \langle h_1, \dots, h_m, 1 - t g \rangle$）；在实际实欧几里得几何中，还需对非退化条件做理想饱和（Saturation）并在必要时结合实代数几何工具处理实数解特征。
 
@@ -605,10 +756,16 @@ ecScalarMul p a k pt
       模 $97$ 逆元：$8^{-1} \equiv 85$（$8 \times 85 = 680 = 7 \times 97 + 1$），$(-4)^{-1} \equiv 24$（$-4 \times 24 = -96 \equiv 1$）；算完后可检验 $L_1(0) + L_3(0) + L_5(0) \equiv 1 \pmod{97}$。
     </ExerciseHint>
     <ExerciseSolution>
-      分别计算三个拉格朗日基值（模 $97$）：
-      - $L_1(0) = \frac{(-3)(-5)}{(1 - 3)(1 - 5)} = \frac{15}{8} \equiv 15 \times 85 = 1275 = 13 \times 97 + 14 \equiv 14 \pmod{97}$；
-      - $L_3(0) = \frac{(-1)(-5)}{(3 - 1)(3 - 5)} = \frac{5}{-4} \equiv 5 \times 24 = 120 \equiv 23 \pmod{97}$；
-      - $L_5(0) = \frac{(-1)(-3)}{(5 - 1)(5 - 3)} = \frac{3}{8} \equiv 3 \times 85 = 255 = 2 \times 97 + 61 \equiv 61 \pmod{97}$。
+      分别计算三个拉格朗日基值（模 $97$，利用 $8^{-1} \equiv 85,\; (-4)^{-1} \equiv 24$）：
+
+      $$
+      \begin{aligned}
+      L_1(0) &= \frac{(-3)(-5)}{(1 - 3)(1 - 5)} = \frac{15}{8} \equiv 15 \times 85 = 1275 \equiv 14 \pmod{97} \\
+      L_3(0) &= \frac{(-1)(-5)}{(3 - 1)(3 - 5)} = \frac{5}{-4} \equiv 5 \times 24 = 120 \equiv 23 \pmod{97} \\
+      L_5(0) &= \frac{(-1)(-3)}{(5 - 1)(5 - 3)} = \frac{3}{8} \equiv 3 \times 85 = 255 \equiv 61 \pmod{97}
+      \end{aligned}
+      $$
+
       （自检：$L_1(0) + L_3(0) + L_5(0) = 14 + 23 + 61 = 98 \equiv 1 \pmod{97}$。）
 
       代入 $x = 0$ 插值公式恢复秘密：
@@ -633,7 +790,7 @@ ecScalarMul p a k pt
       因为 $s_{\text{rec}} = y_1 L_1(0) + y_3 L_3(0) + y_5 L_5(0)$ 是份额纵坐标的线性组合，当 $y_1$ 变为 $y_1 + \Delta$ 时，恢复出的秘密会精确偏移 $\Delta \cdot L_1(0) = 14\Delta \pmod{97}$——由于 $L_1(0) \neq 0$，单个恶意参与者只要选择 $\Delta = \delta \cdot L_1(0)^{-1}$，就能把恢复结果精确操纵到任意指定偏移 $\delta$。
 
       因此标准 Shamir 方案本身只保证机密性而不保证完整性。工程上有两条互补路径：
-      - **Feldman 可验证秘密共享（VSS）**：选取一个**阶恰为素数 $q$（与秘密域 $\mathbb{F}_q$ 匹配）**的离散对数困难群 $\langle g \rangle$（例如对 $q = 97$ 可取素数 $P = 389 = 4 \times 97 + 1$，取 $\mathbb{Z}_{389}^\times$ 中阶为 $97$ 的生成元 $g = 2^4 = 16$；生产中则取 256 比特素阶子群或椭圆曲线群），公开系数承诺 $C_j = g^{a_j}$（$j = 0, \dots, k-1$），允许参与者用群同态检验 $g^{y_i} = \prod_{j=0}^{k-1} C_j^{i^j}$。注意公开 $C_0 = g^s$ 后，保密性从“信息论完美保密”降级为“计算型离散对数安全”（若秘密空间熵过低，攻击者可穷举 $s'$ 比对 $g^{s'}$；Pedersen VSS 通过双生成元承诺 $g^{a_j} h^{b_j}$ 可重新恢复信息论隐藏性）。
+      - **Feldman 可验证秘密共享（VSS）**：选取一个 **阶恰为素数 $q$（与秘密域 $\mathbb{F}_q$ 匹配）** 的离散对数困难群 $\langle g \rangle$（例如对 $q = 97$ 可取素数 $P = 389 = 4 \times 97 + 1$，取 $\mathbb{Z}_{389}^\times$ 中阶为 $97$ 的生成元 $g = 2^4 = 16$；生产中则取 256 比特素阶子群或椭圆曲线群），公开系数承诺 $C_j = g^{a_j}$（$j = 0, \dots, k-1$），允许参与者用群同态检验 $g^{y_i} = \prod_{j=0}^{k-1} C_j^{i^j}$。注意公开 $C_0 = g^s$ 后，保密性从“信息论完美保密”降级为“计算型离散对数安全”（若秘密空间熵过低，攻击者可穷举 $s'$ 比对 $g^{s'}$；Pedersen VSS 通过双生成元承诺 $g^{a_j} h^{b_j}$ 可重新恢复信息论隐藏性）。
       - **与 Reed–Solomon 码联动**：若恢复阶段收集到全部 $n$ 份份额且其中至多 $t \le \lfloor(n - k)/2\rfloor$ 份被恶意篡改，问题就等价于第 3.3 节的 RS 码未知位置纠错，无需额外承诺也能直接定位并纠正叛徒份额。
     </ExerciseSolution>
   </ExercisePart>

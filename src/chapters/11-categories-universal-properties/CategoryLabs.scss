@@ -96,9 +96,22 @@
   }
 
   &--bad {
-    color: var(--red);
-    background: var(--red-soft);
+    color: var(--rose);
+    background: var(--rose-soft);
   }
+}
+
+.cat-row-clickable {
+  cursor: pointer;
+
+  &:hover {
+    background: var(--bg-subtle);
+  }
+}
+
+.cat-row-active {
+  cursor: pointer;
+  background: var(--accent-soft);
 }
 
 .cat-mono {

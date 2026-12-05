@@ -1,3 +1,4 @@
+import { LimitPullbackLab } from "./LimitPullbackLab";
 import { UniversalPropertyLab } from "./UniversalPropertyLab";
 
 # 范畴、泛性质与代数数据类型
@@ -160,28 +161,49 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
   1. **积（Product）**：$A$ 与 $B$ 的一个**积**是一个三元组 $(P, \pi_1, \pi_2)$，其中 $P \in \operatorname{Ob}(\mathcal{C})$，两条**投射态射**为 $\pi_1 : P \to A$ 与 $\pi_2 : P \to B$，满足如下**泛性质**：
      对任意测试对象 $C \in \operatorname{Ob}(\mathcal{C})$ 以及任意一对态射 $f : C \to A,\; g : C \to B$，都存在**唯一**一条中介态射 $\langle f, g \rangle : C \to P$，使得下图交换（即同时满足 $\pi_1 \circ \langle f, g \rangle = f$ 且 $\pi_2 \circ \langle f, g \rangle = g$）：
 
-     ```text
-                C
-             /  |  \
-          f /   |   \ g
-           /  ∃!<f,g>\
-          v     v     v
-          A <-- P --> B
-            π₁     π₂
-     ```
+     <CommDiagram
+       width={460}
+       height={186}
+       ariaLabel="积对象的泛性质交换图：C -> P -> A, B"
+       caption="积的泛性质：任意从 $C$ 射向 $A, B$ 的箭头对 $(f, g)$ 唯一穿过 $P = A \times B$ 分解"
+       nodes={[
+         { id: "C", x: 230, y: 34, w: 72, h: 36, label: "$C$", tone: "amber" },
+         { id: "A", x: 76, y: 150, w: 72, h: 36, label: "$A$", tone: "sky" },
+         { id: "P", x: 230, y: 150, w: 94, h: 36, label: "$P = A \\times B$", tone: "accent" },
+         { id: "B", x: 384, y: 150, w: 72, h: 36, label: "$B$", tone: "green" },
+       ]}
+       edges={[
+         { from: "C", to: "A", label: "$f$", tone: "sky", labelOffset: [-16, -6], labelWidth: 36 },
+         { from: "C", to: "P", label: "$\\exists!\\,\\langle f, g \\rangle$", tone: "accent", dashed: true, labelOffset: [42, 0], labelWidth: 92 },
+         { from: "C", to: "B", label: "$g$", tone: "green", labelOffset: [16, -6], labelWidth: 36 },
+         { from: "P", to: "A", label: "$\\pi_1$", tone: "sky", labelOffset: [0, 15], labelWidth: 36 },
+         { from: "P", to: "B", label: "$\\pi_2$", tone: "green", labelOffset: [0, 15], labelWidth: 36 },
+       ]}
+     />
 
      若存在，记该积对象为 $A \times B$。
   2. **余积（Coproduct / Sum）**：完全对偶地（反转全部箭头），$A$ 与 $B$ 的一个**余积**是三元组 $(S, \iota_1, \iota_2)$，其中两条**注入态射**为 $\iota_1 : A \to S$ 与 $\iota_2 : B \to S$，满足：
      对任意测试对象 $C$ 以及任意一对态射 $f : A \to C,\; g : B \to C$，都存在**唯一**一条中介态射 $[f, g] : S \to C$，使得下图交换（即 $[f, g] \circ \iota_1 = f$ 且 $[f, g] \circ \iota_2 = g$）：
 
-     ```text
-          A --> S <-- B
-          \  ι₁ | ι₂  /
-          f\  ∃![f,g]/g
-            \   |   /
-             v  v  v
-                C
-     ```
+     <CommDiagram
+       width={460}
+       height={186}
+       ariaLabel="余积对象的泛性质交换图：A, B -> S -> C"
+       caption="余积的泛性质（积的严格对偶）：将积的交换图中所有箭头全部反转"
+       nodes={[
+         { id: "A", x: 76, y: 36, w: 72, h: 36, label: "$A$", tone: "sky" },
+         { id: "S", x: 230, y: 36, w: 94, h: 36, label: "$S = A + B$", tone: "accent" },
+         { id: "B", x: 384, y: 36, w: 72, h: 36, label: "$B$", tone: "green" },
+         { id: "C", x: 230, y: 152, w: 72, h: 36, label: "$C$", tone: "amber" },
+       ]}
+       edges={[
+         { from: "A", to: "S", label: "$\\iota_1$", tone: "sky", labelOffset: [0, -15], labelWidth: 36 },
+         { from: "B", to: "S", label: "$\\iota_2$", tone: "green", labelOffset: [0, -15], labelWidth: 36 },
+         { from: "A", to: "C", label: "$f$", tone: "sky", labelOffset: [-16, 6], labelWidth: 36 },
+         { from: "S", to: "C", label: "$\\exists!\\,[f, g]$", tone: "accent", dashed: true, labelOffset: [40, 0], labelWidth: 88 },
+         { from: "B", to: "C", label: "$g$", tone: "green", labelOffset: [16, 6], labelWidth: 36 },
+       ]}
+     />
 
      若存在，记该余积对象为 $A + B$（或 $A \sqcup B$）。
 </Definition>
@@ -218,17 +240,25 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
 回顾我们与函数对象交互的最基本动作：拿着一个函数 $f \in B^A$ 和一个参数 $a \in A$，执行**求值（Apply / Eval）**得到 $\operatorname{eval}(f, a) = f(a) \in B$。用 $\operatorname{eval}$ 的泛性质，就能精确刻画**指数对象**以及高阶编程中的核心同构——**柯里化（Currying）**。
 
 <Definition id="exponential-ccc" title="指数对象（Exponential Object）与笛卡尔闭范畴（CCC）">
-  1. **指数对象**：设范畴 $\mathcal{C}$ 存在二元积。对对象 $A, B \in \operatorname{Ob}(\mathcal{C})$，$B$ 以 $A$ 为底的**指数对象**（若存在）是一个二元组 $(B^A, \operatorname{eval})$，其中对象记作 $B^A$（亦记作 $A \Rightarrow B$），**赋值态射（Evaluation）**为 $\operatorname{eval} : B^A \times A \to B$，满足如下**泛性质**：
+  1. **指数对象**：设范畴 $\mathcal{C}$ 存在二元积。对对象 $A, B \in \operatorname{Ob}(\mathcal{C})$，$B$ 以 $A$ 为底的**指数对象**（若存在）是一个二元组 $(B^A, \operatorname{eval})$，其中对象记作 $B^A$（亦记作 $A \Rightarrow B$），**求值态射（Evaluation）** 为 $\operatorname{eval} : B^A \times A \to B$，满足如下**泛性质**：
      对任意对象 $C$ 与任意态射 $f : C \times A \to B$，存在**唯一**一条态射 $\tilde{f} = \operatorname{curry}(f) : C \to B^A$，使得下图交换（即 $\operatorname{eval} \circ (\operatorname{curry}(f) \times \operatorname{id}_A) = f$）：
 
-     ```text
-             curry(f) × id_A
-        C × A --------------> B^A × A
-          \                     |
-         f \                    | eval
-            \                   v
-             -----------------> B
-     ```
+     <CommDiagram
+       width={480}
+       height={178}
+       ariaLabel="指数对象与柯里化泛性质交换三角形：C x A -> B^A x A -> B"
+       caption="指数对象泛性质：对任意 $f : C \times A \to B$，存在唯一 $k = \operatorname{curry}(f) : C \to B^A$ 使 $\operatorname{eval} \circ (k \times \operatorname{id}_A) = f$"
+       nodes={[
+         { id: "CA", x: 96, y: 38, w: 102, h: 36, label: "$C \\times A$", tone: "amber" },
+         { id: "BAA", x: 374, y: 38, w: 112, h: 36, label: "$B^A \\times A$", tone: "accent" },
+         { id: "B", x: 374, y: 146, w: 88, h: 36, label: "$B$", tone: "green" },
+       ]}
+       edges={[
+         { from: "CA", to: "BAA", label: "$\\operatorname{curry}(f) \\times \\operatorname{id}_A$", tone: "accent", dashed: true, labelOffset: [0, -16], labelWidth: 152 },
+         { from: "BAA", to: "B", label: "$\\operatorname{eval}$", tone: "green", labelOffset: [28, 0], labelWidth: 52 },
+         { from: "CA", to: "B", label: "$f$", tone: "amber", labelOffset: [-20, 12], labelWidth: 34 },
+       ]}
+     />
 
      （此处对态射 $u : C \to D$ 与 $v : A \to A'$，记 $u \times v := \langle u \circ \pi_1,\; v \circ \pi_2 \rangle : C \times A \to D \times A'$。）
   2. **笛卡尔闭范畴（Cartesian Closed Category, CCC）**：称范畴 $\mathcal{C}$ 为**笛卡尔闭范畴**，若 $\mathcal{C}$ 同时具备：
@@ -250,7 +280,8 @@ import { UniversalPropertyLab } from "./UniversalPropertyLab";
 
      $$
      \begin{aligned}
-     A + \mathbf{0} &\cong A, & A \times \mathbf{1} &\cong A, & A \times \mathbf{0} &\cong \mathbf{0} \\
+     A + \mathbf{0} &\cong A, & A \times \mathbf{1} &\cong A \\
+     A \times \mathbf{0} &\cong \mathbf{0} \\
      (A + B) + C &\cong A + (B + C), & (A \times B) \times C &\cong A \times (B \times C) \\
      A + B &\cong B + A, & A \times B &\cong B \times A \\
      A \times (B + C) &\cong (A \times B) + (A \times C)
@@ -488,7 +519,102 @@ factor (Right (a, c)) = (a, Right c)
 
 ---
 
-## 6. 用泛性质统一回望全书核心构造
+## 6. 一般极限与余极限：等化子、拉回（纤维积）与 SQL 内连接
+
+前面讨论的终对象 $\mathbf{1}$ 与二元积 $A \times B$ 其实只是 **有限极限（Finite Limit）** 家族中最简单的两个成员。在代数（核、商、纤维积）与计算机科学（方程解集、关系型数据库等值连接、版本控制三路合并）中，还有两类同样处于中心地位的泛构造：**等化子（Equalizer）** 与 **拉回（Pullback / Fiber Product）**（以及它们的对偶：**余等化子 Coequalizer** 与 **推出 Pushout**）。
+
+<Definition id="equalizer-pullback-def" title="等化子（Equalizer）、拉回（Pullback）与对偶余极限">
+  设 $\mathcal{C}$ 为范畴：
+  1. **等化子（Equalizer）**：给定两条平行态射 $f, g : A \rightrightarrows B$，一个**等化子**是二元组 $(E, e)$（其中 $e : E \to A$ 满足 $f \circ e = g \circ e$），使得对任意满足 $f \circ h = g \circ h$ 的态射 $h : C \to A$，存在**唯一**态射 $u : C \to E$ 使 $e \circ u = h$：
+
+     <CommDiagram
+       width={500}
+       height={176}
+       ariaLabel="等化子泛性质交换图：C -> E -> A => B"
+       caption="等化子泛性质：任意使 $f \circ h = g \circ h$ 的探针 $h$ 唯一穿过 $e : E \to A$"
+       nodes={[
+         { id: "C", x: 102, y: 142, w: 72, h: 34, label: "$C$", tone: "amber" },
+         { id: "E", x: 102, y: 42, w: 112, h: 36, label: "$E = \\operatorname{Eq}(f,g)$", tone: "accent" },
+         { id: "A", x: 280, y: 42, w: 78, h: 36, label: "$A$", tone: "sky" },
+         { id: "B", x: 432, y: 42, w: 78, h: 36, label: "$B$", tone: "green" },
+       ]}
+       edges={[
+         { from: "E", to: "A", label: "$e$", tone: "accent", labelOffset: [0, -15], labelWidth: 34 },
+         { from: "A", to: "B", label: "$f$", tone: "sky", curve: -20, labelOffset: [0, -14], labelWidth: 32 },
+         { from: "A", to: "B", label: "$g$", tone: "green", curve: 20, labelOffset: [0, 14], labelWidth: 32 },
+         { from: "C", to: "E", label: "$\\exists!\\,u$", tone: "accent", dashed: true, labelOffset: [-24, 0], labelWidth: 48 },
+         { from: "C", to: "A", label: "$h$", tone: "amber", labelOffset: [16, 10], labelWidth: 34 },
+       ]}
+     />
+
+     在 $\mathbf{Set}$ 中，$\operatorname{Eq}(f, g) = \{ x \in A \mid f(x) = g(x) \}$；在 $\mathbf{Grp}$ 或 $\mathbf{Vect}_F$ 中，当 $g$ 取零同态 $0$ 时，等化子 $\operatorname{Eq}(f, 0)$ **恰好就是核 $\ker(f)$**。
+  2. **拉回（Pullback / 纤维积 $A \times_Z B$）**：给定汇入同一对象 $Z$ 的一对态射（称为**余跨度 / Cospan**）$f : A \to Z$ 与 $g : B \to Z$，一个**拉回**是三元组 $(P, p_1, p_2)$（满足方块交换 $f \circ p_1 = g \circ p_2$），使得对任意满足 $f \circ q_1 = g \circ q_2$ 的测试三元组 $(C, q_1, q_2)$，存在**唯一**态射 $u : C \to P$ 满足 $p_1 \circ u = q_1$ 与 $p_2 \circ u = q_2$：
+
+     <CommDiagram
+       width={480}
+       height={212}
+       ariaLabel="拉回交换图：C -> A x_Z B -> A, B -> Z"
+       caption="拉回泛性质：在 $\mathbf{Set}$ 中为纤维积 $\{(a,b)\in A\times B \mid f(a)=g(b)\}$，对应 SQL 等值内连接"
+       nodes={[
+         { id: "C", x: 76, y: 36, w: 68, h: 34, label: "$C$", tone: "amber" },
+         { id: "P", x: 210, y: 92, w: 112, h: 36, label: "$P = A \\times_Z B$", tone: "accent" },
+         { id: "B", x: 392, y: 92, w: 76, h: 36, label: "$B$", tone: "green" },
+         { id: "A", x: 210, y: 180, w: 76, h: 36, label: "$A$", tone: "sky" },
+         { id: "Z", x: 392, y: 180, w: 76, h: 36, label: "$Z$" },
+       ]}
+       edges={[
+         { from: "C", to: "P", label: "$\\exists!\\,u$", tone: "accent", dashed: true, labelOffset: [8, -14], labelWidth: 48 },
+         { from: "C", to: "B", label: "$q_2$", tone: "green", curve: -26, labelOffset: [0, -14], labelWidth: 36 },
+         { from: "C", to: "A", label: "$q_1$", tone: "sky", curve: 26, labelOffset: [-20, 4], labelWidth: 36 },
+         { from: "P", to: "B", label: "$p_2$", tone: "green", labelOffset: [0, -14], labelWidth: 34 },
+         { from: "P", to: "A", label: "$p_1$", tone: "sky", labelOffset: [-18, 0], labelWidth: 34 },
+         { from: "A", to: "Z", label: "$f$", tone: "amber", labelOffset: [0, 14], labelWidth: 34 },
+         { from: "B", to: "Z", label: "$g$", tone: "amber", labelOffset: [18, 0], labelWidth: 34 },
+       ]}
+     />
+
+  3. **对偶构造**：反转全部箭头即得：
+     - **余等化子（Coequalizer）**：给定平行态射 $f, g : A \rightrightarrows B$，余等化子是二元组 $(Q, q)$（$q : B \to Q$ 满足 $q \circ f = q \circ g$），使任意满足 $h \circ f = h \circ g$ 的 $h : B \to C$ 唯一穿过 $q$ 分解。在 $\mathbf{Set}$ 中它按由 $f(a) \sim g(a)$ 生成的等价关系对 $B$ 取商；在 $\mathbf{Ab}$ 中，平行同态 $f, g$ 的余等化子是自然投射 $B \twoheadrightarrow B / \operatorname{Im}(f - g) = \operatorname{coker}(f - g)$（特别地，取 $g = 0$ 时即为**余核 $\operatorname{coker}(f) = B / \operatorname{Im}(f)$**）；
+     - **推出（Pushout $A \sqcup_Z B$）**：给定从同一对象 $Z$ 出发的一对任意态射（**跨度 / Span**）$f : Z \to A$ 与 $g : Z \to B$，推出是三元组 $(Q, i_1 : A \to Q, i_2 : B \to Q)$ 满足 $i_1 \circ f = i_2 \circ g$，且对任意满足 $r_1 \circ f = r_2 \circ g$ 的 $(C, r_1, r_2)$ 存在唯一中介态射 $u : Q \to C$ 使 $u \circ i_1 = r_1$ 且 $u \circ i_2 = r_2$。当 $f, g$ 均为单态射时，直观上对应“沿公共子对象 $Z$ 粘合 $A$ 与 $B$”（如拓扑空间粘合、群的带融合自由积，以及版本控制中从共同祖先 $Z$ 出发合并两个分支 $A, B$ 的理想化三路合并）。
+</Definition>
+
+下面这条基本定理揭示了有限极限的生成骨架——只要范畴里同时拥有**二元积**和**等化子**，就能把拉回直接装配出来；并且等化子映射自动是单态射。
+
+<Proposition id="pullback-from-product-equalizer" title="等化子必为单态射，且拉回可由二元积与等化子构造">
+  设 $\mathcal{C}$ 为任意范畴：
+  1. 若 $(E, e)$ 是 $f, g : A \rightrightarrows B$ 的等化子，则 $e : E \to A$ 必然是**单态射**；
+  2. 若 $\mathcal{C}$ 存在二元积 $A \times B$（投射 $\pi_1, \pi_2$）以及平行态射 $f \circ \pi_1,\; g \circ \pi_2 : A \times B \rightrightarrows Z$ 的等化子 $(P, e)$，则 $(P,\; \pi_1 \circ e,\; \pi_2 \circ e)$ 恰好是 $f : A \to Z$ 与 $g : B \to Z$ 的**拉回**。
+</Proposition>
+
+<Proof title="直接套用等化子与积的泛性质唯一性">
+  **思路导航**：第 (1) 条只需把待消去的 $u_1, u_2$ 代入同一个测试态射 $h = e \circ u_1 = e \circ u_2$，用等化子中介态射的唯一性立得 $u_1 = u_2$；第 (2) 条把 $(q_1, q_2)$ 先经积的泛性质配成 $\langle q_1, q_2 \rangle : C \to A \times B$，再送入等化子泛性质即可。
+
+  1. **等化子必单**：设 $u_1, u_2 : X \to E$ 满足 $e \circ u_1 = e \circ u_2$，记该共同态射为 $h : X \to A$。分段检验：
+
+     $$
+     \begin{aligned}
+     f \circ h &= f \circ (e \circ u_1) = (f \circ e) \circ u_1 && \text{（复合结合律）} \\
+               &= (g \circ e) \circ u_1 && \text{（等化子条件 } f \circ e = g \circ e \text{）} \\
+               &= g \circ (e \circ u_1) = g \circ h
+     \end{aligned}
+     $$
+
+     因此 $u_1$ 与 $u_2$ 都是使 $e \circ u = h$ 的中介态射；由等化子泛性质的**唯一性**，必有 $u_1 = u_2$。故 $e$ 为单态射。
+  2. **由积与等化子构造拉回**：记 $p_1 := \pi_1 \circ e : P \to A$、$p_2 := \pi_2 \circ e : P \to B$。由等化子条件 $(f \circ \pi_1) \circ e = (g \circ \pi_2) \circ e$，立即得 $f \circ p_1 = g \circ p_2$（方块交换）。
+     任给测试锥 $(C, q_1, q_2)$ 满足 $f \circ q_1 = g \circ q_2$：
+     - 由积 $A \times B$ 的泛性质，存在唯一态射 $w := \langle q_1, q_2 \rangle : C \to A \times B$ 使 $\pi_1 \circ w = q_1$ 与 $\pi_2 \circ w = q_2$；
+     - 检验 $(f \circ \pi_1) \circ w = f \circ q_1 = g \circ q_2 = (g \circ \pi_2) \circ w$，故由等化子 $(P, e)$ 的泛性质，存在唯一态射 $u : C \to P$ 使 $e \circ u = w$；
+     - 此时 $p_1 \circ u = \pi_1 \circ e \circ u = \pi_1 \circ w = q_1$，同理 $p_2 \circ u = q_2$（存在性成立）。
+     - **唯一性**：若 $u' : C \to P$ 也满足 $p_1 \circ u' = q_1$ 与 $p_2 \circ u' = q_2$，即 $\pi_1 \circ (e \circ u') = q_1$ 且 $\pi_2 \circ (e \circ u') = q_2$，由积的唯一性得 $e \circ u' = w = e \circ u$；再由第 (1) 条 $e$ 是单态射，左消去立得 $u' = u$。
+</Proof>
+
+在下面的交互实验室中亲手体验**拉回（SQL 等值内连接与函数原像）**以及**等化子（方程解集）**，点击修改键值或映射表并实时观察矢量交换图与结果集的联动：
+
+<LimitPullbackLab />
+
+---
+
+## 7. 用泛性质统一回望全书核心构造
 
 学完“始/终对象 + 唯一因子分解”的范式，回头看前十章里构造过的各种代数对象，会发现它们都在遵循**同一套设计模式**——**泛性质（Universal Property）**：给出一个典范构造对象与典范态射，使任意满足同一约束的其他态射都**唯一地穿过它进行因子分解**（本质上就是某个构造辅助范畴中的**始对象**或**终对象**，因此自动在唯一同构意义下唯一）。
 
@@ -612,7 +738,7 @@ factor (Right (a, c)) = (a, Right c)
 
 <Exercise id="ex-11-3" difficulty="进阶" title="纯范畴证明指数律 $(B^A)^C \cong B^{C \times A}$ 与 $B^{\mathbf{0}} \cong \mathbf{1}$">
   <ExercisePrompt>
-    设 $\mathcal{C}$ 为双笛卡尔闭范畴（具有始对象 $\mathbf{0}$、终对象 $\mathbf{1}$、二元积与指数对象）。不引用集合元素，仅用泛性质严格证明：
+    设 $\mathcal{C}$ 为具有始对象 $\mathbf{0}$ 的笛卡尔闭范畴（具备始对象 $\mathbf{0}$、终对象 $\mathbf{1}$、二元积与指数对象）。不引用集合元素，仅用泛性质严格证明：
   </ExercisePrompt>
   <ExercisePart>
     <ExercisePrompt>
@@ -735,42 +861,72 @@ factor (Right (a, c)) = (a, Right c)
   </ExercisePart>
 </Exercise>
 
-<Exercise id="ex-11-5" difficulty="进阶" title="等化子（Equalizer）与拉回（Pullback）：从积推导更多泛构造">
+<Exercise id="ex-11-5" difficulty="进阶" title="等化子、拉回与单态射的稳定性">
   <ExercisePrompt>
-    给定范畴 $\mathcal{C}$ 中两条平行态射 $f, g : A \to B$，定义它们的**等化子（Equalizer）**为对象 $E$ 与态射 $e : E \to A$，满足 $f \circ e = g \circ e$，且对任意满足 $f \circ h = g \circ h$ 的态射 $h : X \to A$，存在**唯一**态射 $\bar{h} : X \to E$ 使 $e \circ \bar{h} = h$。
+    结合第 6 节的等化子与拉回定义（<Ref id="equalizer-pullback-def" />），进一步验证两类拉回的核心性质：
   </ExercisePrompt>
   <ExercisePart>
     <ExercisePrompt>
-      证明：**任何等化子态射 $e : E \to A$ 必然是单态射**；并写出在 $\mathbf{Set}$ 与 $\mathbf{Grp}$ 中 $f, g : A \to B$ 的等化子分别是什么（特别地，在 $\mathbf{Grp}$ 中取 $g$ 为平凡零同态时，等化子是什么？）。
+      证明：**拉回保持单态射**——在任意拉回方块 $(P, p_1 : P \to A, p_2 : P \to B)$（满足 $f \circ p_1 = g \circ p_2$）中，若 $g : B \to Z$ 是单态射，则其对边投射 $p_1 : P \to A$ 必然也是单态射；并说明在 $\mathbf{Set}$ 中这如何对应“函数原像仍是子集”。
     </ExercisePrompt>
     <ExerciseHint>
-      若 $e \circ u_1 = e \circ u_2$，令 $h = e \circ u_1$，验证 $f \circ h = g \circ h$，再用等化子泛性质的唯一性。
+      设 $u_1, u_2 : X \to P$ 满足 $p_1 \circ u_1 = p_1 \circ u_2$；先借 $f \circ p_1 = g \circ p_2$ 和 $g$ 为单态射推出 $p_2 \circ u_1 = p_2 \circ u_2$，再用拉回中介态射的唯一性得出 $u_1 = u_2$。
     </ExerciseHint>
     <ExerciseSolution>
-      1. **等化子必为单态射**：设 $u_1, u_2 : X \to E$ 满足 $e \circ u_1 = e \circ u_2$，记该共同态射为 $h := e \circ u_1 : X \to A$。则：
+      1. **拉回保持单态射**：设 $u_1, u_2 : X \to P$ 满足 $p_1 \circ u_1 = p_1 \circ u_2$。分步检验 $p_2 \circ u_1$ 与 $p_2 \circ u_2$：
 
          $$
-         f \circ h = f \circ (e \circ u_1) = (f \circ e) \circ u_1 = (g \circ e) \circ u_1 = g \circ h
+         \begin{aligned}
+         g \circ (p_2 \circ u_1)
+         &= (g \circ p_2) \circ u_1 = (f \circ p_1) \circ u_1 && \text{（拉回方块交换）} \\
+         &= f \circ (p_1 \circ u_1) = f \circ (p_1 \circ u_2) && \text{（已知 } p_1 \circ u_1 = p_1 \circ u_2 \text{）} \\
+         &= (f \circ p_1) \circ u_2 = (g \circ p_2) \circ u_2 = g \circ (p_2 \circ u_2)
+         \end{aligned}
          $$
 
-         由等化子泛性质，满足 $e \circ \bar{h} = h$ 的态射 $\bar{h} : X \to E$ 唯一；而 $u_1$ 与 $u_2$ 均满足此式，故 $u_1 = u_2$，证明 $e$ 是单态射。
-      2. **具体化身**：
-         - 在 $\mathbf{Set}$ 中：$E = \{ a \in A \mid f(a) = g(a) \}$，$e : E \hookrightarrow A$ 为子集包含（即“方程 $f(x) = g(x)$ 的解集”）；
-         - 在 $\mathbf{Grp}$ 中：$E = \{ a \in A \mid f(a) = g(a) \} \le A$（易验对乘法和逆元封闭，是子群）。特别地，当 $g$ 为平凡同态 $a \mapsto e_B$ 时，等化子恰好是**群同态的核 $\ker(f)$**。
+         因 $g$ 是单态射，左消去 $g$ 得 $p_2 \circ u_1 = p_2 \circ u_2$。现在 $u_1, u_2 : X \to P$ 对两条拉回投射 $p_1, p_2$ 的复合完全一致（记 $q_1 := p_1 \circ u_1,\; q_2 := p_2 \circ u_1$，显然 $f \circ q_1 = g \circ q_2$），由拉回泛性质中介态射的**唯一性**，必有 $u_1 = u_2$。故 $p_1$ 是单态射。
+      2. **集合论含义**：在 $\mathbf{Set}$ 中，单态射即单射（等价于子集嵌入 $B \hookrightarrow Z$）；$p_1 : f^{-1}(B) \hookrightarrow A$ 仍是单射，说明任何子集沿函数 $f$ 的原像仍自然嵌入为定义域 $A$ 的子集。
     </ExerciseSolution>
   </ExercisePart>
   <ExercisePart>
     <ExercisePrompt>
-      给定拥有共同目标的两条态射 $f : A \to C$ 与 $g : B \to C$，其**拉回（Pullback / Fiber Product）** $A \times_C B$ 定义为配对投射 $p_1 : P \to A,\; p_2 : P \to B$ 满足 $f \circ p_1 = g \circ p_2$ 且对任意满足 $f \circ q_1 = g \circ q_2$ 的 $(X, q_1, q_2)$ 存在唯一中介态射 $X \to P$。证明：若范畴存在二元积与等化子，则**拉回一定存在**（用积与等化子显式构造出来，并指出它在 $\mathbf{Set}$ 和关系代数 / SQL 里分别对应什么操作）。
+      证明：**拉回粘贴引理（Pullback Pasting Lemma）**（左半部分）：考察如下由两个相邻交换方块拼接而成的交换图（顶行 $t_1 : A \to B,\; t_2 : B \to C$，底行 $b_1 : D \to E,\; b_2 : E \to F$，竖直态射 $v_1 : A \to D,\; v_2 : B \to E,\; v_3 : C \to F$）：
+
+      <CommDiagram
+        width={480}
+        height={176}
+        ariaLabel="拉回粘贴引理双交换方块：A -> B -> C 与 D -> E -> F"
+        caption="拉回粘贴图：左右两方块均交换，即 $v_2 \circ t_1 = b_1 \circ v_1$ 与 $v_3 \circ t_2 = b_2 \circ v_2$"
+        nodes={[
+          { id: "A", x: 76, y: 38, w: 68, h: 36, label: "$A$", tone: "accent" },
+          { id: "B", x: 240, y: 38, w: 68, h: 36, label: "$B$", tone: "sky" },
+          { id: "C", x: 404, y: 38, w: 68, h: 36, label: "$C$", tone: "green" },
+          { id: "D", x: 76, y: 138, w: 68, h: 36, label: "$D$", tone: "sky" },
+          { id: "E", x: 240, y: 138, w: 68, h: 36, label: "$E$", tone: "amber" },
+          { id: "F", x: 404, y: 138, w: 68, h: 36, label: "$F$", tone: "amber" },
+        ]}
+        edges={[
+          { from: "A", to: "B", label: "$t_1$", tone: "accent", labelOffset: [0, -16], labelWidth: 36 },
+          { from: "B", to: "C", label: "$t_2$", tone: "green", labelOffset: [0, -16], labelWidth: 36 },
+          { from: "D", to: "E", label: "$b_1$", tone: "amber", labelOffset: [0, 16], labelWidth: 36 },
+          { from: "E", to: "F", label: "$b_2$", tone: "amber", labelOffset: [0, 16], labelWidth: 36 },
+          { from: "A", to: "D", label: "$v_1$", tone: "accent", labelOffset: [-20, 0], labelWidth: 36 },
+          { from: "B", to: "E", label: "$v_2$", tone: "sky", labelOffset: [-20, 0], labelWidth: 36 },
+          { from: "C", to: "F", label: "$v_3$", tone: "green", labelOffset: [20, 0], labelWidth: 36 },
+        ]}
+      />
+
+      若右侧方块 $(B, C, E, F)$ 是拉回，且左侧方块 $(A, B, D, E)$ 也是拉回，证明拼接而成的整个外层大方块 $(A, C, D, F)$ 也是拉回；同时说明在关系代数（非空连接键、集合语义）中，两个拉回连续拼接对应什么 SQL 操作。
     </ExercisePrompt>
     <ExerciseHint>
-      先构造积 $A \times B$（投射 $\pi_1, \pi_2$），在 $A \times B \to C$ 上考虑两条平行态射 $f \circ \pi_1$ 与 $g \circ \pi_2$，再取它们的等化子。
+      给外层测试锥 $(X, q_D : X \to D, q_C : X \to C)$ 满足 $(b_2 \circ b_1) \circ q_D = v_3 \circ q_C$：先把 $(b_1 \circ q_D, q_C)$ 送入右侧拉回得唯一 $v : X \to B$，再把 $(q_D, v)$ 送入左侧拉回得唯一 $u : X \to A$。
     </ExerciseHint>
     <ExerciseSolution>
-      1. **显式构造**：先取积 $(A \times B, \pi_1, \pi_2)$，再取平行态射 $f \circ \pi_1,\; g \circ \pi_2 : A \times B \to C$ 的等化子 $e : P \to A \times B$。令 $p_1 := \pi_1 \circ e : P \to A$ 与 $p_2 := \pi_2 \circ e : P \to B$。
-         - 交换性：$f \circ p_1 = (f \circ \pi_1) \circ e = (g \circ \pi_2) \circ e = g \circ p_2$。
-         - 泛性质：对任意满足 $f \circ q_1 = g \circ q_2$ 的 $q_1 : X \to A,\; q_2 : X \to B$，先由积的泛性质得唯一态射 $q = \langle q_1, q_2 \rangle : X \to A \times B$。检验 $(f \circ \pi_1) \circ q = f \circ q_1 = g \circ q_2 = (g \circ \pi_2) \circ q$，故由等化子泛性质存在唯一态射 $\bar{q} : X \to P$ 使 $e \circ \bar{q} = q$（等价于 $p_1 \circ \bar{q} = q_1$ 且 $p_2 \circ \bar{q} = q_2$）。唯一性由积与等化子两步唯一性共同锁定。
-      2. **具体含义**：在 $\mathbf{Set}$ 中，拉回是 $A \times_C B = \{ (a, b) \in A \times B \mid f(a) = g(b) \}$——在关系代数（以及非空连接键、集合语义下的 SQL 查询）中，这对应按连接键 `f(a) = g(b)` 执行的**等值内连接（INNER JOIN / Equi-Join）**（注：实际 SQL 存在 `NULL` 三值逻辑——`NULL = NULL` 为 `UNKNOWN`——以及默认多重集/袋语义，若要精确纳入该模型，需将表元素建模为带唯一行标识的行实例并排除 `NULL` 键）。
+      1. **拉回粘贴证明**：记顶行态射 $t_1 : A \to B,\; t_2 : B \to C$，底行态射 $b_1 : D \to E,\; b_2 : E \to F$，竖直态射 $v_1 : A \to D,\; v_2 : B \to E,\; v_3 : C \to F$，满足 $v_2 \circ t_1 = b_1 \circ v_1$ 与 $v_3 \circ t_2 = b_2 \circ v_2$。
+         - 外层方块交换：$v_3 \circ (t_2 \circ t_1) = (v_3 \circ t_2) \circ t_1 = b_2 \circ (v_2 \circ t_1) = (b_2 \circ b_1) \circ v_1$。
+         - 存在性：任给 $q_D : X \to D$ 与 $q_C : X \to C$ 满足 $(b_2 \circ b_1) \circ q_D = v_3 \circ q_C$，即 $b_2 \circ (b_1 \circ q_D) = v_3 \circ q_C$。由右侧拉回存在唯一 $v : X \to B$ 使 $t_2 \circ v = q_C$ 且 $v_2 \circ v = b_1 \circ q_D$。再由左侧拉回，对 $(q_D, v)$ 存在唯一 $u : X \to A$ 使 $v_1 \circ u = q_D$ 且 $t_1 \circ u = v$。从而 $(t_2 \circ t_1) \circ u = t_2 \circ v = q_C$。
+         - 唯一性：若 $u' : X \to A$ 亦满足 $v_1 \circ u' = q_D$ 与 $(t_2 \circ t_1) \circ u' = q_C$，则 $t_1 \circ u' : X \to B$ 满足 $t_2 \circ (t_1 \circ u') = q_C$ 且 $v_2 \circ (t_1 \circ u') = b_1 \circ v_1 \circ u' = b_1 \circ q_D$；由右侧拉回唯一性迫使 $t_1 \circ u' = v$；再由左侧拉回唯一性（结合 $v_1 \circ u' = q_D$）迫使 $u' = u$。
+      2. **工程对应**：在非空连接键、集合语义的关系代数中，拉回对应等值内连接（INNER JOIN），拉回粘贴引理正对应**多表连接的结合律与投影传递**（注：实际 SQL 存在 `NULL` 三值逻辑与默认多重集/袋语义，需将行元素建模为带唯一行标识的记录并排除 `NULL` 键以精确匹配集合拉回模型）。
     </ExerciseSolution>
   </ExercisePart>
 </Exercise>

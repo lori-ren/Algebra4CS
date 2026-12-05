@@ -54,7 +54,8 @@ calc x y z = do
         code: `safeQuot x y >>= \\a -> do
   b <- safeQuot a z
   pure (b + 1)`,
-        explanation: "规则 `do { p <- m; stmts } ≡ m >>= \\p -> do { stmts }`。",
+        explanation:
+          "对变量绑定适用规则 `do { x <- m; stmts } ≡ m >>= \\x -> do { stmts }`（若左侧为可失败模式，如 `Just a <- m`，Haskell 还会生成调用 `MonadFail.fail` 的失败分支）。",
       },
       {
         title: "第 2 步：展开第二行绑定 `b <- safeQuot a z`",

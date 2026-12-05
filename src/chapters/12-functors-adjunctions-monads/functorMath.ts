@@ -254,21 +254,21 @@ export interface TargetMonoidSpec {
 export const TARGET_MONOIDS: TargetMonoidSpec[] = [
   {
     id: "addInt",
-    label: "整数加法幺半群 (ℤ, +, 0)",
+    label: String.raw`整数加法幺半群 $(\mathbb{Z}, +, 0)$`,
     identity: 0,
     opSymbol: "+",
     op: (a, b) => a + b,
   },
   {
     id: "mulInt",
-    label: "整数乘法幺半群 (ℤ, ×, 1)",
+    label: String.raw`整数乘法幺半群 $(\mathbb{Z}, \times, 1)$`,
     identity: 1,
     opSymbol: "×",
     op: (a, b) => a * b,
   },
   {
     id: "addMod5",
-    label: "模 5 加法幺半群 (ℤ₅, +₅, 0)",
+    label: String.raw`模 5 加法幺半群 $(\mathbb{Z}_5, +_5, 0)$`,
     identity: 0,
     opSymbol: "+₅",
     op: (a, b) => (((a + b) % 5) + 5) % 5,
